@@ -36,6 +36,8 @@ Every change reaches `main` through a PR (squash-merged; the PR title becomes th
 
 A **high-risk** change (migrations, verdict logic or prompts, auth or ingestion, CI/deploy/backups) gets `/code-review max`, and the user reads its diff before merging.
 
+A PR that changes a gate file (listed in `.github/CODEOWNERS`) needs the user's approving review before it merges, and any push that changes its diff dismisses that approval. Your `gh` runs as your own GitHub account through `GH_TOKEN`: never switch to the user's credentials, approve a PR, or merge past required checks (`gh pr merge --admin` or the merge API); hand the PR to the user instead.
+
 When reviewing a change, read `REVIEW.md` first. Hand the reviewer only the target, never your own reasoning. Triage every finding with the user: fix it, or reject it with a stated reason.
 
 After changing the review setup (`REVIEW.md`, the review commands or workflow, any `CLAUDE.md`/`AGENTS.md`), run the reviewer evals in `docs/review-evals.md` and keep the change only if no case regresses.
