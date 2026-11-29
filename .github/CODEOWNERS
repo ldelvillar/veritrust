@@ -32,6 +32,7 @@ CLAUDE.md @ldelvillar
 
 # Frontend lint, type, format, build and test config.
 /frontend/package.json @ldelvillar
+/frontend/pnpm-workspace.yaml @ldelvillar
 /frontend/next.config.* @ldelvillar
 /frontend/eslint.config.* @ldelvillar
 /frontend/tsconfig*.json @ldelvillar

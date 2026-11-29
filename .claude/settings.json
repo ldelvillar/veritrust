@@ -10,7 +10,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-gates.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-credentials.mjs\""
           }
         ]
       }
