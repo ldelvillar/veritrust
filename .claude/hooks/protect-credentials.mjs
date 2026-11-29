@@ -1,4 +1,4 @@
-// PreToolUse hook: your gh runs as your own account through GH_TOKEN, so any shell command that mentions switching to, reading or falling back to the user's stored GitHub credentials is denied.
+// PreToolUse hook, a guard against accidents rather than a security boundary: any shell command that mentions switching to, reading or falling back to the user's stored GitHub credentials is denied.
 import { readFileSync } from "node:fs";
 
 const REASON =
@@ -17,8 +17,8 @@ const PATTERNS = [
   String.raw`\b${TOKEN}\s*=`,
   String.raw`\{env:${TOKEN}\}\s*=`,
   String.raw`\b(?:unset|export\s+-n)\b[^;&|\n]*\b${TOKEN}`,
-  String.raw`(?:\s-u\s*|--unset[=\s])["']?${TOKEN}`,
-  String.raw`\benv(?:\s+-\S+)*\s+(?:-[a-z]*i|--ignore-environment|-)(?=\s|$)`,
+  String.raw`(?:\s-[a-z]*u\s*|--un[a-z]*[=\s])["']?${TOKEN}`,
+  String.raw`(?:^|[\s;&|(/\\])env(?:\.exe)?${FLAGS}\s+(?:-[a-z]*i[a-z]*|--ig[a-z-]*|-)(?=\s|$)`,
   String.raw`\b(?:Remove-Item|ri|rm|del|erase|Clear-Item|cli|Set-Item|si|Clear-Variable)\b[^;&|\n]*env:[\\/]?${TOKEN}`,
   String.raw`SetEnvironmentVariable\s*\(\s*["']${TOKEN}`,
   String.raw`-UseNewEnvironment\b`,
