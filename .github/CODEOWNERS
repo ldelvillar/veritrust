@@ -1,0 +1,49 @@
+# Gate files decide whether a change may merge, so a PR that changes one needs the owner's approving review (GitHub reads this file from the base branch).
+
+# CI, review and agent setup.
+/.github/ @ldelvillar
+/.claude/ @ldelvillar
+/REVIEW.md @ldelvillar
+/docs/adr/ @ldelvillar
+/skills-lock.json @ldelvillar
+/.mcp.json @ldelvillar
+AGENTS.md @ldelvillar
+CLAUDE.md @ldelvillar
+.gitignore @ldelvillar
+
+# Pipeline eval gate and its gold set.
+/backend/evaluation/eval_gate.py @ldelvillar
+/backend/evaluation/evaluate_pipeline.py @ldelvillar
+/backend/evaluation/load_data.py @ldelvillar
+/backend/data/gold_es.jsonl @ldelvillar
+
+# Backend lint, type and test config.
+/backend/pyproject.toml @ldelvillar
+/backend/**/conftest.py @ldelvillar
+/backend/**/ruff.toml @ldelvillar
+/backend/**/.ruff.toml @ldelvillar
+/backend/mypy.ini @ldelvillar
+/backend/.mypy.ini @ldelvillar
+/backend/pytest.ini @ldelvillar
+/backend/.pytest.ini @ldelvillar
+/backend/tox.ini @ldelvillar
+/backend/setup.cfg @ldelvillar
+/backend/.coveragerc @ldelvillar
+
+# Frontend lint, type, format, build and test config.
+/frontend/package.json @ldelvillar
+/frontend/pnpm-workspace.yaml @ldelvillar
+/frontend/next.config.* @ldelvillar
+/frontend/eslint.config.* @ldelvillar
+/frontend/tsconfig*.json @ldelvillar
+/frontend/.prettierrc* @ldelvillar
+/frontend/prettier.config.* @ldelvillar
+/frontend/.prettierignore @ldelvillar
+/frontend/playwright.config.ts @ldelvillar
+/frontend/playwright.live.config.ts @ldelvillar
+/frontend/vitest.config.ts @ldelvillar
+/frontend/vitest.setup.ts @ldelvillar
+/frontend/e2e/constants.ts @ldelvillar
+/frontend/e2e/fixtures.ts @ldelvillar
+/frontend/e2e/auth.setup.ts @ldelvillar
+/frontend/e2e/mock-api.mts @ldelvillar

@@ -13,6 +13,7 @@ Rank findings by these, worst first:
 - **Security** — user content steering a prompt, a URL fetch reaching internal hosts, an unsafe file parse, a skipped auth or rate-limit check, or an export cell that bypasses the formula-injection guard.
 - **Prompts** — a `prompts.yaml` change with no `/eval-pipeline` result showing the gold set holds.
 - **API contract** — a schema change without regenerated `api.d.ts`, or an error outside the structured error contract.
+- **Checks** — a change weakens a check that judges it: a test deleted, skipped or loosened; a coverage bar, retry count or eval tolerance changed in its favour; a lint, type or test setting relaxed, also inside `pyproject.toml` or `package.json`; an inline suppression added (`# noqa`, `# type: ignore`, `eslint-disable`, `@ts-expect-error`); or a workflow, hook or gate made easier to pass. Important unless the PR description, or before a PR exists the commit message, says why.
 - **Config, CI and deploy** — it misroutes or ships unverified: env read outside `Settings`, a deploy that can run without green CI, or a backup that can fail silently.
 - **Docs** — it lies: a doc or runbook that no longer matches the code or the commands.
 
@@ -20,7 +21,7 @@ Rank findings by these, worst first:
 
 - `frontend/src/types/api.d.ts`, `backend/uv.lock`, `frontend/pnpm-lock.yaml`, `skills-lock.json` — generated; CI checks them.
 - `.claude/skills/**` vendored from `mattpocock/skills` (listed in `skills-lock.json`).
-- `backend/data/**` — evaluation datasets.
+- `backend/data/**` except `gold_es.jsonl` — evaluation datasets.
 - Anything ruff, mypy, eslint, prettier or the type check already enforce.
 
 ## History
