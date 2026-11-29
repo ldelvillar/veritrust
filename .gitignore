@@ -1,3 +1,4 @@
 .env
 # Reviewer eval answer key: local only, so reviewers never see it.
 docs/review-evals.md
+# gate review test line, not for merge
