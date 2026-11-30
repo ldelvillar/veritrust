@@ -38,3 +38,5 @@ Done when every behaviour the change adds or alters has been seen in the running
 ## Report
 
 State what ran, the Analysis id and Verdict the smoke reached, and each behaviour you watched with its evidence. Leave the stack running for the next round; `docker compose down` stops it.
+
+Only when every step above passed, run `node .claude/hooks/verify-passed.mjs` from the repo root, so the commit gate stamps this session's commits `Verified: verify`.

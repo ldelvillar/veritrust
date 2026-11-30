@@ -3,6 +3,8 @@
 # CI, review and agent setup.
 /.github/ @ldelvillar
 /.claude/ @ldelvillar
+/.githooks/ @ldelvillar
+/.gitattributes @ldelvillar
 /REVIEW.md @ldelvillar
 /docs/adr/ @ldelvillar
 /skills-lock.json @ldelvillar
