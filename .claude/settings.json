@@ -20,7 +20,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/record-verification.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/record-verification.mjs\"",
+            "async": true
           }
         ]
       }
@@ -31,7 +32,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/record-verification.mjs\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/record-verification.mjs\"",
+            "async": true
           }
         ]
       },

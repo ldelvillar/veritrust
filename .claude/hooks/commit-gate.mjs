@@ -1,10 +1,9 @@
 // git commit-msg hook for Claude Code sessions: stamps a Verified trailer naming the checks the session ran and gates unverified commits, guarding against accidents rather than a determined bypass.
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { appendEvent, appendObserve, readEvents } from './verification-log.mjs';
+import { existsSync, readFileSync } from 'node:fs';
+import { appendEvent, appendObserve, CHECKS, readEvents } from './verification-log.mjs';
 
 const MODES = ['off', 'observe', 'enforce'];
-const CHECKS = ['verify', 'code-review'];
 const MAX_BLOCKS = 2;
 // Commits that combine or replay work already stamped on its own commits.
 const REPLAY_STATE = ['MERGE_HEAD', 'CHERRY_PICK_HEAD', 'REVERT_HEAD', 'rebase-merge', 'rebase-apply', 'sequencer'];
@@ -39,22 +38,6 @@ function parseTrailers(messageFile) {
       const separator = line.indexOf(':');
       return { key: line.slice(0, separator).trim().toLowerCase(), value: line.slice(separator + 1).trim() };
     });
-}
-
-// Drops every Verified line from the message's trailer paragraph, since git's replace option swaps only one of several.
-function withoutVerified(message) {
-  const cut = message.search(SCISSORS);
-  const head = cut === -1 ? message : message.slice(0, cut);
-  const lines = head.split('\n');
-  const isFiller = (line) => line.trim() === '' || line.startsWith('#');
-  let last = lines.length - 1;
-  while (last >= 0 && isFiller(lines[last])) last--;
-  let first = last;
-  while (first > 0 && lines[first - 1].trim() !== '') first--;
-  // The subject paragraph never holds trailers.
-  if (!lines.slice(0, first).some((line) => !isFiller(line))) return message;
-  const kept = lines.filter((line, index) => index < first || index > last || !/^verified\s*:/i.test(line));
-  return kept.join('\n') + (cut === -1 ? '' : message.slice(cut));
 }
 
 function blockMessage(files, block) {
@@ -113,7 +96,7 @@ function main(messageFile) {
     }
   }
 
-  writeFileSync(messageFile, withoutVerified(message));
+  // Replaces a stamp the message carried over, such as from an amend or `commit -c`.
   git([
     'interpret-trailers',
     '--in-place',

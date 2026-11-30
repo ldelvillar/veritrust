@@ -3,15 +3,22 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+// The checks that count as verifying a commit, in the order the stamp names them.
+export const CHECKS = ['verify', 'code-review'];
+
 const SESSION_ID = /^[A-Za-z0-9-]+$/;
+const logDirs = new Map();
 
 function logDir(cwd) {
-  const commonDir = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
-    cwd,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  }).trim();
-  return join(commonDir, 'claude-commit-gate');
+  if (!logDirs.has(cwd)) {
+    const commonDir = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+    logDirs.set(cwd, join(commonDir, 'claude-commit-gate'));
+  }
+  return logDirs.get(cwd);
 }
 
 function sessionFile(cwd, sessionId) {

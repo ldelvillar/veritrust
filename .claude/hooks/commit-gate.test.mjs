@@ -63,7 +63,9 @@ function record(cwd, input, session = SESSION) {
   return result;
 }
 
-const ranVerify = (cwd, session) => record(cwd, { hook_event_name: 'PostToolUse', tool_input: { skill: 'verify' } }, session);
+const VERIFY_SKILL = { hook_event_name: 'PostToolUse', tool_input: { skill: 'verify' } };
+const REVIEW_PROMPT = { hook_event_name: 'UserPromptSubmit', prompt: '/code-review high' };
+const ranVerify = (cwd, session) => record(cwd, VERIFY_SKILL, session);
 const message = (dir) => output(dir, 'log', '-1', '--format=%B').trim();
 const stamps = (dir) => output(dir, 'log', '-1', '--format=%(trailers:key=Verified,valueonly,separator=%x7c)').trim();
 const commitCount = (dir) => Number(output(dir, 'rev-list', '--count', '--all').trim());
@@ -83,15 +85,9 @@ describe('stamp', () => {
   test('names the checks the session ran', (t) => {
     const cases = [
       [[], 'none'],
-      [[{ hook_event_name: 'PostToolUse', tool_input: { skill: 'verify' } }], 'verify'],
-      [[{ hook_event_name: 'UserPromptSubmit', prompt: '/code-review high' }], 'code-review'],
-      [
-        [
-          { hook_event_name: 'UserPromptSubmit', prompt: '/code-review' },
-          { hook_event_name: 'PostToolUse', tool_input: { skill: 'verify' } },
-        ],
-        'verify, code-review',
-      ],
+      [[VERIFY_SKILL], 'verify'],
+      [[REVIEW_PROMPT], 'code-review'],
+      [[REVIEW_PROMPT, VERIFY_SKILL], 'verify, code-review'],
     ];
     for (const [inputs, expected] of cases) {
       const dir = repo(t);
@@ -127,14 +123,15 @@ describe('stamp', () => {
     assert.equal(stamps(dir), 'none');
   });
 
-  test('replaces every Verified trailer typed into the message', (t) => {
+  test('replaces a stamp the message carries over from another commit', (t) => {
     const dir = repo(t);
-    ranVerify(dir);
+    ranVerify(dir, 'first-session');
     stage(dir, 'app.py');
-    const typed = 'feat: x\n\nVerified: none\nCo-authored-by: A <a@example.com>\nverified: code-review';
-    assert.equal(run(dir, ['commit', '-m', typed]).status, 0);
-    assert.equal(stamps(dir), 'verify');
-    assert.match(message(dir), /Co-authored-by: A <a@example.com>/);
+    const coAuthored = 'feat: x\n\nCo-authored-by: A <a@example.com>';
+    assert.equal(run(dir, ['commit', '-m', coAuthored], { session: 'first-session' }).status, 0);
+    stage(dir, 'lib.py');
+    assert.equal(run(dir, ['commit', '-C', 'HEAD']).status, 0);
+    assert.equal(message(dir), `${coAuthored}\nVerified: none`);
   });
 
   test('leaves a subject that looks like a trailer alone', (t) => {
