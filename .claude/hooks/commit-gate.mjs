@@ -19,9 +19,6 @@ const git = (args, input) =>
     maxBuffer: 1 << 28,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
-// Git sets GIT_EDITOR to ':' when no editor ran, and then keeps '#' lines as text, so message commands get a comment character no message uses.
-const messageGit = (args, input) =>
-  git(process.env.GIT_EDITOR === ':' ? ['-c', 'core.commentChar=\x01', ...args] : args, input);
 
 function readMode() {
   let mode = 'observe';
@@ -34,7 +31,7 @@ function readMode() {
 }
 
 function parseTrailers(messageFile) {
-  return messageGit(['interpret-trailers', '--parse', messageFile])
+  return git(['interpret-trailers', '--parse', messageFile])
     .split('\n')
     .filter((line) => line.includes(':'))
     .map((line) => {
@@ -62,9 +59,10 @@ function main(messageFile) {
 
   const message = readFileSync(messageFile, 'utf8');
   const cut = message.search(SCISSORS);
-  const text = messageGit(['stripspace', '--strip-comments'], cut === -1 ? message : message.slice(0, cut)).trim();
-  // A message with no text must still abort the commit, which a lone stamp would prevent.
-  if (!text) return;
+  const head = (cut === -1 ? message : message.slice(0, cut)).trim();
+  if (!head) return;
+  // Git keeps '#' lines under the whitespace cleanup of `-m` and drops them under the editor's strip cleanup, which a hook cannot tell apart.
+  const text = git(['stripspace', '--strip-comments'], head).trim();
 
   const files = git(['diff', '--cached', '--name-only', '-z', '--no-renames']).split('\0').filter(Boolean);
   const trailers = parseTrailers(messageFile);
@@ -78,7 +76,7 @@ function main(messageFile) {
       appendObserve(cwd, {
         session: sessionId,
         branch: git(['branch', '--show-current']).trim(),
-        subject: text.split('\n')[0],
+        subject: (text || head).split('\n')[0],
         files: files.slice(0, 20),
       });
     } else {
@@ -95,12 +93,14 @@ function main(messageFile) {
     }
   }
 
+  // A message of only '#' lines stays unstamped, since a lone stamp would turn a commit git aborts as empty into one holding only the stamp.
+  if (!text) return;
   // Each commit that passes starts a fresh block count.
   appendEvent(cwd, sessionId, 'commit');
   // A commit that changes nothing gated, such as a message-only or docs-only amend, keeps the stamp it already has.
   if (!gated && trailers.some((trailer) => trailer.key === 'verified')) return;
   // Replaces a stamp the message carried over, such as from an amend or `commit -c`.
-  messageGit([
+  git([
     'interpret-trailers',
     '--in-place',
     '--if-exists',

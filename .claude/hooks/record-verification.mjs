@@ -15,7 +15,8 @@ function startsCheck(input) {
 
 try {
   const input = JSON.parse(readFileSync(0, 'utf8'));
-  if (startsCheck(input)) appendEvent(input.cwd ?? process.cwd(), input.session_id, CHECK);
+  // Keyed on the same env var the commit gate reads, so both always name the same session log.
+  if (startsCheck(input)) appendEvent(input.cwd ?? process.cwd(), process.env.CLAUDE_CODE_SESSION_ID, CHECK);
 } catch (error) {
   console.error(`The verification recorder could not log this check: ${error.message}`);
 }

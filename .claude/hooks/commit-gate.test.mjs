@@ -57,8 +57,9 @@ function stage(dir, ...files) {
 
 function record(cwd, input, session = SESSION) {
   const result = spawnSync(process.execPath, [RECORDER], {
-    input: typeof input === 'string' ? input : JSON.stringify({ session_id: session, cwd, ...input }),
+    input: typeof input === 'string' ? input : JSON.stringify({ cwd, ...input }),
     encoding: 'utf8',
+    env: { ...baseEnv, CLAUDE_CODE_SESSION_ID: session },
   });
   assert.equal(result.status, 0, result.stderr);
   return result;
@@ -160,13 +161,15 @@ describe('stamp', () => {
     assert.equal(output(dir, 'rev-list', '--all').trim(), '');
   });
 
-  test('reads lines starting with # as text when no editor ran', (t) => {
+  test('gates a message of only # lines and leaves it unstamped for git to keep or abort', (t) => {
     const dir = repo(t, 'enforce');
     stage(dir, 'app.py');
     assert.match(run(dir, ['commit', '-m', '#42 fix login']).stderr, /Block 1 of 2/);
     ranVerify(dir);
-    assert.equal(run(dir, ['commit', '-m', 'feat: y', '-m', '#123 refs']).status, 0);
-    assert.equal(message(dir), 'feat: y\n\n#123 refs\n\nVerified: verify');
+    assert.notEqual(run(dir, ['-c', 'commit.cleanup=strip', 'commit', '-m', '#42 fix login']).status, 0);
+    assert.equal(commitCount(dir), 0);
+    assert.equal(run(dir, ['commit', '-m', '#42 fix login']).status, 0);
+    assert.equal(message(dir), '#42 fix login');
   });
 
   test('stamps above the diff that commit -v appends', (t) => {
@@ -187,6 +190,10 @@ describe('stamp', () => {
 
     stage(dir, 'README.md');
     assert.equal(run(dir, ['commit', '--amend', '--no-edit']).status, 0);
+    assert.equal(stamps(dir), 'verify');
+
+    stage(dir, 'docs/guide.txt');
+    assert.equal(run(dir, ['commit', '--amend'], { env: { GIT_EDITOR: ':' } }).status, 0);
     assert.equal(stamps(dir), 'verify');
 
     stage(dir, 'lib.py');
@@ -359,7 +366,7 @@ describe('recorder', () => {
     const dir = repo(t);
     const outside = mkdtempSync(join(tmpdir(), 'not-a-repo-'));
     t.after(() => rmSync(outside, { recursive: true, force: true }));
-    for (const input of ['not json', JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: '/verify', cwd: outside, session_id: SESSION })]) {
+    for (const input of ['not json', JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: '/code-review', cwd: outside })]) {
       const result = record(dir, input);
       assert.equal(result.stdout, '');
     }
