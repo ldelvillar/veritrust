@@ -1,20 +1,21 @@
-// UserPromptSubmit and PostToolUse(Skill) hook: logs each /verify or /code-review the session runs for the commit gate, and never blocks.
+// UserPromptSubmit and PostToolUse(Skill) hook: logs each /code-review the session starts for the commit gate, and never blocks.
 import { readFileSync } from 'node:fs';
-import { appendEvent, CHECKS } from './verification-log.mjs';
+import { appendEvent } from './verification-log.mjs';
 
-function checkOf(input) {
+// The built-in review counts once started; verify counts only when its skill reports a pass through verify-passed.mjs.
+const CHECK = 'code-review';
+
+function startsCheck(input) {
   if (input.hook_event_name === 'UserPromptSubmit') {
-    const command = String(input.prompt ?? '').match(/^\s*\/(\S+)/)?.[1];
-    return CHECKS.find((check) => command === check);
+    return String(input.prompt ?? '').match(/^\s*\/(\S+)/)?.[1] === CHECK;
   }
   const skill = String(input.tool_input?.skill ?? '');
-  return CHECKS.find((check) => skill === check || skill.endsWith(`:${check}`));
+  return skill === CHECK || skill.endsWith(`:${CHECK}`);
 }
 
 try {
   const input = JSON.parse(readFileSync(0, 'utf8'));
-  const check = checkOf(input);
-  if (check) appendEvent(input.cwd ?? process.cwd(), input.session_id, check);
+  if (startsCheck(input)) appendEvent(input.cwd ?? process.cwd(), input.session_id, CHECK);
 } catch (error) {
   console.error(`The verification recorder could not log this check: ${error.message}`);
 }

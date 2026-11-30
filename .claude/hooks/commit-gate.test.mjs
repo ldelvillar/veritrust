@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const HOOKS_PATH = fileURLToPath(new URL('../../.githooks', import.meta.url));
 const RECORDER = fileURLToPath(new URL('./record-verification.mjs', import.meta.url));
+const VERIFY_PASSED = fileURLToPath(new URL('./verify-passed.mjs', import.meta.url));
 const SESSION = '11111111-2222-3333-4444-555555555555';
 
 // The tests decide which session, if any, a commit comes from, so the runner's own values are dropped.
@@ -63,9 +64,17 @@ function record(cwd, input, session = SESSION) {
   return result;
 }
 
-const VERIFY_SKILL = { hook_event_name: 'PostToolUse', tool_input: { skill: 'verify' } };
+function ranVerify(cwd, session = SESSION) {
+  const result = spawnSync(process.execPath, [VERIFY_PASSED], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...baseEnv, CLAUDE_CODE_SESSION_ID: session },
+  });
+  assert.equal(result.status, 0, result.stderr);
+}
+
 const REVIEW_PROMPT = { hook_event_name: 'UserPromptSubmit', prompt: '/code-review high' };
-const ranVerify = (cwd, session) => record(cwd, VERIFY_SKILL, session);
+const ranReview = (cwd) => record(cwd, REVIEW_PROMPT);
 const message = (dir) => output(dir, 'log', '-1', '--format=%B').trim();
 const stamps = (dir) => output(dir, 'log', '-1', '--format=%(trailers:key=Verified,valueonly,separator=%x7c)').trim();
 const commitCount = (dir) => Number(output(dir, 'rev-list', '--count', '--all').trim());
@@ -85,26 +94,27 @@ describe('stamp', () => {
   test('names the checks the session ran', (t) => {
     const cases = [
       [[], 'none'],
-      [[VERIFY_SKILL], 'verify'],
-      [[REVIEW_PROMPT], 'code-review'],
-      [[REVIEW_PROMPT, VERIFY_SKILL], 'verify, code-review'],
+      [[ranVerify], 'verify'],
+      [[ranReview], 'code-review'],
+      [[ranReview, ranVerify], 'verify, code-review'],
     ];
-    for (const [inputs, expected] of cases) {
+    for (const [checks, expected] of cases) {
       const dir = repo(t);
-      for (const input of inputs) record(dir, input);
+      for (const check of checks) check(dir);
       stage(dir, 'app.py');
       assert.equal(run(dir, ['commit', '-m', 'feat: x']).status, 0);
       assert.equal(message(dir), `feat: x\n\nVerified: ${expected}`);
     }
   });
 
-  test('counts only prompts and skills that name /verify or /code-review', (t) => {
+  test('counts a started /code-review but not a started /verify', (t) => {
     const cases = [
-      [{ hook_event_name: 'UserPromptSubmit', prompt: '  /verify' }, 'verify'],
-      [{ hook_event_name: 'UserPromptSubmit', prompt: '/verifyx' }, 'none'],
-      [{ hook_event_name: 'UserPromptSubmit', prompt: 'please /verify this' }, 'none'],
+      [{ hook_event_name: 'UserPromptSubmit', prompt: '  /code-review' }, 'code-review'],
+      [{ hook_event_name: 'UserPromptSubmit', prompt: '/code-reviewx' }, 'none'],
+      [{ hook_event_name: 'UserPromptSubmit', prompt: 'please /code-review this' }, 'none'],
+      [{ hook_event_name: 'UserPromptSubmit', prompt: '/verify' }, 'none'],
       [{ hook_event_name: 'PostToolUse', tool_input: { skill: 'plugin:code-review' } }, 'code-review'],
-      [{ hook_event_name: 'PostToolUse', tool_input: { skill: 'test-audit' } }, 'none'],
+      [{ hook_event_name: 'PostToolUse', tool_input: { skill: 'verify' } }, 'none'],
     ];
     for (const [input, expected] of cases) {
       const dir = repo(t);
@@ -150,6 +160,15 @@ describe('stamp', () => {
     assert.equal(output(dir, 'rev-list', '--all').trim(), '');
   });
 
+  test('reads lines starting with # as text when no editor ran', (t) => {
+    const dir = repo(t, 'enforce');
+    stage(dir, 'app.py');
+    assert.match(run(dir, ['commit', '-m', '#42 fix login']).stderr, /Block 1 of 2/);
+    ranVerify(dir);
+    assert.equal(run(dir, ['commit', '-m', 'feat: y', '-m', '#123 refs']).status, 0);
+    assert.equal(message(dir), 'feat: y\n\n#123 refs\n\nVerified: verify');
+  });
+
   test('stamps above the diff that commit -v appends', (t) => {
     const dir = repo(t);
     stage(dir, 'app.py');
@@ -157,7 +176,7 @@ describe('stamp', () => {
     assert.equal(message(dir), 'feat: x\n\nVerified: none');
   });
 
-  test('keeps the stamp on a message-only amend and restamps an amend with new files', (t) => {
+  test('keeps the stamp on amends that add nothing gated and gates one that adds code', (t) => {
     const dir = repo(t, 'enforce');
     ranVerify(dir, 'first-session');
     stage(dir, 'app.py');
@@ -168,7 +187,7 @@ describe('stamp', () => {
 
     stage(dir, 'README.md');
     assert.equal(run(dir, ['commit', '--amend', '--no-edit']).status, 0);
-    assert.equal(stamps(dir), 'none');
+    assert.equal(stamps(dir), 'verify');
 
     stage(dir, 'lib.py');
     assert.notEqual(run(dir, ['commit', '--amend', '--no-edit']).status, 0);
@@ -243,6 +262,15 @@ describe('enforce mode', () => {
     assert.match(released.stderr, /passes unverified/);
     assert.equal(stamps(dir), 'none');
 
+    stage(dir, 'lib.py');
+    assert.match(run(dir, ['commit', '-m', 'feat: y']).stderr, /Block 1 of 2/);
+  });
+
+  test('starts a fresh block count after any commit passes', (t) => {
+    const dir = repo(t, 'enforce');
+    stage(dir, 'app.py');
+    assert.match(run(dir, ['commit', '-m', 'feat: x']).stderr, /Block 1 of 2/);
+    assert.equal(run(dir, ['commit', '-m', 'feat: x\n\nUnverified-Reason: CI-only change']).status, 0);
     stage(dir, 'lib.py');
     assert.match(run(dir, ['commit', '-m', 'feat: y']).stderr, /Block 1 of 2/);
   });

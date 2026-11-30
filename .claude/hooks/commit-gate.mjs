@@ -19,6 +19,9 @@ const git = (args, input) =>
     maxBuffer: 1 << 28,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
+// Git sets GIT_EDITOR to ':' when no editor ran, and then keeps '#' lines as text, so message commands get a comment character no message uses.
+const messageGit = (args, input) =>
+  git(process.env.GIT_EDITOR === ':' ? ['-c', 'core.commentChar=\x01', ...args] : args, input);
 
 function readMode() {
   let mode = 'observe';
@@ -31,7 +34,7 @@ function readMode() {
 }
 
 function parseTrailers(messageFile) {
-  return git(['interpret-trailers', '--parse', messageFile])
+  return messageGit(['interpret-trailers', '--parse', messageFile])
     .split('\n')
     .filter((line) => line.includes(':'))
     .map((line) => {
@@ -43,8 +46,8 @@ function parseTrailers(messageFile) {
 function blockMessage(files, block) {
   const shown = files.slice(0, 5).join(', ') + (files.length > 5 ? ', ...' : '');
   return [
-    `Commit gate: this session has run neither /verify nor /code-review, and the commit changes files that are not docs (${shown}).`,
-    'Run the verify skill (or /code-review), then commit again.',
+    `Commit gate: this session has neither passed the verify skill nor run /code-review, and the commit changes files that are not docs (${shown}).`,
+    'Run the verify skill until it passes (or run /code-review), then commit again.',
     'If verification does not apply to this change, add a trailer to the commit message saying why, for example "Unverified-Reason: CI-only change with nothing to run".',
     `Block ${block} of ${MAX_BLOCKS}; after ${MAX_BLOCKS} blocks the next commit passes, stamped "Verified: none".`,
   ].join('\n');
@@ -59,15 +62,12 @@ function main(messageFile) {
 
   const message = readFileSync(messageFile, 'utf8');
   const cut = message.search(SCISSORS);
-  const text = git(['stripspace', '--strip-comments'], cut === -1 ? message : message.slice(0, cut)).trim();
+  const text = messageGit(['stripspace', '--strip-comments'], cut === -1 ? message : message.slice(0, cut)).trim();
   // A message with no text must still abort the commit, which a lone stamp would prevent.
   if (!text) return;
 
   const files = git(['diff', '--cached', '--name-only', '-z', '--no-renames']).split('\0').filter(Boolean);
   const trailers = parseTrailers(messageFile);
-  // A message-only amend keeps the stamp of the commit it rewrites.
-  if (files.length === 0 && trailers.some((trailer) => trailer.key === 'verified')) return;
-
   const events = readEvents(cwd, sessionId);
   const ran = CHECKS.filter((check) => events.includes(check));
   const gated = files.some((file) => !/\.md$/i.test(file) && !file.startsWith('docs/'));
@@ -82,22 +82,25 @@ function main(messageFile) {
         files: files.slice(0, 20),
       });
     } else {
-      const blocks = events.slice(events.lastIndexOf('release') + 1).filter((event) => event === 'block').length;
+      const blocks = events.slice(events.lastIndexOf('commit') + 1).filter((event) => event === 'block').length;
       if (blocks < MAX_BLOCKS) {
         appendEvent(cwd, sessionId, 'block');
         console.error(blockMessage(files, blocks + 1));
         process.exitCode = 1;
         return;
       }
-      appendEvent(cwd, sessionId, 'release');
       console.error(
         `Commit gate: after ${MAX_BLOCKS} blocks this commit passes unverified, stamped "Verified: none"; tell the user.`,
       );
     }
   }
 
+  // Each commit that passes starts a fresh block count.
+  appendEvent(cwd, sessionId, 'commit');
+  // A commit that changes nothing gated, such as a message-only or docs-only amend, keeps the stamp it already has.
+  if (!gated && trailers.some((trailer) => trailer.key === 'verified')) return;
   // Replaces a stamp the message carried over, such as from an amend or `commit -c`.
-  git([
+  messageGit([
     'interpret-trailers',
     '--in-place',
     '--if-exists',
