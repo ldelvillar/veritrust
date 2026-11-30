@@ -87,16 +87,14 @@ function main(messageFile) {
         process.exitCode = 1;
         return;
       }
-      console.error(
-        `Commit gate: after ${MAX_BLOCKS} blocks this commit passes unverified, stamped "Verified: none"; tell the user.`,
-      );
+      console.error(`Commit gate: after ${MAX_BLOCKS} blocks this commit passes unverified; tell the user.`);
     }
   }
 
-  // A message of only '#' lines stays unstamped, since a lone stamp would turn a commit git aborts as empty into one holding only the stamp.
-  if (!text) return;
   // Each commit that passes starts a fresh block count.
   appendEvent(cwd, sessionId, 'commit');
+  // A message of only '#' lines stays unstamped, since a lone stamp would turn a commit git aborts as empty into one holding only the stamp.
+  if (!text) return;
   // A commit that changes nothing gated, such as a message-only or docs-only amend, keeps the stamp it already has.
   if (!gated && trailers.some((trailer) => trailer.key === 'verified')) return;
   // Replaces a stamp the message carried over, such as from an amend or `commit -c`.

@@ -255,22 +255,27 @@ describe('observe mode', () => {
 
 describe('enforce mode', () => {
   test('blocks twice, lets the next commit through, then blocks again', (t) => {
-    const dir = repo(t, 'enforce');
-    stage(dir, 'app.py');
-    for (const block of [1, 2]) {
-      const result = run(dir, ['commit', '-m', 'feat: x']);
-      assert.notEqual(result.status, 0);
-      assert.match(result.stderr, new RegExp(`Block ${block} of 2`));
+    for (const [subject, stamp] of [
+      ['feat: x', 'none'],
+      ['#42 fix login', ''],
+    ]) {
+      const dir = repo(t, 'enforce');
+      stage(dir, 'app.py');
+      for (const block of [1, 2]) {
+        const result = run(dir, ['commit', '-m', subject]);
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, new RegExp(`Block ${block} of 2`));
+      }
+      assert.equal(commitCount(dir), 0);
+
+      const released = run(dir, ['commit', '-m', subject]);
+      assert.equal(released.status, 0);
+      assert.match(released.stderr, /passes unverified/);
+      assert.equal(stamps(dir), stamp, subject);
+
+      stage(dir, 'lib.py');
+      assert.match(run(dir, ['commit', '-m', 'feat: y']).stderr, /Block 1 of 2/, subject);
     }
-    assert.equal(commitCount(dir), 0);
-
-    const released = run(dir, ['commit', '-m', 'feat: x']);
-    assert.equal(released.status, 0);
-    assert.match(released.stderr, /passes unverified/);
-    assert.equal(stamps(dir), 'none');
-
-    stage(dir, 'lib.py');
-    assert.match(run(dir, ['commit', '-m', 'feat: y']).stderr, /Block 1 of 2/);
   });
 
   test('starts a fresh block count after any commit passes', (t) => {
