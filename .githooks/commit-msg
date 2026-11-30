@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs the commit gate on commits made from a Claude Code session; every other commit passes untouched.
+[ -n "$CLAUDE_CODE_SESSION_ID" ] || exit 0
+if ! command -v node >/dev/null 2>&1; then
+  echo "commit gate: node is not on PATH, so this commit is neither checked nor stamped" >&2
+  exit 0
+fi
+exec node "$(dirname "$0")/../.claude/hooks/commit-gate.mjs" "$@"

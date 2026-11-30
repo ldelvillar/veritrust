@@ -184,6 +184,7 @@ pnpm --dir frontend build               # production build (also type-checks)
 - **Database schema** — ordered SQL files in `backend/db/migrations/`, applied by `app/db/migrate.py` (the compose `migrate` service runs it on every `up`). To change the schema, add the next numbered file; never edit one that has been applied — the runner refuses to start if an applied file changed. See [ADR-0004](docs/adr/0004-hand-rolled-sql-migrations.md).
 - **Prompts** — all agent system prompts live in `backend/app/prompts/prompts.yaml`, never inline in Python.
 - **Pipeline evaluation** — `evaluation/evaluate_pipeline.py` runs the full four-agent pipeline against labeled HealthVer samples (or `--partition gold`) and reports classification metrics.
+- **Commit gate** — enable it once per clone with `git config core.hooksPath .githooks`. Every commit made from a Claude Code session gets a `Verified:` trailer naming the checks that session ran (`verify`, `code-review`, or `none`), and a commit that changes anything besides docs needs one of them or an `Unverified-Reason:` trailer. `git config commitgate.mode` picks `observe` (the default: unverified commits are logged to `.git/claude-commit-gate/observe.jsonl`), `enforce` (they are blocked twice, then let through) or `off`. `git log --grep='^Verified: none'` lists unverified commits, on `main` too, since squash merges keep the branch commits' messages. It guards against accidents only; `--no-verify` skips it.
 
 ## License
 
