@@ -66,3 +66,17 @@ test("a report's tab title gives way to the next page's", async ({ page }) => {
   await expect(page).toHaveURL(/\/app\/dashboard$/);
   await expect(page).toHaveTitle(/^Dashboard/);
 });
+
+test("a claim's sources say what kind of study each is and where it comes from", async ({
+  page,
+}) => {
+  await page.goto('/app/analisis/done-fake');
+  await page.getByRole('button', { name: 'Ver 1 fuente' }).click();
+
+  const sources = page.getByRole('list', {
+    name: 'Fuentes que respaldan esta afirmación',
+  });
+  await expect(sources).toContainText(
+    'Revisión sistemática · Cochrane Database of Systematic Reviews · 2013 · vía Europe PMC'
+  );
+});

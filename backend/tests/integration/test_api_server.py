@@ -226,7 +226,9 @@ def test_analisis_detail_returns_analysis_for_authenticated_user(monkeypatch):
         created_at="2026-04-10T12:00:00+00:00",
         completed_at="2026-04-10T12:03:20+00:00",
         claims=[{"text": "Afirmación", "label": "falsa", "confidence": 0.88}],
-        sources=[{"title": "Estudio", "url": "https://doi.org/10.1/x"}],
+        sources=[
+            {"title": "Estudio", "url": "https://doi.org/10.1/x", "database": "pubmed"}
+        ],
         file_filename=None,
         share_token=None,
         stage=None,

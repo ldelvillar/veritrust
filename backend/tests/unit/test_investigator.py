@@ -15,7 +15,7 @@ from app.agents.investigator import (
     investigator,
 )
 from app.agents.literature_sources import LiteratureSources
-from app.core.claim import Claim, EvidenceSearch
+from app.core.claim import Claim, EvidenceSearch, Judgment
 from app.utils.evidence import EvidenceRetrievalError
 
 _PROMPTS = SimpleNamespace(judge=SimpleNamespace(text="judge-prompt"))
@@ -60,12 +60,12 @@ _UNSEARCHED = _sources(_never_searched)
 
 def _patch_judge(monkeypatch, judge):
     """Replace the judge with a double that receives prompt, claim and Evidence."""
-    monkeypatch.setattr(investigator_module, "judge_stances", judge)
+    monkeypatch.setattr(investigator_module, "judge_evidence", judge)
 
 
 def _judge_all(stance):
     """Judge that gives every candidate Source the same Stance."""
-    return lambda prompt, claim, evidence: (stance,) * len(evidence)
+    return lambda prompt, claim, evidence: (Judgment(stance=stance),) * len(evidence)
 
 
 def _investigate(
@@ -89,7 +89,13 @@ def test_returns_empty_without_claims():
 
 def test_collects_sources_and_full_coverage(monkeypatch):
     def fake_search(query, *, max_results):
-        return [{"title": f"hit for {query}", "url": f"https://x/{query}"}]
+        return [
+            {
+                "database": "pubmed",
+                "title": f"hit for {query}",
+                "url": f"https://x/{query}",
+            }
+        ]
 
     literature = _sources(fake_search)
     update = _investigate(
@@ -113,10 +119,10 @@ def test_collects_sources_and_full_coverage(monkeypatch):
 
 def test_merges_distinct_hits_from_both_sources(monkeypatch):
     def fake_europepmc(query, *, max_results):
-        return [{"title": "pmc", "url": "https://pmc/1"}]
+        return [{"database": "europepmc", "title": "pmc", "url": "https://pmc/1"}]
 
     def fake_pubmed(query, *, max_results):
-        return [{"title": "pubmed", "url": "https://pubmed/1"}]
+        return [{"database": "pubmed", "title": "pubmed", "url": "https://pubmed/1"}]
 
     def fake_empty(query, *, max_results):
         return []
@@ -143,7 +149,7 @@ def test_cap_drops_extra_statements_and_counts_them_uncovered(monkeypatch):
 
     def fake_search(query, *, max_results):
         queried.add(query)
-        return [{"title": query, "url": f"https://x/{query}"}]
+        return [{"database": "pubmed", "title": query, "url": f"https://x/{query}"}]
 
     literature = _sources(fake_search)
 
@@ -176,7 +182,14 @@ def test_a_claim_whose_sources_all_failed_fails_the_investigation(monkeypatch):
     def fake_search(query, *, max_results):
         if query == "B-en":
             raise EvidenceRetrievalError("down")
-        return [{"title": query, "url": f"https://x/{query}", "abstract": "abs"}]
+        return [
+            {
+                "database": "pubmed",
+                "title": query,
+                "url": f"https://x/{query}",
+                "abstract": "abs",
+            }
+        ]
 
     literature = _sources(fake_search)
 
@@ -190,7 +203,7 @@ def test_one_source_down_still_uses_the_other(monkeypatch):
         raise EvidenceRetrievalError("pmc down")
 
     def fake_pubmed(query, *, max_results):
-        return [{"title": "pubmed", "url": "https://pubmed/1"}]
+        return [{"database": "pubmed", "title": "pubmed", "url": "https://pubmed/1"}]
 
     def fake_empty(query, *, max_results):
         return []
@@ -232,7 +245,7 @@ def test_runs_lookups_concurrently(monkeypatch):
 
     def fake_search(query, *, max_results):
         barrier.wait()
-        return [{"title": query, "url": f"https://x/{query}"}]
+        return [{"database": "pubmed", "title": query, "url": f"https://x/{query}"}]
 
     literature = _sources(fake_search)
     update = _investigate(monkeypatch, literature, _claims(["A", "B", "C"]))
@@ -251,7 +264,7 @@ def test_cima_queried_with_drug_term_not_english_query():
 
     def fake_cima(query, *, max_results):
         cima_queried.append(query)
-        return [{"title": "ficha", "url": "https://cima/1"}]
+        return [{"database": "cima", "title": "ficha", "url": "https://cima/1"}]
 
     literature = LiteratureSources(
         europepmc=fake_topic, pubmed=fake_topic, openfda=fake_topic, cima=fake_cima
@@ -308,14 +321,14 @@ def test_cima_skipped_when_no_drug_term():
 
 def test_judge_receives_the_english_claim_or_its_query(monkeypatch):
     def fake_search(query, *, max_results):
-        return [{"title": query, "url": f"https://x/{query}"}]
+        return [{"database": "pubmed", "title": query, "url": f"https://x/{query}"}]
 
     literature = _sources(fake_search)
     judged: list[str] = []
 
     def fake_judge(prompt, claim, evidence):
         judged.append(claim)
-        return ("supports",) * len(evidence)
+        return (Judgment(stance="supports"),) * len(evidence)
 
     _patch_judge(monkeypatch, fake_judge)
 
@@ -331,7 +344,14 @@ def test_judge_receives_the_english_claim_or_its_query(monkeypatch):
 
 def test_judge_runs_concurrently(monkeypatch):
     def fake_search(query, *, max_results):
-        return [{"title": query, "url": f"https://x/{query}", "abstract": "abs"}]
+        return [
+            {
+                "database": "pubmed",
+                "title": query,
+                "url": f"https://x/{query}",
+                "abstract": "abs",
+            }
+        ]
 
     literature = _sources(fake_search)
 
@@ -340,7 +360,7 @@ def test_judge_runs_concurrently(monkeypatch):
 
     def fake_judge(prompt, claim, evidence):
         barrier.wait()
-        return ("supports",) * len(evidence)
+        return (Judgment(stance="supports"),) * len(evidence)
 
     _patch_judge(monkeypatch, fake_judge)
 
@@ -356,13 +376,22 @@ def test_judge_runs_concurrently(monkeypatch):
 
 def test_parallel_judge_isolates_one_unusable_answer(monkeypatch):
     def fake_search(query, *, max_results):
-        return [{"title": query, "url": f"https://x/{query}", "abstract": "abs"}]
+        return [
+            {
+                "database": "pubmed",
+                "title": query,
+                "url": f"https://x/{query}",
+                "abstract": "abs",
+            }
+        ]
 
     literature = _sources(fake_search)
 
     # The judge's answer is unusable for a single claim and in parallel must not drag the rest down.
     def fake_judge(prompt, claim, evidence):
-        return None if claim == "B-en" else ("supports",) * len(evidence)
+        return (
+            None if claim == "B-en" else (Judgment(stance="supports"),) * len(evidence)
+        )
 
     _patch_judge(monkeypatch, fake_judge)
 
@@ -388,7 +417,7 @@ def test_reports_judge_failures_when_sources_go_unjudged(monkeypatch):
     """An unusable judge answer leaves its Sources without a Stance, so they must be counted."""
 
     def fake_search(query, max_results):
-        return [{"url": "u1", "title": "T1", "abstract": "A1"}]
+        return [{"database": "pubmed", "url": "u1", "title": "T1", "abstract": "A1"}]
 
     literature = _sources(fake_search)
     _patch_judge(monkeypatch, lambda prompt, claim, evidence: None)
@@ -404,7 +433,7 @@ def test_reports_judge_failures_when_sources_go_unjudged(monkeypatch):
 
 def test_no_judge_failures_when_every_source_is_judged(monkeypatch):
     def fake_search(query, max_results):
-        return [{"url": "u1", "title": "T1", "abstract": "A1"}]
+        return [{"database": "pubmed", "url": "u1", "title": "T1", "abstract": "A1"}]
 
     literature = _sources(fake_search)
     update = _investigate(
@@ -418,7 +447,7 @@ def test_gather_evidence_marks_unjudged_and_unavailable_claims(monkeypatch):
     def fake_search(query, *, max_results):
         if query == "B-en":
             raise EvidenceRetrievalError("down")
-        return [{"title": "t", "url": "https://x/a"}]
+        return [{"database": "pubmed", "title": "t", "url": "https://x/a"}]
 
     literature = _sources(fake_search)
     _patch_judge(monkeypatch, lambda prompt, claim, evidence: None)

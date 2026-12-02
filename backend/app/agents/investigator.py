@@ -8,7 +8,7 @@ from langchain_core.runnables.config import ContextThreadPoolExecutor
 
 from app.agents.errors import EvidenceUnavailable
 from app.agents.literature_sources import LiteratureSources, Search
-from app.agents.relevance import judge_stances
+from app.agents.relevance import judge_evidence
 from app.agents.state import AgentState
 from app.core.claim import (
     Claim,
@@ -16,7 +16,7 @@ from app.core.claim import (
     keep_shown_sources,
     source_records,
     with_hits,
-    with_stances,
+    with_judgments,
 )
 from app.prompts.agents import Prompts
 from app.utils.evidence import EvidenceRetrievalError
@@ -92,7 +92,7 @@ def _judge_all(claims: Sequence[Claim], judge_prompt: str) -> list[Claim]:
     with ContextThreadPoolExecutor(max_workers=len(pending)) as pool:
         answers = list(
             pool.map(
-                lambda p: judge_stances(
+                lambda p: judge_evidence(
                     judge_prompt,
                     claims[p].text_en or claims[p].search_query,
                     claims[p].evidence,
@@ -101,7 +101,7 @@ def _judge_all(claims: Sequence[Claim], judge_prompt: str) -> list[Claim]:
             )
         )
     for position, answer in zip(pending, answers):
-        judged[position] = with_stances(judged[position], answer)
+        judged[position] = with_judgments(judged[position], answer)
     return judged
 
 

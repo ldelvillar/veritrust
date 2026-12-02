@@ -1,12 +1,15 @@
 import BookIcon from '@/assets/Book';
-import { getStanceInfo } from './format';
+import { DATABASE_LABEL, STUDY_TYPE_LABEL, getStanceInfo } from './format';
 import type { SourceType } from './types';
 
-function sourceMeta(source: SourceType): string | null {
-  const parts = [source.source, source.year].filter((part): part is string =>
-    Boolean(part)
-  );
-  return parts.length > 0 ? parts.join(' · ') : null;
+function sourceMeta(source: SourceType): string {
+  const parts = [
+    source.study_type && STUDY_TYPE_LABEL[source.study_type],
+    source.source,
+    source.year,
+    `vía ${DATABASE_LABEL[source.database]}`,
+  ].filter((part): part is string => Boolean(part));
+  return parts.join(' · ');
 }
 
 export default function SourceRow({
@@ -16,7 +19,6 @@ export default function SourceRow({
   source: SourceType;
   stance?: string | null;
 }) {
-  const meta = sourceMeta(source);
   const stanceInfo = getStanceInfo(stance);
 
   return (
@@ -33,20 +35,18 @@ export default function SourceRow({
         >
           {source.title}
         </a>
-        {(stanceInfo || meta) && (
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            {stanceInfo && (
-              <span
-                className={`rounded-md px-2 py-0.5 text-2xs font-bold tracking-wide uppercase ${stanceInfo.className}`}
-              >
-                {stanceInfo.text}
-              </span>
-            )}
-            {meta && (
-              <span className="text-2xs font-semibold text-faint">{meta}</span>
-            )}
-          </div>
-        )}
+        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+          {stanceInfo && (
+            <span
+              className={`rounded-md px-2 py-0.5 text-2xs font-bold tracking-wide uppercase ${stanceInfo.className}`}
+            >
+              {stanceInfo.text}
+            </span>
+          )}
+          <span className="text-2xs font-semibold text-faint">
+            {sourceMeta(source)}
+          </span>
+        </div>
       </div>
     </li>
   );

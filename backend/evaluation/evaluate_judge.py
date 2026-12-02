@@ -9,8 +9,8 @@ from pathlib import Path
 from time import time
 from typing import TypedDict, cast
 
-from app.agents.relevance import judge_stances
-from app.core.claim import Claim, evidence_search, with_hits, with_stances
+from app.agents.relevance import judge_evidence
+from app.core.claim import Claim, evidence_search, with_hits, with_judgments
 from app.core.config import get_settings
 from app.core.verdict import decide, kind_of
 from app.prompts.agents import load_prompts
@@ -20,6 +20,7 @@ from evaluation.evaluate_pipeline import (
     git_describe,
     load_checkpoint,
     prepare_checkpoint,
+    replayed_hits,
 )
 
 logger = logging.getLogger(__name__)
@@ -84,7 +85,7 @@ def load_cases(path: Path) -> list[JudgeCase]:
         )
         found = with_hits(
             Claim(index=0, text=row["extracted"][0], text_en=translated[0]),
-            [hit for call in calls for hit in call["hits"] or []],
+            [hit for call in calls for hit in replayed_hits(call)],
         )
         if found.evidence:
             cases.append(
@@ -113,7 +114,7 @@ def judge_cases(
                 )
                 break
             try:
-                stances = judge_stances(
+                judgments = judge_evidence(
                     prompt_text, case.claim.text_en, case.claim.evidence
                 )
             except Exception:
@@ -124,22 +125,24 @@ def judge_cases(
                 )
                 continue
             # An unusable answer is not saved as a judgment either, so it is retried on resume.
-            if stances is None:
+            if judgments is None:
                 logger.warning(
                     "[%d/%d] respuesta inservible del juez; se reintentará",
                     i,
                     len(pending),
                 )
                 continue
-            judged = with_stances(case.claim, stances)
+            judged = with_judgments(case.claim, judgments)
             verdict = decide([judged], evidence_search([judged]))
             row: JudgeRow = {
                 "text": case.text,
                 "claim": case.claim.text,
                 "expected": case.expected,
                 "sources": [
-                    {"url": item.url, "stance": stance}
-                    for item, stance in zip(case.claim.evidence, stances, strict=True)
+                    {"url": item.url, "stance": judgment.stance}
+                    for item, judgment in zip(
+                        case.claim.evidence, judgments, strict=True
+                    )
                 ],
                 "predicted": verdict.label,
             }
