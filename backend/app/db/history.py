@@ -26,6 +26,7 @@ _HISTORY_COLUMNS = (
     "origin",
     "input_text",
     "input_url",
+    "title",
     "label",
     "confidence",
     "evidence_coverage",
@@ -59,6 +60,7 @@ def _map_history_record(row: dict[str, Any]) -> AnalysisHistoryItem:
         origin=row["origin"],
         input_text=row["input_text"],
         input_url=row["input_url"],
+        title=row["title"],
         label=str(row["label"]) if row["label"] is not None else None,
         confidence=float(row["confidence"]) if row["confidence"] is not None else None,
         evidence_coverage=(
@@ -340,6 +342,7 @@ async def get_shared_analysis_by_token(
             source_type,
             input_text,
             input_url,
+            title,
             label,
             confidence,
             evidence_coverage,
@@ -374,6 +377,7 @@ async def get_shared_analysis_by_token(
         source_type=row["source_type"],
         input_text=row["input_text"],
         input_url=row["input_url"],
+        title=row["title"],
         label=str(row["label"]) if row["label"] is not None else None,
         confidence=float(row["confidence"]) if row["confidence"] is not None else None,
         evidence_coverage=(

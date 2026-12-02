@@ -65,6 +65,7 @@ class HistoryListItem(BaseModel):
     origin: AnalysisOrigin = "web"
     input_text: Optional[str] = None
     input_url: Optional[str] = None
+    title: Optional[str] = None
     label: Optional[str] = None
     confidence: Optional[float] = None
     evidence_coverage: Optional[float] = None
@@ -120,6 +121,7 @@ class PublicAnalysisReport(BaseModel):
     source_type: SourceType
     input_text: Optional[str] = None
     input_url: Optional[str] = None
+    title: Optional[str] = None
     label: Optional[str] = None
     confidence: Optional[float] = None
     evidence_coverage: Optional[float] = None

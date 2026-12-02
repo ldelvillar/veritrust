@@ -38,3 +38,17 @@ def test_an_entry_never_opens_as_a_formula_and_keeps_its_text(
     neutralized = "'" + entry if entry.startswith(_FORMULA_TRIGGERS) else entry
 
     assert _entry_cell(source_type, entry) == neutralized
+
+
+@given(_ENTRIES)
+def test_a_title_never_opens_as_a_formula_and_keeps_its_text(title) -> None:
+    record = HistoryExportItem(
+        analysis_id="id",
+        source_type="text",
+        created_at="2026-04-12T09:00:00+00:00",
+        title=title,
+    )
+    body = build_history_csv([record]).decode("utf-8-sig")
+    neutralized = "'" + title if title.startswith(_FORMULA_TRIGGERS) else title
+
+    assert list(csv.reader(io.StringIO(body, newline="")))[1][3] == neutralized

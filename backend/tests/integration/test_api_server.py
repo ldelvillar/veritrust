@@ -1360,6 +1360,7 @@ def test_historial_export_returns_csv(monkeypatch):
             source_type="url",
             input_text=None,
             input_url="https://ejemplo.com/nota",
+            title="Vacunas y autismo",
             label="falsa",
             verdict="fake",
             confidence=0.88,
@@ -1373,6 +1374,7 @@ def test_historial_export_returns_csv(monkeypatch):
             source_type="text",
             input_text="Una afirmación médica",
             input_url=None,
+            title=None,
             label="verdadera",
             verdict="real",
             confidence=0.9,
@@ -1418,21 +1420,22 @@ def test_historial_export_returns_csv(monkeypatch):
     body = response.content.decode("utf-8-sig")
     lines = body.strip().splitlines()
     assert lines[0] == (
-        "Fecha,Tipo,Entrada,Veredicto,Credibilidad,"
+        "Fecha,Tipo,Entrada,Título,Veredicto,Credibilidad,"
         "Cobertura de evidencia (%),Duración (s),Informe"
     )
-    assert "https://ejemplo.com/nota,Falso,12" in lines[1]
-    assert "Una afirmación médica,Verdadero,90" in lines[2]
+    assert "https://ejemplo.com/nota,Vacunas y autismo,Falso,12" in lines[1]
+    # An Analysis without a title leaves its cell empty.
+    assert "Una afirmación médica,,Verdadero,90" in lines[2]
 
     rows = list(csv.reader(io.StringIO(body)))
     # Coverage in %, duration in seconds and a direct link to the report.
-    assert rows[1][5:] == [
+    assert rows[1][6:] == [
         "75",
         "240",
         "https://veritrust.test/app/analisis/id-uno",
     ]
     # An Analysis without coverage or end timestamp leaves those cells empty.
-    assert rows[2][5:] == [
+    assert rows[2][6:] == [
         "",
         "",
         "https://veritrust.test/app/analisis/id-dos",
@@ -1449,6 +1452,8 @@ def test_historial_export_neutralizes_csv_formula(monkeypatch):
             # Injection payload that Excel would run as a formula without the prefix.
             input_text="=cmd|'/c calc'!A1",
             input_url=None,
+            # The title is model output steered by the input, so it gets the same guard.
+            title="@SUM(1+1)",
             label="falsa",
             verdict="fake",
             confidence=0.5,
@@ -1474,6 +1479,7 @@ def test_historial_export_neutralizes_csv_formula(monkeypatch):
     rows = list(csv.reader(io.StringIO(body)))
     # The "Entrada" cell (index 2) is inert with the prepended single quote.
     assert rows[1][2] == "'=cmd|'/c calc'!A1"
+    assert rows[1][3] == "'@SUM(1+1)"
 
 
 def test_historial_export_uses_the_file_name_as_entry(monkeypatch):
@@ -1487,6 +1493,7 @@ def test_historial_export_uses_the_file_name_as_entry(monkeypatch):
             input_text="Texto larguísimo extraído del documento " * 10,
             input_url=None,
             file_filename="bulos-vitamina-d.pdf",
+            title=None,
             label="falsa",
             verdict="fake",
             confidence=0.7,

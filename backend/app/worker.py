@@ -114,6 +114,7 @@ async def analyse(ctx: dict, run: AnalysisRun) -> Completion:
 
     return Completion(
         verdict=verdict,
+        title=result.get("title"),
         explanation=explanation,
         sources=result.get("sources") or [],
         pipeline=ctx["pipeline"],

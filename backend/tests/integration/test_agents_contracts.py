@@ -74,7 +74,8 @@ def test_extractor_returns_only_expected_field_and_preserves_state(
                         search_query='"claim 1"',
                         drug_term="ibuprofeno",
                     )
-                ]
+                ],
+                title="Ibuprofeno",
             )
 
     monkeypatch.setattr(
@@ -87,7 +88,7 @@ def test_extractor_returns_only_expected_field_and_preserves_state(
     }
     update = extractor_module.extractor(state, dummy_prompts)
 
-    assert set(update.keys()) == {"claims"}
+    assert set(update.keys()) == {"claims", "title"}
     merged = {**state, **update}
     assert merged["input_text"] == "Texto médico"
     assert merged["other_key"] == "keep-me"
@@ -112,7 +113,8 @@ def test_extractor_builds_each_claim_from_its_own_object(
                             "search_query": "",
                             "drug_term": "",
                         },
-                    ]
+                    ],
+                    "title": "Ibuprofeno y ajo",
                 }
             )
 
@@ -140,13 +142,44 @@ def test_extractor_schema_requires_every_field_of_each_claim(extractor_module):
     assert set(schema["required"]) == {"statement", "search_query", "drug_term"}
 
 
+def test_extractor_schema_asks_for_the_title_before_the_claims(extractor_module):
+    schema = extractor_module.MedicalStatements.model_json_schema()
+
+    assert schema["required"] == ["title", "claims"]
+    assert list(schema["properties"]) == ["title", "claims"]
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Vitamina C y resfriado", "Vitamina C y resfriado"),
+        ("  Ajo\n\ty   cáncer  ", "Ajo y cáncer"),
+        ('"Vacunas y autismo"', "Vacunas y autismo"),
+        ("«Ayuno intermitente»", "Ayuno intermitente"),
+        ("", None),
+        ("  \n ", None),
+        ('"Detox" con zumos verdes', '"Detox" con zumos verdes'),
+        ("Dieta y «ayuno»", "Dieta y «ayuno»"),
+        (None, None),
+        ("palabra " * 40, ("palabra " * 15).strip() + "…"),
+        ("palabras " * 40, ("palabras " * 13).strip() + "…"),
+        ("x" * 200, "x" * 119 + "…"),
+    ],
+)
+def test_clean_title_keeps_one_short_line(extractor_module, raw, expected):
+    title = extractor_module.clean_title(raw)
+
+    assert title == expected
+    assert title is None or len(title) <= extractor_module.TITLE_MAX_CHARS
+
+
 def test_extractor_handles_empty_llm_output_without_exception(
     monkeypatch, extractor_module, dummy_prompts
 ):
 
     class _FakeChain:
         def invoke(self, payload):
-            return extractor_module.MedicalStatements(claims=[])
+            return extractor_module.MedicalStatements(claims=[], title="  ")
 
     monkeypatch.setattr(
         extractor_module, "get_extractor_chain", lambda prompt_text: _FakeChain()
@@ -156,7 +189,7 @@ def test_extractor_handles_empty_llm_output_without_exception(
         {"input_text": "Sin afirmaciones"}, dummy_prompts
     )
 
-    assert update == {"claims": []}
+    assert update == {"claims": [], "title": None}
 
 
 def test_translator_returns_only_expected_field_and_preserves_state(

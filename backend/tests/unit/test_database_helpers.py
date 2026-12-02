@@ -260,6 +260,7 @@ def test_build_alerts_maps_rows_to_alert_items() -> None:
             "falsa",
             0.21,
             datetime(2026, 4, 10, 15, 0, tzinfo=timezone.utc),
+            "Vacunas y autismo",
         )
     ]
 
@@ -270,13 +271,14 @@ def test_build_alerts_maps_rows_to_alert_items() -> None:
     assert alerts[0].id == "99"
     assert alerts[0].source_type == "url"
     assert alerts[0].confidence == 0.21
+    assert alerts[0].title == "Vacunas y autismo"
     assert alerts[0].created_at.startswith("2026-04-10")
     assert (alerts[0].verdict, alerts[0].credibility) == ("fake", 79)
 
 
 def test_a_partly_false_alert_has_its_verdict_and_no_credibility() -> None:
     created = datetime(2026, 4, 10, 15, 0, tzinfo=timezone.utc)
-    row = (7, "text", "Texto", None, "parcialmente falsa", 0.8, created)
+    row = (7, "text", "Texto", None, "parcialmente falsa", 0.8, created, None)
 
     (alert,) = dashboard_module._build_alerts([row])
 

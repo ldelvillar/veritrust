@@ -54,6 +54,7 @@ async def test_analyse_turns_the_graph_result_into_a_completion(monkeypatch):
         _graph_returning(
             {
                 "verdict": VERDICT,
+                "title": "Lejía y COVID",
                 "medical_explanation": "No hay evidencia clínica sólida.",
                 "sources": sources,
             },
@@ -65,6 +66,7 @@ async def test_analyse_turns_the_graph_result_into_a_completion(monkeypatch):
 
     assert seen[0]["input_text"] == "Bleach cures COVID"
     assert completion.verdict is VERDICT
+    assert completion.title == "Lejía y COVID"
     assert completion.explanation == "No hay evidencia clínica sólida."
     assert completion.sources == sources
     # The Verdict is attributed to the configuration the worker started with.
