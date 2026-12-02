@@ -177,13 +177,10 @@ def _build_alerts(alert_rows: Sequence[Sequence[Any]]) -> list[DashboardAlertIte
     return [
         DashboardAlertItem(
             id=str(row[0]),
-            source_type=row[1],
-            input_text=row[2],
-            input_url=row[3],
-            label=str(row[4]),
-            confidence=float(row[5] or 0.0),
-            created_at=str(row[6]),
-            title=row[7],
+            title=row[1],
+            label=str(row[2]),
+            confidence=float(row[3] or 0.0),
+            created_at=str(row[4]),
         )
         for row in alert_rows
     ]
@@ -259,13 +256,10 @@ async def get_user_dashboard_summary(
     alerts_query = """
         SELECT
             id,
-            source_type,
-            input_text,
-            input_url,
+            title,
             label,
             confidence,
-            created_at,
-            title
+            created_at
         FROM public.analysis_history
         WHERE user_id = %s
           AND status = 'done'

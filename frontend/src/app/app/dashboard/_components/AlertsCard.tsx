@@ -1,9 +1,6 @@
 import Link from 'next/link';
 import ArrowRightIcon from '@/assets/ArrowRight';
-import {
-  getAnalysisTitle,
-  VERDICT_LABEL,
-} from '@/components/analysis-result/format';
+import { VERDICT_LABEL } from '@/components/analysis-result/format';
 import type { DashboardAlertItem } from './types';
 
 // Alerts arrive filtered by the backend to 'fake' or 'mixed', and each is rendered with its Verdict.
@@ -102,7 +99,7 @@ export default function AlertsCard({
 
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm leading-[1.45] font-bold text-ink">
-                      {getAnalysisTitle(item)}
+                      {item.title}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2.5">
                       <span

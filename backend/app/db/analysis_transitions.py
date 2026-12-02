@@ -235,7 +235,7 @@ async def complete(
     *,
     analysis_id: str,
     verdict: Verdict,
-    title: str | None,
+    title: str,
     explanation: str | None,
     sources: list[dict],
     pipeline: dict,

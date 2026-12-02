@@ -45,7 +45,7 @@ async def seed_done(
     sources: list[dict] | None = None,
     evidence_coverage: float = 1.0,
     pipeline: dict | None = None,
-    title: str | None = None,
+    title: str = "Titular de prueba",
 ) -> None:
     """Close a ``pending`` Analysis as ``done`` with the given Verdict."""
     verdict = Verdict(

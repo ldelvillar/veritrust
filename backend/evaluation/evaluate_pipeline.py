@@ -86,6 +86,7 @@ class EvalRow(TypedDict):
     fake_avg: float | None
     duration_seconds: float
     extracted: list[str]
+    title: str | None
     translated: list[str]
     sources_kept: int
     stances: dict[str, int]
@@ -542,6 +543,8 @@ async def evaluate_pipeline(
             "duration_seconds": round(duration, 3),
             # Lets extractor and translator polarity inversions be detected.
             "extracted": [claim.text for claim in claims],
+            # Headline the Extractor wrote, to audit its wording and how often it falls back.
+            "title": result.get("title"),
             "translated": [claim.text_en for claim in claims],
             # Diagnostic that tells "nothing was retrieved" apart from "the judge will not commit".
             "sources_kept": len(result.get("sources") or []),

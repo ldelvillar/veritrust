@@ -2,11 +2,11 @@
 
 import logging
 from functools import lru_cache
-from typing import Any, List, Optional
+from typing import Any, List
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.agents.state import ClaimsState
 from app.core.claim import Claim
@@ -58,7 +58,7 @@ class MedicalStatements(BaseModel):
     """Estructura de datos que devuelve el LLM."""
 
     # Before the claims: placed after them, Mistral nested it inside the claims list.
-    title: Optional[str] = Field(
+    title: str = Field(
         description=(
             "Titular breve en español (máximo 80 caracteres) que nombra el tema de "
             "salud del texto, sin juzgar su veracidad y sin comillas."
@@ -70,6 +70,12 @@ class MedicalStatements(BaseModel):
             "requieren verificación científica."
         )
     )
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def _null_title_is_blank(cls, value: Any) -> Any:
+        """Read a null headline as blank, so it takes the fallback instead of failing the Run."""
+        return "" if value is None else value
 
 
 def clean_title(raw: str | None) -> str | None:
@@ -122,4 +128,8 @@ def extractor(state: ClaimsState, prompts: Prompts) -> ClaimsState:
 
     logger.info("[Extractor] Se extrajeron %d afirmaciones", len(claims))
 
-    return {"claims": claims, "title": clean_title(result.title)}
+    # A blank headline falls back to the first usable Claim, so a finished Analysis always has a title.
+    title = clean_title(result.title) or next(
+        (cleaned for claim in claims if (cleaned := clean_title(claim.text))), None
+    )
+    return {"claims": claims, "title": title}

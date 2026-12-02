@@ -419,7 +419,10 @@ function toListItem(a: Analysis): Schemas['HistoryListItem'] {
   };
 }
 
-function toPublicReport(a: Analysis): Schemas['PublicAnalysisReport'] {
+// Like the backend, only a done Analysis is shared, and every done one has a title.
+function toPublicReport(
+  a: Analysis & { title: string }
+): Schemas['PublicAnalysisReport'] {
   return {
     source_type: a.source_type,
     input_text: a.input_text,
@@ -765,7 +768,13 @@ const ROUTES: Route[] = [
         a => a.share_token === token && a.status === 'done'
       );
       if (!found) return fail(404, 'SHARED_REPORT_NOT_FOUND');
-      return ok<'/shared/{token}', 'get'>(toPublicReport(found));
+      if (!found.title) {
+        console.error(`[mock-api] ${found.analysis_id} done sin título`);
+        return fail(500, 'INTERNAL');
+      }
+      return ok<'/shared/{token}', 'get'>(
+        toPublicReport({ ...found, title: found.title })
+      );
     },
   },
   {

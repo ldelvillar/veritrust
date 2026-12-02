@@ -159,8 +159,8 @@ def test_migrations_let_a_pre_mixed_database_store_mixed_verdicts(empty_dsn, tmp
 
     with psycopg.connect(empty_dsn) as conn:
         analysis_id = conn.execute(
-            "INSERT INTO analysis_history (user_id, source_type, verdict, max_input_chars) "
-            "VALUES ('u', 'text', 'mixed', 10000) RETURNING id"
+            "INSERT INTO analysis_history (user_id, source_type, verdict, max_input_chars, title) "
+            "VALUES ('u', 'text', 'mixed', 10000, 'Título') RETURNING id"
         ).fetchone()[0]
         conn.execute(
             "INSERT INTO analysis_feedback "
@@ -192,6 +192,59 @@ def test_billing_enforcement_gives_older_analyses_the_schema_maximum(
             conn.execute(
                 "INSERT INTO analysis_history (user_id, source_type) VALUES ('u', 'text')"
             )
+
+
+def test_older_done_analyses_get_the_label_the_app_showed_as_title(empty_dsn, tmp_path):
+    for migration in load_migrations():
+        if migration.version < "0007":
+            _write(tmp_path, f"{migration.version}.sql", migration.sql)
+    apply_migrations(empty_dsn, tmp_path)
+    rows = {
+        "url": (
+            "url",
+            "https://ejemplo.es/a",
+            None,
+            "texto de la página",
+            "done",
+            None,
+        ),
+        "file": ("file", "", "informe.pdf", "texto del pdf", "done", None),
+        "long": (
+            "text",
+            None,
+            None,
+            "Una  línea" + chr(10) + "larga " * 40,
+            "done",
+            None,
+        ),
+        "empty": ("text", None, None, "   ", "done", None),
+        "failed": ("text", None, None, "texto", "failed", None),
+        "titled": ("text", None, None, "texto", "done", "Titular del Extractor"),
+    }
+    with psycopg.connect(empty_dsn) as conn:
+        for user_id, values in rows.items():
+            conn.execute(
+                "INSERT INTO analysis_history (user_id, source_type, input_url, "
+                "file_filename, input_text, status, title, max_input_chars) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, 10000)",
+                (user_id, *values),
+            )
+
+    apply_migrations(empty_dsn)
+
+    with psycopg.connect(empty_dsn) as conn:
+        titles = dict(conn.execute("SELECT user_id, title FROM analysis_history"))
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute(
+                "UPDATE analysis_history SET title = '  ' WHERE user_id = 'url'"
+            )
+    assert titles["url"] == "https://ejemplo.es/a"
+    assert titles["file"] == "informe.pdf"
+    assert titles["long"].startswith("Una línea larga larga")
+    assert len(titles["long"]) <= 120 and titles["long"] == titles["long"].strip()
+    assert titles["empty"] == "Análisis sin título"
+    assert titles["failed"] is None
+    assert titles["titled"] == "Titular del Extractor"
 
 
 @pytest.fixture

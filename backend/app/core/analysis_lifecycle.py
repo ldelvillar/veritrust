@@ -341,7 +341,7 @@ class Completion:
     """Verdict with which a Run closes its Analysis as ``done``."""
 
     verdict: Verdict
-    title: str | None
+    title: str
     explanation: str | None
     sources: list[dict]
     pipeline: dict

@@ -175,9 +175,8 @@ export const STATUS_LABEL: Record<AnalysisStatusKey | 'done', string> = {
 export function getAnalysisTitle(
   item: Pick<
     HistoryItem,
-    'title' | 'source_type' | 'input_url' | 'input_text'
-  > &
-    Partial<Pick<HistoryItem, 'file_filename'>>
+    'title' | 'source_type' | 'input_url' | 'file_filename' | 'input_text'
+  >
 ): string {
   if (item.title) return item.title;
   if (item.source_type === 'url' && item.input_url) return item.input_url;
