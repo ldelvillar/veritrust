@@ -21,7 +21,7 @@ function decide(toolInput) {
     : "allow";
 }
 
-test("denies code-review at max or ultra, whatever the target or case", () => {
+test("denies code-review at max or ultra, wherever the level sits", () => {
   for (const args of [
     "max",
     "MAX",
@@ -29,35 +29,44 @@ test("denies code-review at max or ultra, whatever the target or case", () => {
     "ultra",
     "ultra 123",
     "max abc123..HEAD --fix",
+    "--fix max main...HEAD",
+    "--max-findings all max",
+    "--comment ultra 123",
   ]) {
     assert.equal(decide({ skill: "code-review", args }), "deny", args);
   }
-  assert.equal(
-    decide({ skill: "code-review:code-review", args: "max" }),
-    "deny",
-  );
+  assert.equal(decide({ skill: "/code-review", args: "max" }), "deny");
 });
 
-test("allows code-review at the other levels, with no level, or with max only in a flag", () => {
+test("denies code-review with no level, which reuses the user's last one", () => {
+  for (const args of ["", "abc123..HEAD", "--fix main...HEAD"]) {
+    assert.equal(decide({ skill: "code-review", args }), "deny", args);
+  }
+  assert.equal(decide({ skill: "code-review" }), "deny");
+});
+
+test("allows code-review at an explicit level below max", () => {
   for (const args of [
     "low",
     "medium",
     "high",
     "xhigh main...HEAD",
-    "",
-    "abc123..HEAD",
+    "--fix high abc123..HEAD",
     "high --max-findings all",
   ]) {
     assert.equal(decide({ skill: "code-review", args }), "allow", args);
   }
-  assert.equal(decide({ skill: "code-review" }), "allow");
 });
 
-test("ignores other skills called with max", () => {
+test("ignores other skills, including the CI review plugin", () => {
   assert.equal(decide({ skill: "simplify", args: "max" }), "allow");
   assert.equal(decide({ skill: "my-code-review", args: "max" }), "allow");
+  assert.equal(
+    decide({ skill: "code-review:code-review", args: "--comment 1" }),
+    "allow",
+  );
 });
 
-test("denies a call it cannot parse", () => {
-  assert.equal(decide("not json"), "deny");
+test("lets a call it cannot parse through", () => {
+  assert.equal(decide("not json"), "allow");
 });

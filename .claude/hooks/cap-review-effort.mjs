@@ -1,22 +1,30 @@
-// PreToolUse hook on Skill: Claude may not start /code-review at the max or ultra level, which cost the most quota.
+// PreToolUse hook on Skill: Claude must start the built-in /code-review at an explicit level below max, since max and ultra cost the most quota.
 import { readFileSync } from "node:fs";
 
-const CHECK = "code-review";
+const ALLOWED = new Set(["low", "medium", "high", "xhigh"]);
 const BLOCKED = new Set(["max", "ultra"]);
+const LEVELS =
+  "low, medium, high or xhigh, as AGENTS.md sets for the change's risk";
 
 let reason;
 try {
   const input = JSON.parse(readFileSync(0, "utf8")).tool_input ?? {};
-  const skill = String(input.skill ?? "");
-  const level = String(input.args ?? "")
-    .trim()
-    .split(/\s+/)[0]
+  const skill = String(input.skill ?? "")
+    .replace(/^\//, "")
     .toLowerCase();
-  if ((skill === CHECK || skill.endsWith(`:${CHECK}`)) && BLOCKED.has(level)) {
-    reason = `/code-review ${level} is reserved for the user to start; rerun it at low, medium, high or xhigh as AGENTS.md sets for the change's risk`;
+  const words = String(input.args ?? "")
+    .toLowerCase()
+    .split(/\s+/);
+  if (skill === "code-review") {
+    const blocked = words.find((word) => BLOCKED.has(word));
+    if (blocked) {
+      reason = `/code-review ${blocked} is reserved for the user to start; rerun it at ${LEVELS}`;
+    } else if (!words.some((word) => ALLOWED.has(word))) {
+      reason = `/code-review without a level reuses the user's last one, which may be max; rerun it naming ${LEVELS}`;
+    }
   }
-} catch (error) {
-  reason = `The review effort hook could not read this skill call (${error.message}), so it is denied`;
+} catch {
+  // Unreadable input passes, so a payload change never blocks verify or other skills.
 }
 if (reason) {
   console.log(
