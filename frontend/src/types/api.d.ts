@@ -704,13 +704,8 @@ export interface components {
         DashboardAlertItem: {
             /** Id */
             id: string;
-            source_type: components["schemas"]["SourceType"];
-            /** Input Text */
-            input_text?: string | null;
-            /** Input Url */
-            input_url?: string | null;
             /** Title */
-            title?: string | null;
+            title: string;
             /** Label */
             label: string;
             /** Confidence */
@@ -1048,7 +1043,7 @@ export interface components {
             /** Input Url */
             input_url?: string | null;
             /** Title */
-            title?: string | null;
+            title: string;
             /** Label */
             label?: string | null;
             /** Confidence */

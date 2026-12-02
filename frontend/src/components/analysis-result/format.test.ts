@@ -33,6 +33,7 @@ describe('getAnalysisTitle', () => {
   const base = {
     source_type: 'url' as const,
     input_url: 'https://ejemplo.es/articulo',
+    file_filename: null,
     input_text: null,
   };
 

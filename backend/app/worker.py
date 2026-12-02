@@ -107,6 +107,12 @@ async def analyse(ctx: dict, run: AnalysisRun) -> Completion:
     verdict = result.get("verdict")
     if verdict is None:
         raise AnalysisFailure(ErrorCode.NO_MEDICAL_CLAIMS)
+    title = result.get("title")
+    if title is None:
+        logger.error(
+            "[Worker] Análisis %s con veredicto pero sin título", run.analysis_id
+        )
+        raise AnalysisFailure(ErrorCode.INTERNAL)
 
     explanation = result.get("medical_explanation") or None
     if not explanation:
@@ -114,7 +120,7 @@ async def analyse(ctx: dict, run: AnalysisRun) -> Completion:
 
     return Completion(
         verdict=verdict,
-        title=result.get("title"),
+        title=title,
         explanation=explanation,
         sources=result.get("sources") or [],
         pipeline=ctx["pipeline"],

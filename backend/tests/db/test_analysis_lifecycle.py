@@ -3,6 +3,7 @@
 import asyncio
 from datetime import UTC, datetime, timedelta
 
+import psycopg
 import pytest
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
@@ -143,6 +144,13 @@ async def _done(pool, intake, queue) -> str:
         share_token="token-publico",
     )
     return analysis_id
+
+
+async def test_a_done_analysis_cannot_lose_its_title(db_pool, intake, queue):
+    analysis_id = await _done(db_pool, intake, queue)
+
+    with pytest.raises(psycopg.errors.CheckViolation):
+        await _arrange(db_pool, analysis_id, title=None)
 
 
 async def test_submit_opens_a_pending_text_analysis_and_enqueues_it(

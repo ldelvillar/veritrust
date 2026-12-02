@@ -49,14 +49,8 @@ class DashboardDomainBreakdownItem(BaseModel):
 class DashboardAlertItem(BaseModel):
     """Modelo de datos para un ítem de alerta en el dashboard."""
 
-    # Enums validate the contract but are stored as str.
-    model_config = ConfigDict(use_enum_values=True)
-
     id: str
-    source_type: SourceType
-    input_text: Optional[str] = None
-    input_url: Optional[str] = None
-    title: Optional[str] = None
+    title: str
     label: str
     confidence: float
     created_at: str

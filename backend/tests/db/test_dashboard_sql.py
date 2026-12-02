@@ -33,6 +33,7 @@ async def _done(
     user_id: str = USER,
     text: str | None = None,
     url: str | None = None,
+    title: str = "Titular de prueba",
     evidence_coverage: float = 1.0,
     created_at: datetime | None = None,
 ) -> str:
@@ -40,6 +41,7 @@ async def _done(
     await seed_done(
         analysis_id=analysis_id,
         label=label,
+        title=title,
         confidence=confidence,
         explanation="Informe.",
         evidence_coverage=evidence_coverage,
@@ -189,7 +191,7 @@ async def test_alerts_are_the_five_newest_fake_or_mixed_analyses(db_pool):
             await _done(
                 label,
                 0.7,
-                text=f"Alerta de hace {hours_ago} horas",
+                title=f"Alerta de hace {hours_ago} horas",
                 created_at=now - timedelta(hours=hours_ago + 1),
             )
         )
@@ -206,6 +208,5 @@ async def test_alerts_are_the_five_newest_fake_or_mixed_analyses(db_pool):
         "falsa",
         "parcialmente falsa",
     ]
-    assert summary.alerts[1].input_text == "Alerta de hace 1 horas"
-    assert summary.alerts[1].source_type == "text"
+    assert summary.alerts[1].title == "Alerta de hace 1 horas"
     assert summary.alerts[1].confidence == 0.7

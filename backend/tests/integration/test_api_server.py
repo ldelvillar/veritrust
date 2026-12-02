@@ -1311,9 +1311,7 @@ def test_dashboard_summary_returns_summary(monkeypatch):
         alerts=[
             types.SimpleNamespace(
                 id="11111111-1111-1111-1111-111111111111",
-                source_type="url",
-                input_text=None,
-                input_url="https://ejemplo.com/nota",
+                title="Nota sobre vacunas",
                 label="falsa",
                 confidence=0.2,
                 created_at="2026-04-10T12:00:00+00:00",
@@ -1796,6 +1794,7 @@ def test_unshare_returns_404_when_not_found(monkeypatch):
 _SHARED_REPORT = PublicAnalysisReport(
     source_type="text",
     input_text="Bleach cures COVID",
+    title="Lejía y COVID",
     label="falsa",
     confidence=0.9,
     explanation="Sin respaldo científico.",
