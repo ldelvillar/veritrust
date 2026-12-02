@@ -9,19 +9,16 @@ const LEVELS =
 let reason;
 try {
   const input = JSON.parse(readFileSync(0, "utf8")).tool_input ?? {};
-  const skill = String(input.skill ?? "")
-    .replace(/^\//, "")
+  const skill = String(input.skill ?? "");
+  const level = String(input.args ?? "")
+    .trim()
+    .split(/\s+/)[0]
     .toLowerCase();
-  const words = String(input.args ?? "")
-    .toLowerCase()
-    .split(/\s+/);
-  if (skill === "code-review") {
-    const blocked = words.find((word) => BLOCKED.has(word));
-    if (blocked) {
-      reason = `/code-review ${blocked} is reserved for the user to start; rerun it at ${LEVELS}`;
-    } else if (!words.some((word) => ALLOWED.has(word))) {
-      reason = `/code-review without a level reuses the user's last one, which may be max; rerun it naming ${LEVELS}`;
-    }
+  const builtIn = skill === "code-review";
+  if ((builtIn || skill.endsWith(":code-review")) && BLOCKED.has(level)) {
+    reason = `/code-review ${level} is reserved for the user to start; rerun it at ${LEVELS}`;
+  } else if (builtIn && !ALLOWED.has(level)) {
+    reason = `/code-review reads its level only from the first word and otherwise reuses the user's last one, which may be max; rerun it with ${LEVELS} first`;
   }
 } catch {
   // Unreadable input passes, so a payload change never blocks verify or other skills.

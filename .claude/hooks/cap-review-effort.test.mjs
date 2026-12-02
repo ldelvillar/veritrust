@@ -21,7 +21,7 @@ function decide(toolInput) {
     : "allow";
 }
 
-test("denies code-review at max or ultra, wherever the level sits", () => {
+test("denies code-review at max or ultra, namespaced or not", () => {
   for (const args of [
     "max",
     "MAX",
@@ -29,36 +29,42 @@ test("denies code-review at max or ultra, wherever the level sits", () => {
     "ultra",
     "ultra 123",
     "max abc123..HEAD --fix",
-    "--fix max main...HEAD",
-    "--max-findings all max",
-    "--comment ultra 123",
   ]) {
     assert.equal(decide({ skill: "code-review", args }), "deny", args);
   }
-  assert.equal(decide({ skill: "/code-review", args: "max" }), "deny");
+  assert.equal(
+    decide({ skill: "code-review:code-review", args: "max" }),
+    "deny",
+  );
 });
 
-test("denies code-review with no level, which reuses the user's last one", () => {
-  for (const args of ["", "abc123..HEAD", "--fix main...HEAD"]) {
+test("denies code-review whose first word is not a level, which reuses the user's last one", () => {
+  for (const args of [
+    "",
+    "abc123..HEAD",
+    "--fix max main...HEAD",
+    "--fix high abc123..HEAD",
+    "main...HEAD high",
+  ]) {
     assert.equal(decide({ skill: "code-review", args }), "deny", args);
   }
   assert.equal(decide({ skill: "code-review" }), "deny");
 });
 
-test("allows code-review at an explicit level below max", () => {
+test("allows code-review at an explicit level below max, given first", () => {
   for (const args of [
     "low",
     "medium",
     "high",
     "xhigh main...HEAD",
-    "--fix high abc123..HEAD",
+    "high max",
     "high --max-findings all",
   ]) {
     assert.equal(decide({ skill: "code-review", args }), "allow", args);
   }
 });
 
-test("ignores other skills, including the CI review plugin", () => {
+test("ignores other skills and lets the CI review plugin run without a level", () => {
   assert.equal(decide({ skill: "simplify", args: "max" }), "allow");
   assert.equal(decide({ skill: "my-code-review", args: "max" }), "allow");
   assert.equal(
