@@ -1,6 +1,8 @@
+FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
+
 FROM python:3.11-slim AS builder
 
-COPY --from=ghcr.io/astral-sh/uv:0.11.11 /uv /uvx /bin/
+COPY --from=uv /uv /uvx /bin/
 
 ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
