@@ -132,6 +132,7 @@ async def _done(pool, intake, queue) -> str:
         analysis_id,
         status="done",
         label="falsa",
+        title="Lejía y COVID",
         verdict="fake",
         confidence=0.9,
         evidence_coverage=0.5,
@@ -305,6 +306,7 @@ async def test_reanalyze_discards_the_verdict_but_keeps_input_and_share_link(
     assert row["status"] == "pending"
     for column in (
         "label",
+        "title",
         "verdict",
         "confidence",
         "evidence_coverage",
@@ -478,6 +480,7 @@ def _completion(
     )
     return Completion(
         verdict=verdict,
+        title="Lejía y COVID",
         explanation=explanation,
         sources=[{"title": "Estudio", "url": "https://doi.org/10.1/x"}],
         pipeline=PIPELINE,
@@ -548,6 +551,7 @@ async def test_run_completes_the_analysis_and_notifies_the_submitter(
     row = await _row(db_pool, analysis_id)
     assert (row["status"], row["error_code"]) == ("done", None)
     assert (row["label"], row["verdict"]) == ("falsa", "fake")
+    assert row["title"] == "Lejía y COVID"
     assert (row["confidence"], row["evidence_coverage"]) == (0.9, 0.5)
     assert row["explanation"] == "Sin evidencia."
     assert row["claims"] == [

@@ -341,6 +341,7 @@ class Completion:
     """Verdict with which a Run closes its Analysis as ``done``."""
 
     verdict: Verdict
+    title: str | None
     explanation: str | None
     sources: list[dict]
     pipeline: dict
@@ -499,6 +500,7 @@ class AnalysisRunner:
                 won = await transitions.complete(
                     analysis_id=analysis_id,
                     verdict=result.verdict,
+                    title=result.title,
                     explanation=result.explanation,
                     sources=result.sources,
                     pipeline=result.pipeline,

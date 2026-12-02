@@ -11,6 +11,7 @@ class ClaimsState(TypedDict, total=False):
 
     input_text: str
     claims: List[Claim]
+    title: Optional[str]
 
 
 class AgentState(ClaimsState, total=False):

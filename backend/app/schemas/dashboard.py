@@ -56,6 +56,7 @@ class DashboardAlertItem(BaseModel):
     source_type: SourceType
     input_text: Optional[str] = None
     input_url: Optional[str] = None
+    title: Optional[str] = None
     label: str
     confidence: float
     created_at: str

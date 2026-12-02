@@ -39,6 +39,7 @@ _HISTORY_LIST_COLUMNS = (
     "source_type",
     "origin",
     "input_url",
+    "title",
     "label",
     "confidence",
     "evidence_coverage",
@@ -67,6 +68,7 @@ _HISTORY_EXPORT_COLUMNS = (
     "origin",
     "input_text",
     "input_url",
+    "title",
     "label",
     "confidence",
     "evidence_coverage",
@@ -97,6 +99,7 @@ def _map_history_list_record(row: dict[str, Any]) -> HistoryListItem:
         origin=row["origin"],
         input_text=row["input_text"],
         input_url=row["input_url"],
+        title=row["title"],
         label=str(row["label"]) if row["label"] is not None else None,
         confidence=float(row["confidence"]) if row["confidence"] is not None else None,
         evidence_coverage=(
@@ -121,6 +124,7 @@ def _map_history_export_record(row: dict[str, Any]) -> HistoryExportItem:
         origin=row["origin"],
         input_text=row["input_text"],
         input_url=row["input_url"],
+        title=row["title"],
         label=str(row["label"]) if row["label"] is not None else None,
         confidence=float(row["confidence"]) if row["confidence"] is not None else None,
         evidence_coverage=(
@@ -154,15 +158,16 @@ def _where(
         params.append(query.status)
 
     if query.search:
-        # Only what the row shows as a title: the text, the URL or the file name.
+        # Only what the row shows as a title: the headline, the text, the URL or the file name.
         clauses.append(
             "("
+            "COALESCE(title, '') ILIKE %s OR "
             "COALESCE(input_text, '') ILIKE %s OR "
             "COALESCE(input_url, '') ILIKE %s OR "
             "COALESCE(file_filename, '') ILIKE %s"
             ")"
         )
-        params.extend([f"%{query.search}%"] * 3)
+        params.extend([f"%{query.search}%"] * 4)
 
     if query.source_type != "all":
         clauses.append("source_type = %s")

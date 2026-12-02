@@ -513,6 +513,8 @@ export interface components {
             input_text?: string | null;
             /** Input Url */
             input_url?: string | null;
+            /** Title */
+            title?: string | null;
             /** Label */
             label?: string | null;
             /** Confidence */
@@ -707,6 +709,8 @@ export interface components {
             input_text?: string | null;
             /** Input Url */
             input_url?: string | null;
+            /** Title */
+            title?: string | null;
             /** Label */
             label: string;
             /** Confidence */
@@ -881,6 +885,8 @@ export interface components {
             input_text?: string | null;
             /** Input Url */
             input_url?: string | null;
+            /** Title */
+            title?: string | null;
             /** Label */
             label?: string | null;
             /** Confidence */
@@ -1041,6 +1047,8 @@ export interface components {
             input_text?: string | null;
             /** Input Url */
             input_url?: string | null;
+            /** Title */
+            title?: string | null;
             /** Label */
             label?: string | null;
             /** Confidence */

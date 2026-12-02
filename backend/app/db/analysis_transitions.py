@@ -146,6 +146,7 @@ async def reopen(
         UPDATE public.analysis_history
         SET status = 'pending',
             label = NULL,
+            title = NULL,
             verdict = NULL,
             confidence = NULL,
             evidence_coverage = NULL,
@@ -234,6 +235,7 @@ async def complete(
     *,
     analysis_id: str,
     verdict: Verdict,
+    title: str | None,
     explanation: str | None,
     sources: list[dict],
     pipeline: dict,
@@ -248,6 +250,7 @@ async def complete(
     query = """
         UPDATE public.analysis_history
         SET label = %s,
+            title = %s,
             verdict = %s,
             confidence = %s,
             evidence_coverage = %s,
@@ -263,6 +266,7 @@ async def complete(
     """
     params = (
         verdict.label,
+        title,
         verdict.kind,
         confidence_value,
         coverage_value,

@@ -2,7 +2,7 @@
 
 import logging
 from functools import lru_cache
-from typing import Any, List
+from typing import Any, List, Optional
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
@@ -14,6 +14,19 @@ from app.prompts.agents import Prompts
 from app.utils.llm import build_chat_model
 
 logger = logging.getLogger(__name__)
+
+# Same cap as the CHECK on analysis_history.title.
+TITLE_MAX_CHARS = 120
+
+# Opening and closing quotes the model may wrap a whole headline in.
+_WRAPPING_QUOTES = {
+    ('"', '"'),
+    ("'", "'"),
+    ("«", "»"),
+    ("“", "”"),
+    ("‘", "’"),
+    ("„", "“"),
+}
 
 
 class ExtractedClaim(BaseModel):
@@ -44,12 +57,33 @@ class ExtractedClaim(BaseModel):
 class MedicalStatements(BaseModel):
     """Estructura de datos que devuelve el LLM."""
 
+    # Before the claims: placed after them, Mistral nested it inside the claims list.
+    title: Optional[str] = Field(
+        description=(
+            "Titular breve en español (máximo 80 caracteres) que nombra el tema de "
+            "salud del texto, sin juzgar su veracidad y sin comillas."
+        )
+    )
     claims: List[ExtractedClaim] = Field(
         description=(
             "Afirmaciones médicas, dietéticas o de salud extraídas del texto que "
             "requieren verificación científica."
         )
     )
+
+
+def clean_title(raw: str | None) -> str | None:
+    """Collapse the model's headline to one line of at most ``TITLE_MAX_CHARS``, or ``None`` if empty."""
+    title = " ".join((raw or "").split())
+    if len(title) >= 2 and (title[0], title[-1]) in _WRAPPING_QUOTES:
+        title = title[1:-1].strip()
+    if len(title) > TITLE_MAX_CHARS:
+        cut = title[: TITLE_MAX_CHARS - 1]
+        # Keep the last word when the cut falls right before a space.
+        if title[TITLE_MAX_CHARS - 1] != " " and " " in cut:
+            cut = cut.rsplit(" ", 1)[0]
+        title = cut.rstrip(" ,.;:") + "…"
+    return title or None
 
 
 @lru_cache(maxsize=1)
@@ -88,4 +122,4 @@ def extractor(state: ClaimsState, prompts: Prompts) -> ClaimsState:
 
     logger.info("[Extractor] Se extrajeron %d afirmaciones", len(claims))
 
-    return {"claims": claims}
+    return {"claims": claims, "title": clean_title(result.title)}

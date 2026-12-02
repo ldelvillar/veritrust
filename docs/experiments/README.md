@@ -62,6 +62,9 @@ OLLAMA_JUDGE_MODEL=gemma4:12b uv run --directory backend --extra evaluation pyth
   (classifying truthfulness without Evidence learns style, not truth), not the
   architecture. Details in [2026-07-bert-pubhealth.md](2026-07-bert-pubhealth.md).
 - **Folding `mixture` into `falsa`**, or any relabelling that contaminates a class.
+- **A new extractor field after `claims`**: Mistral nests it inside the `claims` array,
+  failing the whole answer or dropping Claims. Put any new field before `claims`; see
+  2026-12-02 in [2026-12.md](2026-12.md).
 - **Retraining BERT on HealthVer and putting it back in the pipeline**: two independent
   paired tests (p = 0.0127 and p = 0.0013) say it is redundant, and on its own it scores
   42.31% against 60.6% for a constant predictor. The ceiling is the task's, not the
@@ -204,3 +207,7 @@ closed era:
 - 2026-11-06 Extractor v6: the 8 central Claims of an article — not adopted
 - 2026-11-11 Gold misses by cause, and MedlinePlus for hoaxes — MedlinePlus rejected
 - 2026-11-11 Fact Check Tools on real articles — rejected
+
+[2026-12.md](2026-12.md):
+
+- 2026-12-02 Extractor v6: an Analysis title in the same answer — adopted, title first

@@ -103,6 +103,7 @@ const hoursAgo = (hours: number) =>
 
 // The report every Analysis a test submits or retries ends with.
 const FAKE_REPORT = {
+  title: 'Vitamina C en dosis altas y resfriado común',
   label: 'falsa',
   confidence: 0.82,
   evidence_coverage: 1,
@@ -200,6 +201,7 @@ function seed(): Map<string, Row> {
         created_at: hoursAgo(26),
         completed_at: hoursAgo(25.9),
         input_url: 'https://www.example.org/salud/lavado-de-manos',
+        title: 'Lavado de manos e infecciones respiratorias',
         label: 'verdadera',
         confidence: 0.9,
         evidence_coverage: 1,
@@ -229,6 +231,7 @@ function seed(): Map<string, Row> {
         completed_at: hoursAgo(239.9),
         file_filename: 'informe-dieta.pdf',
         input_text: 'La dieta cetogénica mejora la memoria en adultos sanos.',
+        title: 'Dieta cetogénica y memoria',
         label: 'incierta',
         confidence: 0.5,
         evidence_coverage: 0,
@@ -257,6 +260,7 @@ function seed(): Map<string, Row> {
         created_at: hoursAgo(24 * 45),
         completed_at: hoursAgo(24 * 45 - 0.1),
         input_text: 'Caminar a diario reduce el riesgo cardiovascular.',
+        title: 'Caminar a diario y riesgo cardiovascular',
         label: 'verdadera',
         confidence: 0.88,
         evidence_coverage: 1,
@@ -398,6 +402,7 @@ function toListItem(a: Analysis): Schemas['HistoryListItem'] {
     origin: a.origin,
     input_text: a.input_text,
     input_url: a.input_url,
+    title: a.title,
     label: a.label,
     confidence: a.confidence,
     evidence_coverage: a.evidence_coverage,
@@ -418,6 +423,7 @@ function toPublicReport(a: Analysis): Schemas['PublicAnalysisReport'] {
     source_type: a.source_type,
     input_text: a.input_text,
     input_url: a.input_url,
+    title: a.title,
     label: a.label,
     confidence: a.confidence,
     evidence_coverage: a.evidence_coverage,
@@ -446,7 +452,7 @@ function searchHistory(query: URLSearchParams): Ok<'/history', 'get'> {
       (filter('source_type') === 'all' ||
         a.source_type === filter('source_type')) &&
       (!search ||
-        [a.input_text, a.input_url, a.file_filename].some(value =>
+        [a.title, a.input_text, a.input_url, a.file_filename].some(value =>
           value?.toLowerCase().includes(search)
         )) &&
       (!days || withinDays(a, days))

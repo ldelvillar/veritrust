@@ -167,6 +167,25 @@ async def test_search_matches_text_and_url_case_insensitively(db_pool):
     assert page.items[0].input_url == "https://ejemplo.com/noticia"
 
 
+async def test_search_matches_the_title_and_the_list_carries_it(db_pool):
+    """A done Analysis is searched by the headline the row shows."""
+    analysis_id = await _pending("Texto largo sobre suplementos")
+    await seed_done(
+        analysis_id=analysis_id,
+        label="falsa",
+        confidence=0.8,
+        explanation=None,
+        title="Vitamina C y resfriado",
+    )
+    await _pending("Un texto sin relación")
+
+    page = await _search(search="RESFRIADO")
+
+    assert page.total == 1
+    assert page.items[0].analysis_id == analysis_id
+    assert page.items[0].title == "Vitamina C y resfriado"
+
+
 async def test_search_matches_the_file_name(db_pool):
     """A file Analysis is searched by its name, the title the user sees."""
     file_id = await seed_pending_file(

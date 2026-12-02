@@ -62,7 +62,8 @@ def _stub_extractor(monkeypatch, statements, queries, drug_terms=None):
                         drug_terms or [""] * len(statements),
                         strict=True,
                     )
-                ]
+                ],
+                title="Titular de prueba",
             )
 
     monkeypatch.setattr(
@@ -245,6 +246,7 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
     assert verdict.confidence == pytest.approx(17 / 24)
     assert verdict.evidence_coverage == 1.0
     assert result["medical_explanation"] == "Informe médico integrado"
+    assert result["title"] == "Titular de prueba"
 
     # The merged Sources link each original claim they support.
     urls = {s["url"] for s in result["sources"]}
