@@ -1,6 +1,6 @@
 // UserPromptSubmit and PostToolUse(Skill) hook: logs each /code-review the session starts for the commit gate, and never blocks.
 import { readFileSync } from 'node:fs';
-import { appendEvent } from './verification-log.mjs';
+import { appendEvent, skillName } from './verification-log.mjs';
 
 // The built-in review counts once started; verify counts only when its skill reports a pass through verify-passed.mjs.
 const CHECK = 'code-review';
@@ -9,7 +9,7 @@ function startsCheck(input) {
   if (input.hook_event_name === 'UserPromptSubmit') {
     return String(input.prompt ?? '').match(/^\s*\/(\S+)/)?.[1] === CHECK;
   }
-  const skill = String(input.tool_input?.skill ?? '');
+  const skill = skillName(input.tool_input?.skill);
   return skill === CHECK || skill.endsWith(`:${CHECK}`);
 }
 

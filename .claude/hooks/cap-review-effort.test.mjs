@@ -29,26 +29,31 @@ test("denies code-review at max or ultra, namespaced or not", () => {
     "ultra",
     "ultra 123",
     "max abc123..HEAD --fix",
+    "high max",
+    "--fix max main...HEAD",
   ]) {
     assert.equal(decide({ skill: "code-review", args }), "deny", args);
   }
-  assert.equal(
-    decide({ skill: "code-review:code-review", args: "max" }),
-    "deny",
-  );
+  for (const skill of [
+    "/code-review",
+    "Code-Review",
+    "code-review:code-review",
+  ]) {
+    assert.equal(decide({ skill, args: "--comment max 123" }), "deny", skill);
+  }
 });
 
 test("denies code-review whose first word is not a level, which reuses the user's last one", () => {
   for (const args of [
     "",
     "abc123..HEAD",
-    "--fix max main...HEAD",
     "--fix high abc123..HEAD",
     "main...HEAD high",
   ]) {
     assert.equal(decide({ skill: "code-review", args }), "deny", args);
   }
   assert.equal(decide({ skill: "code-review" }), "deny");
+  assert.equal(decide({ skill: "/code-review", args: "main...HEAD" }), "deny");
 });
 
 test("allows code-review at an explicit level below max, given first", () => {
@@ -57,11 +62,11 @@ test("allows code-review at an explicit level below max, given first", () => {
     "medium",
     "high",
     "xhigh main...HEAD",
-    "high max",
     "high --max-findings all",
   ]) {
     assert.equal(decide({ skill: "code-review", args }), "allow", args);
   }
+  assert.equal(decide({ skill: "/Code-Review", args: "high" }), "allow");
 });
 
 test("ignores other skills and lets the CI review plugin run without a level", () => {
