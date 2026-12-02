@@ -190,6 +190,7 @@ function seed(): Map<string, Row> {
         input_text:
           'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común.',
         ...FAKE_REPORT,
+        title: 'Vitamina C y resfriado común',
       }),
     },
     {

@@ -130,17 +130,26 @@ export default function AnalisisClient({
   // Notify when the Analysis finishes with the tab in the background.
   useCompletionNotification(id, current.status);
 
+  const isHidden =
+    detailError instanceof ApiError && detailError.code === 'PLAN_REQUIRED';
+
   useEffect(() => {
-    if (current.status !== 'pending' && current.status !== 'failed') return;
+    const tabTitle = isHidden
+      ? null
+      : current.status === 'pending'
+        ? 'Analizando...'
+        : current.status === 'failed'
+          ? 'Análisis fallido'
+          : current.title;
+    if (!tabTitle) return;
     const originalTitle = document.title;
-    document.title =
-      current.status === 'pending'
-        ? `Analizando... | ${SITE_CONFIG.name}`
-        : `Análisis fallido | ${SITE_CONFIG.name}`;
+    const ownTitle = `${tabTitle} | ${SITE_CONFIG.name}`;
+    document.title = ownTitle;
     return () => {
-      document.title = originalTitle;
+      // The next route may already have set its own title, which must survive.
+      if (document.title === ownTitle) document.title = originalTitle;
     };
-  }, [current.status]);
+  }, [isHidden, current.status, current.title]);
 
   // origin is '' during SSR, and the dialog only renders after interaction (client).
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -244,8 +253,7 @@ export default function AnalisisClient({
   );
 
   // The Plan dropped to Free with the report open and the Analysis fell outside its window.
-  if (detailError instanceof ApiError && detailError.code === 'PLAN_REQUIRED')
-    return <HiddenAnalysis />;
+  if (isHidden) return <HiddenAnalysis />;
 
   return (
     <>

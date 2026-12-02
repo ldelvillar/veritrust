@@ -24,7 +24,7 @@ export default function PageHeader({
             {eyebrow}
           </p>
         )}
-        <h1 className="text-3xl leading-tight font-bold tracking-[-0.03em] text-ink">
+        <h1 className="text-3xl leading-tight font-bold tracking-[-0.03em] break-words text-ink">
           {title}
         </h1>
         {subtitle && (

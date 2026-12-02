@@ -121,7 +121,7 @@ export default function AnalysisResult({
       <PrintHeader createdAt={result.created_at} />
 
       <PageHeader
-        title="Resultado del análisis"
+        title={result.title || 'Resultado del análisis'}
         subtitle={runFacts}
         actionsClassName="print:hidden"
         actions={

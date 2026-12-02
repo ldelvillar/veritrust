@@ -9,7 +9,8 @@ test('a verdict card filters the history and keeps the filter in the URL', async
   await expect(page).toHaveURL(/verdict=fake/);
   const rows = page.getByRole('main').getByRole('listitem');
   await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText('vitamina C en dosis altas');
+  // The row is named by the Analysis title, not its input.
+  await expect(rows).toContainText('Vitamina C y resfriado común');
 });
 
 test.describe('on the Free plan', () => {

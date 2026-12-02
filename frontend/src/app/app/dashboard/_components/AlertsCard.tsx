@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import ArrowRightIcon from '@/assets/ArrowRight';
-import { VERDICT_LABEL } from '@/components/analysis-result/format';
+import {
+  getAnalysisTitle,
+  VERDICT_LABEL,
+} from '@/components/analysis-result/format';
 import type { DashboardAlertItem } from './types';
 
 // Alerts arrive filtered by the backend to 'fake' or 'mixed', and each is rendered with its Verdict.
@@ -32,12 +35,6 @@ const ALERT_STYLES = {
     label: VERDICT_LABEL.mixed,
   },
 };
-
-function getAlertTitle(item: DashboardAlertItem): string {
-  if (item.source_type === 'url' && item.input_url) return item.input_url;
-  if (item.input_text) return item.input_text;
-  return 'Análisis sin título';
-}
 
 export default function AlertsCard({
   items,
@@ -105,7 +102,7 @@ export default function AlertsCard({
 
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm leading-[1.45] font-bold text-ink">
-                      {getAlertTitle(item)}
+                      {getAnalysisTitle(item)}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2.5">
                       <span

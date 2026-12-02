@@ -19,6 +19,11 @@ test('a shared report opens for a visitor without an account', async ({
   await visitorPage.goto(shareUrl);
 
   await expect(
+    visitorPage.getByRole('heading', {
+      name: 'Vitamina C y resfriado común',
+    })
+  ).toBeVisible();
+  await expect(
     visitorPage.getByRole('heading', { name: 'Contenido falso' })
   ).toBeVisible();
   await expect(
