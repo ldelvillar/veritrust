@@ -34,7 +34,7 @@ Every change reaches `main` through a PR (squash-merged; the PR title becomes th
 - both `backend/` and `frontend/`
 - roughly 200+ changed lines, or a new module or abstraction — also run `/simplify`
 
-A **high-risk** change (migrations, verdict logic or prompts, auth or ingestion, CI/deploy/backups) gets `/code-review max`, and the user reads its diff before merging.
+Run `/code-review high` on a risky change. A **high-risk** change (migrations, verdict logic or prompts, auth or ingestion, CI/deploy/backups) gets `/code-review xhigh`, and the user reads its diff before merging. Keep the first round's level for every later round. `max` and `ultra` are the user's to start (a hook denies them).
 
 A PR that changes a gate file (listed in `.github/CODEOWNERS`) needs the user's approving review before it merges, and any push that changes its diff dismisses that approval. Your `gh` runs as your own GitHub account through `GH_TOKEN`: never switch to or read the user's credentials (a hook denies `gh auth switch`, dropping `GH_TOKEN`, and `git credential`), approve a PR, or merge past required checks (`gh pr merge --admin` or the merge API); hand the PR to the user instead.
 
