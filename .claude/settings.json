@@ -13,6 +13,15 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-credentials.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/cap-review-effort.mjs\""
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [

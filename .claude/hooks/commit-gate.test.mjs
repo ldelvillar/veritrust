@@ -115,6 +115,7 @@ describe('stamp', () => {
       [{ hook_event_name: 'UserPromptSubmit', prompt: 'please /code-review this' }, 'none'],
       [{ hook_event_name: 'UserPromptSubmit', prompt: '/verify' }, 'none'],
       [{ hook_event_name: 'PostToolUse', tool_input: { skill: 'plugin:code-review' } }, 'code-review'],
+      [{ hook_event_name: 'PostToolUse', tool_input: { skill: '/Code-Review' } }, 'code-review'],
       [{ hook_event_name: 'PostToolUse', tool_input: { skill: 'verify' } }, 'none'],
     ];
     for (const [input, expected] of cases) {

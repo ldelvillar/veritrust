@@ -6,6 +6,9 @@ import { dirname, join } from 'node:path';
 // The checks that count as verifying a commit, in the order the stamp names them.
 export const CHECKS = ['verify', 'code-review'];
 
+// A Skill tool call's skill name with any leading slash and case removed, so the recorder and the effort cap match the same Skill calls.
+export const skillName = (skill) => String(skill ?? '').replace(/^\//, '').toLowerCase();
+
 const SESSION_ID = /^[A-Za-z0-9-]+$/;
 const logDirs = new Map();
 

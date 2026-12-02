@@ -23,7 +23,7 @@ Before committing a change to `backend/` or `frontend/` behaviour, run the `veri
 
 ## Review before opening a PR
 
-Every change reaches `main` through a PR (squash-merged; the PR title becomes the commit title), so start work on a branch. When the change implements a GitHub issue, put `Closes #N` in the PR description, so reviewers check it against the issue rather than only the PR's own summary. Before the first push of a **risky** change, run `/code-review` (with no upstream yet, it reviews the branch against `main` plus uncommitted changes). A change is risky when it touches any of:
+Every change reaches `main` through a PR (squash-merged; the PR title becomes the commit title), so start work on a branch. When the change implements a GitHub issue, put `Closes #N` in the PR description, so reviewers check it against the issue rather than only the PR's own summary. Before the first push of a **risky** change, run `/code-review` at the level below (with no upstream yet, it reviews the branch against `main` plus uncommitted changes). A change is risky when it touches any of:
 
 - pipeline agents, prompts, graph wiring, or verdict/confidence logic — also run `/eval-pipeline`
 - DB models or migrations
@@ -34,7 +34,7 @@ Every change reaches `main` through a PR (squash-merged; the PR title becomes th
 - both `backend/` and `frontend/`
 - roughly 200+ changed lines, or a new module or abstraction — also run `/simplify`
 
-A **high-risk** change (migrations, verdict logic or prompts, auth or ingestion, CI/deploy/backups) gets `/code-review max`, and the user reads its diff before merging.
+Run `/code-review high` on a risky change. A **high-risk** change (migrations, verdict logic or prompts, auth or ingestion, CI/deploy/backups) gets `/code-review xhigh`, and the user reads its diff before merging. Always name the level, and keep the first round's level for every later round (`xhigh` when the user ran it at `max` or `ultra`, which are theirs to start; a hook denies them to you).
 
 A PR that changes a gate file (listed in `.github/CODEOWNERS`) needs the user's approving review before it merges, and any push that changes its diff dismisses that approval. Your `gh` runs as your own GitHub account through `GH_TOKEN`: never switch to or read the user's credentials (a hook denies `gh auth switch`, dropping `GH_TOKEN`, and `git credential`), approve a PR, or merge past required checks (`gh pr merge --admin` or the merge API); hand the PR to the user instead.
 
@@ -44,7 +44,7 @@ After changing the review setup (`REVIEW.md`, the review commands or workflow, a
 
 Keep review rounds converging:
 
-- After the first round, re-review only what changed since: `/code-review <last-reviewed-sha>..HEAD`.
+- After the first round, re-review only what changed since: `/code-review <level> <last-reviewed-sha>..HEAD`.
 - Fix the whole class of bug a finding names, every instance, not only the flagged line.
 - If a third round still raises Important findings, stop and reconsider the approach with the user.
 
