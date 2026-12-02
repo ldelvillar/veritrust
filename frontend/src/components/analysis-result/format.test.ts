@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration } from './format';
+import { formatDuration, getAnalysisTitle } from './format';
 
 describe('formatDuration', () => {
   it('redondea a minutos los análisis que pasan del minuto', () => {
@@ -26,5 +26,28 @@ describe('formatDuration', () => {
     expect(
       formatDuration('2026-06-13T10:52:00.000Z', 'no-es-fecha')
     ).toBeNull();
+  });
+});
+
+describe('getAnalysisTitle', () => {
+  const base = {
+    source_type: 'url' as const,
+    input_url: 'https://ejemplo.es/articulo',
+    input_text: null,
+  };
+
+  it('prefiere el título del Extractor', () => {
+    expect(getAnalysisTitle({ ...base, title: 'Ayuno y diabetes' })).toBe(
+      'Ayuno y diabetes'
+    );
+  });
+
+  it('sin título, vuelve a la entrada', () => {
+    expect(getAnalysisTitle({ ...base, title: null })).toBe(
+      'https://ejemplo.es/articulo'
+    );
+    expect(
+      getAnalysisTitle({ ...base, input_url: null, title: undefined })
+    ).toBe('Análisis sin título');
   });
 });

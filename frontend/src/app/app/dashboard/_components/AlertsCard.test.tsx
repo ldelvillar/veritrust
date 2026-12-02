@@ -50,4 +50,15 @@ describe('AlertsCard', () => {
     expect(screen.getByText('—')).toBeInTheDocument();
     expect(screen.queryByText('0')).not.toBeInTheDocument();
   });
+
+  it('names the alert by its Analysis title instead of the input', () => {
+    render(
+      <AlertsCard items={[alert({ title: 'Lejía y COVID' })]} total={1} />
+    );
+
+    expect(screen.getByText('Lejía y COVID')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Beber lejía diluida elimina el virus')
+    ).not.toBeInTheDocument();
+  });
 });

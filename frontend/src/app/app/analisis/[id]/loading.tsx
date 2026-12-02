@@ -18,6 +18,7 @@ export default function Loading() {
           aria-hidden="true"
         >
           <div className="flex min-w-60 flex-1 flex-col gap-2.5">
+            <Bone className="h-8 w-[78%] rounded-md" />
             <Bone className="h-8 w-[46%] rounded-md" />
             <Bone className="h-3 w-[78%] rounded-md" />
             <Bone className="h-3 w-[52%] rounded-md" />

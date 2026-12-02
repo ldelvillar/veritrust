@@ -24,8 +24,15 @@ test('a submitted text opens its report, which shows the verdict once the pipeli
   await expect(page.getByRole('heading', FINISHED_VERDICT)).toBeVisible(
     PIPELINE_TIMEOUT
   );
-  // The indicator's poll sees the Analysis finish and refreshes the menu's recent ones.
-  await expect(recent).toContainText('Falso', PIPELINE_TIMEOUT);
+  // The indicator's poll sees the Analysis finish and the menu renames it to its title.
+  await expect(
+    page.getByRole('complementary').getByRole('link', {
+      name: /Vitamina C en dosis altas y resfriado común/,
+    })
+  ).toContainText('Falso', PIPELINE_TIMEOUT);
+  await expect(page).toHaveTitle(
+    /^Vitamina C en dosis altas y resfriado común \|/
+  );
 });
 
 test('a failed analysis can be retried until it finishes', async ({ page }) => {
@@ -48,4 +55,14 @@ test('an unknown analysis id shows the not-found page', async ({ page }) => {
       name: 'No hay nada que analizar en esta dirección',
     })
   ).toBeVisible();
+});
+
+test("a report's tab title gives way to the next page's", async ({ page }) => {
+  await page.goto('/app/analisis/done-fake');
+  await expect(page).toHaveTitle(/^Vitamina C y resfriado común \|/);
+
+  await page.getByRole('link', { name: 'Dashboard' }).click();
+
+  await expect(page).toHaveURL(/\/app\/dashboard$/);
+  await expect(page).toHaveTitle(/^Dashboard/);
 });

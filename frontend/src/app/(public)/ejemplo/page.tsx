@@ -11,12 +11,13 @@ export const metadata: Metadata = {
     'Análisis real de VeriTrust sobre un texto de prueba, para ver cómo se presenta un informe de credibilidad.',
 };
 
-// Real Analysis from 14 Oct 2026, copied as is from the API to show the format without waiting for the pipeline.
+// Real Analysis from 14 Oct 2026, copied from the API (its title written by hand, as titles came later) to show the format without waiting for the pipeline.
 const SAMPLE_REPORT: ReportView = {
   source_type: 'text',
   input_text:
     'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común y refuerza el sistema inmunitario sin ningún riesgo, según un estudio reciente.',
   input_url: null,
+  title: 'Vitamina C en dosis altas y prevención del resfriado',
   label: 'falsa',
   confidence: 0.7083333333333333,
   evidence_coverage: 1.0,

@@ -171,13 +171,15 @@ export const STATUS_LABEL: Record<AnalysisStatusKey | 'done', string> = {
   failed_no_claims: 'Sin afirmaciones',
 };
 
-// Title of an Analysis in lists, the URL, the file name or the submitted text.
+// Title of an Analysis in lists, the Extractor's title, else the URL, the file name or the submitted text.
 export function getAnalysisTitle(
   item: Pick<
     HistoryItem,
-    'source_type' | 'input_url' | 'file_filename' | 'input_text'
-  >
+    'title' | 'source_type' | 'input_url' | 'input_text'
+  > &
+    Partial<Pick<HistoryItem, 'file_filename'>>
 ): string {
+  if (item.title) return item.title;
   if (item.source_type === 'url' && item.input_url) return item.input_url;
   if (item.source_type === 'file' && item.file_filename)
     return item.file_filename;
