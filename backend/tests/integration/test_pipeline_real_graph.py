@@ -200,6 +200,7 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
             {
                 "title": f"Estudio sobre {query}",
                 "url": f"https://europepmc.org/{abs(hash(query))}",
+                "database": "europepmc",
                 "source": "BMJ",
                 "year": "2021",
                 "abstract": "Resumen.",
@@ -211,6 +212,7 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
             {
                 "title": f"Ficha técnica de {drug}",
                 "url": f"https://cima.aemps.es/{drug}",
+                "database": "cima",
                 "source": "AEMPS",
                 "year": "2020",
                 "abstract": "Ficha.",
@@ -310,6 +312,7 @@ async def test_pipeline_with_explanation_disabled_still_completes(monkeypatch, p
             {
                 "title": "Vitamin C for preventing colds",
                 "url": "https://europepmc.org/vitc",
+                "database": "europepmc",
                 "abstract": "Resumen.",
             }
         ]
@@ -349,6 +352,7 @@ def test_missing_search_queries_fall_back_to_translated_claims(monkeypatch, prom
             {
                 "title": f"Hit {query}",
                 "url": f"https://europepmc.org/{len(europepmc_queries)}",
+                "database": "europepmc",
                 "abstract": "Resumen.",
             }
         ]
@@ -378,7 +382,12 @@ def test_empty_translator_output_still_produces_a_verdict(monkeypatch, prompts):
 
     def fake_europepmc(query, max_results=3):
         return [
-            {"title": f"Hit {query}", "url": f"https://e.org/{query}", "abstract": "R."}
+            {
+                "title": f"Hit {query}",
+                "url": f"https://e.org/{query}",
+                "database": "europepmc",
+                "abstract": "R.",
+            }
         ]
 
     literature = _stub_sources(europepmc=fake_europepmc)
@@ -435,7 +444,14 @@ async def test_a_judge_mistral_keeps_rate_limiting_fails_the_run(monkeypatch, pr
     _stub_judge(monkeypatch, error=LLMUnavailableError("429"))
 
     def fake_europepmc(query, max_results=3):
-        return [{"title": "Estudio", "url": "https://e.org/x", "abstract": "R."}]
+        return [
+            {
+                "title": "Estudio",
+                "url": "https://e.org/x",
+                "database": "europepmc",
+                "abstract": "R.",
+            }
+        ]
 
     literature = _stub_sources(europepmc=fake_europepmc)
 
@@ -459,7 +475,14 @@ def test_judge_rejecting_all_sources_leaves_claim_uncovered(monkeypatch, prompts
     _stub_judge(monkeypatch, stance="unrelated")
 
     def fake_europepmc(query, max_results=3):
-        return [{"title": "Otro tema", "url": "https://e.org/x", "abstract": "R."}]
+        return [
+            {
+                "title": "Otro tema",
+                "url": "https://e.org/x",
+                "database": "europepmc",
+                "abstract": "R.",
+            }
+        ]
 
     literature = _stub_sources(europepmc=fake_europepmc)
 
@@ -571,8 +594,10 @@ def _hit(key: str) -> dict:
     return {
         "title": f"Estudio {key}",
         "url": f"https://e.org/{key}",
+        "database": "pubmed",
         "source": "BMJ",
         "year": "2021",
+        "study_type": "rct",
         "abstract": f"Resumen {key}.",
     }
 
@@ -631,8 +656,10 @@ def _stored_source(key: str, *links: tuple[int, str | None]) -> dict:
     return {
         "title": hit["title"],
         "url": hit["url"],
+        "database": hit["database"],
         "source": hit["source"],
         "year": hit["year"],
+        "study_type": hit["study_type"],
         "statements": [
             {"claim_index": index, "text": f"Afirmación {index}", "stance": stance}
             for index, stance in links

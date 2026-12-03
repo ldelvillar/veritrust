@@ -6,7 +6,7 @@ import requests
 from langfuse import observe
 
 from app.core.config import get_settings
-from app.utils.evidence import raise_retrieval_error
+from app.utils.evidence import raise_retrieval_error, study_type_of
 
 logger = logging.getLogger(__name__)
 
@@ -29,13 +29,18 @@ def _build_article_url(result: dict) -> str:
 
 def _map_result(result: dict) -> dict:
     """Map a Europe PMC result to the metadata we persist, where the ``abstract`` is transient and dropped before persisting the Source."""
-    journal = (result.get("journalTitle") or "").strip()
+    # The core result names the journal under journalInfo, the lite one under journalTitle.
+    journal_info = (result.get("journalInfo") or {}).get("journal") or {}
+    journal = str(journal_info.get("title") or result.get("journalTitle") or "").strip()
     year = str(result.get("pubYear")).strip() if result.get("pubYear") else None
+    pub_types = (result.get("pubTypeList") or {}).get("pubType") or []
     return {
         "title": (result.get("title") or "").strip(),
         "url": _build_article_url(result),
+        "database": "europepmc",
         "source": journal or None,
         "year": year,
+        "study_type": study_type_of(str(name) for name in pub_types),
         "abstract": (result.get("abstractText") or "").strip() or None,
     }
 

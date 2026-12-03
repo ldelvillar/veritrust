@@ -116,7 +116,13 @@ def _record(status="done", **overrides) -> AnalysisHistoryItem:
             evidence_coverage=0.5,
             explanation="No hay evidencia.",
             claims=[{"text": "La lejía cura", "label": "falsa", "confidence": 0.9}],
-            sources=[{"title": "Estudio", "url": "https://doi.org/10.1/x"}],
+            sources=[
+                {
+                    "title": "Estudio",
+                    "url": "https://doi.org/10.1/x",
+                    "database": "pubmed",
+                }
+            ],
         )
     base.update(overrides)
     return AnalysisHistoryItem(**base)
@@ -421,8 +427,10 @@ _EVIDENCE_RESULT = {
                 {
                     "title": "Cochrane review",
                     "url": "https://doi.org/10.1/c",
+                    "database": "pubmed",
                     "source": "Cochrane",
                     "year": "2013",
+                    "study_type": "meta_analysis",
                     "stance": "contradicts",
                     "abstract": "Regular supplementation does not prevent colds.",
                 }
@@ -468,6 +476,10 @@ async def test_search_evidence_waits_for_the_result(env, monkeypatch):
     assert first["claim_en"] == "Vitamin C prevents colds"
     assert first["judged"] is True
     assert first["evidence"][0]["stance"] == "contradicts"
+    assert (first["evidence"][0]["database"], first["evidence"][0]["study_type"]) == (
+        "pubmed",
+        "meta_analysis",
+    )
     assert first["evidence"][0]["abstract"].startswith("Regular supplementation")
     assert second["sources_unavailable"] is True
     assert second["evidence"] == []

@@ -1104,10 +1104,21 @@ export interface components {
             title: string;
             /** Url */
             url: string;
+            /**
+             * Database
+             * @description Búsqueda en la que se encontró la fuente.
+             * @enum {string}
+             */
+            database: "pubmed" | "europepmc" | "cima" | "openfda";
             /** Source */
             source?: string | null;
             /** Year */
             year?: string | null;
+            /**
+             * Study Type
+             * @description Tipo de publicación según su base de datos; null si no lo indica.
+             */
+            study_type?: ("meta_analysis" | "systematic_review" | "guideline" | "rct" | "clinical_trial" | "observational" | "case_report" | "review" | "drug_label") | null;
             /** Statements */
             statements?: components["schemas"]["StatementStance"][] | null;
         };

@@ -569,9 +569,14 @@ async def test_run_evidence_search_truncates_long_abstracts(monkeypatch):
 
     async def fake_ainvoke(graph, state, on_stage=None):
         hits = [
-            {"title": "Ficha", "url": "u1", "abstract": long_abstract},
-            {"title": "Corto", "url": "u2", "abstract": "breve"},
-            {"title": "Sin resumen", "url": "u3"},
+            {
+                "database": "cima",
+                "title": "Ficha",
+                "url": "u1",
+                "abstract": long_abstract,
+            },
+            {"database": "cima", "title": "Corto", "url": "u2", "abstract": "breve"},
+            {"database": "cima", "title": "Sin resumen", "url": "u3"},
         ]
         return {"claims": [with_hits(Claim(index=0, text="A", query='"a"'), hits)]}
 
