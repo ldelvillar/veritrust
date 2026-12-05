@@ -20,6 +20,10 @@ _EFETCH_XML = b"""<PubmedArticleSet>
         <Abstract>
           <AbstractText>Vitamin C does not prevent the common cold.</AbstractText>
         </Abstract>
+        <PublicationTypeList>
+          <PublicationType UI="D016428">Journal Article</PublicationType>
+          <PublicationType UI="D017418">Meta-Analysis</PublicationType>
+        </PublicationTypeList>
       </Article>
     </MedlineCitation>
     <PubmedData>
@@ -97,8 +101,10 @@ def test_search_evidence_maps_article_with_doi_url(monkeypatch):
         {
             "title": "Vitamin C and the common cold",
             "url": "https://doi.org/10.1000/abc",
+            "database": "pubmed",
             "source": "BMJ",
             "year": "2021",
+            "study_type": "meta_analysis",
             "abstract": "Vitamin C does not prevent the common cold.",
         }
     ]

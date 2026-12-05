@@ -130,8 +130,10 @@ def _map_result(result: dict, *, timeout: int) -> dict | None:
     return {
         "title": title,
         "url": url,
+        "database": "cima",
         "source": "AEMPS",
         "year": _estado_year(result),
+        "study_type": "drug_label" if ft_url else None,
         "abstract": abstract,
     }
 

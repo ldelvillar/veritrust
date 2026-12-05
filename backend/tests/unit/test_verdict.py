@@ -38,6 +38,7 @@ def _claim(
         outcome="judged",
         evidence=tuple(
             Evidence(
+                database="pubmed",
                 title=f"Fuente {i}",
                 url=f"https://doi.org/10.1/{index}-{i}",
                 stance=stance,
@@ -312,7 +313,9 @@ def test_each_claim_is_decided_from_its_own_evidence(claims, search) -> None:
 def test_one_more_source_moves_its_claim_its_way(stance, spec) -> None:
     supports, contradicts, others, text = spec
     claim = _claim(supports, contradicts, text=text, others=tuple(others))
-    extra = Evidence(title="Nueva", url="https://doi.org/10.1/new", stance=stance)
+    extra = Evidence(
+        database="pubmed", title="Nueva", url="https://doi.org/10.1/new", stance=stance
+    )
 
     before = _lean(claim)
     after = _lean(replace(claim, evidence=claim.evidence + (extra,)))

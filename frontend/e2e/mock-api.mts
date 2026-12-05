@@ -124,8 +124,10 @@ const FAKE_REPORT = {
     {
       title: 'Vitamin C for preventing and treating the common cold',
       url: 'https://example.org/vitamin-c-common-cold',
-      source: 'Europe PMC',
+      database: 'europepmc',
+      source: 'Cochrane Database of Systematic Reviews',
       year: '2013',
+      study_type: 'systematic_review',
       statements: [
         {
           claim_index: 0,

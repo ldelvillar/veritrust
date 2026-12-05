@@ -4,6 +4,7 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from app.core.claim import Database, StudyType
 from app.core.verdict import VerdictKind
 from app.schemas.history import ClaimItem, SourceItem, Stance
 
@@ -53,8 +54,13 @@ class EvidenceItem(BaseModel):
 
     title: str
     url: str
+    database: Database = Field(description="Literature search that found the source.")
     source: Optional[str] = None
     year: Optional[str] = None
+    study_type: Optional[StudyType] = Field(
+        default=None,
+        description="Publication type as its database names it; null when it does not say.",
+    )
     stance: Optional[Stance] = Field(
         default=None,
         description="VeriTrust's assessment of the source; null when it could not be judged.",

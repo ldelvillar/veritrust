@@ -7,7 +7,11 @@ import requests
 from langfuse import observe
 
 from app.core.config import get_settings
-from app.utils.evidence import EvidenceRetrievalError, raise_retrieval_error
+from app.utils.evidence import (
+    EvidenceRetrievalError,
+    raise_retrieval_error,
+    study_type_of,
+)
 from app.utils.pacing import RequestPacer
 
 logger = logging.getLogger(__name__)
@@ -83,8 +87,13 @@ def _map_article(article: ElementTree.Element) -> dict | None:
     return {
         "title": title,
         "url": _article_url(pmid, doi),
+        "database": "pubmed",
         "source": journal or None,
         "year": year or None,
+        "study_type": study_type_of(
+            _node_text(node)
+            for node in art.findall("PublicationTypeList/PublicationType")
+        ),
         "abstract": abstract or None,
     }
 

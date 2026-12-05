@@ -4,7 +4,7 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
-from app.core.claim import Stance
+from app.core.claim import Database, Stance, StudyType
 from app.core.verdict import (
     ConfidenceLevel,
     VerdictKind,
@@ -49,8 +49,13 @@ class SourceItem(BaseModel):
 
     title: str
     url: str
+    database: Database = Field(description="Búsqueda en la que se encontró la fuente.")
     source: Optional[str] = None
     year: Optional[str] = None
+    study_type: Optional[StudyType] = Field(
+        default=None,
+        description="Tipo de publicación según su base de datos; null si no lo indica.",
+    )
     statements: Optional[List[StatementStance]] = None
 
 
