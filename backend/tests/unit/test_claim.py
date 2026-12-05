@@ -8,12 +8,13 @@ from app.core.claim import (
     Claim,
     Evidence,
     EvidenceSearch,
+    Judgment,
     evidence_report,
     evidence_search,
     keep_shown_sources,
     source_records,
     with_hits,
-    with_stances,
+    with_judgments,
 )
 
 
@@ -42,8 +43,10 @@ def _hit(key: str, url: str | None = None) -> dict:
     return {
         "title": f"Estudio {key}",
         "url": f"https://e.org/{key}" if url is None else url,
+        "database": "pubmed",
         "source": "BMJ",
         "year": "2021",
+        "study_type": "review",
         "abstract": f"Resumen {key}.",
     }
 
@@ -55,9 +58,12 @@ def _found(index: int, *keys: str, text: str | None = None) -> Claim:
 
 
 def _judged(index: int, *pairs: tuple[str, str], text: str | None = None) -> Claim:
-    """Searched and judged claim with one Stance per Source."""
+    """Searched and judged claim with one Stance per Source, each with its finding."""
     claim = _found(index, *(key for key, _ in pairs), text=text)
-    return with_stances(claim, [stance for _, stance in pairs])
+    return with_judgments(
+        claim,
+        [Judgment(stance=stance, finding=f"Hallazgo {key}") for key, stance in pairs],
+    )
 
 
 def test_a_claim_without_a_search_query_is_unsearchable_until_translated():
@@ -85,8 +91,10 @@ def test_with_hits_keeps_the_first_result_of_each_url():
     assert claim.evidence[0] == Evidence(
         title="Estudio A",
         url="https://e.org/A",
+        database="pubmed",
         source="BMJ",
         year="2021",
+        study_type="review",
         abstract="Resumen A.",
     )
 
@@ -95,20 +103,20 @@ def test_a_claim_with_no_results_has_nothing_left_to_judge():
     assert _found(0).outcome == "judged"
 
 
-def test_with_stances_drops_unrelated_sources_and_records_the_stance():
+def test_with_judgments_drops_unrelated_sources_and_records_stance_and_finding():
     claim = _judged(0, ("A", "supports"), ("B", "unrelated"), ("C", "inconclusive"))
 
     assert claim.outcome == "judged"
-    assert [(item.url, item.stance) for item in claim.evidence] == [
-        ("https://e.org/A", "supports"),
-        ("https://e.org/C", "inconclusive"),
+    assert [(item.url, item.stance, item.finding) for item in claim.evidence] == [
+        ("https://e.org/A", "supports", "Hallazgo A"),
+        ("https://e.org/C", "inconclusive", "Hallazgo C"),
     ]
 
 
-def test_with_stances_without_an_answer_leaves_the_evidence_unjudged():
+def test_with_judgments_without_an_answer_leaves_the_evidence_unjudged():
     claim = _found(0, "A")
 
-    assert with_stances(claim, None) == claim
+    assert with_judgments(claim, None) == claim
 
 
 @pytest.mark.parametrize(
@@ -181,34 +189,29 @@ def test_source_records_merge_a_shared_url_and_link_each_claim_by_index():
         _found(2, "U"),
     ]
 
-    # Matching by text would merge the first two, while by index both remain, each with its Stance.
+    def record(key: str, *statements: dict) -> dict:
+        return {
+            "title": f"Estudio {key}",
+            "url": f"https://e.org/{key}",
+            "database": "pubmed",
+            "source": "BMJ",
+            "year": "2021",
+            "study_type": "review",
+            "statements": list(statements),
+        }
+
+    def link(index: int, text: str, stance: str | None) -> dict:
+        return {"claim_index": index, "text": text, "stance": stance}
+
+    # Matching by text would merge the first two, while by index both remain, each with its Stance; the finding stays out until audited.
     assert source_records(claims) == [
-        {
-            "title": "Estudio A",
-            "url": "https://e.org/A",
-            "source": "BMJ",
-            "year": "2021",
-            "statements": [
-                {"claim_index": 0, "text": "Misma frase", "stance": "supports"}
-            ],
-        },
-        {
-            "title": "Estudio S",
-            "url": "https://e.org/S",
-            "source": "BMJ",
-            "year": "2021",
-            "statements": [
-                {"claim_index": 0, "text": "Misma frase", "stance": "supports"},
-                {"claim_index": 1, "text": "Misma frase", "stance": "contradicts"},
-            ],
-        },
-        {
-            "title": "Estudio U",
-            "url": "https://e.org/U",
-            "source": "BMJ",
-            "year": "2021",
-            "statements": [{"claim_index": 2, "text": "Afirmación 2", "stance": None}],
-        },
+        record("A", link(0, "Misma frase", "supports")),
+        record(
+            "S",
+            link(0, "Misma frase", "supports"),
+            link(1, "Misma frase", "contradicts"),
+        ),
+        record("U", link(2, "Afirmación 2", None)),
     ]
 
 

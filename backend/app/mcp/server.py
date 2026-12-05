@@ -250,8 +250,10 @@ def _to_evidence_result(job_id: str, result: dict) -> EvidenceSearchResult:
                     EvidenceItem(
                         title=hit["title"],
                         url=hit["url"],
+                        database=hit["database"],
                         source=hit.get("source"),
                         year=hit.get("year"),
+                        study_type=hit.get("study_type"),
                         stance=hit.get("stance"),
                         abstract=hit.get("abstract"),
                     )

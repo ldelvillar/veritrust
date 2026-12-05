@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from app.core.claim import Claim, with_hits
+from app.core.claim import Claim, Judgment, with_hits
 from evaluation import evaluate_judge as ej
 from evaluation import load_data
 
@@ -53,7 +53,8 @@ def _write(path: Path, *rows: dict) -> Path:
 def _case(text: str, expected: str, *keys: str) -> ej.JudgeCase:
     """Case whose English claim is ``<text> EN``, with one candidate Source per key."""
     claim = with_hits(
-        Claim(index=0, text=text, text_en=f"{text} EN"), [_hit(k) for k in keys]
+        Claim(index=0, text=text, text_en=f"{text} EN"),
+        [{**_hit(k), "database": "pubmed"} for k in keys],
     )
     return ej.JudgeCase(text=text, expected=expected, claim=claim)
 
@@ -110,7 +111,9 @@ def _fake_judge(answers: dict[str, tuple | Exception | None], calls: list[str]):
         answer = answers[claim]
         if isinstance(answer, Exception):
             raise answer
-        return answer
+        if answer is None:
+            return None
+        return tuple(Judgment(stance=stance) for stance in answer)
 
     return judge
 
@@ -121,7 +124,7 @@ def test_judge_cases_saves_each_answer_with_the_verdict_it_decides(
     calls: list[str] = []
     monkeypatch.setattr(
         ej,
-        "judge_stances",
+        "judge_evidence",
         _fake_judge(
             {
                 "A EN": ("supports", "supports"),
@@ -163,13 +166,13 @@ def test_judge_cases_resumes_only_the_cases_without_a_saved_answer(
     cases = [_case("A", "verdadera", "1"), _case("B", "falsa", "2")]
     first: list[str] = []
     monkeypatch.setattr(
-        ej, "judge_stances", _fake_judge({"A EN": ("supports",), "B EN": None}, first)
+        ej, "judge_evidence", _fake_judge({"A EN": ("supports",), "B EN": None}, first)
     )
     ej.judge_cases(cases, "prompt", checkpoint)
 
     second: list[str] = []
     monkeypatch.setattr(
-        ej, "judge_stances", _fake_judge({"B EN": ("contradicts",)}, second)
+        ej, "judge_evidence", _fake_judge({"B EN": ("contradicts",)}, second)
     )
     rows = ej.judge_cases(cases, "prompt", checkpoint)
 
@@ -183,7 +186,7 @@ def test_judge_cases_stops_starting_cases_once_the_time_budget_runs_out(
     calls: list[str] = []
     monkeypatch.setattr(
         ej,
-        "judge_stances",
+        "judge_evidence",
         _fake_judge({"A EN": ("supports",), "B EN": ("supports",)}, calls),
     )
     # The deadline is set at t=0, the first case starts at t=0 and the second at t=61 s.
@@ -285,7 +288,7 @@ def test_main_judges_the_recorded_cases_and_records_the_judge_in_the_header(
     )
     _offline(monkeypatch)
     monkeypatch.setattr(
-        ej, "judge_stances", _fake_judge({"A EN": ("contradicts",)}, [])
+        ej, "judge_evidence", _fake_judge({"A EN": ("contradicts",)}, [])
     )
 
     metrics = ej.main()
@@ -400,7 +403,7 @@ def test_main_judges_several_checkpoints_and_scores_the_stance_labels(
     _offline(monkeypatch)
     monkeypatch.setattr(
         ej,
-        "judge_stances",
+        "judge_evidence",
         _fake_judge({"A EN": ("supports", "supports"), "B EN": ("contradicts",)}, []),
     )
 

@@ -55,8 +55,10 @@ def _map_result(result: dict) -> dict:
         "url": f"{_DAILYMED_URL}{set_id}"
         if set_id
         else "https://dailymed.nlm.nih.gov/",
+        "database": "openfda",
         "source": "FDA",
         "year": effective[:4] or None,
+        "study_type": "drug_label" if set_id else None,
         "abstract": _build_abstract(result),
     }
 

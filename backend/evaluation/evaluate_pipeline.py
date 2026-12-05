@@ -67,6 +67,8 @@ class RecordedEvidence(TypedDict):
 
     url: str
     stance: str | None
+    # What the judge says the Source concludes, to audit it against the abstract.
+    finding: str | None
 
 
 class RecordedClaim(TypedDict):
@@ -160,10 +162,10 @@ class EvidenceTape:
             self.calls.append(call)
             recording = self._recording_for(source, query, max_results)
             if recording is not None:
-                hits = recording["hits"]
-                if hits is None:
+                if recording["hits"] is None:
                     # A recorded outage is replayed, so both runs see the same Evidence.
                     raise EvidenceRetrievalError(f"Caída grabada de {source}")
+                hits = replayed_hits(recording)
             else:
                 self._live.append(call)
                 hits = search(query, max_results=max_results)
@@ -182,12 +184,21 @@ class EvidenceTape:
         )
 
 
+def replayed_hits(call: EvidenceCall) -> list[dict]:
+    """The hits of a recorded search, naming its database and a label's study type, which recordings before 2026-12 left out."""
+    known: dict = {"database": call["source"]}
+    if call["source"] in ("cima", "openfda"):
+        known["study_type"] = "drug_label"
+    return [{**known, **hit} for hit in call["hits"] or []]
+
+
 def _recorded(claim: Claim) -> RecordedClaim:
     """Reduce a claim to what is needed to decide its Verdict again."""
     return {
         "outcome": claim.outcome,
         "evidence": [
-            {"url": item.url, "stance": item.stance} for item in claim.evidence
+            {"url": item.url, "stance": item.stance, "finding": item.finding}
+            for item in claim.evidence
         ],
     }
 

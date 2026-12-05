@@ -86,6 +86,7 @@ def test_source_item_keeps_statement_stance_when_present() -> None:
         {
             "title": "Estudio",
             "url": "https://x/1",
+            "database": "pubmed",
             "statements": [{"claim_index": 0, "text": "a", "stance": "contradicts"}],
         }
     )
@@ -103,9 +104,16 @@ def test_source_item_rejects_a_statement_without_its_claim_index() -> None:
             {
                 "title": "Estudio",
                 "url": "https://x/1",
+                "database": "pubmed",
                 "statements": [{"text": "a", "stance": "contradicts"}],
             }
         )
+
+
+def test_source_item_rejects_a_source_without_its_database() -> None:
+    """Every stored Source names the search that found it, which older reports did not."""
+    with pytest.raises(ValidationError):
+        SourceItem.model_validate({"title": "Estudio", "url": "https://x/1"})
 
 
 def test_analysis_stage_vocabulary_matches_the_worker_stages() -> None:

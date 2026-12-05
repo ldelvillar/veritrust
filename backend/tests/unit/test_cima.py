@@ -66,7 +66,11 @@ def test_search_evidence_maps_med_and_fetches_ficha_tecnica(monkeypatch):
     source = results[0]
     assert source["title"] == "IBUPROFENO CINFA 600 mg"
     assert source["url"] == "https://cima.aemps.es/ft/12345.html"
-    assert source["source"] == "AEMPS"
+    assert (source["database"], source["source"], source["study_type"]) == (
+        "cima",
+        "AEMPS",
+        "drug_label",
+    )
     assert source["year"] == "2024"
     # The script is removed and the summary text is kept for the judge.
     assert "Indicaciones: dolor leve." in source["abstract"]
@@ -171,6 +175,8 @@ def test_search_evidence_falls_back_to_detalle_url_without_ficha(monkeypatch):
     )
     assert results[0]["abstract"] is None
     assert results[0]["year"] is None
+    # Without its ficha técnica the link is not a label, so the row names no study type.
+    assert results[0]["study_type"] is None
 
 
 def test_search_evidence_returns_empty_when_no_results(monkeypatch):

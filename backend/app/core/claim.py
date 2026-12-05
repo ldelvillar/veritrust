@@ -7,6 +7,20 @@ from typing import Literal
 Stance = Literal["supports", "contradicts", "inconclusive"]
 # Judge answer per Source, a Stance or "unrelated" when it is about another topic.
 JudgeStance = Literal["supports", "contradicts", "inconclusive", "unrelated"]
+# Literature search a Source was found in.
+Database = Literal["pubmed", "europepmc", "cima", "openfda"]
+# Kind of publication a Source is, when its database says.
+StudyType = Literal[
+    "meta_analysis",
+    "systematic_review",
+    "guideline",
+    "rct",
+    "clinical_trial",
+    "observational",
+    "case_report",
+    "review",
+    "drug_label",
+]
 # How far a claim's Evidence search got.
 ClaimOutcome = Literal[
     "unsearchable", "unsearched", "unavailable", "unjudged", "judged"
@@ -26,17 +40,30 @@ class EvidenceSearch:
 
 
 @dataclass(frozen=True)
+class Judgment:
+    """The judge's answer on one Source: its Stance on the claim and what the Source concludes."""
+
+    stance: JudgeStance
+    # None when the abstract reports no result.
+    finding: str | None = None
+
+
+@dataclass(frozen=True)
 class Evidence:
-    """A Source found for a claim, with the Stance the judge gave it."""
+    """A Source found for a claim, with the Stance and finding the judge gave it."""
 
     title: str
     url: str
+    database: Database
     source: str | None = None
     year: str | None = None
+    study_type: StudyType | None = None
     # Only used for judging, the report does not store it.
     abstract: str | None = None
     # None until the judge has ruled.
     stance: Stance | None = None
+    # What the judge says the Source concludes, kept for evaluation only until it is audited.
+    finding: str | None = None
 
 
 @dataclass(frozen=True)
@@ -83,17 +110,17 @@ def with_hits(claim: Claim, hits: Sequence[dict] | None) -> Claim:
     )
 
 
-def with_stances(claim: Claim, stances: Sequence[JudgeStance] | None) -> Claim:
-    """Apply the judge's answer, one Stance per Source, leaving the Evidence unjudged without an answer."""
-    if stances is None:
+def with_judgments(claim: Claim, judgments: Sequence[Judgment] | None) -> Claim:
+    """Apply the judge's answer, one Judgment per Source, leaving the Evidence unjudged without an answer."""
+    if judgments is None:
         return claim
     return replace(
         claim,
         outcome="judged",
         evidence=tuple(
-            replace(item, stance=stance)
-            for item, stance in zip(claim.evidence, stances, strict=True)
-            if stance != "unrelated"
+            replace(item, stance=judgment.stance, finding=judgment.finding)
+            for item, judgment in zip(claim.evidence, judgments, strict=True)
+            if judgment.stance != "unrelated"
         ),
     )
 
@@ -134,8 +161,10 @@ def source_records(claims: Sequence[Claim]) -> list[dict]:
                 {
                     "title": item.title,
                     "url": item.url,
+                    "database": item.database,
                     "source": item.source,
                     "year": item.year,
+                    "study_type": item.study_type,
                     "statements": [],
                 },
             )
@@ -178,8 +207,10 @@ def _hit(item: Evidence) -> dict:
     hit = {
         "title": item.title,
         "url": item.url,
+        "database": item.database,
         "source": item.source,
         "year": item.year,
+        "study_type": item.study_type,
         "abstract": item.abstract,
     }
     return hit if item.stance is None else {**hit, "stance": item.stance}
@@ -198,8 +229,10 @@ def _unique_evidence(hits: Sequence[dict]) -> tuple[Evidence, ...]:
             Evidence(
                 title=hit["title"],
                 url=url,
+                database=hit["database"],
                 source=hit.get("source"),
                 year=hit.get("year"),
+                study_type=hit.get("study_type"),
                 abstract=hit.get("abstract"),
             )
         )

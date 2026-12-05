@@ -47,8 +47,10 @@ def test_search_evidence_maps_label_to_dailymed_source(monkeypatch):
         {
             "title": "Advil",
             "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=abc-123",
+            "database": "openfda",
             "source": "FDA",
             "year": "2024",
+            "study_type": "drug_label",
             "abstract": (
                 "Pain reliever/fever reducer For the temporary relief of minor "
                 "aches. Stomach bleeding warning."
@@ -116,3 +118,15 @@ def test_search_evidence_raises_on_http_error(monkeypatch):
 
     with pytest.raises(EvidenceRetrievalError):
         search_evidence("query", max_results=3)
+
+
+def test_search_evidence_names_no_label_without_its_set_id(monkeypatch):
+    label = {**_LABEL, "set_id": ""}
+    _patch_get(monkeypatch, _FakeResponse(payload={"results": [label]}))
+
+    (source,) = search_evidence("ibuprofen pain", max_results=3)
+
+    assert (source["url"], source["study_type"]) == (
+        "https://dailymed.nlm.nih.gov/",
+        None,
+    )

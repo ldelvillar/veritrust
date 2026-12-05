@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.agents.numbered_answers import NumberedAnswers
 from app.agents.sanitize import neutralize_delimiters
-from app.core.claim import Evidence, JudgeStance
+from app.core.claim import Evidence, JudgeStance, Judgment
 from app.core.config import get_settings
 from app.utils.llm import build_chat_model
 
@@ -42,6 +42,11 @@ EVIDENCE_JUDGMENTS = NumberedAnswers(
     description="Hallazgo y postura de la fuente {n}.",
 )
 
+
+# What the judge writes when an abstract reports no result: the prompt's "sin hallazgo", or a close variant.
+_NO_FINDING = frozenset(
+    {"", "sin hallazgo", "sin hallazgos", "no finding", "no findings"}
+)
 
 # Groq's daily quota is per model, so the judge rotates to avoid exhausting just one.
 _rotation = count()
@@ -96,7 +101,7 @@ class _UnusableAnswer(Exception):
 
 def _ask_judge(
     prompt_text: str, claim: str, evidence: Sequence[Evidence]
-) -> tuple[JudgeStance, ...]:
+) -> tuple[Judgment, ...]:
     """Make one judge call, raising if it fails or its answer does not name each Source once."""
     # Built outside the try, so a settings error is never taken for an answer.
     chain = get_relevance_chain(prompt_text, len(evidence), _next_judge_model())
@@ -115,15 +120,22 @@ def _ask_judge(
     if answer is None:
         raise _UnusableAnswer("El juez no devolvió una llamada válida a la herramienta")
     return tuple(
-        judgment.stance
+        Judgment(stance=judgment.stance, finding=_finding(judgment.finding))
         for judgment in EVIDENCE_JUDGMENTS.in_order(answer, len(evidence))
     )
 
 
-def judge_stances(
+def _finding(text: str) -> str | None:
+    """The judge's finding as one line, or ``None`` when it wrote the prompt's "sin hallazgo"."""
+    finding = " ".join(text.split())
+    bare = finding.lower().strip(" .\"'«»“”")
+    return None if bare in _NO_FINDING else finding
+
+
+def judge_evidence(
     prompt_text: str, claim: str, evidence: Sequence[Evidence]
-) -> tuple[JudgeStance, ...] | None:
-    """Ask the judge for one Stance per candidate Source, or ``None`` if its answer does not name each Source once."""
+) -> tuple[Judgment, ...] | None:
+    """Ask the judge for one Judgment per candidate Source, or ``None`` if its answer does not name each Source once."""
     if not evidence:
         return ()
 

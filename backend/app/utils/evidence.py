@@ -3,6 +3,8 @@
 from collections.abc import Iterable
 from typing import NoReturn
 
+from app.core.claim import StudyType
+
 # Cap on each section of a drug label, so none crowds out the following ones.
 LABEL_SECTION_MAX_CHARS = 500
 
@@ -33,3 +35,42 @@ def join_label_sections(sections: Iterable[str]) -> str | None:
         if section.strip()
     )
     return text or None
+
+
+# Publication types each study type is named by in PubMed and Europe PMC, the strongest design first.
+_STUDY_TYPES: tuple[tuple[StudyType, frozenset[str]], ...] = (
+    ("meta_analysis", frozenset({"meta analysis", "network meta analysis"})),
+    ("systematic_review", frozenset({"systematic review"})),
+    ("guideline", frozenset({"guideline", "practice guideline"})),
+    ("rct", frozenset({"randomized controlled trial"})),
+    (
+        "clinical_trial",
+        frozenset(
+            {
+                "clinical trial",
+                "controlled clinical trial",
+                "clinical trial, phase i",
+                "clinical trial, phase ii",
+                "clinical trial, phase iii",
+                "clinical trial, phase iv",
+                "pragmatic clinical trial",
+                "equivalence trial",
+                "adaptive clinical trial",
+            }
+        ),
+    ),
+    ("observational", frozenset({"observational study"})),
+    ("case_report", frozenset({"case reports", "case report"})),
+    ("review", frozenset({"review", "review article", "scoping review"})),
+)
+
+
+def study_type_of(publication_types: Iterable[str]) -> StudyType | None:
+    """The strongest study type among a record's publication types, or ``None`` if none is known."""
+    names = {
+        " ".join(name.lower().replace("-", " ").split()) for name in publication_types
+    }
+    for study_type, known in _STUDY_TYPES:
+        if names & known:
+            return study_type
+    return None
