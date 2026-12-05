@@ -37,9 +37,10 @@ def test_search_evidence_maps_results_with_doi_url(monkeypatch):
                 {
                     "title": "Vitamin C and the common cold",
                     "doi": "10.1000/abc",
-                    "journalTitle": "BMJ",
+                    "journalInfo": {"journal": {"title": "BMJ"}},
                     "pubYear": "2021",
                     "abstractText": "Vitamin C does not prevent the common cold.",
+                    "pubTypeList": {"pubType": ["review-article", "Journal Article"]},
                 }
             ]
         }
@@ -52,8 +53,10 @@ def test_search_evidence_maps_results_with_doi_url(monkeypatch):
         {
             "title": "Vitamin C and the common cold",
             "url": "https://doi.org/10.1000/abc",
+            "database": "europepmc",
             "source": "BMJ",
             "year": "2021",
+            "study_type": "review",
             "abstract": "Vitamin C does not prevent the common cold.",
         }
     ]

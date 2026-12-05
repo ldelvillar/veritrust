@@ -2,7 +2,7 @@ import Check from '@/assets/Check';
 import Cross from '@/assets/Cross';
 import WarningIcon from '@/assets/Warning';
 import type { HistoryItem } from '@/lib/historyQuery';
-import type { ConfidenceLevel, Verdict } from './types';
+import type { ConfidenceLevel, Database, StudyType, Verdict } from './types';
 
 // Single source of Verdict label and color classes, backed by semantic tokens.
 export const VERDICT_META: Record<
@@ -217,3 +217,24 @@ export function getStanceInfo(
   }
   return null;
 }
+
+// Name of the search each Source was found in.
+export const DATABASE_LABEL: Record<Database, string> = {
+  pubmed: 'PubMed',
+  europepmc: 'Europe PMC',
+  cima: 'CIMA',
+  openfda: 'openFDA',
+};
+
+// Kind of publication each Source is, as its database names it.
+export const STUDY_TYPE_LABEL: Record<StudyType, string> = {
+  meta_analysis: 'Metaanálisis',
+  systematic_review: 'Revisión sistemática',
+  guideline: 'Guía clínica',
+  rct: 'Ensayo aleatorizado',
+  clinical_trial: 'Ensayo clínico',
+  observational: 'Estudio observacional',
+  case_report: 'Caso clínico',
+  review: 'Revisión',
+  drug_label: 'Ficha técnica',
+};

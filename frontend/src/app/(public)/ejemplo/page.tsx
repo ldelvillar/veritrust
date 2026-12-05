@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'Análisis real de VeriTrust sobre un texto de prueba, para ver cómo se presenta un informe de credibilidad.',
 };
 
-// Real Analysis from 14 Oct 2026, copied from the API (its title written by hand, as titles came later) to show the format without waiting for the pipeline.
+// Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand (they came later) to show the format without waiting for the pipeline.
 const SAMPLE_REPORT: ReportView = {
   source_type: 'text',
   input_text:
@@ -85,6 +85,8 @@ El contenido analizado contiene afirmaciones **falsas** según la evidencia cien
       title:
         'The Long History of Vitamin C: From Prevention of the Common Cold to Potential Aid in the Treatment of COVID-19.',
       url: 'https://doi.org/10.3389/fimmu.2020.574029',
+      database: 'pubmed',
+      study_type: 'review',
       source: 'Frontiers in immunology',
       year: '2020',
       statements: [
@@ -98,6 +100,8 @@ El contenido analizado contiene afirmaciones **falsas** según la evidencia cien
     {
       title: 'Vitamin C in the Prevention and Treatment of the Common Cold.',
       url: 'https://doi.org/10.1177/1559827616629092',
+      database: 'pubmed',
+      study_type: 'review',
       source: 'American journal of lifestyle medicine',
       year: '2016',
       statements: [
@@ -112,6 +116,8 @@ El contenido analizado contiene afirmaciones **falsas** según la evidencia cien
       title:
         'Vitamin C-Beyond Deficiency: Mechanisms, Clinical Applications, Formulation and Dosing Considerations, and Safety Across Stress-Responsive Conditions.',
       url: 'https://doi.org/10.3390/nu18142319',
+      database: 'europepmc',
+      study_type: 'review',
       source: null,
       year: '2026',
       statements: [
@@ -126,6 +132,8 @@ El contenido analizado contiene afirmaciones **falsas** según la evidencia cien
       title:
         'High-Dose Intravenous Vitamin C in Critical Illness: A Translational Exposure-Response Framework for Biomarker-Guided Precision Therapy.',
       url: 'https://doi.org/10.3390/medsci14030400',
+      database: 'europepmc',
+      study_type: 'review',
       source: null,
       year: '2026',
       statements: [

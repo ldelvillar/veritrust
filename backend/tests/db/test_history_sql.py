@@ -56,9 +56,11 @@ async def test_completed_analysis_round_trips_claims_and_sources(db_pool):
         {
             "title": "Vitamin C trial",
             "url": "https://doi.org/10.1/x",
+            "database": "europepmc",
             "source": "BMJ",
             # Every real source (Europe PMC, PubMed, openFDA, CIMA) emits year as str.
             "year": "2021",
+            "study_type": "rct",
             "statements": [
                 {"claim_index": 0, "text": "Afirmación", "stance": "contradicts"}
             ],
@@ -95,6 +97,7 @@ async def test_completed_analysis_round_trips_claims_and_sources(db_pool):
         "https://doi.org/10.1/x",
     )
     assert (stored_source.source, stored_source.year) == ("BMJ", "2021")
+    assert (stored_source.database, stored_source.study_type) == ("europepmc", "rct")
     assert [(s.claim_index, s.text, s.stance) for s in stored_source.statements] == [
         (0, "Afirmación", "contradicts")
     ]
