@@ -10,7 +10,7 @@ from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 
 from app.agents import sanitize
 from app.agents.numbered_answers import NumberedAnswers
@@ -21,7 +21,6 @@ from app.core.report import Report, SummaryPoint
 from app.core.verdict import decide
 from app.prompts.agents import HealthExpertPrompt, Prompts
 from app.utils.llm import build_chat_model
-from app.utils.sentences import MARKUP
 
 logger = logging.getLogger(__name__)
 
@@ -34,27 +33,44 @@ _STANCE_LABEL = {
     "inconclusive": "no es concluyente sobre",
 }
 
-# The design shows a short summary, so extra points are dropped.
-_MAX_SUMMARY_POINTS = 4
+# The design shows a short summary, so the schema has room for this many points.
+_SUMMARY_POINTS = 4
 
-# Citation markers such as [2] or [1, 3]; a decimal such as [1,5] has no space after its comma, so it stays text.
-_CITATION = re.compile(r"\s*\[(\d{1,2}(?:,\s+\d{1,2})*)\]")
 _MARKDOWN_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_SUPERSCRIPT = re.compile(r"<sup>(.*?)</sup>", re.IGNORECASE | re.DOTALL)
+# Anything tag-shaped, autolinks such as <ftp://x> included; "< 50" is not, since a tag starts with a letter.
+_TAG = re.compile(r"</?[A-Za-z][^<>]*>")
 _URL = re.compile(r"https?://\S+|www\.\S+")
-# Only tag-shaped markup, so an inequality such as "< 50" survives.
-_MARKUP = re.compile(r"\*+|`+|^\s*#+\s*", re.MULTILINE)
+_MARKDOWN = re.compile(r"\*+|`+|^\s*#+\s*", re.MULTILINE)
 _SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:])")
 
 
-class _ReportAnswer(BaseModel):
-    """Fields of the report besides the one reason per claim."""
+def _summary_fields() -> dict[str, Any]:
+    """One text field and one Sources field per summary point, all top level, since Mistral flattens nested objects."""
+    fields: dict[str, Any] = {}
+    for n in range(1, _SUMMARY_POINTS + 1):
+        fields[f"point_{n}"] = (
+            str,
+            Field(
+                description=f"Frase {n} del resumen, sin números de fuentes; vacía si el resumen ya está completo."
+            ),
+        )
+        fields[f"point_{n}_sources"] = (
+            list[int],
+            Field(
+                description=f"Números [n] de las fuentes que respaldan la frase {n}; vacía si ninguna."
+            ),
+        )
+    return fields
+
+
+class _Answers(BaseModel):
+    """Base of the report schema, where an extra field invalidates the answer."""
 
     model_config = ConfigDict(extra="forbid")
 
-    # Plain strings, since Mistral flattens a list of objects into a list of strings.
-    summary: list[str] = Field(
-        description="De 2 a 4 frases que resumen el veredicto para el lector; cada una termina con los números [n] de las fuentes que la respaldan, si las hay."
-    )
+
+_ReportAnswer = create_model("_ReportAnswer", __base__=_Answers, **_summary_fields())
 
 
 # One reason per claim, so the model cannot merge, drop or add claims.
@@ -116,39 +132,37 @@ def get_report_chain(claims: int) -> Runnable[Any, Any]:
     return get_health_expert_llm().with_structured_output(REPORT.schema(claims))
 
 
-def _clean(text: str) -> tuple[str, list[int]]:
-    """A model sentence as plain text, and the Source numbers its ``[n]`` markers cite."""
-    # Markdown would show as raw markup, and a link from an injected abstract must not reach the page.
+def _clean(text: str) -> str:
+    """A model sentence as plain text, with no markup or links an injected abstract could plant."""
     text = _MARKDOWN_LINK.sub(r"\1", text)
+    text = _SUPERSCRIPT.sub(r"^\1", text)
+    # A space, so sentences a block tag separated stay apart.
+    text = _TAG.sub(" ", text)
     text = _URL.sub("", text)
-    text = _MARKUP.sub("", MARKUP.sub("", text))
-    cited = [
-        int(number)
-        for marker in _CITATION.findall(text)
-        for number in marker.split(",")
-    ]
-    text = _CITATION.sub("", text)
-    text = _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
-    return text, cited
+    text = _MARKDOWN.sub("", text)
+    return _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
 
 
 def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
     """The validated answer as a Report citing only Sources the model was shown, or ``None`` when nothing usable is left."""
     known = set(numbers)
     summary = []
-    for written in answer.summary:
-        text, cited = _clean(written)
+    for n in range(1, _SUMMARY_POINTS + 1):
+        text = _clean(getattr(answer, f"point_{n}"))
         if not text:
             continue
-        kept = dict.fromkeys(n for n in cited if n in known)
-        summary.append(SummaryPoint(text=text, sources=tuple(n - 1 for n in kept)))
-    # A reason's Sources are its claim's, which the report already shows beside it.
+        cited = dict.fromkeys(
+            source
+            for source in getattr(answer, f"point_{n}_sources")
+            if source in known
+        )
+        summary.append(SummaryPoint(text=text, sources=tuple(s - 1 for s in cited)))
     reasons = tuple(
-        _clean(reason)[0] or None for reason in REPORT.in_order(answer, claims)
+        _clean(reason) or None for reason in REPORT.in_order(answer, claims)
     )
     if not summary and not any(reasons):
         return None
-    return Report(summary=tuple(summary[:_MAX_SUMMARY_POINTS]), reasons=reasons)
+    return Report(summary=tuple(summary), reasons=reasons)
 
 
 def _write_report(messages: list, claims: int, numbers: Sequence[int]) -> Report | None:

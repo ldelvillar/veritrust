@@ -14,7 +14,7 @@ def test_markdown_cites_sources_from_one_and_skips_claims_without_a_reason():
         "**En resumen**\n"
         "\n"
         "- Es falso.\n"
-        "- No previene el resfriado. [1, 3]\n"
+        "- No previene el resfriado. (fuentes 1, 3)\n"
         "\n"
         "**Por qué**\n"
         "\n"

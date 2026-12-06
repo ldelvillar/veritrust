@@ -371,6 +371,16 @@ def _evidenced(supports: int = 0, contradicts: int = 0) -> dict:
     return {"shown_claims": [claim], "sources": source_records([claim])}
 
 
+def _points(*points: tuple[str, list[int]]) -> dict:
+    """The report's summary fields, with the points the model left out empty."""
+    padded = list(points) + [("", [])] * (4 - len(points))
+    fields: dict = {}
+    for n, (text, sources) in enumerate(padded, start=1):
+        fields[f"point_{n}"] = text
+        fields[f"point_{n}_sources"] = sources
+    return fields
+
+
 def _stub_health_llm(monkeypatch, health_module, captured=None, answer=None):
     """Replace the expert's report chain, since the Verdict no longer depends on any model."""
 
@@ -382,7 +392,7 @@ def _stub_health_llm(monkeypatch, health_module, captured=None, answer=None):
                 if callable(answer):
                     return answer()
                 fields = answer or {
-                    "summary": ["Informe médico [1]"],
+                    **_points(("Informe médico", [1])),
                     **{f"reason_{n}": f"Motivo {n}" for n in range(1, claims + 1)},
                 }
                 return health_module.REPORT.schema(claims)(**fields)
@@ -539,11 +549,11 @@ def test_health_expert_keeps_only_citations_of_sources_it_was_shown(
         monkeypatch,
         health_module,
         answer={
-            "summary": [
-                "  Sin   respaldo [2, 9] ni prueba [0, 2, 1].\n",
-                "   [1]",
-                *(f"Punto {n}." for n in range(5)),
-            ],
+            **_points(
+                ("  Sin   respaldo ni prueba.\n", [2, 9, 0, 2, 1]),
+                ("   ", [1]),
+                ("Punto final.", []),
+            ),
             "reason_1": "  ",
         },
     )
@@ -554,33 +564,41 @@ def test_health_expert_keeps_only_citations_of_sources_it_was_shown(
     )
 
     report = update["report"]
-    # Markers leave the text, numbers it was not shown are dropped and the rest point at stored positions from 0.
-    assert report.summary[0] == SummaryPoint(
-        text="Sin respaldo ni prueba.", sources=(1, 0)
+    # Numbers it was not shown are dropped, and the rest point at stored positions from 0.
+    assert report.summary == (
+        SummaryPoint(text="Sin respaldo ni prueba.", sources=(1, 0)),
+        SummaryPoint(text="Punto final.", sources=()),
     )
-    # Blank points are dropped and the summary stays short.
-    assert [point.text for point in report.summary] == [
-        "Sin respaldo ni prueba.",
-        "Punto 0.",
-        "Punto 1.",
-        "Punto 2.",
-    ]
     assert report.reasons == (None,)
 
 
+@pytest.mark.parametrize(
+    ("written", "shown"),
+    [
+        (
+            "## Es **falso**. Consulta [esta guía](https://phish.example/login).",
+            "Es falso. Consulta esta guía.",
+        ),
+        ("Ver <a href=//evil.example/x>aquí</a>.", "Ver aquí."),
+        ("Ver <IMG SRC=x onerror=alert(1)> esto.", "Ver esto."),
+        ("Ver <ftp://evil.example/x> y <mailto:a@evil.example>.", "Ver y."),
+        (
+            "Escribe a <attacker@evil.example> o www.phish.example ya.",
+            "Escribe a o ya.",
+        ),
+        ("Ver `https://phish.example/a` hoy.", "Ver hoy."),
+        ("Primera frase.<br>Segunda frase.", "Primera frase. Segunda frase."),
+        ("Recuentos de 10<sup>9</sup>/L.", "Recuentos de 10^9/L."),
+    ],
+)
 def test_health_expert_writes_model_text_as_plain_text(
-    monkeypatch, health_module, dummy_prompts
+    monkeypatch, health_module, dummy_prompts, written, shown
 ):
-    """An injected abstract must not put markup or a link on the report page."""
+    """An injected abstract must not put markup or a link on the report page or in the MCP Markdown."""
     _stub_health_llm(
         monkeypatch,
         health_module,
-        answer={
-            "summary": [
-                "## Es **falso**. Consulta [esta guía](https://phish.example/login) [1]."
-            ],
-            "reason_1": "Ver `www.phish.example` o https://phish.example/a [3].",
-        },
+        answer={**_points((written, [1])), "reason_1": written},
     )
 
     update = health_module.health_expert(
@@ -589,27 +607,22 @@ def test_health_expert_writes_model_text_as_plain_text(
     )
 
     report = update["report"]
-    assert report.summary == (
-        SummaryPoint(text="Es falso. Consulta esta guía.", sources=(0,)),
-    )
-    assert report.reasons == ("Ver o.",)
+    assert report.summary == (SummaryPoint(text=shown, sources=(0,)),)
+    assert report.reasons == (shown,)
 
 
-def test_health_expert_keeps_figures_that_only_look_like_markup_or_citations(
+def test_health_expert_keeps_figures_in_the_text(
     monkeypatch, health_module, dummy_prompts
 ):
-    """Inequalities, decimals and years in brackets are part of what a sentence says."""
+    """Inequalities, intervals, decimals and years are part of what a sentence says, never citations."""
+    figures = (
+        "Los niveles < 50 nmol/L indican déficit y >75 nmol/L bastan; "
+        "RR [1,5], IC 95% [1, 3], escala [0, 10] y año [2013]."
+    )
     _stub_health_llm(
         monkeypatch,
         health_module,
-        answer={
-            "summary": [
-                "Los niveles < 50 nmol/L indican déficit y > 75 nmol/L son suficientes [1].",
-                "El riesgo relativo fue de [1,5] (IC 95% [0,6, 1,1]) en [2013] [2].",
-                "Un <b>ensayo</b> lo confirma [1, 2].",
-            ],
-            "reason_1": "Sin efecto.",
-        },
+        answer={**_points((figures, [2])), "reason_1": "Sin efecto."},
     )
 
     update = health_module.health_expert(
@@ -617,17 +630,7 @@ def test_health_expert_keeps_figures_that_only_look_like_markup_or_citations(
         dummy_prompts,
     )
 
-    assert update["report"].summary == (
-        SummaryPoint(
-            text="Los niveles < 50 nmol/L indican déficit y > 75 nmol/L son suficientes.",
-            sources=(0,),
-        ),
-        SummaryPoint(
-            text="El riesgo relativo fue de [1,5] (IC 95% [0,6, 1,1]) en [2013].",
-            sources=(1,),
-        ),
-        SummaryPoint(text="Un ensayo lo confirma.", sources=(0, 1)),
-    )
+    assert update["report"].summary == (SummaryPoint(text=figures, sources=(1,)),)
 
 
 def test_health_expert_stores_no_report_when_nothing_usable_is_left(
@@ -636,7 +639,7 @@ def test_health_expert_stores_no_report_when_nothing_usable_is_left(
     _stub_health_llm(
         monkeypatch,
         health_module,
-        answer={"summary": ["", " [1] "], "reason_1": "  "},
+        answer={**_points(("", [1]), ("<br>", [])), "reason_1": "  "},
     )
 
     update = health_module.health_expert(

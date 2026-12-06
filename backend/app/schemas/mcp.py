@@ -40,7 +40,7 @@ class VerificationResult(BaseModel):
     )
     explanation: Optional[str] = Field(
         default=None,
-        description="Health expert explanation in Spanish Markdown; [n] cites the n-th item of `sources`.",
+        description="Health expert explanation in Spanish Markdown; '(fuentes 1, 3)' cites the 1st and 3rd items of `sources`.",
     )
     claims: List[ClaimItem] = Field(default_factory=list)
     sources: List[SourceItem] = Field(default_factory=list)

@@ -315,7 +315,7 @@ def test_evaluate_pipeline_records_the_explanation() -> None:
         ep.evaluate_pipeline(samples, lambda _: FakeGraph(), _UNSEARCHED)
     )
 
-    assert rows[0]["explanation"] == "**En resumen**\n\n- informe [1]"
+    assert rows[0]["explanation"] == "**En resumen**\n\n- informe (fuentes 1)"
 
 
 def test_partly_false_counts_as_flagging_the_falsehood() -> None:

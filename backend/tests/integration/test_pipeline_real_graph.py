@@ -150,7 +150,13 @@ def _stub_health(monkeypatch, llm_error=None):
                     raise llm_error
                 captured["human"] = messages[-1].content
                 return health_module.REPORT.schema(claims)(
-                    summary=["Informe médico integrado [1]"],
+                    point_1="Informe médico integrado",
+                    point_1_sources=[1],
+                    **{
+                        f"point_{n}{suffix}": value
+                        for n in range(2, 5)
+                        for suffix, value in (("", ""), ("_sources", []))
+                    },
                     **{f"reason_{n}": f"Motivo {n}" for n in range(1, claims + 1)},
                 )
 

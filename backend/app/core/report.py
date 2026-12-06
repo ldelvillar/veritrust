@@ -22,13 +22,13 @@ class Report:
     reasons: tuple[str | None, ...]
 
     def markdown(self, claims: Sequence[str]) -> str:
-        """The report as Spanish Markdown, citing Sources by their number from 1."""
+        """The report as Spanish Markdown, citing Sources as "(fuentes 1, 3)", a form a figure in the text cannot take."""
         sections = []
         if self.summary:
             points = [
                 f"- {point.text}"
                 + (
-                    f" [{', '.join(str(index + 1) for index in point.sources)}]"
+                    f" (fuentes {', '.join(str(index + 1) for index in point.sources)})"
                     if point.sources
                     else ""
                 )
