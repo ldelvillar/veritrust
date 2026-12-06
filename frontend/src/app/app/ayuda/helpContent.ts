@@ -190,7 +190,7 @@ export const ARTICLES = [
     category: 'Cómo leer un informe',
     title: 'Entender el veredicto verdadera o falsa',
     summary:
-      'El veredicto marca la dirección principal de la evidencia disponible; si el texto mezcla afirmaciones falsas con otras respaldadas, es «parcialmente falso». Revisa el desglose por afirmación y la explicación cuando haya matices.',
+      'El veredicto marca la dirección principal de la evidencia disponible; si el texto mezcla afirmaciones falsas con otras respaldadas, es «parcialmente falso». Revisa «En resumen» y el «Por qué» de cada afirmación cuando haya matices.',
     tags: ['Veredicto', 'Evidencia', 'Contexto'],
   },
   {
@@ -212,10 +212,10 @@ export const ARTICLES = [
   {
     id: 'explicacion-recomendaciones',
     category: 'Cómo leer un informe',
-    title: 'Explicación y recomendaciones',
+    title: 'En resumen y por qué',
     summary:
-      'La explicación resume por qué se asignó el veredicto y señala cuándo conviene consultar fuentes adicionales o a un profesional sanitario.',
-    tags: ['Explicación', 'Revisión', 'Salud'],
+      '«En resumen» recoge en pocas frases lo que dicen las fuentes, con el número de cada una para abrir su referencia, y el «Por qué» de cada afirmación explica su veredicto.',
+    tags: ['Resumen', 'Fuentes', 'Explicación'],
   },
   {
     id: 'fuentes-medicas',

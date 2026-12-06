@@ -21,6 +21,7 @@ from app.core.report import Report, SummaryPoint
 from app.core.verdict import decide
 from app.prompts.agents import HealthExpertPrompt, Prompts
 from app.utils.llm import build_chat_model
+from app.utils.sentences import MARKUP
 
 logger = logging.getLogger(__name__)
 
@@ -36,11 +37,12 @@ _STANCE_LABEL = {
 # The design shows a short summary, so extra points are dropped.
 _MAX_SUMMARY_POINTS = 4
 
-# Citation markers such as [2] or [1, 3], which become the point's Sources.
-_CITATION = re.compile(r"\s*\[(\d+(?:\s*,\s*\d+)*)\]")
+# Citation markers such as [2] or [1, 3]; a decimal such as [1,5] has no space after its comma, so it stays text.
+_CITATION = re.compile(r"\s*\[(\d{1,2}(?:,\s+\d{1,2})*)\]")
 _MARKDOWN_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _URL = re.compile(r"https?://\S+|www\.\S+")
-_MARKUP = re.compile(r"\*+|`+|^\s*#+\s*|<[^>]+>", re.MULTILINE)
+# Only tag-shaped markup, so an inequality such as "< 50" survives.
+_MARKUP = re.compile(r"\*+|`+|^\s*#+\s*", re.MULTILINE)
 _SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:])")
 
 
@@ -119,7 +121,7 @@ def _clean(text: str) -> tuple[str, list[int]]:
     # Markdown would show as raw markup, and a link from an injected abstract must not reach the page.
     text = _MARKDOWN_LINK.sub(r"\1", text)
     text = _URL.sub("", text)
-    text = _MARKUP.sub("", text)
+    text = _MARKUP.sub("", MARKUP.sub("", text))
     cited = [
         int(number)
         for marker in _CITATION.findall(text)

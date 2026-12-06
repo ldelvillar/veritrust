@@ -155,7 +155,8 @@ export default function EjemploPage() {
             aria-hidden
           />
           Este es un <b className="font-bold text-ink">análisis real</b> de
-          VeriTrust sobre un texto de prueba, hecho el 14 de octubre de 2026.
+          VeriTrust sobre un texto de prueba, hecho el 14 de octubre de 2026; su
+          resumen y sus explicaciones están adaptados del informe original.
         </p>
         <PublicButton href="/app/analisis" className="shrink-0">
           Analizar mi contenido

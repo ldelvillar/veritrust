@@ -595,6 +595,41 @@ def test_health_expert_writes_model_text_as_plain_text(
     assert report.reasons == ("Ver o.",)
 
 
+def test_health_expert_keeps_figures_that_only_look_like_markup_or_citations(
+    monkeypatch, health_module, dummy_prompts
+):
+    """Inequalities, decimals and years in brackets are part of what a sentence says."""
+    _stub_health_llm(
+        monkeypatch,
+        health_module,
+        answer={
+            "summary": [
+                "Los niveles < 50 nmol/L indican déficit y > 75 nmol/L son suficientes [1].",
+                "El riesgo relativo fue de [1,5] (IC 95% [0,6, 1,1]) en [2013] [2].",
+                "Un <b>ensayo</b> lo confirma [1, 2].",
+            ],
+            "reason_1": "Sin efecto.",
+        },
+    )
+
+    update = health_module.health_expert(
+        {"evidence_search": _ONE_COVERED, **_evidenced(contradicts=2)},
+        dummy_prompts,
+    )
+
+    assert update["report"].summary == (
+        SummaryPoint(
+            text="Los niveles < 50 nmol/L indican déficit y > 75 nmol/L son suficientes.",
+            sources=(0,),
+        ),
+        SummaryPoint(
+            text="El riesgo relativo fue de [1,5] (IC 95% [0,6, 1,1]) en [2013].",
+            sources=(1,),
+        ),
+        SummaryPoint(text="Un ensayo lo confirma.", sources=(0, 1)),
+    )
+
+
 def test_health_expert_stores_no_report_when_nothing_usable_is_left(
     monkeypatch, health_module, dummy_prompts
 ):
