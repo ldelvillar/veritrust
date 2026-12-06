@@ -119,27 +119,9 @@ export const CONFIDENCE_LEVEL_LABEL: Record<ConfidenceLevel, string> = {
   low: 'Baja',
 };
 
-export function getClaimStyle(verdict: Verdict): {
-  Icon: typeof Check;
-  text: string;
-  tile: string;
-  pill: string;
-} {
-  if (verdict === 'fake') {
-    return { Icon: Cross, text: VERDICT_META.fake.label, ...pillFor('fake') };
-  }
-  if (verdict === 'real') {
-    return { Icon: Check, text: VERDICT_META.real.label, ...pillFor('real') };
-  }
-  return {
-    Icon: WarningIcon,
-    text: VERDICT_META.uncertain.label,
-    ...pillFor('uncertain'),
-  };
-}
-
-function pillFor(verdict: Verdict): { tile: string; pill: string } {
-  return { tile: VERDICT_META[verdict].pill, pill: VERDICT_META[verdict].pill };
+// Count with its noun, as in "1 fuente" or "3 fuentes".
+export function pluralize(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 // Readable domain of an analyzed link without «www.», or the text as is if it is not a valid URL.
@@ -191,7 +173,7 @@ export function isPdfFilename(name?: string | null): boolean {
   return Boolean(name && name.toLowerCase().endsWith('.pdf'));
 }
 
-// "For / against" summary of a claim's Sources, in order.
+// "For / against" summary of the report's Sources, in order.
 export const STANCE_SUMMARY_META = [
   { key: 'supports', label: 'a favor', dot: VERDICT_META.real.solid },
   { key: 'contradicts', label: 'en contra', dot: VERDICT_META.fake.solid },
@@ -205,15 +187,23 @@ export const STANCE_SUMMARY_META = [
 // Stance of a Source on the claim it is linked to.
 export function getStanceInfo(
   stance: string | null | undefined
-): { text: string; className: string } | null {
+): { text: string; className: string; Icon: typeof Check } | null {
   if (stance === 'supports') {
-    return { text: 'Respalda', className: VERDICT_META.real.pill };
+    return { text: 'Respalda', className: VERDICT_META.real.pill, Icon: Check };
   }
   if (stance === 'contradicts') {
-    return { text: 'Contradice', className: VERDICT_META.fake.pill };
+    return {
+      text: 'Contradice',
+      className: VERDICT_META.fake.pill,
+      Icon: Cross,
+    };
   }
   if (stance === 'inconclusive') {
-    return { text: 'No concluyente', className: VERDICT_META.uncertain.pill };
+    return {
+      text: 'No concluyente',
+      className: VERDICT_META.uncertain.pill,
+      Icon: WarningIcon,
+    };
   }
   return null;
 }
@@ -224,6 +214,14 @@ export const DATABASE_LABEL: Record<Database, string> = {
   europepmc: 'Europe PMC',
   cima: 'CIMA',
   openfda: 'openFDA',
+};
+
+// Short name on each Source's tile.
+export const DATABASE_MARK: Record<Database, string> = {
+  pubmed: 'PM',
+  europepmc: 'EPMC',
+  cima: 'CIMA',
+  openfda: 'FDA',
 };
 
 // Kind of publication each Source is, as its database names it.
