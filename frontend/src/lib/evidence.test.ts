@@ -174,6 +174,24 @@ describe('summarizeAllStances', () => {
     expect(summary).toEqual({ supports: 1, contradicts: 0, inconclusive: 0 });
   });
 
+  it('skips a negative claim index and every stance when there are no claims', () => {
+    const judged = stanced('u1', [
+      { claim_index: -1, stance: 'contradicts' },
+      { claim_index: 0, stance: 'supports' },
+    ]);
+
+    expect(summarizeAllStances([judged], 1)).toEqual({
+      supports: 1,
+      contradicts: 0,
+      inconclusive: 0,
+    });
+    expect(summarizeAllStances([judged], 0)).toEqual({
+      supports: 0,
+      contradicts: 0,
+      inconclusive: 0,
+    });
+  });
+
   it('ignores unresolved stances and sources without statements', () => {
     const summary = summarizeAllStances(
       [stanced('u1', [{ claim_index: 0, stance: null }]), source('u2', null)],

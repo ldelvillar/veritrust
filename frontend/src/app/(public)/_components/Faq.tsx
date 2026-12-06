@@ -26,8 +26,8 @@ export const faqEntries = [
         terminología clínica, y un <strong>investigador</strong> busca evidencia
         en PubMed, Europe PMC y openFDA (y en CIMA, de la AEMPS, si se nombra un
         medicamento) y valora si cada fuente respalda o contradice la
-        afirmación. Una regla fija decide el veredicto a partir de esas
-        valoraciones y un <strong>experto en salud</strong> lo explica.
+        afirmación. Una regla fija decide el veredicto a partir de esas posturas
+        y un <strong>experto en salud</strong> lo explica.
       </>
     ),
     plain:
