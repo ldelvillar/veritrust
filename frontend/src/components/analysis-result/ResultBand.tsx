@@ -1,48 +1,77 @@
+import type { ReactNode } from 'react';
 import QuestionIcon from '@/assets/Question';
 import Tooltip from '@/components/Tooltip';
+import { summarizeSourceStances } from '@/lib/evidence';
+import Bar from './Bar';
 import {
   CONFIDENCE_LEVEL_LABEL,
+  STANCE_SUMMARY_META,
   VERDICT_META,
   formatCoverage,
   getVerdictInfo,
+  pluralize,
 } from './format';
-import type { ReportView } from './types';
+import type { ReportView, SourceType } from './types';
 
-// Bar over the dark band, its width clamped to 0-100 even if the backend rounds outside.
-function Bar({
-  percent,
-  track,
-  fill,
-}: {
-  percent: number;
-  track: string;
-  fill: string;
-}) {
-  return (
-    <div className={`rounded-full bg-white/14 ${track}`}>
-      <span
-        className={`block h-full rounded-full ${fill}`}
-        style={{ width: `${Math.min(Math.max(percent, 0), 100)}%` }}
-      />
-    </div>
-  );
-}
-
+// Meter under the verdict, a plain bar unless it brings its own.
 function Meter({
   label,
   value,
-  percent,
+  percent = 0,
+  children,
 }: {
   label: string;
   value: string;
-  percent: number;
+  percent?: number;
+  children?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-sm text-white/60">{label}</span>
       <strong className="text-base font-bold">{value}</strong>
-      <Bar percent={percent} track="h-0.75" fill="bg-white" />
+      {children ?? (
+        <Bar percent={percent} track="h-0.75 bg-white/14" fill="bg-white" />
+      )}
     </div>
+  );
+}
+
+// How the judge read the shown Sources, one segment per Stance.
+function StanceBar({ sources }: { sources: SourceType[] }) {
+  const counts = summarizeSourceStances(sources);
+  const total = counts.supports + counts.contradicts + counts.inconclusive;
+  if (total === 0) {
+    return <Bar percent={0} track="h-0.75 bg-white/14" fill="bg-white" />;
+  }
+  const items = STANCE_SUMMARY_META.map(meta => ({
+    ...meta,
+    count: counts[meta.key],
+  })).filter(item => item.count > 0);
+
+  return (
+    <>
+      <div
+        className="flex h-0.75 gap-0.5 overflow-hidden rounded-full"
+        role="img"
+        aria-label={items.map(item => `${item.count} ${item.label}`).join(', ')}
+      >
+        {items.map(item => (
+          <span
+            key={item.key}
+            className={`h-full ${item.dot}`}
+            style={{ width: `${(item.count / total) * 100}%` }}
+          />
+        ))}
+      </div>
+      <span className="flex flex-wrap gap-x-3 text-2xs font-semibold text-white/65">
+        {items.map(item => (
+          <span key={item.key} className="inline-flex items-center gap-1.5">
+            <span className={`size-1.5 rounded-full ${item.dot}`} aria-hidden />
+            {item.count} {item.label}
+          </span>
+        ))}
+      </span>
+    </>
   );
 }
 
@@ -54,6 +83,7 @@ export default function ResultBand({ result }: { result: ReportView }) {
   const confidence =
     result.confidence != null ? Math.round(result.confidence * 100) : null;
   const coverage = result.evidence_coverage ?? null;
+  const sources = result.sources ?? [];
 
   const ariaLabel =
     score === null
@@ -93,7 +123,7 @@ export default function ResultBand({ result }: { result: ReportView }) {
               {score === null ? 'Sin puntuación' : '/ 100'}
             </small>
           </div>
-          <Bar percent={score ?? 0} track="h-1" fill={meta.solid} />
+          <Bar percent={score ?? 0} track="h-1 bg-white/14" fill={meta.solid} />
         </div>
 
         <div className="flex flex-col gap-3 p-6 @lg:px-9 @lg:py-7">
@@ -112,8 +142,8 @@ export default function ResultBand({ result }: { result: ReportView }) {
           <p className="max-w-150 text-base leading-normal text-pretty text-white/78">
             {verdict.description}
           </p>
-          {(level || coverage != null) && (
-            <div className="mt-2 grid gap-4 @lg:grid-cols-[repeat(2,minmax(0,220px))] @lg:gap-7">
+          {(level || coverage != null || sources.length > 0) && (
+            <div className="mt-2 grid gap-5 @lg:grid-cols-3 @lg:gap-7">
               {level && (
                 <Meter
                   label="Confianza en el veredicto"
@@ -131,6 +161,14 @@ export default function ResultBand({ result }: { result: ReportView }) {
                   value={formatCoverage(coverage)}
                   percent={Math.round(coverage * 100)}
                 />
+              )}
+              {sources.length > 0 && (
+                <Meter
+                  label="Fuentes consultadas"
+                  value={pluralize(sources.length, 'fuente', 'fuentes')}
+                >
+                  <StanceBar sources={sources} />
+                </Meter>
               )}
             </div>
           )}

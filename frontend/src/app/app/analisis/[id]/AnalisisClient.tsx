@@ -4,12 +4,8 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AnalysisResult from '@/components/AnalysisResult';
 import { ApiError } from '@/lib/apiClient';
-import Button from '@/components/Button';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import ShareDialog from '@/components/ShareDialog';
-import Trash from '@/assets/Trash';
-import LinkIcon from '@/assets/Link';
-import RefreshIcon from '@/assets/Refresh';
 import { SITE_CONFIG } from '@/config/site';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useAnalysisDeletion } from '@/hooks/useAnalysisDeletion';
@@ -210,47 +206,17 @@ export default function AnalisisClient({
     setConfirmOpen(false);
   };
 
-  const reanalyzeButton = (
-    <Button
-      variant="soft"
-      onClick={() => {
-        setReanalyzeError(null);
-        setReanalyzeOpen(true);
-      }}
-    >
-      <RefreshIcon className="size-4" />
-      Volver a analizar
-    </Button>
-  );
-
-  const shareButton = (
-    <Button variant="soft" onClick={handleShareOpen}>
-      <LinkIcon className="size-4" />
-      Compartir
-    </Button>
-  );
-
-  const deleteButton = (
-    <Button
-      variant="danger"
-      onClick={() => {
-        setDeleteError(null);
-        setConfirmOpen(true);
-      }}
-    >
-      <Trash className="size-4" />
-      Eliminar
-    </Button>
-  );
-
-  // Only a done report can be reanalyzed or shared.
-  const headerActions = (
-    <>
-      {current.status === 'done' && reanalyzeButton}
-      {current.status === 'done' && shareButton}
-      {deleteButton}
-    </>
-  );
+  const reportActions = {
+    onShare: handleShareOpen,
+    onReanalyze: () => {
+      setReanalyzeError(null);
+      setReanalyzeOpen(true);
+    },
+    onDelete: () => {
+      setDeleteError(null);
+      setConfirmOpen(true);
+    },
+  };
 
   // The Plan dropped to Free with the report open and the Analysis fell outside its window.
   if (isHidden) return <HiddenAnalysis />;
@@ -260,7 +226,7 @@ export default function AnalisisClient({
       <AnalysisResult
         result={current}
         pdfLocked={limits?.pdf === false}
-        headerActions={headerActions}
+        reportActions={reportActions}
         onRetry={handleRetry}
         isRetrying={isRetrying}
         retryError={retryError}

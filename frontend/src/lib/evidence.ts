@@ -4,6 +4,7 @@ type ResultType =
   paths['/analysis/{analysis_id}']['get']['responses']['200']['content']['application/json'];
 type ClaimType = NonNullable<ResultType['claims']>[number];
 type SourceType = NonNullable<ResultType['sources']>[number];
+type Database = SourceType['database'];
 
 export interface ClaimEvidence {
   claim: ClaimType;
@@ -57,11 +58,46 @@ export function groupSourcesByClaim(
   return { groups, unmatched };
 }
 
-/** Count the Stances of the Sources linked to a claim, for the row's "for / against" summary. */
-export function summarizeStances(
-  claimIndex: number,
-  sources: SourceType[]
-): StanceSummary {
+export interface NumberedSource {
+  source: SourceType;
+  number: number;
+}
+
+export interface NumberedEvidence {
+  groups: { claim: ClaimType; sources: NumberedSource[] }[];
+  unmatched: NumberedSource[];
+  references: NumberedSource[];
+}
+
+/** Number each Source once, in the order the report shows it: under its first claim, then the unmatched ones. */
+export function numberEvidence({
+  groups,
+  unmatched,
+}: GroupedEvidence): NumberedEvidence {
+  const numbers = new Map<SourceType, number>();
+  const references: NumberedSource[] = [];
+  const numbered = (source: SourceType): NumberedSource => {
+    let number = numbers.get(source);
+    if (number === undefined) {
+      number = numbers.size + 1;
+      numbers.set(source, number);
+      references.push({ source, number });
+    }
+    return { source, number };
+  };
+
+  return {
+    groups: groups.map(group => ({
+      claim: group.claim,
+      sources: group.sources.map(numbered),
+    })),
+    unmatched: unmatched.map(numbered),
+    references,
+  };
+}
+
+/** Count each Source once by the first Stance the judge gave it, so the counts add up to the Sources shown. */
+export function summarizeSourceStances(sources: SourceType[]): StanceSummary {
   const summary: StanceSummary = {
     supports: 0,
     contradicts: 0,
@@ -69,11 +105,24 @@ export function summarizeStances(
   };
 
   for (const source of sources) {
-    const stance = stanceForClaim(source, claimIndex);
+    const stance = source.statements?.find(
+      statement => statement.stance
+    )?.stance;
     if (stance === 'supports') summary.supports += 1;
     else if (stance === 'contradicts') summary.contradicts += 1;
     else if (stance === 'inconclusive') summary.inconclusive += 1;
   }
 
   return summary;
+}
+
+/** How many Sources each database gave, in the order the databases first appear. */
+export function countByDatabase(
+  sources: SourceType[]
+): { database: Database; count: number }[] {
+  const counts = new Map<Database, number>();
+  for (const source of sources) {
+    counts.set(source.database, (counts.get(source.database) ?? 0) + 1);
+  }
+  return [...counts].map(([database, count]) => ({ database, count }));
 }

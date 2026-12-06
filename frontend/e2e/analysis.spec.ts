@@ -71,13 +71,15 @@ test("a claim's sources say what kind of study each is and where it comes from",
   page,
 }) => {
   await page.goto('/app/analisis/done-fake');
-  await page.getByRole('button', { name: 'Ver 1 fuente' }).click();
 
   const sources = page.getByRole('list', {
     name: 'Fuentes que respaldan esta afirmación',
   });
   await expect(sources).toContainText(
-    'Revisión sistemática · Cochrane Database of Systematic Reviews · 2013 · vía Europe PMC'
+    '[1] Cochrane Database of Systematic Reviews'
+  );
+  await expect(sources).toContainText(
+    'Revisión sistemática · 2013 · vía Europe PMC'
   );
 });
 
@@ -85,7 +87,6 @@ test("a claim's source says what it found, beside its own words", async ({
   page,
 }) => {
   await page.goto('/app/analisis/done-fake');
-  await page.getByRole('button', { name: 'Ver 1 fuente' }).click();
 
   const sources = page.getByRole('list', {
     name: 'Fuentes que respaldan esta afirmación',
@@ -96,4 +97,25 @@ test("a claim's source says what it found, beside its own words", async ({
   await expect(sources.getByRole('blockquote')).toHaveText(
     '«Regular supplementation had a modest but consistent effect in reducing the duration of common cold symptoms.»'
   );
+});
+
+test('a source keeps its number in the references', async ({ page }) => {
+  await page.goto('/app/analisis/done-fake');
+
+  const references = page.getByRole('region', { name: 'Referencias' });
+  await expect(references.getByRole('listitem').first()).toContainText(/^1\./);
+  await expect(references).toContainText('Bases consultadas');
+});
+
+test("a report's menu deletes it after confirming", async ({ page }) => {
+  await page.goto('/app/analisis/done-fake');
+
+  await page.getByRole('button', { name: 'Más acciones' }).click();
+  await page.getByRole('button', { name: 'Eliminar' }).click();
+  await page
+    .getByRole('dialog', { name: '¿Eliminar este análisis?' })
+    .getByRole('button', { name: 'Eliminar' })
+    .click();
+
+  await expect(page).toHaveURL(/\/app\/historial$/);
 });

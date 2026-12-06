@@ -1,11 +1,16 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import DownloadIcon from '@/assets/Download';
+import LinkIcon from '@/assets/Link';
+import LockIcon from '@/assets/Lock';
+import RefreshIcon from '@/assets/Refresh';
+import TrashIcon from '@/assets/Trash';
+import { UPGRADE_HREF } from '@/lib/plan';
+import { groupSourcesByClaim, numberEvidence } from '@/lib/evidence';
 import Button from './Button';
 import PageHeader from './PageHeader';
 import PendingAnalysis from './PendingAnalysis';
-import { ProLockedButton } from './UpgradePrompt';
+import ActionsMenu, { type MenuAction } from './analysis-result/ActionsMenu';
 import AnalyzedContent from './analysis-result/AnalyzedContent';
 import ClaimsEvidence from './analysis-result/ClaimsEvidence';
 import Disclaimer from './analysis-result/Disclaimer';
@@ -14,17 +19,21 @@ import FeedbackCard from './analysis-result/FeedbackCard';
 import MedicalExplanation from './analysis-result/MedicalExplanation';
 import PrintFooter from './analysis-result/PrintFooter';
 import PrintHeader from './analysis-result/PrintHeader';
+import References from './analysis-result/References';
 import ResultBand from './analysis-result/ResultBand';
-import { formatDuration } from './analysis-result/format';
+import { formatDuration, pluralize } from './analysis-result/format';
 import type { ReportView } from './analysis-result/types';
 
-function pluralize(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`;
+// The owner's actions on the report; a pending or failed one only offers deletion, and the public views have none.
+export interface ReportActions {
+  onShare: () => void;
+  onReanalyze: () => void;
+  onDelete: () => void;
 }
 
 interface ResultProps {
   result: ReportView;
-  headerActions?: ReactNode;
+  reportActions?: ReportActions;
   onRetry?: () => void;
   isRetrying?: boolean;
   retryError?: string | null;
@@ -36,7 +45,7 @@ interface ResultProps {
 
 export default function AnalysisResult({
   result,
-  headerActions,
+  reportActions,
   onRetry,
   isRetrying,
   retryError,
@@ -45,6 +54,13 @@ export default function AnalysisResult({
   isPublic = false,
   pdfLocked = false,
 }: ResultProps) {
+  const deleteButton = reportActions && (
+    <Button variant="danger" onClick={reportActions.onDelete}>
+      <TrashIcon className="size-4" />
+      Eliminar
+    </Button>
+  );
+
   if (result.status === 'pending') {
     return (
       <PendingAnalysis
@@ -56,7 +72,7 @@ export default function AnalysisResult({
         fileFilename={result.file_filename}
         connectionError={pollError ?? null}
         onRetry={onRetryPoll}
-        actions={headerActions}
+        actions={deleteButton}
       />
     );
   }
@@ -64,8 +80,8 @@ export default function AnalysisResult({
   if (result.status === 'failed') {
     return (
       <div className="mx-auto w-full max-w-2xl">
-        {headerActions && (
-          <div className="mb-4 flex justify-end">{headerActions}</div>
+        {deleteButton && (
+          <div className="mb-4 flex justify-end">{deleteButton}</div>
         )}
         <FailedView
           errorCode={result.error_code}
@@ -79,6 +95,7 @@ export default function AnalysisResult({
 
   const claims = result.claims ?? [];
   const sources = result.sources ?? [];
+  const evidence = numberEvidence(groupSourcesByClaim(claims, sources));
   const analyzedAt = new Date(
     result.completed_at ?? result.created_at
   ).toLocaleString('es-ES', {
@@ -116,6 +133,15 @@ export default function AnalysisResult({
     window.print();
   };
 
+  const exportAction: MenuAction = pdfLocked
+    ? {
+        label: 'Exportar PDF',
+        Icon: LockIcon,
+        href: UPGRADE_HREF,
+        title: 'Exportar el informe en PDF es una función del plan Pro',
+      }
+    : { label: 'Exportar PDF', Icon: DownloadIcon, onSelect: handleExport };
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <PrintHeader createdAt={result.created_at} />
@@ -125,30 +151,47 @@ export default function AnalysisResult({
         subtitle={runFacts}
         actionsClassName="print:hidden"
         actions={
-          <>
-            {pdfLocked ? (
-              <ProLockedButton title="Exportar el informe en PDF es una función del plan Pro">
-                Exportar PDF
-              </ProLockedButton>
-            ) : (
-              <Button variant="soft" onClick={handleExport}>
-                <DownloadIcon className="size-4" />
-                Exportar PDF
+          reportActions ? (
+            <>
+              <Button variant="soft" onClick={reportActions.onShare}>
+                <LinkIcon className="size-4" />
+                Compartir
               </Button>
-            )}
-            {headerActions}
-          </>
+              <ActionsMenu
+                actions={[
+                  exportAction,
+                  {
+                    label: 'Volver a analizar',
+                    Icon: RefreshIcon,
+                    onSelect: reportActions.onReanalyze,
+                  },
+                  {
+                    label: 'Eliminar',
+                    Icon: TrashIcon,
+                    onSelect: reportActions.onDelete,
+                    danger: true,
+                  },
+                ]}
+              />
+            </>
+          ) : (
+            <Button variant="soft" onClick={handleExport}>
+              <DownloadIcon className="size-4" />
+              Exportar PDF
+            </Button>
+          )
         }
       />
 
       <ResultBand result={result} />
 
       <div className="flex min-w-0 flex-col gap-6">
-        <AnalyzedContent result={result} isPublic={isPublic} />
         {result.explanation && (
           <MedicalExplanation explanation={result.explanation} />
         )}
-        <ClaimsEvidence claims={claims} sources={sources} />
+        <AnalyzedContent result={result} isPublic={isPublic} />
+        <ClaimsEvidence evidence={evidence} />
+        <References references={evidence.references} />
         {/* Only the owner rates their report, so the public view and the sample do not show it. */}
         {!isPublic && result.analysis_id && (
           <FeedbackCard

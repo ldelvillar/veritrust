@@ -1,88 +1,55 @@
-import ListIcon from '@/assets/List';
-import BookIcon from '@/assets/Book';
-import { groupSourcesByClaim } from '@/lib/evidence';
-import ClaimRow from './ClaimRow';
+import type { NumberedEvidence } from '@/lib/evidence';
+import ClaimCard from './ClaimCard';
 import SourcesCard from './SourcesCard';
-import type { ClaimType, SourceType } from './types';
 
 const FLAT_SOURCES_CAPTION =
   'Literatura biomédica recuperada de nuestras fuentes para contrastar el análisis. La confianza del veredicto se ajusta según cuántas afirmaciones encuentran literatura relacionada en estas fuentes.';
 
 export default function ClaimsEvidence({
-  claims,
-  sources,
+  evidence,
 }: {
-  claims: ClaimType[];
-  sources: SourceType[];
+  evidence: NumberedEvidence;
 }) {
-  const hasEvidence = sources.length > 0;
+  const { groups, unmatched, references } = evidence;
+  const hasEvidence = references.length > 0;
 
   // Defensive case where Sources without claims become a flat list, losing nothing.
-  if (claims.length === 0) {
+  if (groups.length === 0) {
     return hasEvidence ? (
       <SourcesCard
-        sources={sources}
+        sources={unmatched}
         title="Fuentes"
         caption={FLAT_SOURCES_CAPTION}
       />
     ) : null;
   }
 
-  // Analyses from before the investigator have no Sources, so do not claim "no Evidence" for a search that never ran.
-  if (!hasEvidence) {
-    return (
-      <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
-        <h3 className="flex items-center gap-2 text-base font-bold text-ink">
-          <ListIcon className="size-4.5 text-primary" />
-          Afirmaciones detectadas
-        </h3>
-        <p className="mt-1 mb-4 text-sm leading-relaxed text-muted">
-          Cada afirmación verificable se evalúa por separado.
-        </p>
-        {claims.map((claim, index) => (
-          <ClaimRow
-            key={index}
-            claim={claim}
-            claimIndex={index}
-            sources={[]}
-            showEvidence={false}
-          />
-        ))}
-      </div>
-    );
-  }
-
-  const { groups, unmatched } = groupSourcesByClaim(claims, sources);
-  const backed = groups.filter(group => group.sources.length > 0).length;
-
   return (
-    <>
-      <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
-        <h3 className="flex items-center gap-2 text-base font-bold text-ink">
-          <ListIcon className="size-4.5 text-primary" />
-          Afirmaciones y evidencia
-        </h3>
-        <p className="mt-1 mb-3 text-sm leading-relaxed text-muted">
-          Cada afirmación se evalúa con la literatura biomédica de nuestras
-          fuentes que la aborda, a favor o en contra.
+    <section aria-labelledby="claims-heading" className="flex flex-col gap-5">
+      <div>
+        <h2
+          id="claims-heading"
+          className="text-xl font-bold tracking-tight text-ink"
+        >
+          Afirmación por afirmación
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          {hasEvidence
+            ? 'Qué dice el texto, qué dice la literatura y de dónde sale cada conclusión.'
+            : 'Cada afirmación verificable se evalúa por separado.'}
         </p>
-        <p className="mb-4 flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm font-semibold text-primary">
-          <BookIcon className="size-4 shrink-0" />
-          {backed} de {claims.length}{' '}
-          {claims.length === 1
-            ? 'afirmación con literatura relacionada'
-            : 'afirmaciones con literatura relacionada'}
-        </p>
-        {groups.map((group, index) => (
-          <ClaimRow
-            key={index}
-            claim={group.claim}
-            claimIndex={index}
-            sources={group.sources}
-            showEvidence
-          />
-        ))}
       </div>
+
+      {groups.map((group, index) => (
+        <ClaimCard
+          key={index}
+          claim={group.claim}
+          claimIndex={index}
+          sources={group.sources}
+          // Analyses from before the investigator have no Sources, so do not claim "no Evidence" for a search that never ran.
+          showEvidence={hasEvidence}
+        />
+      ))}
 
       {unmatched.length > 0 && (
         <SourcesCard
@@ -91,6 +58,6 @@ export default function ClaimsEvidence({
           caption="Fuentes recuperadas para el conjunto del texto que no se han asignado a una afirmación concreta."
         />
       )}
-    </>
+    </section>
   );
 }

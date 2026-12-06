@@ -1,14 +1,14 @@
 import BookIcon from '@/assets/Book';
 import ShieldIcon from '@/assets/Shield';
 import SourceRow from './SourceRow';
-import type { SourceType } from './types';
+import type { NumberedSource } from '@/lib/evidence';
 
 export default function SourcesCard({
   sources,
   title,
   caption,
 }: {
-  sources: SourceType[];
+  sources: NumberedSource[];
   title: string;
   caption: string;
 }) {
@@ -20,9 +20,9 @@ export default function SourcesCard({
       </h3>
       <p className="mt-1 mb-4 text-sm leading-relaxed text-muted">{caption}</p>
 
-      <ul>
-        {sources.map((source, index) => (
-          <SourceRow key={`${source.url}-${index}`} source={source} />
+      <ul className="divide-y divide-line">
+        {sources.map(({ source, number }) => (
+          <SourceRow key={number} source={source} number={number} />
         ))}
       </ul>
 

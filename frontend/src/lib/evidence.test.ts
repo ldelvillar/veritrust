@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { ClaimType, SourceType } from '@/components/analysis-result/types';
-import { groupSourcesByClaim, summarizeStances } from './evidence';
+import {
+  countByDatabase,
+  groupSourcesByClaim,
+  numberEvidence,
+  summarizeSourceStances,
+} from './evidence';
 
 type Stance = NonNullable<SourceType['statements']>[number]['stance'];
 
@@ -95,50 +100,69 @@ describe('groupSourcesByClaim', () => {
   });
 });
 
-describe('summarizeStances', () => {
-  it('tallies supports, contradicts and inconclusive for the claim', () => {
-    const summary = summarizeStances(0, [
-      stanced('u1', [{ claim_index: 0, stance: 'supports' }]),
-      stanced('u2', [{ claim_index: 0, stance: 'supports' }]),
-      stanced('u3', [{ claim_index: 0, stance: 'contradicts' }]),
-      stanced('u4', [{ claim_index: 0, stance: 'inconclusive' }]),
-    ]);
+describe('numberEvidence', () => {
+  it('numbers sources in the order the claims show them, then the unmatched ones', () => {
+    const first = source('u1', [1]);
+    const second = source('u2', [0]);
+    const loose = source('u3', null);
+    const { groups, unmatched, references } = numberEvidence(
+      groupSourcesByClaim([claim('a'), claim('b')], [first, second, loose])
+    );
 
-    expect(summary).toEqual({ supports: 2, contradicts: 1, inconclusive: 1 });
+    expect(groups[0].sources).toEqual([{ source: second, number: 1 }]);
+    expect(groups[1].sources).toEqual([{ source: first, number: 2 }]);
+    expect(unmatched).toEqual([{ source: loose, number: 3 }]);
+    expect(references.map(ref => ref.source)).toEqual([second, first, loose]);
   });
 
-  it('only counts the stance on the given claim, not on other claims', () => {
-    const summary = summarizeStances(0, [
+  it('gives a source shared by two claims one number and one reference', () => {
+    const shared = source('u1', [0, 1]);
+    const { groups, references } = numberEvidence(
+      groupSourcesByClaim([claim('a'), claim('b')], [shared])
+    );
+
+    expect(groups[1].sources[0].number).toBe(1);
+    expect(references).toHaveLength(1);
+  });
+});
+
+describe('summarizeSourceStances', () => {
+  it('counts each source once, by the first stance it got', () => {
+    const summary = summarizeSourceStances([
       stanced('u1', [
-        { claim_index: 1, stance: 'supports' },
-        { claim_index: 0, stance: 'contradicts' },
+        { claim_index: 0, stance: 'supports' },
+        { claim_index: 1, stance: 'contradicts' },
+      ]),
+      stanced('u2', [
+        { claim_index: 0, stance: null },
+        { claim_index: 1, stance: 'inconclusive' },
       ]),
     ]);
 
-    expect(summary).toEqual({ supports: 0, contradicts: 1, inconclusive: 0 });
+    expect(summary).toEqual({ supports: 1, contradicts: 0, inconclusive: 1 });
   });
 
-  it('ignores sources without a resolved stance', () => {
-    const summary = summarizeStances(0, [
+  it('skips sources the judge gave no stance', () => {
+    const summary = summarizeSourceStances([
       stanced('u1', [{ claim_index: 0, stance: null }]),
-      {
-        title: 'u2',
-        url: 'u2',
-        database: 'pubmed',
-        quote: null,
-        finding: null,
-        statements: null,
-      },
+      source('u2', null),
     ]);
 
     expect(summary).toEqual({ supports: 0, contradicts: 0, inconclusive: 0 });
   });
+});
 
-  it('does not attribute a stance to a claim that only shares its text', () => {
-    const summary = summarizeStances(1, [
-      stanced('u1', [{ claim_index: 0, stance: 'supports' }]),
+describe('countByDatabase', () => {
+  it('counts sources per database in order of first appearance', () => {
+    const counts = countByDatabase([
+      { ...source('u1', null), database: 'europepmc' },
+      source('u2', null),
+      { ...source('u3', null), database: 'europepmc' },
     ]);
 
-    expect(summary).toEqual({ supports: 0, contradicts: 0, inconclusive: 0 });
+    expect(counts).toEqual([
+      { database: 'europepmc', count: 2 },
+      { database: 'pubmed', count: 1 },
+    ]);
   });
 });
