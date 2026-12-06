@@ -13,6 +13,7 @@ from app.utils.evidence import (
     study_type_of,
 )
 from app.utils.pacing import RequestPacer
+from app.utils.sentences import superscript
 
 logger = logging.getLogger(__name__)
 
@@ -55,13 +56,23 @@ def _article_url(pmid: str, doi: str) -> str:
     return "https://pubmed.ncbi.nlm.nih.gov/"
 
 
+def _inline_text(node: ElementTree.Element) -> str:
+    """A node's text with its inline children run in, an exponent written after a ^ as in "10^9"."""
+    text = node.text or ""
+    for child in node:
+        inner = _inline_text(child)
+        text += superscript(text, inner) if child.tag == "sup" else inner
+        text += child.tail or ""
+    return text
+
+
 def _node_text(node: ElementTree.Element | None) -> str:
-    """Concatenate the text of a node and its children into one string."""
-    return " ".join(node.itertext()).strip() if node is not None else ""
+    """The text of a node and its children as one string, with its whitespace collapsed."""
+    return " ".join(_inline_text(node).split()) if node is not None else ""
 
 
 def _map_article(article: ElementTree.Element) -> dict | None:
-    """Map a <PubmedArticle> to the metadata we persist, where the ``abstract`` is transient and only used to judge relevance."""
+    """Map a <PubmedArticle> to the metadata we persist, where only the quoted sentence of the ``abstract`` is persisted."""
     citation = article.find("MedlineCitation")
     art = citation.find("Article") if citation is not None else None
     if citation is None or art is None:

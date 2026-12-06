@@ -128,6 +128,10 @@ const FAKE_REPORT = {
       source: 'Cochrane Database of Systematic Reviews',
       year: '2013',
       study_type: 'systematic_review',
+      quote:
+        'Regular supplementation had a modest but consistent effect in reducing the duration of common cold symptoms.',
+      finding:
+        'Tomar vitamina C a diario acortó un poco la duración del resfriado.',
       statements: [
         {
           claim_index: 0,

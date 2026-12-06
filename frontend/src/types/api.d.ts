@@ -1119,6 +1119,16 @@ export interface components {
              * @description Tipo de publicación según su base de datos; null si no lo indica.
              */
             study_type?: ("meta_analysis" | "systematic_review" | "guideline" | "rct" | "clinical_trial" | "observational" | "case_report" | "review" | "drug_label") | null;
+            /**
+             * Quote
+             * @description Frase del resumen de la fuente con su resultado principal, en su idioma; null si no hay.
+             */
+            quote: string | null;
+            /**
+             * Finding
+             * @description Resumen automático en español de lo que dice esa frase; null cuando no hay cita.
+             */
+            finding: string | null;
             /** Statements */
             statements?: components["schemas"]["StatementStance"][] | null;
         };

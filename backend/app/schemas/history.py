@@ -56,6 +56,12 @@ class SourceItem(BaseModel):
         default=None,
         description="Tipo de publicación según su base de datos; null si no lo indica.",
     )
+    quote: Optional[str] = Field(
+        description="Frase del resumen de la fuente con su resultado principal, en su idioma; null si no hay."
+    )
+    finding: Optional[str] = Field(
+        description="Resumen automático en español de lo que dice esa frase; null cuando no hay cita."
+    )
     statements: Optional[List[StatementStance]] = None
 
 

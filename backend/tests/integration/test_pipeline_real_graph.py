@@ -9,6 +9,7 @@ from langchain_core.exceptions import OutputParserException
 import app.agents.extractor as extractor_module
 import app.agents.health_expert as health_module
 import app.agents.relevance as relevance_module
+import app.agents.source_quotes as source_quotes_module
 import app.agents.translator as translator_module
 import app.worker as worker_module
 from app.agents.errors import OllamaConnectionError, ainvoke_graph
@@ -16,13 +17,46 @@ from app.agents.literature_sources import LiteratureSources
 from app.agents.main import create_evidence_graph, create_graph
 from app.core.analysis_lifecycle import AnalysisFailure, TextContent
 from app.core.config import Settings
-from app.prompts.agents import PromptItem, Prompts, load_prompts
+from app.prompts.agents import (
+    PromptItem,
+    Prompts,
+    SourceQuotesPrompt,
+    load_prompts,
+)
 from app.schemas.errors import ErrorCode
 from app.utils.evidence import EvidenceRetrievalError
 from app.utils.llm import LLMUnavailableError
 from tests.support.lifecycle import FakeRun
 
+QUOTED = "No reduce el riesgo en adultos sanos."
+
 PIPELINE = {"provider": "test", "models": {}, "prompts": {"judge": "v0"}}
+
+
+class _QuoteChain:
+    """Quoting double that picks every Source's first sentence, which only a long enough one keeps."""
+
+    def __init__(self, sources):
+        self._schema = source_quotes_module.SOURCE_QUOTES.schema(sources)
+        self._sources = sources
+
+    def invoke(self, payload):
+        return self._schema.model_validate(
+            {
+                f"source_{n}": {"sentence": 1, "finding": "Hallazgo."}
+                for n in range(1, self._sources + 1)
+            }
+        )
+
+
+@pytest.fixture(autouse=True)
+def _quoting_never_reaches_the_provider(monkeypatch):
+    """Every test here quotes through the double, so none calls the real LLM provider."""
+    monkeypatch.setattr(
+        source_quotes_module,
+        "get_quote_chain",
+        lambda system, user, model=None: _QuoteChain(1),
+    )
 
 
 @pytest.fixture
@@ -31,6 +65,9 @@ def prompts():
         extractor=PromptItem(version="v1", text="extractor"),
         translator=PromptItem(version="v1", text="translator"),
         judge=PromptItem(version="v1", text="judge"),
+        source_quotes=SourceQuotesPrompt(
+            version="v3", text="source_quotes", user_message="{sources}{count}"
+        ),
         # The expert renders the YAML templates, so the real prompt goes here.
         health_expert=load_prompts().health_expert,
     )
@@ -203,7 +240,7 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
                 "database": "europepmc",
                 "source": "BMJ",
                 "year": "2021",
-                "abstract": "Resumen.",
+                "abstract": "No reduce el riesgo en adultos sanos.",
             }
         ]
 
@@ -215,7 +252,7 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
                 "database": "cima",
                 "source": "AEMPS",
                 "year": "2020",
-                "abstract": "Ficha.",
+                "abstract": "Puede causar molestias de estómago en adultos.",
             }
         ]
 
@@ -258,6 +295,10 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
         "El ibuprofeno cura la gripe",
         "La vitamina C previene el resfriado",
     }
+    # Only a study's abstract is quoted, never the drug label's.
+    quoted = {s["url"]: (s["quote"], s["finding"]) for s in result["sources"]}
+    assert quoted["https://cima.aemps.es/ibuprofeno"] == (None, None)
+    assert set(quoted.values()) == {(QUOTED, "Hallazgo."), (None, None)}
     # The expert's report is grounded in the retrieved Sources.
     assert "Estudio sobre" in captured["human"]
 
@@ -660,6 +701,8 @@ def _stored_source(key: str, *links: tuple[int, str | None]) -> dict:
         "source": hit["source"],
         "year": hit["year"],
         "study_type": hit["study_type"],
+        "quote": None,
+        "finding": None,
         "statements": [
             {"claim_index": index, "text": f"Afirmación {index}", "stance": stance}
             for index, stance in links

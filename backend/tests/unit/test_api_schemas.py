@@ -81,12 +81,14 @@ def test_analyze_request_rejects_file_source_type() -> None:
     assert "endpoint de subida" in str(exc.value)
 
 
-def test_source_item_keeps_statement_stance_when_present() -> None:
+def test_source_item_keeps_its_quote_and_statement_stance_when_present() -> None:
     source = SourceItem.model_validate(
         {
             "title": "Estudio",
             "url": "https://x/1",
             "database": "pubmed",
+            "quote": "No effect was found.",
+            "finding": "No halla efecto.",
             "statements": [{"claim_index": 0, "text": "a", "stance": "contradicts"}],
         }
     )
@@ -95,6 +97,16 @@ def test_source_item_keeps_statement_stance_when_present() -> None:
     assert source.statements[0].claim_index == 0
     assert source.statements[0].text == "a"
     assert source.statements[0].stance == "contradicts"
+    assert source.quote == "No effect was found."
+    assert source.finding == "No halla efecto."
+
+
+def test_source_item_rejects_a_source_without_its_quote() -> None:
+    """A stored Source always says whether it has a quote, null when it has none."""
+    with pytest.raises(ValidationError):
+        SourceItem.model_validate(
+            {"title": "Estudio", "url": "https://x/1", "database": "pubmed"}
+        )
 
 
 def test_source_item_rejects_a_statement_without_its_claim_index() -> None:
@@ -105,6 +117,8 @@ def test_source_item_rejects_a_statement_without_its_claim_index() -> None:
                 "title": "Estudio",
                 "url": "https://x/1",
                 "database": "pubmed",
+                "quote": None,
+                "finding": None,
                 "statements": [{"text": "a", "stance": "contradicts"}],
             }
         )

@@ -58,11 +58,11 @@ def _found(index: int, *keys: str, text: str | None = None) -> Claim:
 
 
 def _judged(index: int, *pairs: tuple[str, str], text: str | None = None) -> Claim:
-    """Searched and judged claim with one Stance per Source, each with its finding."""
+    """Searched and judged claim with one Stance per Source."""
     claim = _found(index, *(key for key, _ in pairs), text=text)
     return with_judgments(
         claim,
-        [Judgment(stance=stance, finding=f"Hallazgo {key}") for key, stance in pairs],
+        [Judgment(stance=stance) for _, stance in pairs],
     )
 
 
@@ -103,13 +103,13 @@ def test_a_claim_with_no_results_has_nothing_left_to_judge():
     assert _found(0).outcome == "judged"
 
 
-def test_with_judgments_drops_unrelated_sources_and_records_stance_and_finding():
+def test_with_judgments_drops_unrelated_sources_and_records_their_stance():
     claim = _judged(0, ("A", "supports"), ("B", "unrelated"), ("C", "inconclusive"))
 
     assert claim.outcome == "judged"
-    assert [(item.url, item.stance, item.finding) for item in claim.evidence] == [
-        ("https://e.org/A", "supports", "Hallazgo A"),
-        ("https://e.org/C", "inconclusive", "Hallazgo C"),
+    assert [(item.url, item.stance) for item in claim.evidence] == [
+        ("https://e.org/A", "supports"),
+        ("https://e.org/C", "inconclusive"),
     ]
 
 
@@ -197,13 +197,15 @@ def test_source_records_merge_a_shared_url_and_link_each_claim_by_index():
             "source": "BMJ",
             "year": "2021",
             "study_type": "review",
+            "quote": None,
+            "finding": None,
             "statements": list(statements),
         }
 
     def link(index: int, text: str, stance: str | None) -> dict:
         return {"claim_index": index, "text": text, "stance": stance}
 
-    # Matching by text would merge the first two, while by index both remain, each with its Stance; the finding stays out until audited.
+    # Matching by text would merge the first two, while by index both remain, each with its Stance.
     assert source_records(claims) == [
         record("A", link(0, "Misma frase", "supports")),
         record(

@@ -8,6 +8,8 @@ ADR-0003 made a Claim uncertain when "its Sources or the judge fail", so an Anal
 
 A judge answer that does not give one Stance per Source still leaves its Claim uncertain, since it is the model's answer rather than an outage. That Claim no longer counts toward Evidence coverage, because what the literature says of it is unknown. Claims left out by the cap of 8 or without a usable query stay uncertain as ADR-0003 says. This amends ADR-0003's rule for failures.
 
+The one exception is quoting the shown Sources (2026-12-03), which runs after the Stances are settled and only adds text to the report: a provider (Mistral, Groq or Ollama) that is unreachable, slow or overloaded there leaves those Sources without a quote, and the Run goes on; a request the provider rejects is our bug and still fails it. Failing it would charge a Retry for words the Verdict never reads.
+
 ## Considered Options
 
 - **Keep the Verdict and record the failures on the row**: rejected. The user still gets a Dudoso and is charged for it, and the Dudoso share still mixes outages with thin literature.

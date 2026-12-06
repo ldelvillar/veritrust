@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'Análisis real de VeriTrust sobre un texto de prueba, para ver cómo se presenta un informe de credibilidad.',
 };
 
-// Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand (they came later) to show the format without waiting for the pipeline.
+// Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand and its quotes from the real quoting step (source_quotes v3) run on these abstracts, since all came later.
 const SAMPLE_REPORT: ReportView = {
   source_type: 'text',
   input_text:
@@ -89,6 +89,10 @@ El contenido analizado contiene afirmaciones **falsas** según la evidencia cien
       study_type: 'review',
       source: 'Frontiers in immunology',
       year: '2020',
+      quote:
+        'No current clinical recommendations support the possibility of significantly decreasing the risk of respiratory infections by using high-dose supplements of vitamin C in a well-nourished general population.',
+      finding:
+        'No se recomienda usar suplementos altos de vitamina C para reducir infecciones respiratorias en población general bien nutrida.',
       statements: [
         {
           claim_index: 0,
@@ -104,6 +108,9 @@ El contenido analizado contiene afirmaciones **falsas** según la evidencia cien
       study_type: 'review',
       source: 'American journal of lifestyle medicine',
       year: '2016',
+      // Its abstract only states its aim, so it reports no result to quote.
+      quote: null,
+      finding: null,
       statements: [
         {
           claim_index: 0,
@@ -120,6 +127,10 @@ El contenido analizado contiene afirmaciones **falsas** según la evidencia cien
       study_type: 'review',
       source: null,
       year: '2026',
+      quote:
+        'The strength of evidence differs substantially across domains: biochemical functions and deficiency correction are well established, whereas benefits of supraphysiologic oral supplementation in vitamin C-replete patients remain uncertain.',
+      finding:
+        'La evidencia de beneficios de suplementos orales altos en personas con niveles adecuados de vitamina C es incierta.',
       statements: [
         {
           claim_index: 1,
@@ -136,6 +147,10 @@ El contenido analizado contiene afirmaciones **falsas** según la evidencia cien
       study_type: 'review',
       source: null,
       year: '2026',
+      quote:
+        'Intravenous administration enables plasma concentrations in the millimolar range (≈1-5 mM), far exceeding those achievable with oral dosing (<100 µM), thereby reaching thresholds required for pharmacodynamic effects on oxidative stress, immune signaling, and endothelial function.',
+      finding:
+        'La administración intravenosa de vitamina C alcanza concentraciones plasmáticas altas, necesarias para efectos farmacodinámicos.',
       statements: [
         {
           claim_index: 1,

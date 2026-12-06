@@ -145,7 +145,6 @@ def test_evaluate_pipeline_records_every_claim_evidence_before_the_report_cap() 
                     title="T1",
                     url="u1",
                     stance="contradicts",
-                    finding="No reduce el riesgo.",
                 ),
                 Evidence(database="pubmed", title="T2", url="u2", stance="supports"),
             ),
@@ -177,12 +176,8 @@ def test_evaluate_pipeline_records_every_claim_evidence_before_the_report_cap() 
         {
             "outcome": "judged",
             "evidence": [
-                {
-                    "url": "u1",
-                    "stance": "contradicts",
-                    "finding": "No reduce el riesgo.",
-                },
-                {"url": "u2", "stance": "supports", "finding": None},
+                {"url": "u1", "stance": "contradicts"},
+                {"url": "u2", "stance": "supports"},
             ],
         },
         {"outcome": "unavailable", "evidence": []},
@@ -525,6 +520,7 @@ def test_describe_run_records_every_prompt_version(monkeypatch) -> None:
         "extractor": prompts.extractor.version,
         "translator": prompts.translator.version,
         "judge": prompts.judge.version,
+        "source_quotes": prompts.source_quotes.version,
         "health_expert": prompts.health_expert.version,
     }
     assert run["models"] == {"judge": "m-judge"}

@@ -47,6 +47,21 @@ export default function SourceRow({
             {sourceMeta(source)}
           </span>
         </div>
+        {source.finding && source.quote && (
+          <>
+            {/* Labelled as automatic, since a model wrote it, unlike the quote below. */}
+            <p className="mt-2 text-sm leading-snug text-ink">
+              <span className="font-semibold text-muted">
+                Resumen automático:
+              </span>{' '}
+              {source.finding}
+            </p>
+            {/* A whole sentence of the Source's abstract, so the summary can be checked against it. */}
+            <blockquote className="mt-1.5 border-l-2 border-line pl-2.5 text-xs leading-snug text-faint italic">
+              «{source.quote}»
+            </blockquote>
+          </>
+        )}
       </div>
     </li>
   );

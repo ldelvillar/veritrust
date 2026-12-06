@@ -28,7 +28,7 @@ def _build_article_url(result: dict) -> str:
 
 
 def _map_result(result: dict) -> dict:
-    """Map a Europe PMC result to the metadata we persist, where the ``abstract`` is transient and dropped before persisting the Source."""
+    """Map a Europe PMC result to the metadata we persist, where only the quoted sentence of the ``abstract`` is persisted."""
     # The core result names the journal under journalInfo, the lite one under journalTitle.
     journal_info = (result.get("journalInfo") or {}).get("journal") or {}
     journal = str(journal_info.get("title") or result.get("journalTitle") or "").strip()

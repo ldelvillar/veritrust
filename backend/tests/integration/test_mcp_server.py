@@ -121,6 +121,8 @@ def _record(status="done", **overrides) -> AnalysisHistoryItem:
                     "title": "Estudio",
                     "url": "https://doi.org/10.1/x",
                     "database": "pubmed",
+                    "quote": None,
+                    "finding": None,
                 }
             ],
         )

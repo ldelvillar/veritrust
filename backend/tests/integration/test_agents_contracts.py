@@ -8,7 +8,12 @@ from pydantic import ValidationError
 from app.agents import sanitize
 from app.core.claim import Claim, Evidence, EvidenceSearch, source_records
 from app.core.verdict import decide
-from app.prompts.agents import PromptItem, Prompts, load_prompts
+from app.prompts.agents import (
+    PromptItem,
+    Prompts,
+    SourceQuotesPrompt,
+    load_prompts,
+)
 
 
 @pytest.fixture(scope="module")
@@ -17,6 +22,9 @@ def dummy_prompts():
         extractor=PromptItem(version="v1", text="extractor"),
         translator=PromptItem(version="v1", text="translator"),
         judge=PromptItem(version="v1", text="judge"),
+        source_quotes=SourceQuotesPrompt(
+            version="v1", text="source_quotes", user_message="{sources}"
+        ),
         # The expert renders the YAML templates, so the real prompt goes here.
         health_expert=load_prompts().health_expert,
     )

@@ -70,6 +70,13 @@ OLLAMA_JUDGE_MODEL=gemma4:12b uv run --directory backend --extra evaluation pyth
   42.31% against 60.6% for a constant predictor. The ceiling is the task's, not the
   training's. Since 2026-09-01 the code is no longer in the tree: it would first have to
   be recovered from `a95e318`, which is friction in the right direction.
+- **Asking the judge for more than its Stance** (a quote, a finding for display): its
+  answer decides the Verdict and changes with it (fewer false Claims caught, three
+  called true), and the extra text was no more faithful. Display text comes from a
+  separate call after the Verdict; see 2026-12-03 in [2026-12.md](2026-12.md).
+- **Asking a model to copy a quote word for word**: only 61% of its copies matched the
+  abstract, and a copied span can be clipped into the opposite claim. Number the
+  sentences and ask for the number; see 2026-12-03 in [2026-12.md](2026-12.md).
 - **Removing the translator**: it did not only feed the classifier. `investigator.py`
   stops retrieval if `translated_statements` is empty; without the translator there is
   no Evidence and without Evidence there is no Verdict.
@@ -211,3 +218,6 @@ closed era:
 [2026-12.md](2026-12.md):
 
 - 2026-12-02 Extractor v6: an Analysis title in the same answer — adopted, title first
+- 2026-12-03 Judge v8 (quote, then finding, in the judge's answer) — rejected
+- 2026-12-03 A separate quoting step for the shown Sources — superseded
+- 2026-12-03 Quoting by numbered sentence (`source_quotes` v3) — adopted

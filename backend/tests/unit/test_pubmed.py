@@ -110,6 +110,24 @@ def test_search_evidence_maps_article_with_doi_url(monkeypatch):
     ]
 
 
+def test_search_evidence_keeps_inline_markup_readable_in_the_abstract(monkeypatch):
+    xml = _EFETCH_XML.replace(
+        b"<AbstractText>Vitamin C does not prevent the common cold.</AbstractText>",
+        b"<AbstractText>Platelets fell below 150 x 10<sup>9</sup>/L in <i>all</i> "
+        b"adults (P = 2 x 10<sup>-5</sup>).</AbstractText>",
+    )
+    _patch_get(
+        monkeypatch, esearch=_esearch(["123"]), efetch=_FakeResponse(content=xml)
+    )
+
+    [result] = search_evidence("platelets", max_results=3)
+
+    # A quote shows this text as the paper's own, so a superscript cannot read as a separate number.
+    assert result["abstract"] == (
+        "Platelets fell below 150 x 10^9/L in all adults (P = 2 x 10^-5)."
+    )
+
+
 def test_search_evidence_builds_pubmed_url_without_doi(monkeypatch):
     _patch_get(
         monkeypatch,

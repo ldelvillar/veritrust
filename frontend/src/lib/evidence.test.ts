@@ -14,6 +14,8 @@ const source = (url: string, claimIndices: number[] | null): SourceType => ({
   title: `Paper ${url}`,
   url,
   database: 'pubmed',
+  quote: null,
+  finding: null,
   statements:
     claimIndices?.map(claim_index => ({
       claim_index,
@@ -28,6 +30,8 @@ const stanced = (
   title: `Paper ${url}`,
   url,
   database: 'pubmed',
+  quote: null,
+  finding: null,
   statements: statements.map(s => ({ ...s, text: `claim ${s.claim_index}` })),
 });
 
@@ -117,7 +121,14 @@ describe('summarizeStances', () => {
   it('ignores sources without a resolved stance', () => {
     const summary = summarizeStances(0, [
       stanced('u1', [{ claim_index: 0, stance: null }]),
-      { title: 'u2', url: 'u2', database: 'pubmed', statements: null },
+      {
+        title: 'u2',
+        url: 'u2',
+        database: 'pubmed',
+        quote: null,
+        finding: null,
+        statements: null,
+      },
     ]);
 
     expect(summary).toEqual({ supports: 0, contradicts: 0, inconclusive: 0 });
