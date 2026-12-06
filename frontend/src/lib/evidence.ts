@@ -96,6 +96,16 @@ export function numberEvidence({
   };
 }
 
+/** References for Sources cited by their position in `sources`, in report order, skipping positions the report does not number. */
+export function citedReferences(
+  positions: number[],
+  sources: SourceType[],
+  references: NumberedSource[]
+): NumberedSource[] {
+  const cited = new Set(positions.map(position => sources[position]));
+  return references.filter(reference => cited.has(reference.source));
+}
+
 /** Count every Stance the judge gave on the report's claims, one per Source and claim, skipping indices no claim card shows. */
 export function summarizeAllStances(
   sources: SourceType[],

@@ -6,7 +6,11 @@ import LockIcon from '@/assets/Lock';
 import RefreshIcon from '@/assets/Refresh';
 import TrashIcon from '@/assets/Trash';
 import { UPGRADE_HREF } from '@/lib/plan';
-import { groupSourcesByClaim, numberEvidence } from '@/lib/evidence';
+import {
+  citedReferences,
+  groupSourcesByClaim,
+  numberEvidence,
+} from '@/lib/evidence';
 import Button from './Button';
 import PageHeader from './PageHeader';
 import PendingAnalysis from './PendingAnalysis';
@@ -17,10 +21,10 @@ import ClaimsEvidence from './analysis-result/ClaimsEvidence';
 import Disclaimer from './analysis-result/Disclaimer';
 import FailedView from './analysis-result/FailedView';
 import FeedbackCard from './analysis-result/FeedbackCard';
-import MedicalExplanation from './analysis-result/MedicalExplanation';
 import PrintFooter from './analysis-result/PrintFooter';
 import PrintHeader from './analysis-result/PrintHeader';
 import References from './analysis-result/References';
+import ReportSummary from './analysis-result/ReportSummary';
 import ResultBand from './analysis-result/ResultBand';
 import { formatDuration, pluralize } from './analysis-result/format';
 import type { ReportView } from './analysis-result/types';
@@ -100,6 +104,10 @@ export default function AnalysisResult({
   const claims = result.claims ?? [];
   const sources = result.sources ?? [];
   const evidence = numberEvidence(groupSourcesByClaim(claims, sources));
+  const summary = (result.summary ?? []).map(point => ({
+    text: point.text,
+    cites: citedReferences(point.sources, sources, evidence.references),
+  }));
   const analyzedAt = new Date(
     result.completed_at ?? result.created_at
   ).toLocaleString('es-ES', {
@@ -194,9 +202,7 @@ export default function AnalysisResult({
       <ResultBand result={result} />
 
       <div className="flex min-w-0 flex-col gap-6">
-        {result.explanation && (
-          <MedicalExplanation explanation={result.explanation} />
-        )}
+        <ReportSummary lines={summary} />
         <AnalyzedContent result={result} isPublic={isPublic} />
         <ClaimsEvidence evidence={evidence} />
         <References references={evidence.references} />

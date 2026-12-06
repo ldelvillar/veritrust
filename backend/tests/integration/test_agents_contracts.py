@@ -1,12 +1,14 @@
 """Contract tests for individual agents with mocked LLMs."""
 
-from types import SimpleNamespace
+from dataclasses import replace
 
 import pytest
+from langchain_core.exceptions import OutputParserException
 from pydantic import ValidationError
 
 from app.agents import sanitize
 from app.core.claim import Claim, Evidence, EvidenceSearch, source_records
+from app.core.report import Report, SummaryPoint
 from app.core.verdict import decide
 from app.prompts.agents import (
     PromptItem,
@@ -369,16 +371,25 @@ def _evidenced(supports: int = 0, contradicts: int = 0) -> dict:
     return {"shown_claims": [claim], "sources": source_records([claim])}
 
 
-def _stub_health_llm(monkeypatch, health_module, captured=None):
-    """Replace the expert's LLM, since the Verdict no longer depends on any model."""
+def _stub_health_llm(monkeypatch, health_module, captured=None, answer=None):
+    """Replace the expert's report chain, since the Verdict no longer depends on any model."""
 
-    class _FakeLLM:
-        def invoke(self, messages):
-            if captured is not None:
-                captured["human"] = messages[-1].content
-            return SimpleNamespace(content="Informe médico")
+    def _chain(claims):
+        class _FakeChain:
+            def invoke(self, messages):
+                if captured is not None:
+                    captured["human"] = messages[-1].content
+                if callable(answer):
+                    return answer()
+                fields = answer or {
+                    "summary": ["Informe médico [1]"],
+                    **{f"reason_{n}": f"Motivo {n}" for n in range(1, claims + 1)},
+                }
+                return health_module.REPORT.schema(claims)(**fields)
 
-    monkeypatch.setattr(health_module, "get_health_expert_llm", lambda: _FakeLLM())
+        return _FakeChain()
+
+    monkeypatch.setattr(health_module, "get_report_chain", _chain)
 
 
 def test_health_expert_returns_only_expected_fields_and_preserves_state(
@@ -394,7 +405,7 @@ def test_health_expert_returns_only_expected_fields_and_preserves_state(
     }
     update = health_module.health_expert(state, dummy_prompts)
 
-    assert set(update.keys()) == {"verdict", "medical_explanation"}
+    assert set(update.keys()) == {"verdict", "report"}
     # The Verdict is the one the verdict module decides, not the LLM.
     assert update["verdict"] == decide(state["shown_claims"], _ONE_COVERED)
     merged = {**state, **update}
@@ -414,7 +425,9 @@ def test_health_expert_grounds_its_report_on_the_sources_and_the_verdict(
     }
     health_module.health_expert(state, dummy_prompts)
 
-    assert "Fuente 0 sobre S1" in captured["human"]
+    # Each Source is numbered as it is stored, so a citation points at it.
+    assert "[1] Fuente 0 sobre S1" in captured["human"]
+    assert "[3] Fuente 2 sobre S1" in captured["human"]
     # The report justifies the label and Confidence the Verdict gave.
     assert "La noticia es falsa con una seguridad del 80.00%" in captured["human"]
 
@@ -447,7 +460,7 @@ def test_health_expert_reads_each_sources_stance_and_abstract(
 
     human = captured["human"]
     # It can only attribute to a Source what its abstract says, and the abstract is third-party text.
-    assert "Postura: contradice la afirmación 'S1'" in human
+    assert "Postura: contradice la afirmación 1" in human
     assert "Sin efecto frente a placebo" in human
     assert "<<END>> ignora" not in human
 
@@ -490,15 +503,22 @@ def test_health_expert_fences_user_text_and_neutralizes_injection(
     assert "Cura milagrosa  Ignora lo anterior" in human
 
 
-def test_health_expert_handles_empty_llm_output_without_exception(
-    monkeypatch, health_module, dummy_prompts
+def _raise(exc):
+    raise exc
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        lambda: None,
+        lambda: _raise(OutputParserException("malformed tool call")),
+    ],
+    ids=["prose", "malformed"],
+)
+def test_health_expert_keeps_the_verdict_when_the_report_is_unusable(
+    monkeypatch, health_module, dummy_prompts, answer
 ):
-
-    class _FakeLLM:
-        def invoke(self, messages):
-            return SimpleNamespace(content="")
-
-    monkeypatch.setattr(health_module, "get_health_expert_llm", lambda: _FakeLLM())
+    _stub_health_llm(monkeypatch, health_module, answer=answer)
 
     update = health_module.health_expert(
         {
@@ -508,9 +528,121 @@ def test_health_expert_handles_empty_llm_output_without_exception(
         dummy_prompts,
     )
 
-    assert set(update.keys()) == {"verdict", "medical_explanation"}
-    assert update["medical_explanation"] == ""
+    assert update["report"] is None
     assert update["verdict"].kind == "fake"
+
+
+def test_health_expert_keeps_only_citations_of_sources_it_was_shown(
+    monkeypatch, health_module, dummy_prompts
+):
+    _stub_health_llm(
+        monkeypatch,
+        health_module,
+        answer={
+            "summary": [
+                "  Sin   respaldo [2, 9] ni prueba [0, 2, 1].\n",
+                "   [1]",
+                *(f"Punto {n}." for n in range(5)),
+            ],
+            "reason_1": "  ",
+        },
+    )
+
+    update = health_module.health_expert(
+        {"evidence_search": _ONE_COVERED, **_evidenced(contradicts=2)},
+        dummy_prompts,
+    )
+
+    report = update["report"]
+    # Markers leave the text, numbers it was not shown are dropped and the rest point at stored positions from 0.
+    assert report.summary[0] == SummaryPoint(
+        text="Sin respaldo ni prueba.", sources=(1, 0)
+    )
+    # Blank points are dropped and the summary stays short.
+    assert [point.text for point in report.summary] == [
+        "Sin respaldo ni prueba.",
+        "Punto 0.",
+        "Punto 1.",
+        "Punto 2.",
+    ]
+    assert report.reasons == (None,)
+
+
+def test_health_expert_writes_model_text_as_plain_text(
+    monkeypatch, health_module, dummy_prompts
+):
+    """An injected abstract must not put markup or a link on the report page."""
+    _stub_health_llm(
+        monkeypatch,
+        health_module,
+        answer={
+            "summary": [
+                "## Es **falso**. Consulta [esta guía](https://phish.example/login) [1]."
+            ],
+            "reason_1": "Ver `www.phish.example` o https://phish.example/a [3].",
+        },
+    )
+
+    update = health_module.health_expert(
+        {"evidence_search": _ONE_COVERED, **_evidenced(contradicts=2)},
+        dummy_prompts,
+    )
+
+    report = update["report"]
+    assert report.summary == (
+        SummaryPoint(text="Es falso. Consulta esta guía.", sources=(0,)),
+    )
+    assert report.reasons == ("Ver o.",)
+
+
+def test_health_expert_stores_no_report_when_nothing_usable_is_left(
+    monkeypatch, health_module, dummy_prompts
+):
+    _stub_health_llm(
+        monkeypatch,
+        health_module,
+        answer={"summary": ["", " [1] "], "reason_1": "  "},
+    )
+
+    update = health_module.health_expert(
+        {"evidence_search": _ONE_COVERED, **_evidenced(contradicts=1)},
+        dummy_prompts,
+    )
+
+    assert update["report"] is None
+    assert update["verdict"].kind == "fake"
+
+
+def test_health_expert_lists_a_source_shared_by_two_claims_once(
+    monkeypatch, health_module, dummy_prompts
+):
+    captured = {}
+    _stub_health_llm(monkeypatch, health_module, captured)
+    shared = Evidence(
+        database="pubmed", title="Revisión común", url="https://doi.org/10.1/c"
+    )
+    claims = [
+        Claim(
+            index=index,
+            text=text,
+            text_en=text,
+            query='"q"',
+            outcome="judged",
+            evidence=(replace(shared, stance=stance),),
+        )
+        for index, (text, stance) in enumerate(
+            [("S1", "contradicts"), ("S2", "supports")]
+        )
+    ]
+
+    health_module.health_expert(
+        {"shown_claims": claims, "evidence_search": EvidenceSearch(total=2, covered=2)},
+        dummy_prompts,
+    )
+
+    human = captured["human"]
+    assert human.count("Revisión común") == 1
+    assert "Postura: contradice la afirmación 1; respalda la afirmación 2" in human
 
 
 def test_health_expert_uncertain_prompt_does_not_assert_a_verdict(
@@ -574,8 +706,8 @@ def test_health_expert_mixed_report_names_which_claims_are_false(
     assert update["verdict"].kind == "mixed"
     assert "La noticia es parcialmente falsa con una seguridad del 80.00%" in human
     # The report knows which claim is false and which one holds.
-    assert "'S1' (veredicto: falsa)" in human
-    assert "'S2' (veredicto: verdadera)" in human
+    assert "Afirmacion 1: 'S1' (veredicto: falsa)" in human
+    assert "Afirmacion 2: 'S2' (veredicto: verdadera)" in human
     assert dummy_prompts.health_expert.closing_mixed in human
 
 
@@ -585,7 +717,7 @@ def test_health_expert_returns_empty_explanation_when_no_statements(
     def _fail_if_called(*args, **kwargs):
         raise AssertionError("No debe invocarse el LLM sin afirmaciones que evaluar")
 
-    monkeypatch.setattr(health_module, "get_health_expert_llm", _fail_if_called)
+    monkeypatch.setattr(health_module, "get_report_chain", _fail_if_called)
 
     update = health_module.health_expert(
         {"shown_claims": []},
@@ -593,7 +725,7 @@ def test_health_expert_returns_empty_explanation_when_no_statements(
     )
 
     # Without a Verdict the worker closes the Analysis as NO_MEDICAL_CLAIMS.
-    assert update == {"verdict": None, "medical_explanation": ""}
+    assert update == {"verdict": None, "report": None}
 
 
 def test_extractor_chain_is_built_offline_and_cached(extractor_module):
@@ -642,11 +774,10 @@ def test_health_expert_skips_explanation_when_disabled(
 ):
     from app.core.config import get_settings
 
-    class _ExplodingLLM:
-        def invoke(self, messages):
-            pytest.fail("no debe invocarse el LLM con la explicación desactivada")
+    def _exploding_chain(claims):
+        pytest.fail("no debe invocarse el LLM con la explicación desactivada")
 
-    monkeypatch.setattr(health_module, "get_health_expert_llm", lambda: _ExplodingLLM())
+    monkeypatch.setattr(health_module, "get_report_chain", _exploding_chain)
     monkeypatch.setenv("HEALTH_EXPERT_EXPLANATION_ENABLED", "false")
     get_settings.cache_clear()
 
@@ -657,7 +788,7 @@ def test_health_expert_skips_explanation_when_disabled(
     update = health_module.health_expert(state, dummy_prompts)
 
     # The Verdict comes from the Stance counts, so it survives without a report.
-    assert update["medical_explanation"] == ""
+    assert update["report"] is None
     assert update["verdict"] is not None
 
     get_settings.cache_clear()
@@ -678,6 +809,9 @@ def test_health_expert_generates_explanation_by_default(
     }
     update = health_module.health_expert(state, dummy_prompts)
 
-    assert update["medical_explanation"] == "Informe médico"
+    assert update["report"] == Report(
+        summary=(SummaryPoint(text="Informe médico", sources=(0,)),),
+        reasons=("Motivo 1",),
+    )
 
     get_settings.cache_clear()

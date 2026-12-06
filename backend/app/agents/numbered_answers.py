@@ -22,6 +22,8 @@ class NumberedAnswers:
     answer: Any
     # Description of each field, where ``{n}`` is the number of the item it answers.
     description: str
+    # Fields every answer carries besides the numbered ones; it must forbid extra fields too.
+    base: type[BaseModel] = _Answers
 
     def schema(self, size: int) -> type[BaseModel]:
         """Schema with one required field per item, so Ollama cannot generate more or fewer."""
@@ -29,7 +31,7 @@ class NumberedAnswers:
             self._key(n): (self.answer, Field(description=self.description.format(n=n)))
             for n in range(1, size + 1)
         }
-        return create_model(self.name, __base__=_Answers, **fields)
+        return create_model(self.name, __base__=self.base, **fields)
 
     def in_order(self, result: object, size: int) -> tuple[Any, ...]:
         """Answers of an already validated output, in the order of the input items."""

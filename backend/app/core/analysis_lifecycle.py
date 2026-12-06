@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Literal, Protocol, get_args
 
 from app.core.plans import PlanLimits, history_floor
+from app.core.report import Report
 from app.core.verdict import Verdict
 from app.db import analysis_transitions as transitions
 from app.db.deleted_users import UserDeleted
@@ -342,7 +343,7 @@ class Completion:
 
     verdict: Verdict
     title: str
-    explanation: str | None
+    report: Report | None
     sources: list[dict]
     pipeline: dict
 
@@ -501,7 +502,7 @@ class AnalysisRunner:
                     analysis_id=analysis_id,
                     verdict=result.verdict,
                     title=result.title,
-                    explanation=result.explanation,
+                    report=result.report,
                     sources=result.sources,
                     pipeline=result.pipeline,
                 )

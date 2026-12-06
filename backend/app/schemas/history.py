@@ -28,12 +28,25 @@ class ClaimItem(BaseModel):
     text: str
     label: str
     confidence: float
+    why: Optional[str] = Field(
+        default=None,
+        description="Por qué la afirmación recibe su veredicto, según las fuentes; null si no hay informe.",
+    )
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def verdict(self) -> VerdictKind:
         """Bucket del veredicto (`real`/`fake`/`mixed`/`uncertain`) derivado de la etiqueta."""
         return kind_of(self.label)
+
+
+class SummaryPoint(BaseModel):
+    """Punto del resumen del informe con las fuentes que lo respaldan."""
+
+    text: str
+    sources: List[int] = Field(
+        description="Posiciones (desde 0) en `sources` de las fuentes que cita el punto."
+    )
 
 
 class StatementStance(BaseModel):
@@ -117,6 +130,7 @@ class AnalysisHistoryItem(HistoryListItem):
 
     user_id: str
     explanation: Optional[str] = None
+    summary: Optional[List[SummaryPoint]] = None
     completed_at: Optional[str] = None
     claims: Optional[List[ClaimItem]] = None
     sources: Optional[List[SourceItem]] = None
@@ -137,6 +151,7 @@ class PublicAnalysisReport(BaseModel):
     confidence: Optional[float] = None
     evidence_coverage: Optional[float] = None
     explanation: Optional[str] = None
+    summary: Optional[List[SummaryPoint]] = None
     status: AnalysisStatus = "done"
     created_at: str
     completed_at: Optional[str] = None

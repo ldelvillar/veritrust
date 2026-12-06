@@ -99,6 +99,35 @@ test("a claim's source says what it found, beside its own words", async ({
   );
 });
 
+test("a report's summary cites its source, which leads to the reference", async ({
+  page,
+}) => {
+  await page.goto('/app/analisis/done-fake');
+
+  const summary = page.getByRole('region', { name: 'En resumen' });
+  await expect(summary).toContainText(
+    'La vitamina C en dosis altas no previene el resfriado común.'
+  );
+  await summary
+    .getByRole('link', {
+      name: 'Fuente 1: Cochrane Database of Systematic Reviews, 2013',
+    })
+    .click();
+
+  await expect(page).toHaveURL(/#ref-1$/);
+  await expect(
+    page.getByRole('region', { name: 'Referencias' }).locator('#ref-1')
+  ).toBeInViewport();
+});
+
+test("a claim's card says why it got its verdict", async ({ page }) => {
+  await page.goto('/app/analisis/done-fake');
+
+  await expect(page.getByRole('article')).toContainText(
+    'Tomarla a diario solo acorta un poco la duración del resfriado.'
+  );
+});
+
 test('a source keeps its number in the references', async ({ page }) => {
   await page.goto('/app/analisis/done-fake');
 

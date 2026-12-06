@@ -87,7 +87,7 @@ async def analyse(ctx: dict, run: AnalysisRun) -> Completion:
         "input_text": text,
         "claims": [],
         "sources": [],
-        "medical_explanation": "",
+        "report": None,
     }
 
     await run.stage_finished("preparing")
@@ -114,14 +114,14 @@ async def analyse(ctx: dict, run: AnalysisRun) -> Completion:
         )
         raise AnalysisFailure(ErrorCode.INTERNAL)
 
-    explanation = result.get("medical_explanation") or None
-    if not explanation:
+    report = result.get("report")
+    if report is None:
         logger.warning("[Worker] Análisis %s sin informe del experto", run.analysis_id)
 
     return Completion(
         verdict=verdict,
         title=title,
-        explanation=explanation,
+        report=report,
         sources=result.get("sources") or [],
         pipeline=ctx["pipeline"],
     )

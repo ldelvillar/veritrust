@@ -20,6 +20,7 @@ from app.core.analysis_lifecycle import (
     UrlContent,
 )
 from app.core.plans import FREE, PRO, month_window
+from app.core.report import Report, SummaryPoint
 from app.core.verdict import ClaimVerdict, Verdict
 from app.db.deleted_users import mark_deleted
 from app.db.history import delete_user_analysis, get_user_analysis_status
@@ -138,6 +139,7 @@ async def _done(pool, intake, queue) -> str:
         confidence=0.9,
         evidence_coverage=0.5,
         explanation="Sin evidencia.",
+        summary=Jsonb([{"text": "Sin respaldo.", "sources": [0]}]),
         claims=Jsonb([{"text": "La lejía cura", "label": "falsa", "confidence": 0.9}]),
         sources=Jsonb([{"title": "Estudio", "url": "https://doi.org/10.1/x"}]),
         pipeline=Jsonb({"provider": "ollama"}),
@@ -319,6 +321,7 @@ async def test_reanalyze_discards_the_verdict_but_keeps_input_and_share_link(
         "confidence",
         "evidence_coverage",
         "explanation",
+        "summary",
         "claims",
         "sources",
         "pipeline",
@@ -476,8 +479,14 @@ async def test_cancel_runs_without_a_queue_does_nothing():
 PIPELINE = {"provider": "test", "models": {}, "prompts": {"judge": "v0"}}
 
 
+REPORT = Report(
+    summary=(SummaryPoint(text="Ninguna fuente la respalda.", sources=(0,)),),
+    reasons=("Sin evidencia.",),
+)
+
+
 def _completion(
-    *, confidence=0.9, evidence_coverage=0.5, explanation="Sin evidencia."
+    *, confidence=0.9, evidence_coverage=0.5, report: Report | None = REPORT
 ) -> Completion:
     verdict = Verdict(
         kind="fake",
@@ -489,7 +498,7 @@ def _completion(
     return Completion(
         verdict=verdict,
         title="Lejía y COVID",
-        explanation=explanation,
+        report=report,
         sources=[{"title": "Estudio", "url": "https://doi.org/10.1/x"}],
         pipeline=PIPELINE,
     )
@@ -561,9 +570,15 @@ async def test_run_completes_the_analysis_and_notifies_the_submitter(
     assert (row["label"], row["verdict"]) == ("falsa", "fake")
     assert row["title"] == "Lejía y COVID"
     assert (row["confidence"], row["evidence_coverage"]) == (0.9, 0.5)
-    assert row["explanation"] == "Sin evidencia."
+    assert row["explanation"] == REPORT.markdown(["La lejía cura"])
+    assert row["summary"] == [{"text": "Ninguna fuente la respalda.", "sources": [0]}]
     assert row["claims"] == [
-        {"text": "La lejía cura", "label": "falsa", "confidence": 0.9}
+        {
+            "text": "La lejía cura",
+            "label": "falsa",
+            "confidence": 0.9,
+            "why": "Sin evidencia.",
+        }
     ]
     assert row["sources"] == [{"title": "Estudio", "url": "https://doi.org/10.1/x"}]
     # The result is attributed to the configuration the worker started with.
@@ -579,11 +594,12 @@ async def test_run_stores_a_verdict_without_report_and_a_zero_coverage(
 
     await runner.run(
         analysis_id,
-        _returning(_completion(explanation=None, evidence_coverage=0.0)),
+        _returning(_completion(report=None, evidence_coverage=0.0)),
     )
 
     row = await _row(db_pool, analysis_id)
-    assert (row["status"], row["explanation"]) == ("done", None)
+    assert (row["status"], row["explanation"], row["summary"]) == ("done", None, None)
+    assert row["claims"][0]["why"] is None
     # Zero coverage is a measurement, stored as 0.0 and not as NULL.
     assert row["evidence_coverage"] == 0.0
     assert row["completed_at"] >= row["created_at"]

@@ -3,6 +3,7 @@
 from typing import List, Optional, TypedDict
 
 from app.core.claim import Claim, EvidenceSearch
+from app.core.report import Report
 from app.core.verdict import Verdict
 
 
@@ -23,4 +24,4 @@ class AgentState(ClaimsState, total=False):
     evidence_search: EvidenceSearch
     judge_failures: int
     verdict: Optional[Verdict]
-    medical_explanation: str
+    report: Optional[Report]

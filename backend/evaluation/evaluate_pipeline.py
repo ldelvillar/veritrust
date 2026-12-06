@@ -247,7 +247,7 @@ def _build_initial_state(text: str) -> dict[str, object]:
     return {
         "input_text": text,
         "claims": [],
-        "medical_explanation": "",
+        "report": None,
     }
 
 
@@ -570,7 +570,11 @@ async def evaluate_pipeline(
             # Searches the recording did not cover, which measure the mismatch with --replay-evidence.
             "evidence_live": tape.live,
             # Expert report (empty without --with-explanation), to evaluate how well it is grounded.
-            "explanation": str(result.get("medical_explanation") or ""),
+            "explanation": (
+                report.markdown([claim.text for claim in verdict.claims])
+                if verdict and (report := result.get("report"))
+                else ""
+            ),
         }
         done[sample["text"]] = row
         if handle is not None:
