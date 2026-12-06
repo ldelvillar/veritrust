@@ -60,7 +60,7 @@ export default function ClaimCard({
           </h3>
           {sources.length > 0 ? (
             <ul
-              aria-label="Fuentes que respaldan esta afirmación"
+              aria-label="Fuentes sobre esta afirmación"
               className="mt-2 divide-y divide-line"
             >
               {sources.map(({ source, number }) => (

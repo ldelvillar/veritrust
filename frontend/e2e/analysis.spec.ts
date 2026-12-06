@@ -73,7 +73,7 @@ test("a claim's sources say what kind of study each is and where it comes from",
   await page.goto('/app/analisis/done-fake');
 
   const sources = page.getByRole('list', {
-    name: 'Fuentes que respaldan esta afirmación',
+    name: 'Fuentes sobre esta afirmación',
   });
   await expect(sources).toContainText(
     '[1] Cochrane Database of Systematic Reviews'
@@ -89,7 +89,7 @@ test("a claim's source says what it found, beside its own words", async ({
   await page.goto('/app/analisis/done-fake');
 
   const sources = page.getByRole('list', {
-    name: 'Fuentes que respaldan esta afirmación',
+    name: 'Fuentes sobre esta afirmación',
   });
   await expect(sources).toContainText(
     'Tomar vitamina C a diario acortó un poco la duración del resfriado.'

@@ -174,6 +174,15 @@ export default function AnalysisResult({
                 ]}
               />
             </>
+          ) : 'href' in exportAction ? (
+            <Button
+              variant="soft"
+              href={exportAction.href}
+              title={exportAction.title}
+            >
+              <LockIcon className="size-4" aria-hidden />
+              Exportar PDF
+            </Button>
           ) : (
             <Button variant="soft" onClick={handleExport}>
               <DownloadIcon className="size-4" />

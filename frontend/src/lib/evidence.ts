@@ -96,8 +96,8 @@ export function numberEvidence({
   };
 }
 
-/** Count each Source once by the first Stance the judge gave it, so the counts add up to the Sources shown. */
-export function summarizeSourceStances(sources: SourceType[]): StanceSummary {
+/** Count every Stance the judge gave across the report, one per Source and claim it was judged against. */
+export function summarizeAllStances(sources: SourceType[]): StanceSummary {
   const summary: StanceSummary = {
     supports: 0,
     contradicts: 0,
@@ -105,12 +105,11 @@ export function summarizeSourceStances(sources: SourceType[]): StanceSummary {
   };
 
   for (const source of sources) {
-    const stance = source.statements?.find(
-      statement => statement.stance
-    )?.stance;
-    if (stance === 'supports') summary.supports += 1;
-    else if (stance === 'contradicts') summary.contradicts += 1;
-    else if (stance === 'inconclusive') summary.inconclusive += 1;
+    for (const { stance } of source.statements ?? []) {
+      if (stance === 'supports') summary.supports += 1;
+      else if (stance === 'contradicts') summary.contradicts += 1;
+      else if (stance === 'inconclusive') summary.inconclusive += 1;
+    }
   }
 
   return summary;

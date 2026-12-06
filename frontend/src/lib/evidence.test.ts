@@ -4,7 +4,8 @@ import {
   countByDatabase,
   groupSourcesByClaim,
   numberEvidence,
-  summarizeSourceStances,
+  stanceForClaim,
+  summarizeAllStances,
 } from './evidence';
 
 type Stance = NonNullable<SourceType['statements']>[number]['stance'];
@@ -126,24 +127,38 @@ describe('numberEvidence', () => {
   });
 });
 
-describe('summarizeSourceStances', () => {
-  it('counts each source once, by the first stance it got', () => {
-    const summary = summarizeSourceStances([
+describe('stanceForClaim', () => {
+  it('only reads the stance on the given claim, not on other claims', () => {
+    const shared = stanced('u1', [
+      { claim_index: 0, stance: 'supports' },
+      { claim_index: 1, stance: 'contradicts' },
+    ]);
+
+    expect(stanceForClaim(shared, 1)).toBe('contradicts');
+  });
+
+  it('does not attribute a stance to a claim that only shares its text', () => {
+    const judged = stanced('u1', [{ claim_index: 0, stance: 'supports' }]);
+
+    expect(stanceForClaim(judged, 1)).toBeUndefined();
+  });
+});
+
+describe('summarizeAllStances', () => {
+  it('counts each stance a source got on each claim', () => {
+    const summary = summarizeAllStances([
       stanced('u1', [
         { claim_index: 0, stance: 'supports' },
         { claim_index: 1, stance: 'contradicts' },
       ]),
-      stanced('u2', [
-        { claim_index: 0, stance: null },
-        { claim_index: 1, stance: 'inconclusive' },
-      ]),
+      stanced('u2', [{ claim_index: 0, stance: 'inconclusive' }]),
     ]);
 
-    expect(summary).toEqual({ supports: 1, contradicts: 0, inconclusive: 1 });
+    expect(summary).toEqual({ supports: 1, contradicts: 1, inconclusive: 1 });
   });
 
-  it('skips sources the judge gave no stance', () => {
-    const summary = summarizeSourceStances([
+  it('ignores unresolved stances and sources without statements', () => {
+    const summary = summarizeAllStances([
       stanced('u1', [{ claim_index: 0, stance: null }]),
       source('u2', null),
     ]);

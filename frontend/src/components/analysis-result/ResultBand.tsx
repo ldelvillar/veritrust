@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import QuestionIcon from '@/assets/Question';
 import Tooltip from '@/components/Tooltip';
-import { summarizeSourceStances } from '@/lib/evidence';
+import { summarizeAllStances, type StanceSummary } from '@/lib/evidence';
 import Bar from './Bar';
 import {
   CONFIDENCE_LEVEL_LABEL,
@@ -11,7 +11,7 @@ import {
   getVerdictInfo,
   pluralize,
 } from './format';
-import type { ReportView, SourceType } from './types';
+import type { ReportView } from './types';
 
 // Meter under the verdict, a plain bar unless it brings its own.
 function Meter({
@@ -36,10 +36,14 @@ function Meter({
   );
 }
 
-// How the judge read the shown Sources, one segment per Stance.
-function StanceBar({ sources }: { sources: SourceType[] }) {
-  const counts = summarizeSourceStances(sources);
-  const total = counts.supports + counts.contradicts + counts.inconclusive;
+// How the judge read the shown Sources, one segment per Stance it gave on a claim.
+function StanceBar({
+  counts,
+  total,
+}: {
+  counts: StanceSummary;
+  total: number;
+}) {
   if (total === 0) {
     return <Bar percent={0} track="h-0.75 bg-white/14" fill="bg-white" />;
   }
@@ -84,6 +88,8 @@ export default function ResultBand({ result }: { result: ReportView }) {
     result.confidence != null ? Math.round(result.confidence * 100) : null;
   const coverage = result.evidence_coverage ?? null;
   const sources = result.sources ?? [];
+  const stances = summarizeAllStances(sources);
+  const judged = stances.supports + stances.contradicts + stances.inconclusive;
 
   const ariaLabel =
     score === null
@@ -164,10 +170,10 @@ export default function ResultBand({ result }: { result: ReportView }) {
               )}
               {sources.length > 0 && (
                 <Meter
-                  label="Fuentes consultadas"
-                  value={pluralize(sources.length, 'fuente', 'fuentes')}
+                  label="Valoraciones de las fuentes"
+                  value={pluralize(judged, 'valoración', 'valoraciones')}
                 >
-                  <StanceBar sources={sources} />
+                  <StanceBar counts={stances} total={judged} />
                 </Meter>
               )}
             </div>
