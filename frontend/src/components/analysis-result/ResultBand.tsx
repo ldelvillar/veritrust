@@ -44,9 +44,6 @@ function StanceBar({
   counts: StanceSummary;
   total: number;
 }) {
-  if (total === 0) {
-    return <Bar percent={0} track="h-0.75 bg-white/14" fill="bg-white" />;
-  }
   const items = STANCE_SUMMARY_META.map(meta => ({
     ...meta,
     count: counts[meta.key],
@@ -88,7 +85,7 @@ export default function ResultBand({ result }: { result: ReportView }) {
     result.confidence != null ? Math.round(result.confidence * 100) : null;
   const coverage = result.evidence_coverage ?? null;
   const sources = result.sources ?? [];
-  const stances = summarizeAllStances(sources);
+  const stances = summarizeAllStances(sources, result.claims?.length ?? 0);
   const judged = stances.supports + stances.contradicts + stances.inconclusive;
 
   const ariaLabel =
@@ -148,7 +145,7 @@ export default function ResultBand({ result }: { result: ReportView }) {
           <p className="max-w-150 text-base leading-normal text-pretty text-white/78">
             {verdict.description}
           </p>
-          {(level || coverage != null || sources.length > 0) && (
+          {(level || coverage != null || judged > 0) && (
             <div className="mt-2 grid gap-5 @lg:grid-cols-3 @lg:gap-7">
               {level && (
                 <Meter
@@ -168,10 +165,10 @@ export default function ResultBand({ result }: { result: ReportView }) {
                   percent={Math.round(coverage * 100)}
                 />
               )}
-              {sources.length > 0 && (
+              {judged > 0 && (
                 <Meter
-                  label="Valoraciones de las fuentes"
-                  value={pluralize(judged, 'valoración', 'valoraciones')}
+                  label="Posturas de las fuentes"
+                  value={pluralize(judged, 'postura', 'posturas')}
                 >
                   <StanceBar counts={stances} total={judged} />
                 </Meter>

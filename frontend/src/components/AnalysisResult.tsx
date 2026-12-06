@@ -10,6 +10,7 @@ import { groupSourcesByClaim, numberEvidence } from '@/lib/evidence';
 import Button from './Button';
 import PageHeader from './PageHeader';
 import PendingAnalysis from './PendingAnalysis';
+import { ProLockedButton } from './UpgradePrompt';
 import ActionsMenu, { type MenuAction } from './analysis-result/ActionsMenu';
 import AnalyzedContent from './analysis-result/AnalyzedContent';
 import ClaimsEvidence from './analysis-result/ClaimsEvidence';
@@ -23,6 +24,9 @@ import References from './analysis-result/References';
 import ResultBand from './analysis-result/ResultBand';
 import { formatDuration, pluralize } from './analysis-result/format';
 import type { ReportView } from './analysis-result/types';
+
+const PDF_LOCKED_TITLE =
+  'Exportar el informe en PDF es una función del plan Pro';
 
 // The owner's actions on the report; a pending or failed one only offers deletion, and the public views have none.
 export interface ReportActions {
@@ -138,7 +142,7 @@ export default function AnalysisResult({
         label: 'Exportar PDF',
         Icon: LockIcon,
         href: UPGRADE_HREF,
-        title: 'Exportar el informe en PDF es una función del plan Pro',
+        title: PDF_LOCKED_TITLE,
       }
     : { label: 'Exportar PDF', Icon: DownloadIcon, onSelect: handleExport };
 
@@ -174,15 +178,10 @@ export default function AnalysisResult({
                 ]}
               />
             </>
-          ) : 'href' in exportAction ? (
-            <Button
-              variant="soft"
-              href={exportAction.href}
-              title={exportAction.title}
-            >
-              <LockIcon className="size-4" aria-hidden />
+          ) : pdfLocked ? (
+            <ProLockedButton title={PDF_LOCKED_TITLE}>
               Exportar PDF
-            </Button>
+            </ProLockedButton>
           ) : (
             <Button variant="soft" onClick={handleExport}>
               <DownloadIcon className="size-4" />

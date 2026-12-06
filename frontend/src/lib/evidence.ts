@@ -96,8 +96,11 @@ export function numberEvidence({
   };
 }
 
-/** Count every Stance the judge gave across the report, one per Source and claim it was judged against. */
-export function summarizeAllStances(sources: SourceType[]): StanceSummary {
+/** Count every Stance the judge gave on the report's claims, one per Source and claim, skipping indices no claim card shows. */
+export function summarizeAllStances(
+  sources: SourceType[],
+  claimCount: number
+): StanceSummary {
   const summary: StanceSummary = {
     supports: 0,
     contradicts: 0,
@@ -105,7 +108,8 @@ export function summarizeAllStances(sources: SourceType[]): StanceSummary {
   };
 
   for (const source of sources) {
-    for (const { stance } of source.statements ?? []) {
+    for (const { claim_index, stance } of source.statements ?? []) {
+      if (claim_index < 0 || claim_index >= claimCount) continue;
       if (stance === 'supports') summary.supports += 1;
       else if (stance === 'contradicts') summary.contradicts += 1;
       else if (stance === 'inconclusive') summary.inconclusive += 1;
