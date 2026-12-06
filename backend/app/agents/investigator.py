@@ -9,6 +9,7 @@ from langchain_core.runnables.config import ContextThreadPoolExecutor
 from app.agents.errors import EvidenceUnavailable
 from app.agents.literature_sources import LiteratureSources, Search
 from app.agents.relevance import judge_evidence
+from app.agents.source_quotes import quote_sources
 from app.agents.state import AgentState
 from app.core.claim import (
     Claim,
@@ -177,6 +178,9 @@ def investigator(
 
     # The report shows a bounded number of Sources and the Verdict only counts those.
     shown = keep_shown_sources(claims, EVIDENCE_MAX_SOURCES)
+    # Only the shown Sources are quoted, after the Verdict's Stances are settled.
+    if prompts:
+        shown = quote_sources(prompts.source_quotes, shown)
     sources = source_records(shown)
 
     logger.info(

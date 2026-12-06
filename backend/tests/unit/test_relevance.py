@@ -36,7 +36,7 @@ def _answering(raw: dict, built: list[int] | None = None):
 
 
 def _judged(**stances: str) -> dict:
-    """Raw judge answer, one finding and one Stance per named Source."""
+    """Raw judge answer, one finding and one Stance per named Source, of which only the Stance is kept."""
     return {
         key: {"finding": f"hallazgo de {key}", "stance": stance}
         for key, stance in stances.items()
@@ -64,8 +64,8 @@ def test_judge_evidence_returns_one_stance_per_candidate_in_order(monkeypatch):
     )
 
     assert judge_evidence("p", "claim", _evidence("a", "b")) == (
-        Judgment(stance="supports", finding="hallazgo de source_1"),
-        Judgment(stance="unrelated", finding="hallazgo de source_2"),
+        Judgment(stance="supports"),
+        Judgment(stance="unrelated"),
     )
     # The requested schema has exactly one field per candidate.
     assert built == [2]
@@ -122,35 +122,10 @@ def test_judge_evidence_rescues_a_skipped_source_with_one_split(monkeypatch):
     )
 
     assert judge_evidence("p", "claim", _evidence("a", "b")) == (
-        Judgment(stance="supports", finding="hallazgo de source_1"),
-        Judgment(stance="supports", finding="hallazgo de source_1"),
+        Judgment(stance="supports"),
+        Judgment(stance="supports"),
     )
     assert built == [2, 1, 1]
-
-
-@pytest.mark.parametrize(
-    ("written", "kept"),
-    [
-        ("  El casco\n reduce  las lesiones. ", "El casco reduce las lesiones."),
-        ("Sin hallazgo.", None),
-        ('"Sin hallazgo".', None),
-        ("«Sin hallazgos»", None),
-        ("sin hallazgo", None),
-        ("   ", None),
-    ],
-)
-def test_judge_evidence_keeps_the_finding_as_one_line_or_none(
-    monkeypatch, written, kept
-):
-    monkeypatch.setattr(
-        relevance,
-        "get_relevance_chain",
-        _answering({"source_1": {"finding": written, "stance": "inconclusive"}}),
-    )
-
-    (judgment,) = judge_evidence("p", "claim", _evidence("a"))
-
-    assert judgment == Judgment(stance="inconclusive", finding=kept)
 
 
 def test_judge_evidence_raises_when_the_judge_cannot_be_built(monkeypatch):
@@ -290,7 +265,7 @@ def _rotation_settings(monkeypatch, rotation: str):
 def test_judge_rotates_across_configured_models(monkeypatch):
     rel = _rotation_settings(monkeypatch, "m1,m2,m3")
 
-    picks = [rel._next_judge_model() for _ in range(6)]
+    picks = [rel.next_judge_model() for _ in range(6)]
 
     # Spreads evenly, so each model gets the same share of the quota.
     assert sorted(set(picks)) == ["m1", "m2", "m3"]
@@ -300,7 +275,7 @@ def test_judge_rotates_across_configured_models(monkeypatch):
 def test_judge_does_not_rotate_without_configuration(monkeypatch):
     rel = _rotation_settings(monkeypatch, "")
 
-    assert rel._next_judge_model() is None
+    assert rel.next_judge_model() is None
 
 
 def test_judge_does_not_rotate_outside_groq(monkeypatch):
@@ -312,4 +287,4 @@ def test_judge_does_not_rotate_outside_groq(monkeypatch):
     )
     monkeypatch.setattr(rel, "get_settings", lambda: fake)
 
-    assert rel._next_judge_model() is None
+    assert rel.next_judge_model() is None

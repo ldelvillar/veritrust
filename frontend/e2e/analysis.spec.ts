@@ -80,3 +80,20 @@ test("a claim's sources say what kind of study each is and where it comes from",
     'Revisión sistemática · Cochrane Database of Systematic Reviews · 2013 · vía Europe PMC'
   );
 });
+
+test("a claim's source says what it found, beside its own words", async ({
+  page,
+}) => {
+  await page.goto('/app/analisis/done-fake');
+  await page.getByRole('button', { name: 'Ver 1 fuente' }).click();
+
+  const sources = page.getByRole('list', {
+    name: 'Fuentes que respaldan esta afirmación',
+  });
+  await expect(sources).toContainText(
+    'Tomar vitamina C a diario acortó un poco la duración del resfriado.'
+  );
+  await expect(sources.getByRole('blockquote')).toHaveText(
+    '«Regular supplementation had a modest but consistent effect in reducing the duration of common cold symptoms.»'
+  );
+});

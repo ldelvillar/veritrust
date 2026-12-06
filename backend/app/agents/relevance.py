@@ -43,16 +43,11 @@ EVIDENCE_JUDGMENTS = NumberedAnswers(
 )
 
 
-# What the judge writes when an abstract reports no result: the prompt's "sin hallazgo", or a close variant.
-_NO_FINDING = frozenset(
-    {"", "sin hallazgo", "sin hallazgos", "no finding", "no findings"}
-)
-
 # Groq's daily quota is per model, so the judge rotates to avoid exhausting just one.
 _rotation = count()
 
 
-def _next_judge_model() -> str | None:
+def next_judge_model() -> str | None:
     """Next model in the judge rotation, or ``None`` when there is no rotation."""
     settings = get_settings()
     if settings.llm_provider_name() != "groq":
@@ -104,7 +99,7 @@ def _ask_judge(
 ) -> tuple[Judgment, ...]:
     """Make one judge call, raising if it fails or its answer does not name each Source once."""
     # Built outside the try, so a settings error is never taken for an answer.
-    chain = get_relevance_chain(prompt_text, len(evidence), _next_judge_model())
+    chain = get_relevance_chain(prompt_text, len(evidence), next_judge_model())
     try:
         answer = chain.invoke(
             {
@@ -120,16 +115,9 @@ def _ask_judge(
     if answer is None:
         raise _UnusableAnswer("El juez no devolvió una llamada válida a la herramienta")
     return tuple(
-        Judgment(stance=judgment.stance, finding=_finding(judgment.finding))
+        Judgment(stance=judgment.stance)
         for judgment in EVIDENCE_JUDGMENTS.in_order(answer, len(evidence))
     )
-
-
-def _finding(text: str) -> str | None:
-    """The judge's finding as one line, or ``None`` when it wrote the prompt's "sin hallazgo"."""
-    finding = " ".join(text.split())
-    bare = finding.lower().strip(" .\"'«»“”")
-    return None if bare in _NO_FINDING else finding
 
 
 def judge_evidence(

@@ -1,0 +1,200 @@
+"""Pick the sentence of each shown Source's abstract that states its main result, and say in Spanish what it finds."""
+
+import logging
+import re
+from collections.abc import Sequence
+from functools import lru_cache
+from typing import Any
+
+import groq
+import httpx
+import ollama
+from langchain_core.exceptions import OutputParserException
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import Runnable
+from langchain_core.runnables.config import ContextThreadPoolExecutor
+from pydantic import BaseModel, Field, ValidationError
+
+from app.agents.errors import PROVIDER_UNREACHABLE
+from app.agents.numbered_answers import NumberedAnswers
+from app.agents.relevance import next_judge_model
+from app.agents.sanitize import neutralize_delimiters
+from app.core.claim import Claim, Evidence, Quote, with_quotes
+from app.core.config import get_settings
+from app.prompts.agents import SourceQuotesPrompt
+from app.utils.llm import build_chat_model
+from app.utils.sentences import MARKUP, abstract_sentences
+
+logger = logging.getLogger(__name__)
+
+
+class SourceQuote(BaseModel):
+    """Frase y hallazgo de una fuente: la frase va antes para que el hallazgo salga solo de ella."""
+
+    sentence: int = Field(
+        description="Número de la frase del resumen con el resultado principal, o 0 si no recoge resultados."
+    )
+    finding: str = Field(
+        description="Lo que dice esa frase, en una oración en español."
+    )
+
+
+# The numbered schema the prompt asks for, answered for one Source per call.
+SOURCE_QUOTES = NumberedAnswers(
+    name="SourceQuotes",
+    field="source",
+    answer=SourceQuote,
+    description="Frase y hallazgo de la fuente {n}.",
+)
+
+# Abstracts with results; drug labels are trimmed section dumps whose cuts can fall mid-sentence.
+_QUOTABLE = frozenset({"pubmed", "europepmc"})
+
+# A quoted sentence short enough to read beside the finding and long enough to carry a result.
+_MIN_QUOTE_WORDS = 5
+_MAX_QUOTE_WORDS = 80
+
+# Longest finding shown, with room over the prompt's 25 words, so an injected paragraph never passes as one.
+_MAX_FINDING_WORDS = 40
+
+# What the model writes when an abstract reports no result: the prompt's "sin hallazgo", or a close variant.
+_NO_FINDING = frozenset(
+    {"", "sin hallazgo", "sin hallazgos", "no finding", "no findings"}
+)
+
+# Text no finding about a paper needs besides markup: a link or domain, or our own input markers.
+_UNSAFE_FINDING = re.compile(
+    r"https?://|www\.|\b[\w-]+\.(?:com|org|net|info|io|es|co|me|ly)\b|<<",
+    re.IGNORECASE,
+)
+
+# A whole number, decimals included, so "0.5" never vouches for a "5".
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+
+# Quoting only adds display text, so a slow provider gets a short timeout and an overloaded one a single retry.
+_TIMEOUT_SECONDS = 30
+_MAX_RETRIES = 1
+
+
+def _provider_failed(exc: Exception) -> bool:
+    """Whether the provider was down, slow or overloaded, rather than refusing a request we got wrong."""
+    if isinstance(exc, PROVIDER_UNREACHABLE):
+        return True
+    status: int | None = None
+    if isinstance(exc, httpx.HTTPStatusError):
+        status = exc.response.status_code
+    elif isinstance(exc, (groq.APIStatusError, ollama.ResponseError)):
+        status = exc.status_code
+    # Ollama reports an error inside a stream that had already started, such as a crashed runner, as status -1.
+    return status is not None and (status in (-1, 429) or status >= 500)
+
+
+def _numbers(text: str) -> set[str]:
+    """The numbers in ``text``, with a decimal comma read as a point."""
+    return {number.replace(",", ".") for number in _NUMBER.findall(text)}
+
+
+def quote_prompt(system: str, user: str) -> ChatPromptTemplate:
+    """The quoting prompt, whose user message fences the Sources as untrusted input."""
+    return ChatPromptTemplate.from_messages([("system", system), ("user", user)])
+
+
+@lru_cache(maxsize=64)
+def get_quote_chain(
+    system: str, user: str, model: str | None = None
+) -> Runnable[dict[str, Any], Any]:
+    """Return the quoting chain for one Source, cached by prompt and model."""
+    # The judge's model already reads these abstracts, so quoting uses it too.
+    hosted = get_settings().llm_provider_name() != "ollama"
+    # Self-hosted Ollama queues calls behind other analyses, so it keeps its own timeout.
+    llm = build_chat_model(
+        "judge",
+        model,
+        timeout=_TIMEOUT_SECONDS if hosted else None,
+        max_retries=_MAX_RETRIES,
+    )
+    return quote_prompt(system, user) | llm.with_structured_output(
+        SOURCE_QUOTES.schema(1)
+    )
+
+
+def _format(item: Evidence, sentences: Sequence[str]) -> str:
+    """The Source's title and its abstract's numbered sentences for the prompt."""
+    lines = [f"Fuente 1: {neutralize_delimiters(item.title).strip()}"]
+    lines += [
+        f"[{n}] {neutralize_delimiters(sentence)}"
+        for n, sentence in enumerate(sentences, start=1)
+    ]
+    return "\n".join(lines)
+
+
+def verified_quote(answer: SourceQuote, sentences: Sequence[str]) -> Quote | None:
+    """The chosen sentence and its finding as a Quote, or ``None`` when either is unfit to show or the finding gives a digit the sentence lacks."""
+    if not 1 <= answer.sentence <= len(sentences):
+        return None
+    quote = sentences[answer.sentence - 1]
+    finding = " ".join(answer.finding.split())
+    if finding.lower().strip(" \"'«»“”.") in _NO_FINDING:
+        return None
+    if not _MIN_QUOTE_WORDS <= len(quote.split()) <= _MAX_QUOTE_WORDS:
+        return None
+    # A tag the splitter does not know would show as raw markup in what reads as the paper's words.
+    if MARKUP.search(quote):
+        return None
+    if len(finding.split()) > _MAX_FINDING_WORDS or _UNSAFE_FINDING.search(finding):
+        return None
+    if MARKUP.search(finding):
+        return None
+    # A figure the sentence does not give was made up, so the finding cannot be shown beside it.
+    if not _numbers(finding) <= _numbers(quote):
+        return None
+    return Quote(quote=quote, finding=finding)
+
+
+def _quote_one(
+    prompt: SourceQuotesPrompt, item: Evidence, sentences: Sequence[str]
+) -> Quote | None:
+    """Quote one Source, alone in its call so its finding can only come from its own abstract, or ``None`` if the provider fails or the answer is unusable."""
+    # Built outside the try, so a configuration error still fails the Run.
+    chain = get_quote_chain(prompt.text, prompt.user_message, next_judge_model())
+    try:
+        answer = chain.invoke({"sources": _format(item, sentences), "count": 1})
+    except (ValidationError, OutputParserException):
+        answer = None
+    except Exception as exc:
+        if not _provider_failed(exc):
+            raise
+        # Quotes are only shown, and the Stances are already settled, so a provider failure is not worth the Run.
+        logger.warning(
+            "[Citas] Proveedor caído; la fuente queda sin cita", exc_info=True
+        )
+        return None
+    # Structured output gives None when the model answers in prose or its tool call is malformed.
+    if answer is None:
+        logger.warning("[Citas] Respuesta inservible; la fuente queda sin cita")
+        return None
+    [written] = SOURCE_QUOTES.in_order(answer, 1)
+    return verified_quote(written, sentences)
+
+
+def quote_sources(prompt: SourceQuotesPrompt, claims: Sequence[Claim]) -> list[Claim]:
+    """Quote each distinct Source the judge kept for a claim once, in parallel, and attach its Quote to every claim citing it."""
+    # An unjudged claim still holds every raw result, including ones the judge would have dropped as unrelated.
+    quotable: dict[str, tuple[Evidence, list[str]]] = {}
+    for claim in claims:
+        if claim.outcome != "judged":
+            continue
+        for item in claim.evidence:
+            if (
+                item.database in _QUOTABLE
+                and item.abstract
+                and item.url not in quotable
+            ):
+                quotable[item.url] = (item, abstract_sentences(item.abstract))
+    pending = list(quotable.values())
+    if not pending:
+        return list(claims)
+    with ContextThreadPoolExecutor(max_workers=len(pending)) as pool:
+        answers = list(pool.map(lambda source: _quote_one(prompt, *source), pending))
+    quotes = {item.url: quote for (item, _), quote in zip(pending, answers) if quote}
+    return [with_quotes(claim, quotes) for claim in claims]

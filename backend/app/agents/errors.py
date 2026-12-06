@@ -11,6 +11,17 @@ import httpx
 from app.core.tracing import get_langfuse, get_langfuse_handler, tracing_enabled
 from app.utils.llm import LLMUnavailableError
 
+# The LLM provider or its network failing, as opposed to a request it refused.
+PROVIDER_UNREACHABLE: tuple[type[BaseException], ...] = (
+    ConnectionError,
+    httpx.NetworkError,
+    httpx.TimeoutException,
+    httpx.RemoteProtocolError,
+    aiohttp.ClientError,
+    groq.APIConnectionError,
+    LLMUnavailableError,
+)
+
 
 class AgentError(Exception):
     """Base error of the agent pipeline."""
@@ -50,14 +61,6 @@ async def ainvoke_graph(
                         final_state = chunk
                     elif mode == "updates" and on_stage is not None:
                         await on_stage(next(iter(chunk)))
-    except (
-        ConnectionError,
-        httpx.NetworkError,
-        httpx.TimeoutException,
-        httpx.RemoteProtocolError,
-        aiohttp.ClientError,
-        groq.APIConnectionError,
-        LLMUnavailableError,
-    ) as e:
+    except PROVIDER_UNREACHABLE as e:
         raise OllamaConnectionError(str(e)) from e
     return final_state

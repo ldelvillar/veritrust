@@ -112,6 +112,17 @@ def test_build_chat_model_returns_mistral_for_every_role(monkeypatch, role) -> N
     assert model.requests_per_second == 1.25
 
 
+def test_build_chat_model_takes_a_tighter_timeout_and_retry_count(
+    monkeypatch,
+) -> None:
+    _patch_settings(monkeypatch, _FakeSettings("mistral", "clave-de-prueba"))
+
+    model = llm_module.build_chat_model("judge", timeout=30, max_retries=1)
+
+    assert isinstance(model, ChatMistralAI)
+    assert (model.timeout, model.max_retries) == (30, 1)
+
+
 @pytest.mark.parametrize("role", ROLES)
 def test_build_chat_model_returns_groq_for_every_role(monkeypatch, role) -> None:
     _patch_settings(monkeypatch, _FakeSettings("groq", "clave-de-prueba"))

@@ -15,10 +15,13 @@ from app.agents.investigator import (
     investigator,
 )
 from app.agents.literature_sources import LiteratureSources
-from app.core.claim import Claim, EvidenceSearch, Judgment
+from app.core.claim import Claim, EvidenceSearch, Judgment, Quote, with_quotes
 from app.utils.evidence import EvidenceRetrievalError
 
-_PROMPTS = SimpleNamespace(judge=SimpleNamespace(text="judge-prompt"))
+_PROMPTS = SimpleNamespace(
+    judge=SimpleNamespace(text="judge-prompt"),
+    source_quotes=SimpleNamespace(text="quotes-prompt"),
+)
 _NOTHING_SEARCHED = EvidenceSearch(total=0, covered=0)
 
 
@@ -59,8 +62,11 @@ _UNSEARCHED = _sources(_never_searched)
 
 
 def _patch_judge(monkeypatch, judge):
-    """Replace the judge with a double that receives prompt, claim and Evidence."""
+    """Replace the judge with a double that receives prompt, claim and Evidence, and quote nothing."""
     monkeypatch.setattr(investigator_module, "judge_evidence", judge)
+    monkeypatch.setattr(
+        investigator_module, "quote_sources", lambda prompt, claims: list(claims)
+    )
 
 
 def _judge_all(stance):
@@ -114,6 +120,38 @@ def test_collects_sources_and_full_coverage(monkeypatch):
     assert len(update["sources"]) == 2
     assert update["sources"][0]["statements"] == [
         {"claim_index": 0, "text": "a", "stance": "supports"}
+    ]
+
+
+def test_quotes_only_the_shown_sources_and_stores_their_quote(monkeypatch):
+    def fake_search(query, *, max_results):
+        return [
+            {"database": "pubmed", "title": f"hit {n}", "url": f"https://x/{query}/{n}"}
+            for n in range(max_results)
+        ]
+
+    quoted: list[str] = []
+
+    def fake_quote(prompt, claims):
+        quoted.extend(item.url for claim in claims for item in claim.evidence)
+        return [
+            with_quotes(claim, {item.url: Quote("It works.", "Funciona.")})
+            for claim in claims
+            for item in claim.evidence[:1]
+        ]
+
+    _patch_judge(monkeypatch, _judge_all("supports"))
+    monkeypatch.setattr(investigator_module, "quote_sources", fake_quote)
+    monkeypatch.setattr(investigator_module, "EVIDENCE_MAX_SOURCES", 2)
+    update = investigator(
+        {"claims": _claims(["A"], originals=["a"])}, _sources(fake_search), _PROMPTS
+    )
+
+    # Of the 3 distinct Sources found, only the 2 the report shows are quoted.
+    assert quoted == ["https://x/A/0", "https://x/A/1"]
+    assert [(s["quote"], s["finding"]) for s in update["sources"]] == [
+        ("It works.", "Funciona."),
+        (None, None),
     ]
 
 

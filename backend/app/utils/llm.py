@@ -176,13 +176,30 @@ def _nvidia_api_key() -> str:
     return api_key
 
 
-def build_chat_model(role: str, model: str | None = None) -> BaseChatModel:
-    """Build the chat model of the given role for the configured provider."""
+def build_chat_model(
+    role: str,
+    model: str | None = None,
+    *,
+    timeout: int | None = None,
+    max_retries: int | None = None,
+) -> BaseChatModel:
+    """Build the chat model of the given role for the configured provider, with an optional tighter timeout and retry count."""
     if role not in OLLAMA_PREFIX_BY_ROLE:
         raise LLMConfigurationError(f"Rol de LLM desconocido: {role}")
 
     settings = get_settings()
     provider = settings.llm_provider_name()
+    # The caller's tighter limits, else the provider's own; NVIDIA and Ollama take no retry count.
+    limit: int = (
+        timeout
+        if timeout is not None
+        else getattr(settings, f"{provider}_request_timeout_seconds", 0)
+    )
+    retries: int = (
+        max_retries
+        if max_retries is not None
+        else getattr(settings, f"{provider}_max_retries", 0)
+    )
 
     def _model_for(attr_by_role: dict[str, str]) -> str:
         # The override allows rotating models without touching the role's configuration.
@@ -196,8 +213,8 @@ def build_chat_model(role: str, model: str | None = None) -> BaseChatModel:
             temperature=0,
             api_key=SecretStr(_mistral_api_key()),
             max_tokens=settings.mistral_max_tokens,
-            timeout=settings.mistral_request_timeout_seconds,
-            max_retries=settings.mistral_max_retries,
+            timeout=limit,
+            max_retries=retries,
             requests_per_second=settings.mistral_requests_per_second,
         )
 
@@ -208,8 +225,8 @@ def build_chat_model(role: str, model: str | None = None) -> BaseChatModel:
             temperature=0,
             api_key=SecretStr(_groq_api_key()),
             max_tokens=settings.groq_max_tokens,
-            timeout=settings.groq_request_timeout_seconds,
-            max_retries=settings.groq_max_retries,
+            timeout=limit,
+            max_retries=retries,
         )
 
     if provider == "google":
@@ -219,8 +236,8 @@ def build_chat_model(role: str, model: str | None = None) -> BaseChatModel:
             temperature=0,
             api_key=SecretStr(_google_api_key()),
             max_tokens=settings.google_max_tokens,
-            request_timeout=settings.google_request_timeout_seconds,
-            retries=settings.google_max_retries,
+            request_timeout=limit,
+            retries=retries,
         )
 
     if provider == "nvidia":
@@ -230,7 +247,7 @@ def build_chat_model(role: str, model: str | None = None) -> BaseChatModel:
             temperature=0,
             api_key=_nvidia_api_key(),
             max_completion_tokens=settings.nvidia_max_tokens,
-            timeout=settings.nvidia_request_timeout_seconds,
+            timeout=limit,
             model_kwargs=NVIDIA_THINKING_OFF,
         )
 
@@ -248,7 +265,7 @@ def build_chat_model(role: str, model: str | None = None) -> BaseChatModel:
         base_url=settings.ollama_base_url,
         num_ctx=getattr(settings, f"{prefix}_num_ctx"),
         num_predict=getattr(settings, f"{prefix}_num_predict"),
-        client_kwargs={"timeout": settings.ollama_request_timeout_seconds},
+        client_kwargs={"timeout": limit},
     )
 
 

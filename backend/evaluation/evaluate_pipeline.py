@@ -67,8 +67,6 @@ class RecordedEvidence(TypedDict):
 
     url: str
     stance: str | None
-    # What the judge says the Source concludes, to audit it against the abstract.
-    finding: str | None
 
 
 class RecordedClaim(TypedDict):
@@ -92,6 +90,7 @@ class EvalRow(TypedDict):
     translated: list[str]
     sources_kept: int
     stances: dict[str, int]
+    sources: list[dict]
     evidence_coverage: float
     judge_failures: int
     claim_evidence: list[RecordedClaim]
@@ -197,8 +196,7 @@ def _recorded(claim: Claim) -> RecordedClaim:
     return {
         "outcome": claim.outcome,
         "evidence": [
-            {"url": item.url, "stance": item.stance, "finding": item.finding}
-            for item in claim.evidence
+            {"url": item.url, "stance": item.stance} for item in claim.evidence
         ],
     }
 
@@ -563,6 +561,8 @@ async def evaluate_pipeline(
             "evidence_coverage": verdict.evidence_coverage if verdict else 0.0,
             # Claims whose judge answer was unusable, which the Verdict counts as uncertain.
             "judge_failures": int(result.get("judge_failures") or 0),
+            # Sources as stored, with each Quote, to audit them against their abstracts.
+            "sources": result.get("sources") or [],
             # Full Evidence per claim, so another trim policy can be tested without rerunning.
             "claim_evidence": [_recorded(claim) for claim in claims],
             # Raw hits per search, which another run replays with --replay-evidence.

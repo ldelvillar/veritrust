@@ -1,6 +1,6 @@
 """Claims of an Analysis, the record the pipeline builds once and carries to the Verdict."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
@@ -41,16 +41,22 @@ class EvidenceSearch:
 
 @dataclass(frozen=True)
 class Judgment:
-    """The judge's answer on one Source: its Stance on the claim and what the Source concludes."""
+    """The judge's answer on one Source: its Stance on the claim."""
 
     stance: JudgeStance
-    # None when the abstract reports no result.
-    finding: str | None = None
+
+
+@dataclass(frozen=True)
+class Quote:
+    """The sentence of a Source's abstract that states its main result, and what it says in Spanish."""
+
+    quote: str
+    finding: str
 
 
 @dataclass(frozen=True)
 class Evidence:
-    """A Source found for a claim, with the Stance and finding the judge gave it."""
+    """A Source found for a claim, with the judge's Stance and the sentence quoted from its abstract."""
 
     title: str
     url: str
@@ -58,12 +64,12 @@ class Evidence:
     source: str | None = None
     year: str | None = None
     study_type: StudyType | None = None
-    # Only used for judging, the report does not store it.
+    # Read by the judge, the quoting step and the Health Expert; the report stores only the quoted sentence.
     abstract: str | None = None
     # None until the judge has ruled.
     stance: Stance | None = None
-    # What the judge says the Source concludes, kept for evaluation only until it is audited.
-    finding: str | None = None
+    # None until quoted, and for Sources whose abstract gave no verifiable sentence.
+    quote: Quote | None = None
 
 
 @dataclass(frozen=True)
@@ -118,7 +124,7 @@ def with_judgments(claim: Claim, judgments: Sequence[Judgment] | None) -> Claim:
         claim,
         outcome="judged",
         evidence=tuple(
-            replace(item, stance=judgment.stance, finding=judgment.finding)
+            replace(item, stance=judgment.stance)
             for item, judgment in zip(claim.evidence, judgments, strict=True)
             if judgment.stance != "unrelated"
         ),
@@ -132,6 +138,17 @@ def evidence_search(claims: Sequence[Claim]) -> EvidenceSearch:
         # What the literature says of an unjudged claim is unknown, so only a judged one covers.
         covered=sum(
             claim.outcome == "judged" and bool(claim.evidence) for claim in claims
+        ),
+    )
+
+
+def with_quotes(claim: Claim, quotes: Mapping[str, Quote]) -> Claim:
+    """Attach each quoted Source's Quote, by URL, leaving the others without one."""
+    return replace(
+        claim,
+        evidence=tuple(
+            replace(item, quote=quotes[item.url]) if item.url in quotes else item
+            for item in claim.evidence
         ),
     )
 
@@ -152,7 +169,7 @@ def keep_shown_sources(claims: Sequence[Claim], limit: int) -> list[Claim]:
 
 
 def source_records(claims: Sequence[Claim]) -> list[dict]:
-    """Sources as stored, one per URL, linked to each claim that cites it with its Stance."""
+    """Sources as stored, one per URL with its Quote, linked to each claim that cites it with its Stance."""
     by_url: dict[str, dict] = {}
     for claim in claims:
         for item in claim.evidence:
@@ -165,6 +182,8 @@ def source_records(claims: Sequence[Claim]) -> list[dict]:
                     "source": item.source,
                     "year": item.year,
                     "study_type": item.study_type,
+                    "quote": item.quote.quote if item.quote else None,
+                    "finding": item.quote.finding if item.quote else None,
                     "statements": [],
                 },
             )
