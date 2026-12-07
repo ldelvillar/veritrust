@@ -17,6 +17,7 @@ from pydantic import (
     Field,
     ValidationError,
     create_model,
+    model_validator,
 )
 
 from app.agents import sanitize
@@ -28,7 +29,7 @@ from app.core.report import Report, SummaryPoint
 from app.core.verdict import decide
 from app.prompts.agents import HealthExpertPrompt, Prompts
 from app.utils.llm import build_chat_model
-from app.utils.sentences import abstract_sentences
+from app.utils.sentences import plain_text
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +46,12 @@ _STANCE_LABEL = {
 _SUMMARY_POINTS = 4
 
 _MARKDOWN_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
-_URL = re.compile(r"https?://\S+|www\.\S+")
+# Any link a GFM renderer would make: a scheme URL, mailto: or xmpp:, www. or an email, with an autolink's "<".
+_URL = re.compile(
+    r"<?(?:[a-z][a-z0-9+.-]*://|(?:mailto|xmpp):|www\.)\S+|<?[\w.+-]+@[\w-]+(?:\.[\w-]+)+>?",
+    re.IGNORECASE,
+)
+_MARKDOWN = re.compile(r"\*+|`+|^#+\s*")
 _SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:])")
 _NUMBER = re.compile(r"\d+")
 
@@ -62,6 +68,7 @@ def _source_numbers(value: Any) -> Any:
     if isinstance(value, str):
         return [int(n) for n in _NUMBER.findall(value)]
     if isinstance(value, list):
+        # Anything but a number or text, a bool or null included, is no Source number.
         return [
             n
             for item in value
@@ -69,6 +76,8 @@ def _source_numbers(value: Any) -> Any:
                 [int(m) for m in _NUMBER.findall(item)]
                 if isinstance(item, str)
                 else [item]
+                if isinstance(item, int) and not isinstance(item, bool)
+                else []
             )
         ]
     return value
@@ -104,9 +113,20 @@ def _summary_fields() -> dict[str, Any]:
 
 
 class _Answers(BaseModel):
-    """Base of the report schema, where an extra field invalidates the answer."""
+    """Base of the report schema, where an extra field invalidates the answer and a missing one reads as empty."""
 
     model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_missing(cls, data: Any) -> Any:
+        """Read a field Mistral left out as empty, while the schema keeps it required so Mistral rarely does."""
+        if not isinstance(data, dict):
+            return data
+        empty = {
+            name: [] if name.endswith("_sources") else "" for name in cls.model_fields
+        }
+        return {**empty, **data}
 
 
 _ReportAnswer = create_model("_ReportAnswer", __base__=_Answers, **_summary_fields())
@@ -116,7 +136,7 @@ _ReportAnswer = create_model("_ReportAnswer", __base__=_Answers, **_summary_fiel
 REPORT = NumberedAnswers(
     name="HealthExpertReport",
     field="reason",
-    answer=str,
+    answer=_Sentence,
     description="Por qué la afirmación {n} recibe su veredicto, según las fuentes, sin repetir la afirmación ni su veredicto.",
     base=_ReportAnswer,
 )
@@ -138,7 +158,8 @@ def _build_evidence_block(
 
     lines = []
     for url, item in items.items():
-        title = _neutralize_delimiters(item.title).strip()
+        # Plain text, so the model has no tag or exponent markup to copy into the report.
+        title = _neutralize_delimiters(plain_text(item.title)).strip()
         if not title:
             continue
         meta = ", ".join(
@@ -146,10 +167,7 @@ def _build_evidence_block(
             for part in (_neutralize_delimiters(item.source or ""), item.year or "")
             if part.strip()
         )
-        # Plain text, so the model has no tag or exponent markup to copy into the report.
-        abstract = _neutralize_delimiters(
-            " ".join(abstract_sentences(item.abstract or ""))
-        ).strip()
+        abstract = _neutralize_delimiters(plain_text(item.abstract or "")).strip()
         lines.append(
             f"Fuente {numbers[url]}: {title}"
             + (f" ({meta})" if meta else "")
@@ -175,9 +193,10 @@ def get_report_chain(claims: int) -> Runnable[Any, Any]:
 
 
 def _clean(text: str) -> str:
-    """A model sentence with no link an injected abstract could plant, its other text kept as written."""
-    text = _MARKDOWN_LINK.sub(r"\1", text)
+    """A model sentence as plain text with no link an injected abstract could plant, comparisons such as "<LSN" kept."""
+    text = _MARKDOWN_LINK.sub(r"\1", plain_text(text))
     text = _URL.sub("", text)
+    text = _MARKDOWN.sub("", text)
     return _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
 
 

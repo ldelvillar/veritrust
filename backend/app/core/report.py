@@ -4,8 +4,8 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-# Characters that could start a Markdown link, image, autolink, HTML tag or emphasis.
-_MARKDOWN_SYNTAX = re.compile(r"([\\\[\]()<>*_!])")
+# Characters that could start a Markdown link, image, autolink, tag, entity, code span, emphasis or strikethrough.
+_MARKDOWN_SYNTAX = re.compile(r"([\\\[\]()<>*_!`~&])")
 
 
 def _escaped(text: str) -> str:

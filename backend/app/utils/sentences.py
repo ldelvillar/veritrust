@@ -85,6 +85,11 @@ def _plain(text: str) -> str:
     return _BLOCK_TAG.sub("\n", text)
 
 
+def plain_text(text: str) -> str:
+    """Text with its well-formed tags removed as the abstracts' are, on one line, so "grade <I" is left as written."""
+    return " ".join(MARKUP.sub(" ", _plain(text)).split())
+
+
 def _ends_sentence(paragraph: str, end: int) -> bool:
     """Whether the period before ``end`` closes a sentence rather than an abbreviation."""
     # Markup can leave a period spaced off its word, so a bare "." closes the word in front.
