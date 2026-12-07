@@ -51,36 +51,36 @@ _URL = re.compile(
     r"<?(?:[a-z][a-z0-9+.-]*://|(?:mailto|xmpp):|www\.)\S+|<?[\w.+-]+@[\w-]+(?:\.[\w-]+)+>?",
     re.IGNORECASE,
 )
-_MARKDOWN = re.compile(r"\*+|`+|^#+\s*")
+# Bold, and italics outside a word, so a star allele such as "HLA-B*57:01" is kept.
+_EMPHASIS = re.compile(r"\*\*(.+?)\*\*|(?<![\w*])\*(?=\S)(.+?)(?<=\S)\*(?![\w*])")
+_CODE = re.compile(r"`+")
+_HEADING = re.compile(r"^#+\s*")
 _SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:])")
 _NUMBER = re.compile(r"\d+")
 
 
 def _text(value: Any) -> Any:
-    """A null sentence as an empty one, since Mistral sends null for a point it leaves out."""
-    return "" if value is None else value
+    """A sentence as text, or empty when Mistral sends null or anything but text."""
+    return value if isinstance(value, str) else ""
 
 
 def _source_numbers(value: Any) -> Any:
-    """Source numbers as integers, also when Mistral writes them as "[1]" or sends null."""
-    if value is None:
+    """Source numbers as integers, also when Mistral writes them as "[1]", 1.0, a bare number or null."""
+    items = value if isinstance(value, list) else [value]
+    return [n for item in items for n in _numbers_in(item)]
+
+
+def _numbers_in(item: Any) -> list[int]:
+    """The Source numbers one item of the list holds; a bool, null or fraction holds none."""
+    if isinstance(item, str):
+        return [int(n) for n in _NUMBER.findall(item)]
+    if isinstance(item, bool):
         return []
-    if isinstance(value, str):
-        return [int(n) for n in _NUMBER.findall(value)]
-    if isinstance(value, list):
-        # Anything but a number or text, a bool or null included, is no Source number.
-        return [
-            n
-            for item in value
-            for n in (
-                [int(m) for m in _NUMBER.findall(item)]
-                if isinstance(item, str)
-                else [item]
-                if isinstance(item, int) and not isinstance(item, bool)
-                else []
-            )
-        ]
-    return value
+    if isinstance(item, int):
+        return [item]
+    if isinstance(item, float) and item.is_integer():
+        return [int(item)]
+    return []
 
 
 _Sentence = Annotated[str, BeforeValidator(_text)]
@@ -132,7 +132,7 @@ class _Answers(BaseModel):
 _ReportAnswer = create_model("_ReportAnswer", __base__=_Answers, **_summary_fields())
 
 
-# One reason per claim, so the model cannot merge, drop or add claims.
+# One reason per claim, which Ollama enforces; a reason Mistral leaves out reads as empty and is logged.
 REPORT = NumberedAnswers(
     name="HealthExpertReport",
     field="reason",
@@ -193,11 +193,13 @@ def get_report_chain(claims: int) -> Runnable[Any, Any]:
 
 
 def _clean(text: str) -> str:
-    """A model sentence as plain text with no link an injected abstract could plant, comparisons such as "<LSN" kept."""
+    """A model sentence as readable plain text without tags, emphasis or links, comparisons such as "<LSN" kept."""
+    # Readability only: the page shows it as text, and MCP output carries third-party text in every field anyway.
     text = _MARKDOWN_LINK.sub(r"\1", plain_text(text))
-    text = _URL.sub("", text)
-    text = _MARKDOWN.sub("", text)
-    return _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
+    text = _EMPHASIS.sub(lambda match: match.group(1) or match.group(2), text)
+    text = _URL.sub("", _CODE.sub("", text))
+    text = _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
+    return _HEADING.sub("", text)
 
 
 def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
@@ -219,6 +221,11 @@ def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
     )
     if not summary and not any(reasons):
         return None
+    missing = [n for n, reason in enumerate(reasons, start=1) if reason is None]
+    if missing:
+        logger.warning(
+            "[Experto] Informe sin el porqué de las afirmaciones %s", missing
+        )
     return Report(summary=tuple(summary), reasons=reasons)
 
 

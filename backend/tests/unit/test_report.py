@@ -49,7 +49,7 @@ def test_markdown_has_no_summary_heading_without_points():
         ("Escribe a <a@evil.example>", r"Escribe a \<a@evil.example\>"),
         ("ALT <LSN y _AST_ >2", r"ALT \<LSN y \_AST\_ \>2"),
         ("C:\\ruta", r"C:\\ruta"),
-        ("a `b` ~~c~~ &lt;", r"a \`b\` \~\~c\~\~ \&lt;"),
+        ("a `b` ~~c~~ &lt; ## d", r"a \`b\` \~\~c\~\~ \&lt; \#\# d"),
     ],
 )
 def test_markdown_writes_model_text_literally(text, written):

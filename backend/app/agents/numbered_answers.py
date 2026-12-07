@@ -22,7 +22,7 @@ class NumberedAnswers:
     answer: Any
     # Description of each field, where ``{n}`` is the number of the item it answers.
     description: str
-    # Fields every answer carries besides the numbered ones; it must forbid extra fields too.
+    # Fields every answer carries besides the numbered ones; it must forbid extra fields too, and may read missing ones as empty.
     base: type[BaseModel] = _Answers
 
     def schema(self, size: int) -> type[BaseModel]:
