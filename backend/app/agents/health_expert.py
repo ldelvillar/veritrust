@@ -4,13 +4,20 @@ import logging
 import re
 from collections.abc import Sequence
 from functools import lru_cache
-from typing import Any
+from typing import Annotated, Any
 
 from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    ValidationError,
+    create_model,
+)
 
 from app.agents import sanitize
 from app.agents.numbered_answers import NumberedAnswers
@@ -21,6 +28,7 @@ from app.core.report import Report, SummaryPoint
 from app.core.verdict import decide
 from app.prompts.agents import HealthExpertPrompt, Prompts
 from app.utils.llm import build_chat_model
+from app.utils.sentences import abstract_sentences
 
 logger = logging.getLogger(__name__)
 
@@ -37,28 +45,59 @@ _STANCE_LABEL = {
 _SUMMARY_POINTS = 4
 
 _MARKDOWN_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
-_SUPERSCRIPT = re.compile(r"<sup>(.*?)</sup>", re.IGNORECASE | re.DOTALL)
-# Anything tag-shaped, autolinks such as <ftp://x> included; "< 50" is not, since a tag starts with a letter.
-_TAG = re.compile(r"</?[A-Za-z][^<>]*>")
 _URL = re.compile(r"https?://\S+|www\.\S+")
-_MARKDOWN = re.compile(r"\*+|`+|^\s*#+\s*", re.MULTILINE)
 _SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:])")
+_NUMBER = re.compile(r"\d+")
+
+
+def _text(value: Any) -> Any:
+    """A null sentence as an empty one, since Mistral sends null for a point it leaves out."""
+    return "" if value is None else value
+
+
+def _source_numbers(value: Any) -> Any:
+    """Source numbers as integers, also when Mistral writes them as "[1]" or sends null."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [int(n) for n in _NUMBER.findall(value)]
+    if isinstance(value, list):
+        return [
+            n
+            for item in value
+            for n in (
+                [int(m) for m in _NUMBER.findall(item)]
+                if isinstance(item, str)
+                else [item]
+            )
+        ]
+    return value
+
+
+_Sentence = Annotated[str, BeforeValidator(_text)]
+_Sources = Annotated[list[int], BeforeValidator(_source_numbers)]
+
+# A short summary may need only two points, so the rest default to empty.
+_REQUIRED_POINTS = 2
 
 
 def _summary_fields() -> dict[str, Any]:
     """One text field and one Sources field per summary point, all top level, since Mistral flattens nested objects."""
     fields: dict[str, Any] = {}
     for n in range(1, _SUMMARY_POINTS + 1):
+        required = n <= _REQUIRED_POINTS
         fields[f"point_{n}"] = (
-            str,
+            _Sentence,
             Field(
-                description=f"Frase {n} del resumen, sin números de fuentes; vacía si el resumen ya está completo."
+                ... if required else "",
+                description=f"Frase {n} del resumen, sin números de fuentes; vacía si el resumen ya está completo.",
             ),
         )
         fields[f"point_{n}_sources"] = (
-            list[int],
+            _Sources,
             Field(
-                description=f"Números [n] de las fuentes que respaldan la frase {n}; vacía si ninguna."
+                ... if required else [],
+                description=f"Números de las fuentes que respaldan la frase {n}, como 1 para 'Fuente 1'; vacía si ninguna.",
             ),
         )
     return fields
@@ -107,9 +146,12 @@ def _build_evidence_block(
             for part in (_neutralize_delimiters(item.source or ""), item.year or "")
             if part.strip()
         )
-        abstract = _neutralize_delimiters(item.abstract or "").strip()
+        # Plain text, so the model has no tag or exponent markup to copy into the report.
+        abstract = _neutralize_delimiters(
+            " ".join(abstract_sentences(item.abstract or ""))
+        ).strip()
         lines.append(
-            f"[{numbers[url]}] {title}"
+            f"Fuente {numbers[url]}: {title}"
             + (f" ({meta})" if meta else "")
             + f"\n  Postura: {'; '.join(stances[url])}"
             + f"\n  Resumen: {abstract or 'no disponible'}"
@@ -133,13 +175,9 @@ def get_report_chain(claims: int) -> Runnable[Any, Any]:
 
 
 def _clean(text: str) -> str:
-    """A model sentence as plain text, with no markup or links an injected abstract could plant."""
+    """A model sentence with no link an injected abstract could plant, its other text kept as written."""
     text = _MARKDOWN_LINK.sub(r"\1", text)
-    text = _SUPERSCRIPT.sub(r"^\1", text)
-    # A space, so sentences a block tag separated stay apart.
-    text = _TAG.sub(" ", text)
     text = _URL.sub("", text)
-    text = _MARKDOWN.sub("", text)
     return _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
 
 

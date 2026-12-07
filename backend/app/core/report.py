@@ -1,7 +1,16 @@
 """The Health Expert's report: a short summary citing the shown Sources and why each claim got its Verdict."""
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+
+# Characters that could start a Markdown link, image, autolink, HTML tag or emphasis.
+_MARKDOWN_SYNTAX = re.compile(r"([\\\[\]()<>*_!])")
+
+
+def _escaped(text: str) -> str:
+    """Model text as literal Markdown, so nothing in it renders as a link, image, tag or emphasis."""
+    return _MARKDOWN_SYNTAX.sub(r"\\\1", text)
 
 
 @dataclass(frozen=True)
@@ -26,7 +35,7 @@ class Report:
         sections = []
         if self.summary:
             points = [
-                f"- {point.text}"
+                f"- {_escaped(point.text)}"
                 + (
                     f" (fuentes {', '.join(str(index + 1) for index in point.sources)})"
                     if point.sources
@@ -36,7 +45,7 @@ class Report:
             ]
             sections.append("\n".join(["**En resumen**", "", *points]))
         reasons = [
-            f"- *{claim}*: {reason}"
+            f"- *{_escaped(claim)}*: {_escaped(reason)}"
             for claim, reason in zip(claims, self.reasons, strict=True)
             if reason
         ]
