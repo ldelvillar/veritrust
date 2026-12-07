@@ -221,11 +221,19 @@ def test_analisis_detail_returns_analysis_for_authenticated_user(monkeypatch):
         confidence=0.88,
         evidence_coverage=0.6,
         explanation="Explicación de ejemplo",
+        summary=[{"text": "Sin respaldo.", "sources": [0]}],
         status="done",
         error_code=None,
         created_at="2026-04-10T12:00:00+00:00",
         completed_at="2026-04-10T12:03:20+00:00",
-        claims=[{"text": "Afirmación", "label": "falsa", "confidence": 0.88}],
+        claims=[
+            {
+                "text": "Afirmación",
+                "label": "falsa",
+                "confidence": 0.88,
+                "why": "Ninguna fuente la respalda.",
+            }
+        ],
         sources=[
             {
                 "title": "Estudio",
@@ -267,11 +275,13 @@ def test_analisis_detail_returns_analysis_for_authenticated_user(monkeypatch):
     assert body["status"] == "done"
     assert body["evidence_coverage"] == 0.6
     assert body["completed_at"] == "2026-04-10T12:03:20+00:00"
+    assert body["summary"] == [{"text": "Sin respaldo.", "sources": [0]}]
     assert body["claims"] == [
         {
             "text": "Afirmación",
             "label": "falsa",
             "confidence": 0.88,
+            "why": "Ninguna fuente la respalda.",
             "verdict": "fake",
         }
     ]

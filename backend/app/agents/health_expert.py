@@ -1,19 +1,35 @@
 """Health expert agent that takes the Verdict from the Stance of the retrieved literature and explains it in rigorous medical terms."""
 
 import logging
+import re
 from collections.abc import Sequence
 from functools import lru_cache
+from typing import Annotated, Any
 
+from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.runnables import Runnable
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    ValidationError,
+    create_model,
+    model_validator,
+)
 
 from app.agents import sanitize
+from app.agents.numbered_answers import NumberedAnswers
 from app.agents.state import AgentState
-from app.core.claim import Claim
+from app.core.claim import Claim, Evidence, source_records
 from app.core.config import get_settings
+from app.core.report import Report, SummaryPoint
 from app.core.verdict import decide
 from app.prompts.agents import HealthExpertPrompt, Prompts
 from app.utils.llm import build_chat_model
+from app.utils.sentences import plain_text
 
 logger = logging.getLogger(__name__)
 
@@ -26,29 +42,134 @@ _STANCE_LABEL = {
     "inconclusive": "no es concluyente sobre",
 }
 
+# The design shows a short summary, so the schema has room for this many points.
+_SUMMARY_POINTS = 4
 
-def _build_evidence_block(prompt: HealthExpertPrompt, claims: Sequence[Claim]) -> str:
-    """Format each shown Source with its Stance and abstract as DATA to ground the report."""
-    lines = []
-    for claim in claims:
-        statement = _neutralize_delimiters(claim.text)
+_SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:])")
+# A web address or email a GFM renderer would link: a scheme URL, mailto: or xmpp:, www. or an email, with an autolink's "<".
+_URL = re.compile(
+    r"<?(?:[a-z][a-z0-9+.-]*://|(?:mailto|xmpp):|www\.)\S+|<?[\w.+-]+@[\w-]+(?:\.[\w-]+)+>?",
+    re.IGNORECASE,
+)
+# A whole number, never part of a decimal such as "1.5" or a range such as "1-3", "1–3" or "1 - 3".
+_NUMBER = re.compile(r"(?<![\d.\-–])(?<![\-–] )\d+(?!\.?\d|\s?[\-–]\s?\d)")
+
+
+def _text(value: Any) -> Any:
+    """A sentence as text, or empty when Mistral sends null or anything but text."""
+    return value if isinstance(value, str) else ""
+
+
+def _source_numbers(value: Any) -> Any:
+    """Source numbers as integers, also when Mistral writes them as "[1]", 1.0, a bare number or null."""
+    items = value if isinstance(value, list) else [value]
+    return [n for item in items for n in _numbers_in(item)]
+
+
+def _numbers_in(item: Any) -> list[int]:
+    """The Source numbers one item of the list holds; a bool, null or fraction holds none."""
+    if isinstance(item, str):
+        return [int(n) for n in _NUMBER.findall(item)]
+    if isinstance(item, bool):
+        return []
+    if isinstance(item, int):
+        return [item]
+    if isinstance(item, float) and item.is_integer():
+        return [int(item)]
+    return []
+
+
+_Sentence = Annotated[str, BeforeValidator(_text)]
+_Sources = Annotated[list[int], BeforeValidator(_source_numbers)]
+
+# A short summary may need only two points, so the rest default to empty.
+_REQUIRED_POINTS = 2
+
+
+def _summary_fields() -> dict[str, Any]:
+    """One text field and one Sources field per summary point, all top level, since Mistral flattens nested objects."""
+    fields: dict[str, Any] = {}
+    for n in range(1, _SUMMARY_POINTS + 1):
+        required = n <= _REQUIRED_POINTS
+        fields[f"point_{n}"] = (
+            _Sentence,
+            Field(
+                ... if required else "",
+                description=f"Frase {n} del resumen, sin números de fuentes; vacía si el resumen ya está completo.",
+            ),
+        )
+        fields[f"point_{n}_sources"] = (
+            _Sources,
+            Field(
+                ... if required else [],
+                description=f"Números de las fuentes que respaldan la frase {n}, como 1 para 'Fuente 1'; vacía si ninguna.",
+            ),
+        )
+    return fields
+
+
+class _Answers(BaseModel):
+    """Base of the report schema, where an extra field invalidates the answer and a missing one reads as empty."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_missing(cls, data: Any) -> Any:
+        """Read a field Mistral left out as empty, while the schema keeps it required so Mistral rarely does."""
+        if not isinstance(data, dict):
+            return data
+        empty = {
+            name: [] if name.endswith("_sources") else "" for name in cls.model_fields
+        }
+        return {**empty, **data}
+
+
+_ReportAnswer = create_model("_ReportAnswer", __base__=_Answers, **_summary_fields())
+
+
+# One reason per claim, which Ollama enforces; a reason Mistral leaves out drops every reason, and is logged.
+REPORT = NumberedAnswers(
+    name="HealthExpertReport",
+    field="reason",
+    answer=_Sentence,
+    description="Por qué la afirmación {n} recibe su veredicto, según las fuentes, sin repetir la afirmación ni su veredicto.",
+    base=_ReportAnswer,
+)
+
+
+def _build_evidence_block(
+    prompt: HealthExpertPrompt, claims: Sequence[Claim], numbers: dict[str, int]
+) -> str:
+    """List each shown Source once, under the number it is cited by, with its Stances and abstract as DATA."""
+    stances: dict[str, list[str]] = {}
+    items: dict[str, Evidence] = {}
+    for position, claim in enumerate(claims, start=1):
         for item in claim.evidence:
-            title = _neutralize_delimiters(item.title).strip()
-            if not title:
-                continue
-            meta = ", ".join(
-                part.strip()
-                for part in (_neutralize_delimiters(item.source or ""), item.year or "")
-                if part.strip()
-            )
+            items.setdefault(item.url, item)
             stance = _STANCE_LABEL.get(item.stance or "", "no se juzgó frente a")
-            abstract = _neutralize_delimiters(item.abstract or "").strip()
-            lines.append(
-                f"- Fuente: {title}"
-                + (f" ({meta})" if meta else "")
-                + f"\n  Postura: {stance} la afirmación '{statement}'"
-                + f"\n  Resumen: {abstract or 'no disponible'}"
+            stances.setdefault(item.url, []).append(
+                f"{stance} la afirmación {position}"
             )
+
+    lines = []
+    for url, item in items.items():
+        # Plain text, so the model has no tag or exponent markup to copy into the report.
+        title = _neutralize_delimiters(plain_text(item.title)).strip()
+        if not title:
+            continue
+        meta = ", ".join(
+            part.strip()
+            for part in (_neutralize_delimiters(item.source or ""), item.year or "")
+            if part.strip()
+        )
+        abstract = _neutralize_delimiters(plain_text(item.abstract or "")).strip()
+        lines.append(
+            f"Fuente {numbers[url]}: {title}"
+            + (f" ({meta})" if meta else "")
+            + f"\n  Postura: {'; '.join(stances[url])}"
+            + f"\n  Resumen: {abstract or 'no disponible'}"
+        )
 
     if not lines:
         return prompt.evidence_missing
@@ -61,6 +182,62 @@ def get_health_expert_llm() -> BaseChatModel:
     return build_chat_model("health_expert")
 
 
+@lru_cache(maxsize=16)
+def get_report_chain(claims: int) -> Runnable[Any, Any]:
+    """Return the report chain for ``claims`` claims, cached by count."""
+    return get_health_expert_llm().with_structured_output(REPORT.schema(claims))
+
+
+def _clean(text: str) -> str:
+    """A model sentence on one line without tags or web addresses, its other text as written, so "<LSN" stays intact."""
+    # Addresses go last, after spacing is closed up, so "www .x" cannot rejoin once removed.
+    text = _URL.sub(" ", _SPACE_BEFORE_PUNCTUATION.sub(r"\1", plain_text(text)))
+    return _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
+
+
+def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
+    """The validated answer as a Report citing only Sources the model was shown, or ``None`` when nothing usable is left."""
+    known = set(numbers)
+    summary = []
+    for n in range(1, _SUMMARY_POINTS + 1):
+        text = _clean(getattr(answer, f"point_{n}"))
+        if not text:
+            continue
+        cited = dict.fromkeys(
+            source
+            for source in getattr(answer, f"point_{n}_sources")
+            if source in known
+        )
+        summary.append(SummaryPoint(text=text, sources=tuple(s - 1 for s in cited)))
+    reasons = tuple(
+        _clean(reason) or None for reason in REPORT.in_order(answer, claims)
+    )
+    missing = [n for n, reason in enumerate(reasons, start=1) if reason is None]
+    if missing:
+        # A reason left out may sit merged into another claim's, so none can be trusted to match its claim.
+        logger.warning(
+            "[Experto] Falta el porqué de las afirmaciones %s; se descartan todos",
+            missing,
+        )
+        reasons = (None,) * claims
+    if not summary and not any(reasons):
+        return None
+    return Report(summary=tuple(summary), reasons=reasons)
+
+
+def _write_report(messages: list, claims: int, numbers: Sequence[int]) -> Report | None:
+    """Ask the model for the report, or ``None`` when its answer is unusable."""
+    try:
+        answer = get_report_chain(claims).invoke(messages)
+    except (ValidationError, OutputParserException):
+        answer = None
+    # Structured output gives None when the model answers in prose or its tool call is malformed.
+    report = None if answer is None else _report(answer, claims, numbers)
+    if report is None:
+        logger.warning("[Experto] Respuesta inservible; el análisis queda sin informe")
+    return report
+
+
 def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
     """Check the extracted claims against the Stance of the retrieved literature and write the medical report with the configured LLM."""
     logger.info("[Experto] Evaluando afirmaciones y redactando informe médico")
@@ -68,9 +245,7 @@ def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
     claims = state.get("shown_claims", [])
 
     if not claims:
-        return {"verdict": None, "medical_explanation": ""}
-
-    llm = get_health_expert_llm()
+        return {"verdict": None, "report": None}
 
     prompt = prompts.health_expert
     system_prompt = SystemMessage(content=prompt.text)
@@ -78,13 +253,17 @@ def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
     # The Stance of the literature is the only source of the Verdict.
     verdict = decide(claims, state["evidence_search"])
 
-    # Each claim with its Verdict, so the report can say which ones are false.
+    # Each claim numbered with its Verdict, so the report can say which ones are false.
     all_statements = "".join(
-        f"- Afirmacion: '{_neutralize_delimiters(claim.text)}' (veredicto: {claim.label})\n"
-        for claim in verdict.claims
+        f"- Afirmacion {n}: '{_neutralize_delimiters(claim.text)}' (veredicto: {claim.label})\n"
+        for n, claim in enumerate(verdict.claims, start=1)
     )
 
-    evidence_block = _build_evidence_block(prompt, claims)
+    # Sources are numbered in the order they are stored, so a citation points at the stored one.
+    numbers = {
+        record["url"]: n for n, record in enumerate(source_records(claims), start=1)
+    }
+    evidence_block = _build_evidence_block(prompt, claims, numbers)
 
     # An uncertain Verdict must not read as a firm conclusion, so the report explains the ambiguity.
     if verdict.kind == "uncertain":
@@ -108,12 +287,13 @@ def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
     )
 
     # The report does not decide the label, so evaluation skips it to save tokens.
-    if get_settings().health_expert_explanation_enabled:
-        logger.info("[Experto] Generando explicación médica")
-        medical_explanation = str(llm.invoke([system_prompt, expert_message]).content)
-        logger.info("[Experto] Informe médico generado")
-    else:
+    if not get_settings().health_expert_explanation_enabled:
         logger.info("[Experto] Explicación desactivada; solo se calcula el veredicto")
-        medical_explanation = ""
+        return {"verdict": verdict, "report": None}
 
-    return {"verdict": verdict, "medical_explanation": medical_explanation}
+    logger.info("[Experto] Generando informe médico")
+    report = _write_report(
+        [system_prompt, expert_message], len(verdict.claims), list(numbers.values())
+    )
+    logger.info("[Experto] Informe médico generado")
+    return {"verdict": verdict, "report": report}

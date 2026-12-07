@@ -1,7 +1,5 @@
 """Tests of the real four-agent graph with only the external services mocked."""
 
-from types import SimpleNamespace
-
 import httpx
 import pytest
 from langchain_core.exceptions import OutputParserException
@@ -17,6 +15,7 @@ from app.agents.literature_sources import LiteratureSources
 from app.agents.main import create_evidence_graph, create_graph
 from app.core.analysis_lifecycle import AnalysisFailure, TextContent
 from app.core.config import Settings
+from app.core.report import SummaryPoint
 from app.prompts.agents import (
     PromptItem,
     Prompts,
@@ -79,7 +78,7 @@ def _initial_state(text: str) -> dict:
         "input_text": text,
         "claims": [],
         "sources": [],
-        "medical_explanation": "",
+        "report": None,
     }
 
 
@@ -141,17 +140,29 @@ def _guard_translator(monkeypatch):
 
 
 def _stub_health(monkeypatch, llm_error=None):
-    """Mock the expert's LLM, returning what it receives."""
+    """Mock the expert's report chain, recording the message it receives."""
     captured: dict = {"human": None}
 
-    class _FakeLLM:
-        def invoke(self, messages):
-            if llm_error is not None:
-                raise llm_error
-            captured["human"] = messages[-1].content
-            return SimpleNamespace(content="Informe médico integrado")
+    def _chain(claims):
+        class _FakeChain:
+            def invoke(self, messages):
+                if llm_error is not None:
+                    raise llm_error
+                captured["human"] = messages[-1].content
+                return health_module.REPORT.schema(claims)(
+                    point_1="Informe médico integrado",
+                    point_1_sources=[1],
+                    **{
+                        f"point_{n}{suffix}": value
+                        for n in range(2, 5)
+                        for suffix, value in (("", ""), ("_sources", []))
+                    },
+                    **{f"reason_{n}": f"Motivo {n}" for n in range(1, claims + 1)},
+                )
 
-    monkeypatch.setattr(health_module, "get_health_expert_llm", lambda: _FakeLLM())
+        return _FakeChain()
+
+    monkeypatch.setattr(health_module, "get_report_chain", _chain)
     return captured
 
 
@@ -161,7 +172,7 @@ def _guard_health(monkeypatch):
     def _fail(*args, **kwargs):
         raise AssertionError("No debe usarse el LLM sin afirmaciones")
 
-    monkeypatch.setattr(health_module, "get_health_expert_llm", _fail)
+    monkeypatch.setattr(health_module, "get_report_chain", _fail)
 
 
 def _stub_sources(europepmc=None, pubmed=None, openfda=None, cima=None):
@@ -284,7 +295,11 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
     # Supporting Evidence (2 and 1 Sources) gives a mean falsehood of (1/4 + 1/3) / 2 = 7/24.
     assert verdict.confidence == pytest.approx(17 / 24)
     assert verdict.evidence_coverage == 1.0
-    assert result["medical_explanation"] == "Informe médico integrado"
+    report = result["report"]
+    assert report.summary == (
+        SummaryPoint(text="Informe médico integrado", sources=(0,)),
+    )
+    assert report.reasons == ("Motivo 1", "Motivo 2")
     assert result["title"] == "Titular de prueba"
 
     # The merged Sources link each original claim they support.
@@ -370,7 +385,7 @@ async def test_pipeline_with_explanation_disabled_still_completes(monkeypatch, p
     )
 
     assert completion.verdict.label == "falsa"
-    assert completion.explanation is None
+    assert completion.report is None
 
 
 def test_missing_search_queries_fall_back_to_translated_claims(monkeypatch, prompts):

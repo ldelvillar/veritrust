@@ -12,6 +12,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from app.core.plans import PlanLimits, month_window, remaining
+from app.core.report import Report
 from app.core.verdict import Verdict
 from app.db.billing import usage_this_month
 from app.db.deleted_users import lock_live_user
@@ -151,6 +152,7 @@ async def reopen(
             confidence = NULL,
             evidence_coverage = NULL,
             explanation = NULL,
+            summary = NULL,
             claims = NULL,
             sources = NULL,
             pipeline = NULL,
@@ -236,17 +238,31 @@ async def complete(
     analysis_id: str,
     verdict: Verdict,
     title: str,
-    explanation: str | None,
+    report: Report | None,
     sources: list[dict],
     pipeline: dict,
 ) -> bool:
     """Move a still ``pending`` Analysis to ``done`` with its Verdict and record its Run in the Usage, True if it changed."""
     confidence_value = _coerce_fraction("Confidence", verdict.confidence)
     coverage_value = _coerce_fraction("Evidence coverage", verdict.evidence_coverage)
+    reasons = report.reasons if report else (None,) * len(verdict.claims)
     claims = [
-        {"text": claim.text, "label": claim.label, "confidence": claim.confidence}
-        for claim in verdict.claims
+        {
+            "text": claim.text,
+            "label": claim.label,
+            "confidence": claim.confidence,
+            "why": reason,
+        }
+        for claim, reason in zip(verdict.claims, reasons, strict=True)
     ]
+    summary = (
+        [{"text": p.text, "sources": list(p.sources)} for p in report.summary]
+        if report
+        else None
+    )
+    explanation = (
+        report.markdown([claim.text for claim in verdict.claims]) if report else None
+    )
     query = """
         UPDATE public.analysis_history
         SET label = %s,
@@ -255,6 +271,7 @@ async def complete(
             confidence = %s,
             evidence_coverage = %s,
             explanation = %s,
+            summary = %s,
             claims = %s,
             sources = %s,
             pipeline = %s,
@@ -271,6 +288,7 @@ async def complete(
         confidence_value,
         coverage_value,
         explanation,
+        Jsonb(summary) if summary else None,
         Jsonb(claims) if claims else None,
         Jsonb(sources) if sources else None,
         Jsonb(pipeline) if pipeline else None,

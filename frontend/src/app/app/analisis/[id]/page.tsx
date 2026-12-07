@@ -10,7 +10,7 @@ import AnalisisClient, { HiddenAnalysis } from './AnalisisClient';
 export const metadata: Metadata = {
   title: 'Resultado del análisis',
   description:
-    'Resultado del análisis, incluyendo veredicto global, confianza y explicación médica.',
+    'Resultado del análisis, incluyendo veredicto global, confianza, resumen de las fuentes y el porqué de cada afirmación.',
 };
 
 export const dynamic = 'force-dynamic';

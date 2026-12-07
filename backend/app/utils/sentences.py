@@ -1,5 +1,6 @@
 """Split an abstract into whole sentences of plain text, so a quote is always one of them and never the model's copy."""
 
+import html
 import re
 
 # Words a period follows without ending the sentence, besides dotted forms such as "U.S." or "i.v.".
@@ -83,6 +84,16 @@ def _plain(text: str) -> str:
         text,
     )
     return _BLOCK_TAG.sub("\n", text)
+
+
+# A complete character reference, since html.unescape alone also reads "&para" in "Ibuprofen&paracetamol".
+_ENTITY = re.compile(r"&(?:#\d+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
+
+
+def plain_text(text: str) -> str:
+    """Text with its entities decoded and well-formed tags removed, on one line, so "grade <I" is left as written."""
+    text = _ENTITY.sub(lambda match: html.unescape(match.group(0)), text)
+    return " ".join(MARKUP.sub(" ", _plain(text)).split())
 
 
 def _ends_sentence(paragraph: str, end: int) -> bool:

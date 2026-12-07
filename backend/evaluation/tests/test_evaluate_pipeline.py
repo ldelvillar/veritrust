@@ -18,9 +18,13 @@ from app.agents.investigator import gather_evidence
 from app.agents.literature_sources import LiteratureSources
 from app.core.claim import Claim, Evidence
 from app.core.config import get_settings
+from app.core.report import Report, SummaryPoint
 from app.core.verdict import Verdict
 from app.utils.evidence import EvidenceRetrievalError
 from evaluation import evaluate_pipeline as ep
+
+# Report the expert leaves for a Verdict without claims, citing the first Source.
+REPORT = Report(summary=(SummaryPoint(text="informe", sources=(0,)),), reasons=())
 
 
 def _verdict(kind, confidence: float, falsehood: float = 0.5) -> Verdict:
@@ -276,13 +280,13 @@ def test_evaluate_pipeline_marks_missing_explanation_as_skipped() -> None:
             self, state: dict, stream_mode: object = None, config: object = None
         ):
             if "sin" in state["input_text"]:
-                yield ("values", {"verdict": None, "medical_explanation": ""})
+                yield ("values", {"verdict": None, "report": None})
             else:
                 yield (
                     "values",
                     {
                         "verdict": _verdict("fake", 0.8),
-                        "medical_explanation": "informe",
+                        "report": REPORT,
                     },
                 )
 
@@ -304,14 +308,14 @@ def test_evaluate_pipeline_records_the_explanation() -> None:
         ):
             yield (
                 "values",
-                {"verdict": _verdict("fake", 0.8), "medical_explanation": "informe"},
+                {"verdict": _verdict("fake", 0.8), "report": REPORT},
             )
 
     rows = asyncio.run(
         ep.evaluate_pipeline(samples, lambda _: FakeGraph(), _UNSEARCHED)
     )
 
-    assert rows[0]["explanation"] == "informe"
+    assert rows[0]["explanation"] == "**En resumen**\n\n- informe (fuentes 1)"
 
 
 def test_partly_false_counts_as_flagging_the_falsehood() -> None:
@@ -342,7 +346,7 @@ def test_build_initial_state_has_pipeline_keys() -> None:
 
     assert state["input_text"] == "hola"
     assert state["claims"] == []
-    assert state["medical_explanation"] == ""
+    assert state["report"] is None
 
 
 def test_load_checkpoint_reads_rows_and_ignores_corrupt(tmp_path) -> None:
@@ -385,7 +389,7 @@ def test_evaluate_pipeline_resumes_and_appends(tmp_path) -> None:
             self.seen.append(state["input_text"])
             yield (
                 "values",
-                {"verdict": _verdict("real", 0.7), "medical_explanation": "ok"},
+                {"verdict": _verdict("real", 0.7), "report": REPORT},
             )
 
     graph = FakeGraph()
@@ -417,7 +421,7 @@ def test_evaluate_pipeline_skips_failed_samples_for_retry(tmp_path) -> None:
                 raise RuntimeError("boom")
             yield (
                 "values",
-                {"verdict": _verdict("fake", 0.8), "medical_explanation": "ok"},
+                {"verdict": _verdict("fake", 0.8), "report": REPORT},
             )
 
     rows = asyncio.run(

@@ -20,7 +20,11 @@ export default function References({
       </h2>
       <ol className="mt-3 space-y-2.5">
         {references.map(({ source, number }) => (
-          <li key={number} className="flex gap-3 text-xs leading-relaxed">
+          <li
+            key={number}
+            id={`ref-${number}`}
+            className="flex scroll-mt-24 gap-3 rounded-md text-xs leading-relaxed target:bg-primary-soft"
+          >
             <span className="w-5 shrink-0 font-bold text-faint">{number}.</span>
             <span className="min-w-0 text-muted">
               <span className="font-semibold text-ink">

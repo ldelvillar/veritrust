@@ -1,7 +1,6 @@
 /* Clerk gets its own layer below the utilities so the appearance classes win */
 @layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
-@plugin '@tailwindcss/typography';
 
 @theme {
   /* Typography: Onest for UI and body, Instrument Serif for large headlines */

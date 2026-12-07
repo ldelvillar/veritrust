@@ -3,6 +3,7 @@
 from datetime import datetime
 
 from app.core.plans import PRO
+from app.core.report import Report, SummaryPoint
 from app.core.verdict import ClaimVerdict, Verdict, kind_of
 from app.db import analysis_transitions as transitions
 from app.db.pool import get_pool
@@ -67,7 +68,15 @@ async def seed_done(
         analysis_id=analysis_id,
         verdict=verdict,
         title=title,
-        explanation=explanation,
+        # The seeded explanation becomes a one-point summary with no reasons.
+        report=(
+            Report(
+                summary=(SummaryPoint(text=explanation, sources=()),),
+                reasons=(None,) * len(verdict.claims),
+            )
+            if explanation is not None
+            else None
+        ),
         sources=sources or [],
         pipeline=pipeline or {},
     )

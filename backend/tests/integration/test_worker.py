@@ -15,6 +15,7 @@ from app.core.analysis_lifecycle import (
     UrlContent,
 )
 from app.core.claim import Claim, with_hits
+from app.core.report import Report
 from app.core.verdict import ClaimVerdict, Verdict
 from app.db.deleted_users import UserDeleted
 from app.db.pool import DatabaseError
@@ -32,6 +33,7 @@ VERDICT = Verdict(
     evidence_coverage=0.5,
     claims=(ClaimVerdict(text="La lejía cura", kind="fake", confidence=0.9),),
 )
+REPORT = Report(summary=(), reasons=("No hay evidencia clínica sólida.",))
 
 
 def _graph_returning(result, seen=None):
@@ -55,7 +57,7 @@ async def test_analyse_turns_the_graph_result_into_a_completion(monkeypatch):
             {
                 "verdict": VERDICT,
                 "title": "Lejía y COVID",
-                "medical_explanation": "No hay evidencia clínica sólida.",
+                "report": REPORT,
                 "sources": sources,
             },
             seen,
@@ -67,7 +69,7 @@ async def test_analyse_turns_the_graph_result_into_a_completion(monkeypatch):
     assert seen[0]["input_text"] == "Bleach cures COVID"
     assert completion.verdict is VERDICT
     assert completion.title == "Lejía y COVID"
-    assert completion.explanation == "No hay evidencia clínica sólida."
+    assert completion.report is REPORT
     assert completion.sources == sources
     # The Verdict is attributed to the configuration the worker started with.
     assert completion.pipeline == PIPELINE
@@ -79,7 +81,7 @@ async def test_analyse_reports_no_medical_claims_when_the_graph_gives_no_verdict
     monkeypatch.setattr(
         worker,
         "ainvoke_graph",
-        _graph_returning({"verdict": None, "medical_explanation": ""}),
+        _graph_returning({"verdict": None, "report": None}),
     )
 
     with pytest.raises(AnalysisFailure) as failure:
@@ -99,19 +101,19 @@ async def test_analyse_fails_as_internal_when_a_verdict_comes_without_title(
     assert failure.value.code == ErrorCode.INTERNAL
 
 
-async def test_analyse_completes_without_report_when_the_explanation_is_empty(
+async def test_analyse_completes_without_report_when_the_expert_wrote_none(
     monkeypatch,
 ):
     monkeypatch.setattr(
         worker,
         "ainvoke_graph",
-        _graph_returning({"verdict": VERDICT, "title": "T", "medical_explanation": ""}),
+        _graph_returning({"verdict": VERDICT, "title": "T", "report": None}),
     )
 
     completion = await worker.analyse(CTX, FakeRun(TextContent("Texto")))
 
     assert completion.verdict is VERDICT
-    assert completion.explanation is None
+    assert completion.report is None
 
 
 async def test_analyse_finishes_preparing_before_the_graph_and_reports_each_agent(
@@ -123,7 +125,7 @@ async def test_analyse_finishes_preparing_before_the_graph_and_reports_each_agen
         assert run.finished_stages == ["preparing"]
         for node in ("extractor", "translator", "investigator", "health_expert"):
             await on_stage(node)
-        return {"verdict": VERDICT, "title": "T", "medical_explanation": "."}
+        return {"verdict": VERDICT, "title": "T", "report": None}
 
     monkeypatch.setattr(worker, "ainvoke_graph", fake_ainvoke)
 

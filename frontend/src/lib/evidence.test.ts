@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ClaimType, SourceType } from '@/components/analysis-result/types';
 import {
+  citedReferences,
   countByDatabase,
   groupSourcesByClaim,
   numberEvidence,
@@ -124,6 +125,32 @@ describe('numberEvidence', () => {
 
     expect(groups[1].sources[0].number).toBe(1);
     expect(references).toHaveLength(1);
+  });
+});
+
+describe('citedReferences', () => {
+  it('maps stored positions to the report numbers, in report order', () => {
+    const first = source('u1', [1]);
+    const second = source('u2', [0]);
+    const sources = [first, second];
+    const { references } = numberEvidence(
+      groupSourcesByClaim([claim('a'), claim('b')], sources)
+    );
+
+    // Position 0 is shown second, under claim b, so it reads as [2].
+    expect(citedReferences([0, 1, 0], sources, references)).toEqual([
+      { source: second, number: 1 },
+      { source: first, number: 2 },
+    ]);
+  });
+
+  it('skips positions no source holds', () => {
+    const only = source('u1', [0]);
+    const { references } = numberEvidence(
+      groupSourcesByClaim([claim('a')], [only])
+    );
+
+    expect(citedReferences([-1, 4], [only], references)).toEqual([]);
   });
 });
 

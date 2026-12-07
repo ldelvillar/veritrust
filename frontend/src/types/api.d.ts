@@ -540,6 +540,8 @@ export interface components {
             user_id: string;
             /** Explanation */
             explanation?: string | null;
+            /** Summary */
+            summary?: components["schemas"]["SummaryPoint"][] | null;
             /** Completed At */
             completed_at?: string | null;
             /** Claims */
@@ -642,6 +644,11 @@ export interface components {
             label: string;
             /** Confidence */
             confidence: number;
+            /**
+             * Why
+             * @description Por qué la afirmación recibe su veredicto, según las fuentes; null si no hay informe.
+             */
+            why?: string | null;
             /**
              * Verdict
              * @description Bucket del veredicto (`real`/`fake`/`mixed`/`uncertain`) derivado de la etiqueta.
@@ -1052,6 +1059,8 @@ export interface components {
             evidence_coverage?: number | null;
             /** Explanation */
             explanation?: string | null;
+            /** Summary */
+            summary?: components["schemas"]["SummaryPoint"][] | null;
             /**
              * Status
              * @default done
@@ -1149,6 +1158,19 @@ export interface components {
             text: string;
             /** Stance */
             stance?: ("supports" | "contradicts" | "inconclusive") | null;
+        };
+        /**
+         * SummaryPoint
+         * @description Punto del resumen del informe con las fuentes que lo respaldan.
+         */
+        SummaryPoint: {
+            /** Text */
+            text: string;
+            /**
+             * Sources
+             * @description Posiciones (desde 0) en `sources` de las fuentes que cita el punto.
+             */
+            sources: number[];
         };
         /**
          * WebhookResponse

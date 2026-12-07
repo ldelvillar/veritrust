@@ -112,11 +112,18 @@ const FAKE_REPORT = {
   confidence_level: 'medium',
   explanation:
     'La evidencia revisada no respalda que la vitamina C en dosis altas prevenga el resfriado común en la población general.',
+  summary: [
+    {
+      text: 'La vitamina C en dosis altas no previene el resfriado común.',
+      sources: [0],
+    },
+  ],
   claims: [
     {
       text: 'La vitamina C en dosis altas previene por completo el resfriado común.',
       label: 'falsa',
       confidence: 0.82,
+      why: 'Tomarla a diario solo acorta un poco la duración del resfriado.',
       verdict: 'fake',
     },
   ],
@@ -438,6 +445,7 @@ function toPublicReport(
     confidence: a.confidence,
     evidence_coverage: a.evidence_coverage,
     explanation: a.explanation,
+    summary: a.summary,
     status: a.status,
     created_at: a.created_at,
     completed_at: a.completed_at,
