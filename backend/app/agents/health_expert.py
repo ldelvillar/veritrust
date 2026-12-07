@@ -51,12 +51,14 @@ _URL = re.compile(
     r"<?(?:[a-z][a-z0-9+.-]*://|(?:mailto|xmpp):|www\.)\S+|<?[\w.+-]+@[\w-]+(?:\.[\w-]+)+>?",
     re.IGNORECASE,
 )
-# Bold, and italics outside a word, so a star allele such as "HLA-B*57:01" is kept.
-_EMPHASIS = re.compile(r"\*\*(.+?)\*\*|(?<![\w*])\*(?=\S)(.+?)(?<=\S)\*(?![\w*])")
+# Bold, then italics, only outside a word, so "HLA-B*57:01" and "10**9/L" are kept.
+_BOLD = re.compile(r"(?<![\w*])\*\*(?=\S)(.+?)(?<=\S)\*\*(?![\w*])")
+_ITALIC = re.compile(r"(?<![\w*])\*(?=\S)([^*]+?)(?<=\S)\*(?![\w*])")
 _CODE = re.compile(r"`+")
 _HEADING = re.compile(r"^#+\s*")
 _SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:])")
-_NUMBER = re.compile(r"\d+")
+# A whole number, never part of a decimal such as "1.5" or a range such as "1-3".
+_NUMBER = re.compile(r"(?<![\d.,-])\d+(?![.,-]?\d)")
 
 
 def _text(value: Any) -> Any:
@@ -196,7 +198,7 @@ def _clean(text: str) -> str:
     """A model sentence as readable plain text without tags, emphasis or links, comparisons such as "<LSN" kept."""
     # Readability only: the page shows it as text, and MCP output carries third-party text in every field anyway.
     text = _MARKDOWN_LINK.sub(r"\1", plain_text(text))
-    text = _EMPHASIS.sub(lambda match: match.group(1) or match.group(2), text)
+    text = _ITALIC.sub(r"\1", _BOLD.sub(r"\1", text))
     text = _URL.sub("", _CODE.sub("", text))
     text = _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
     return _HEADING.sub("", text)
@@ -219,13 +221,16 @@ def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
     reasons = tuple(
         _clean(reason) or None for reason in REPORT.in_order(answer, claims)
     )
-    if not summary and not any(reasons):
-        return None
     missing = [n for n, reason in enumerate(reasons, start=1) if reason is None]
     if missing:
+        # A reason left out may sit merged into another claim's, so none can be trusted to match its claim.
         logger.warning(
-            "[Experto] Informe sin el porqué de las afirmaciones %s", missing
+            "[Experto] Falta el porqué de las afirmaciones %s; se descartan todos",
+            missing,
         )
+        reasons = (None,) * claims
+    if not summary and not any(reasons):
+        return None
     return Report(summary=tuple(summary), reasons=reasons)
 
 
