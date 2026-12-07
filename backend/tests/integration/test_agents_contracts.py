@@ -587,12 +587,20 @@ def test_health_expert_keeps_only_citations_of_sources_it_was_shown(
         ("Lesiones de grado <I y >III.", "Lesiones de grado <I y >III."),
         ("Alelo *HLA-B*57:01* y 10**9/L.", "Alelo *HLA-B*57:01* y 10**9/L."),
         ("  Sin   respaldo.\n", "Sin respaldo."),
+        (
+            "Escribe a www .phish.example o HTTPS://phish.example/a ya.",
+            "Escribe a o ya.",
+        ),
+        (
+            "Ver <https://x.example>, soporte@phish.example o mailto:a@b.example.",
+            "Ver o",
+        ),
     ],
 )
-def test_health_expert_writes_model_text_without_tags_and_otherwise_as_written(
+def test_health_expert_writes_model_text_without_tags_or_addresses(
     monkeypatch, health_module, dummy_prompts, written, shown
 ):
-    """Only tags are removed, so no figure, comparison or allele is ever altered."""
+    """Only tags and web addresses are removed, so no figure, comparison or allele is ever altered."""
     _stub_health_llm(
         monkeypatch,
         health_module,

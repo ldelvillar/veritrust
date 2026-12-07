@@ -46,6 +46,11 @@ _STANCE_LABEL = {
 _SUMMARY_POINTS = 4
 
 _SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:])")
+# A web address or email a GFM renderer would link: a scheme URL, mailto: or xmpp:, www. or an email, with an autolink's "<".
+_URL = re.compile(
+    r"<?(?:[a-z][a-z0-9+.-]*://|(?:mailto|xmpp):|www\.)\S+|<?[\w.+-]+@[\w-]+(?:\.[\w-]+)+>?",
+    re.IGNORECASE,
+)
 # A whole number, never part of a decimal such as "1.5" or a range such as "1-3", "1–3" or "1 - 3".
 _NUMBER = re.compile(r"(?<![\d.\-–])(?<![\-–] )\d+(?!\.?\d|\s?[\-–]\s?\d)")
 
@@ -184,9 +189,10 @@ def get_report_chain(claims: int) -> Runnable[Any, Any]:
 
 
 def _clean(text: str) -> str:
-    """A model sentence on one line without tags, its other text as written, so "<LSN" or "HLA-B*57:01" stay intact."""
-    # The page shows it as text and Report.markdown escapes it, so nothing else needs stripping.
-    return _SPACE_BEFORE_PUNCTUATION.sub(r"\1", plain_text(text))
+    """A model sentence on one line without tags or web addresses, its other text as written, so "<LSN" stays intact."""
+    # Addresses go last, after spacing is closed up, so "www .x" cannot rejoin once removed.
+    text = _URL.sub(" ", _SPACE_BEFORE_PUNCTUATION.sub(r"\1", plain_text(text)))
+    return _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
 
 
 def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
