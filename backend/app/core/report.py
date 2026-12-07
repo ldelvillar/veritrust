@@ -27,7 +27,7 @@ class Report:
     """Summary of the Analysis and the reason for each claim's Verdict."""
 
     summary: tuple[SummaryPoint, ...]
-    # One per claim, in the order of the Verdict's claims; None when the model gave none.
+    # One per claim, in the order of the Verdict's claims; all None when the model left any out.
     reasons: tuple[str | None, ...]
 
     def markdown(self, claims: Sequence[str]) -> str:

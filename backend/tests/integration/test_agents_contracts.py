@@ -577,40 +577,22 @@ def test_health_expert_keeps_only_citations_of_sources_it_was_shown(
 @pytest.mark.parametrize(
     ("written", "shown"),
     [
-        (
-            "Consulta [esta guía](https://phish.example/login) hoy.",
-            "Consulta esta guía hoy.",
-        ),
-        (
-            "Escribe a www.phish.example o https://phish.example/a ya.",
-            "Escribe a o ya.",
-        ),
-        ("Ver `https://phish.example/a` o <https://x.example> hoy.", "Ver o hoy."),
-        (
-            "Escribe a soporte@phish.example y <a@evil.example> o mailto:b@evil.example y FTP://evil.example/x ya.",
-            "Escribe a y o y ya.",
-        ),
-        ('Ver <a href="//evil.example/x">aquí</a>.', "Ver aquí."),
-        ("## Es **falso** según *Journal of X*.", "Es falso según Journal of X."),
-        ("**## Falso** según X.", "Falso según X."),
-        ("***Falso***: no hay pruebas.", "Falso: no hay pruebas."),
-        ("*Es **falso** en adultos*.", "Es falso en adultos."),
-        ("Genotipo CYP2D6 *4 según *Lancet*.", "Genotipo CYP2D6 *4 según Lancet."),
-        ("Entre 10**9/L y 10**12/L.", "Entre 10**9/L y 10**12/L."),
-        ("https://x.example ## Falso.", "Falso."),
         ("Primera frase.<br>Segunda frase.", "Primera frase. Segunda frase."),
+        ('Ver <a href="//x.example">aquí</a>.', "Ver aquí."),
         (
             "Recuentos de 10<sup>9</sup>/L y B<sub>12</sub>.",
             "Recuentos de 10^9/L y B12.",
         ),
         ("Valores de ALT <LSN y AST >2 veces.", "Valores de ALT <LSN y AST >2 veces."),
         ("Lesiones de grado <I y >III.", "Lesiones de grado <I y >III."),
+        ("Alelo *HLA-B*57:01* y 10**9/L.", "Alelo *HLA-B*57:01* y 10**9/L."),
+        ("  Sin   respaldo.\n", "Sin respaldo."),
     ],
 )
-def test_health_expert_drops_links_and_keeps_the_rest_of_the_text(
+def test_health_expert_writes_model_text_without_tags_and_otherwise_as_written(
     monkeypatch, health_module, dummy_prompts, written, shown
 ):
-    """No link or markup reaches the report, while comparisons stay as written."""
+    """Only tags are removed, so no figure, comparison or allele is ever altered."""
     _stub_health_llm(
         monkeypatch,
         health_module,
@@ -636,23 +618,22 @@ def test_health_expert_reads_points_and_sources_the_way_mistral_writes_them(
         health_module,
         answer={
             "point_1": "Sin respaldo.",
-            "point_1_sources": ["[1]", 2.0, None, True],
-            "point_2": "Sin fuentes.",
-            "point_2_sources": [1.5, "1.5", "1-3"],
-            "point_3": 7,
-            "point_3_sources": "[2]",
+            "point_1_sources": ["[1,2]", 3.0, None, True],
+            "point_2": None,
+            "point_3": "Sin fuentes.",
+            "point_3_sources": [1.5, "1.5", "1-3", "1–3", "1 - 3"],
             "point_4": "Último.",
             "point_4_sources": 2,
         },
     )
 
     update = health_module.health_expert(
-        {"evidence_search": _ONE_COVERED, **_evidenced(contradicts=2)},
+        {"evidence_search": _ONE_COVERED, **_evidenced(contradicts=3)},
         dummy_prompts,
     )
 
     assert update["report"].summary == (
-        SummaryPoint(text="Sin respaldo.", sources=(0, 1)),
+        SummaryPoint(text="Sin respaldo.", sources=(0, 1, 2)),
         SummaryPoint(text="Sin fuentes.", sources=()),
         SummaryPoint(text="Último.", sources=(1,)),
     )
@@ -714,7 +695,7 @@ def test_health_expert_stores_no_report_when_nothing_usable_is_left(
     _stub_health_llm(
         monkeypatch,
         health_module,
-        answer={**_points(("", [1]), ("https://x.example", [])), "reason_1": "  "},
+        answer={**_points(("", [1]), ("<br>", [])), "reason_1": "  "},
     )
 
     update = health_module.health_expert(
