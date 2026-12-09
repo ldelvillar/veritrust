@@ -8,12 +8,12 @@ version = "0.1.0"
 requires-python = ">=3.11.5"
 dependencies = [
     # API
-    "fastapi>=0.165.0",
+    "fastapi>=0.165.2",
     "uvicorn[standard]>=0.55.0",
     "python-multipart>=0.0.34",
     "python-dotenv>=1.2.4",
     "pydantic>=2.14.4",
-    "pydantic-settings>=2.16.3",
+    "pydantic-settings>=2.16.4",
     "httpx>=0.29.0",
     # Auth
     "PyJWT>=2.15.1",
@@ -24,7 +24,7 @@ dependencies = [
     "arq>=0.26",
     "redis>=5",
     # LLM / Agents
-    "langchain-core>=1.8.5",
+    "langchain-core>=1.9.1",
     "langchain-ollama>=1.2.0",
     "langchain-mistralai>=1.2.0",
     "langchain-groq>=1.2.1",
@@ -39,7 +39,7 @@ dependencies = [
     "urllib3>=2.8.0",
     # Utilities
     "PyYAML>=6.0",
-    "pypdf>=7.2.0",
+    "pypdf>=7.3.0",
     "mcp>=2.3.0",
     "stripe>=17.1.0",
     "svix>=2.11.2",
@@ -62,7 +62,7 @@ dev = [
     "ruff>=0.17.6",
     "mypy>=2.4.1",
     "fakeredis[lua]>=2.41.0",
-    "hypothesis>=6.170.27",
+    "hypothesis>=6.170.29",
 ]
 
 [tool.pytest.ini_options]
