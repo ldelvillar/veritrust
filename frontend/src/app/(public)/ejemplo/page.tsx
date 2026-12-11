@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'Análisis real de VeriTrust sobre un texto de prueba, para ver cómo se presenta un informe de credibilidad.',
 };
 
-// Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand, its quotes from the real quoting step (source_quotes v3) run on these abstracts with their translations written by hand, and its summary and reasons condensed by hand from its original report, since all came later.
+// Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand, its quotes from the real quoting step (source_quotes v3) run on these abstracts and their translations from source_quotes v5 run on those quotes, and its summary and reasons condensed by hand from its original report, since all came later.
 const SAMPLE_REPORT: ReportView = {
   source_type: 'text',
   input_text:
@@ -70,7 +70,7 @@ const SAMPLE_REPORT: ReportView = {
       quote:
         'No current clinical recommendations support the possibility of significantly decreasing the risk of respiratory infections by using high-dose supplements of vitamin C in a well-nourished general population.',
       quote_es:
-        'Ninguna recomendación clínica actual respalda la posibilidad de reducir de forma significativa el riesgo de infecciones respiratorias con suplementos de vitamina C en dosis altas en una población general bien nutrida.',
+        'No existen en la actualidad recomendaciones clínicas que respalden la posibilidad de disminuir significativamente el riesgo de infecciones respiratorias mediante el uso de suplementos de vitamina C en dosis altas en una población general bien nutrida.',
       statements: [
         {
           claim_index: 0,
@@ -108,7 +108,7 @@ const SAMPLE_REPORT: ReportView = {
       quote:
         'The strength of evidence differs substantially across domains: biochemical functions and deficiency correction are well established, whereas benefits of supraphysiologic oral supplementation in vitamin C-replete patients remain uncertain.',
       quote_es:
-        'La solidez de la evidencia difiere mucho entre ámbitos: las funciones bioquímicas y la corrección del déficit están bien establecidas, mientras que los beneficios de la suplementación oral suprafisiológica en pacientes con niveles suficientes de vitamina C siguen siendo inciertos.',
+        'La fuerza de la evidencia difiere sustancialmente entre dominios: las funciones bioquímicas y la corrección de deficiencias están bien establecidas, mientras que los beneficios de la suplementación oral con dosis suprafisiológicas en pacientes con niveles repletos de vitamina C siguen siendo inciertos.',
       statements: [
         {
           claim_index: 1,
@@ -128,7 +128,7 @@ const SAMPLE_REPORT: ReportView = {
       quote:
         'Intravenous administration enables plasma concentrations in the millimolar range (≈1-5 mM), far exceeding those achievable with oral dosing (<100 µM), thereby reaching thresholds required for pharmacodynamic effects on oxidative stress, immune signaling, and endothelial function.',
       quote_es:
-        'La administración intravenosa permite concentraciones plasmáticas en el rango milimolar (≈1-5 mM), muy superiores a las que se alcanzan por vía oral (<100 µM), y llega así a los umbrales necesarios para tener efectos farmacodinámicos sobre el estrés oxidativo, la señalización inmunitaria y la función endotelial.',
+        'La administración intravenosa permite concentraciones plasmáticas en el rango milimolar (≈1-5 mM), muy superiores a las alcanzables con la dosificación oral (<100 µM), alcanzando así umbrales necesarios para efectos farmacodinámicos sobre el estrés oxidativo, la señalización inmunitaria y la función endotelial.',
       statements: [
         {
           claim_index: 1,

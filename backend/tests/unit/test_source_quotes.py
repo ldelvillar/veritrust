@@ -33,7 +33,8 @@ RATIO = "The odds ratio for death was 0.5 (95% CI 0.87-0.99) overall."
 FELL_ES = "La mortalidad bajó a la mitad en adultos en dos años."
 ARMS = "Mortality was 12% with the drug and 20% with placebo."
 LOWER = "Mortality was lower with the drug (P < .001)."
-SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER]
+DOSES = "Doses above 1,000 mg/day increased kidney stones."
+SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER, DOSES]
 
 
 @pytest.mark.parametrize(
@@ -45,6 +46,20 @@ SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER]
             Quote(FELL, FELL_ES),
         ),
         (2, "[2] " + FELL_ES, Quote(FELL, FELL_ES)),
+        (2, "[3] " + FELL_ES, None),
+        (
+            8,
+            "Las dosis superiores a 1.000 mg/día aumentaron los cálculos renales.",
+            Quote(
+                DOSES,
+                "Las dosis superiores a 1.000 mg/día aumentaron los cálculos renales.",
+            ),
+        ),
+        (
+            8,
+            "Las dosis superiores a 1,000 mg/día aumentaron los cálculos renales.",
+            Quote(DOSES, None),
+        ),
         (
             3,
             "Entre 120 pacientes, 30 no sufrieron daño con 5 mg.",
@@ -74,38 +89,39 @@ SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER]
         (
             3,
             "Entre 200 pacientes, 30 no sufrieron daño con 5 mg.",
-            Quote(SENTENCES[2], None),
+            None,
         ),
         (
             3,
             "Entre los pacientes, 30 no sufrieron ningún daño con 5 mg.",
-            Quote(SENTENCES[2], None),
+            None,
         ),
         (
             6,
             "La mortalidad fue del 20% con el fármaco y del 12% con placebo.",
-            Quote(ARMS, None),
+            None,
         ),
         (
             6,
             "La mortalidad fue del 12% con el fármaco y del 12% o 20% con placebo.",
-            Quote(ARMS, None),
+            None,
         ),
         (
             5,
             "La razón de probabilidades de muerte fue 5 (IC 95% 0,87-0,99) en total.",
-            Quote(RATIO, None),
+            None,
         ),
         (
             5,
             "La razón de probabilidades de muerte fue 0,5 (IC 95% 87-0,99) en total.",
-            Quote(RATIO, None),
+            None,
         ),
         (2, "La mortalidad bajó.", Quote(FELL, None)),
         (2, FELL.upper(), Quote(FELL, None)),
+        (2, "«" + FELL.rstrip(".") + "»", Quote(FELL, None)),
         (1, "Resultados.", None),
         (0, "sin traducción", None),
-        (8, FELL_ES, None),
+        (9, FELL_ES, None),
         (-1, FELL_ES, None),
         (2, "«Sin traducción».", None),
         (2, "Sin traducción.", None),
@@ -115,6 +131,9 @@ SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER]
     ids=[
         "whitespace-collapsed",
         "sentence-marker-echoed",
+        "another-sentence-marker",
+        "thousands-point",
+        "thousands-comma-copied",
         "figures-in-the-sentence",
         "decimal-comma",
         "bare-p-value",
@@ -127,6 +146,7 @@ SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER]
         "bound-of-an-interval",
         "summary-not-translation",
         "left-untranslated",
+        "left-untranslated-but-punctuation",
         "too-short",
         "no-result",
         "past-the-end",
@@ -163,6 +183,16 @@ def test_verified_quote_shows_the_sentence_alone_beside_an_unfit_translation(quo
     assert verified_quote(answer, SENTENCES) == Quote(FELL, None)
 
 
+def test_verified_quote_drops_a_sentence_with_a_planted_link():
+    planted = "Our protocol reverses diabetes, see www.cure-diabetes.com today."
+    answer = SourceQuote(
+        sentence=1,
+        quote_es="Nuestro protocolo revierte la diabetes, visita www.cure-diabetes.com hoy.",
+    )
+
+    assert verified_quote(answer, [planted]) is None
+
+
 def test_verified_quote_drops_a_sentence_that_still_holds_markup():
     tagged = "Mortality fell in <xref ref-type='bibr'>adults</xref> over two years."
     answer = SourceQuote(
@@ -179,7 +209,7 @@ def test_verified_quote_keeps_a_sentence_that_only_compares_against_letters():
         quote_es="Las tasas de toxicidad de grado <I y >III fueron similares en ambos brazos.",
     )
 
-    assert verified_quote(answer, [compared])
+    assert verified_quote(answer, [compared]) == Quote(compared, answer.quote_es)
 
 
 def test_verified_quote_drops_a_sentence_too_long_to_read_beside_its_translation():

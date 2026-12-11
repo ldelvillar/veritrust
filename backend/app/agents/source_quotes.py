@@ -70,8 +70,8 @@ _NO_TRANSLATION = frozenset(
     }
 )
 
-# Text no translation of a paper's sentence needs besides markup: a link or domain, or our own input markers.
-_UNSAFE_TRANSLATION = re.compile(
+# Text neither a paper's result sentence nor its translation needs besides markup: a link or domain, or our own input markers.
+_UNSAFE_TEXT = re.compile(
     r"https?://|www\.|\b[\w-]+\.(?:com|org|net|info|io|es|co|me|ly)\b|<<",
     re.IGNORECASE,
 )
@@ -79,8 +79,11 @@ _UNSAFE_TRANSLATION = re.compile(
 # A whole number, decimals included, so "0.5" never vouches for a "5", and a bare ".001" read as "0.001".
 _NUMBER = re.compile(r"(?<!\d)[.,]?\d+(?:[.,]\d+)*")
 
+# An English thousands group, which a Spanish reader would take for a decimal if copied as written.
+_THOUSANDS = re.compile(r"\d,\d{3}(?!\d)")
+
 # The sentence number of the prompt, which a model sometimes echoes before its translation.
-_SENTENCE_MARKER = re.compile(r"^\[\d+\]\s*")
+_SENTENCE_MARKER = re.compile(r"^\[(\d+)\]\s*")
 
 # Quoting only adds display text, so a slow provider gets a short timeout and an overloaded one a single retry.
 _TIMEOUT_SECONDS = 30
@@ -140,37 +143,50 @@ def _format(item: Evidence, sentences: Sequence[str]) -> str:
     return "\n".join(lines)
 
 
-def _verified_translation(quote_es: str, quote: str) -> str | None:
-    """The translation as shown, or ``None`` when it is unfit to sit beside its sentence or its figures differ."""
+def _words(text: str) -> str:
+    """The text's letters and digits alone, so a copy differing only in punctuation compares equal."""
+    return re.sub(r"\W+", "", text).casefold()
+
+
+def _shown_translation(quote_es: str, quote: str) -> str | None:
+    """The translation as shown, or ``None`` when it is unfit to sit beside its sentence."""
     ratio = len(quote_es.split()) / len(quote.split())
     if not _MIN_TRANSLATION_RATIO <= ratio <= _MAX_TRANSLATION_RATIO:
         return None
-    if _UNSAFE_TRANSLATION.search(quote_es) or MARKUP.search(quote_es):
+    if _UNSAFE_TEXT.search(quote_es) or MARKUP.search(quote_es):
         return None
     # A sentence already in Spanish, or one the model left untranslated, has no translation to show.
-    if quote_es.casefold() == quote.casefold():
+    if _words(quote_es) == _words(quote):
         return None
-    # A figure added, dropped or moved means the translation no longer says what the sentence does.
-    if _numbers(quote_es) != _numbers(quote):
+    if any(group in quote_es for group in _THOUSANDS.findall(quote)):
         return None
     return quote_es
 
 
 def verified_quote(answer: SourceQuote, sentences: Sequence[str]) -> Quote | None:
-    """The chosen sentence as a Quote, with its translation only when that passes too, or ``None`` when the sentence is unfit to show."""
+    """The chosen sentence as a Quote, with its translation only when that passes too, or ``None`` when the answer does not back the sentence."""
     if not 1 <= answer.sentence <= len(sentences):
         return None
     quote = sentences[answer.sentence - 1]
-    quote_es = _SENTENCE_MARKER.sub("", " ".join(answer.quote_es.split()))
+    quote_es = " ".join(answer.quote_es.split())
+    marker = _SENTENCE_MARKER.match(quote_es)
+    if marker:
+        # An echoed number other than the chosen one means the model translated another sentence.
+        if int(marker.group(1)) != answer.sentence:
+            return None
+        quote_es = quote_es[marker.end() :]
     # The model saying the abstract has no result outweighs the sentence number it gave.
     if quote_es.lower().strip(" \"'«»“”.") in _NO_TRANSLATION:
         return None
     if not _MIN_QUOTE_WORDS <= len(quote.split()) <= _MAX_QUOTE_WORDS:
         return None
-    # A tag the splitter does not know would show as raw markup in what reads as the paper's words.
-    if MARKUP.search(quote):
+    # A tag the splitter does not know, or a planted link, would show in what reads as the paper's words.
+    if MARKUP.search(quote) or _UNSAFE_TEXT.search(quote):
         return None
-    return Quote(quote=quote, quote_es=_verified_translation(quote_es, quote))
+    # Figures that differ mean a made-up translation or another sentence, so neither is shown.
+    if _numbers(quote_es) != _numbers(quote):
+        return None
+    return Quote(quote=quote, quote_es=_shown_translation(quote_es, quote))
 
 
 def _quote_one(
