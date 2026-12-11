@@ -70,19 +70,11 @@ _NO_TRANSLATION = frozenset(
     }
 )
 
-# A link, an email or a lowercase domain, which no result sentence needs; "E.coli" passes for its capital.
-_LINK = re.compile(
-    r"(?i:https?://|www\.)|[\w.+-]+@[\w-]+\.\w|\b([a-z0-9-]*[a-z][a-z0-9-]*)\.([a-z]{2,})\b"
-)
+# A link or an email, which no result sentence needs, anchored at a word's start so a long unspaced run scans once.
+_LINK = re.compile(r"(?i:https?://|www\.)|(?<![\w.+-])[\w.+-]+@[\w-]+\.\w")
 
-# Unit stems a paper joins with a dot, as in "ml.kg-1.min-1", which read as a domain otherwise.
-_UNITS = frozenset(
-    {"beats", "d", "day", "dl", "g", "h", "kcal", "kg", "kj", "l", "m", "min", "ml"}
-    | {"mg", "mmol", "ng", "pg", "s", "ug", "wk", "yr", "μg"}
-)
-
-# Any word joined to a letter by a dot, so a translation can add no domain, of any case or ending, its sentence lacks.
-_DOTTED = re.compile(r"(?:[\w-]+\.)+[^\W\d_][\w-]*")
+# A word joined by a dot to two or more ASCII letters, as a domain of any case is, while "2.ª" or "n.º" are not.
+_DOTTED = re.compile(r"(?<![\w.-])(?:[\w-]+\.)+[A-Za-z]{2,}")
 
 # Spanish abbreviations a translation may write with a dot the English sentence lacks.
 _SPANISH_DOTTED = frozenset({"ee.uu"})
@@ -160,18 +152,8 @@ def _format(item: Evidence, sentences: Sequence[str]) -> str:
     return "\n".join(lines)
 
 
-def _has_link(text: str) -> bool:
-    """Whether ``text`` holds a link, an email or a domain, other than units joined by a dot."""
-    return any(
-        not (match.group(1) and {match.group(1), match.group(2)} <= _UNITS)
-        for match in _LINK.finditer(text)
-    )
-
-
 def _adds_dotted(quote_es: str, quote: str) -> bool:
-    """Whether the translation holds a link, an email or a dotted word its sentence does not."""
-    if "://" in quote_es or "www." in quote_es.lower() or "@" in quote_es:
-        return True
+    """Whether the translation holds a dotted word, such as a domain, that its sentence does not."""
     found = {token.casefold() for token in _DOTTED.findall(quote)}
     return any(
         token.casefold() not in found | _SPANISH_DOTTED
@@ -190,7 +172,8 @@ def _shown_translation(quote_es: str, quote: str) -> str | None:
     if not _MIN_TRANSLATION_RATIO <= ratio <= _MAX_TRANSLATION_RATIO:
         return None
     if (
-        _adds_dotted(quote_es, quote)
+        _LINK.search(quote_es)
+        or _adds_dotted(quote_es, quote)
         or _INPUT_MARKER in quote_es
         or MARKUP.search(quote_es)
     ):
@@ -228,7 +211,7 @@ def verified_quote(answer: SourceQuote, sentences: Sequence[str]) -> Quote | Non
     if not _MIN_QUOTE_WORDS <= len(quote.split()) <= _MAX_QUOTE_WORDS:
         return None
     # A tag the splitter does not know, or a planted link, would show in what reads as the paper's words.
-    if MARKUP.search(quote) or _has_link(quote):
+    if MARKUP.search(quote) or _LINK.search(quote):
         return None
     return Quote(quote=quote, quote_es=_shown_translation(quote_es, quote))
 

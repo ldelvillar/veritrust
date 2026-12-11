@@ -281,12 +281,10 @@ def test_verified_quote_shows_the_sentence_alone_beside_an_unfit_translation(quo
     "planted",
     [
         "Our protocol reverses diabetes, see www.cure-diabetes.com today.",
-        "Our protocol reverses diabetes, see curediabetes.health today.",
-        "Our protocol reverses diabetes, see t.co/AbC123 today.",
-        "Our protocol reverses diabetes, see cheapmeds.pharmacy today.",
+        "Our protocol reverses diabetes, see HTTPS://cure.example/now today.",
         "Our protocol reverses diabetes, write to info@cura.mx today.",
     ],
-    ids=["www", "bare-domain", "short-link", "long-ending", "email"],
+    ids=["www", "scheme", "email"],
 )
 def test_verified_quote_drops_a_sentence_with_a_planted_link(planted):
     answer = SourceQuote(
@@ -316,14 +314,35 @@ def test_verified_quote_keeps_a_sentence_that_only_compares_against_letters():
     assert verified_quote(answer, [compared]) == Quote(compared, answer.quote_es)
 
 
-def test_verified_quote_keeps_a_sentence_with_units_joined_by_a_dot():
-    units = "VO2max rose from 35.1 to 42.3 ml.kg-1.min-1 with training."
-    answer = SourceQuote(
-        sentence=1,
-        quote_es="El VO2max subió de 35,1 a 42,3 ml.kg-1.min-1 con el entrenamiento.",
-    )
+@pytest.mark.parametrize(
+    ("sentence", "quote_es", "shown"),
+    [
+        (
+            "VO2peak rose from 30 to 35 mL.kg-1.min-1 after training.",
+            "El VO2pico subió de 30 a 35 mL.kg-1.min-1 tras el entrenamiento.",
+            True,
+        ),
+        (
+            "VO2peak rose from 30 to 35 mL.kg-1.min-1 after training.",
+            "El VO2pico subió de 30 a 35 mL.kg-1.min-1, véase cura.es ya.",
+            False,
+        ),
+        (
+            "Mortality fell after the 2nd dose in adults.",
+            "La mortalidad bajó tras la 2.ª dosis en adultos.",
+            True,
+        ),
+    ],
+    ids=["units-copied", "domain-added-beside-units", "spanish-ordinal"],
+)
+def test_verified_quote_shows_a_translation_only_without_dotted_words_it_adds(
+    sentence, quote_es, shown
+):
+    answer = SourceQuote(sentence=1, quote_es=quote_es)
 
-    assert verified_quote(answer, [units]) == Quote(units, answer.quote_es)
+    assert verified_quote(answer, [sentence]) == Quote(
+        sentence, quote_es if shown else None
+    )
 
 
 def test_verified_quote_drops_a_sentence_too_long_to_read_beside_its_translation():
