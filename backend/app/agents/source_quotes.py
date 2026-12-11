@@ -70,8 +70,11 @@ _NO_TRANSLATION = frozenset(
     }
 )
 
-# A link or bare domain, which no result sentence or its translation needs; a lowercase ending of 2 to 6 letters after a label of 2 or more spares "E.coli" and "e.g.".
-_LINK = re.compile(r"(?i:https?://|www\.)|\b[\w-]{2,}\.[a-z]{2,6}\b")
+# A link or a domain on an ending spam uses, which no result sentence or its translation needs, while "E.coli" or "ml.kg" pass.
+_LINK = re.compile(
+    r"(?i)https?://|www\.|\b[\w-]+\.(?:com|org|net|info|biz|io|co|me|ly|app|xyz"
+    r"|online|site|shop|store|health|pharmacy|science)\b"
+)
 
 # Our own input marker, which the model's translation never needs, though a paper may write "P << .001".
 _INPUT_MARKER = "<<"
@@ -80,13 +83,13 @@ _INPUT_MARKER = "<<"
 _NUMBER = re.compile(r"(?<!\d)[.,]?\d+(?:[.,]\d+)*")
 
 # An English thousands group, which a Spanish reader would take for a decimal if copied as written.
-_THOUSANDS = re.compile(r"\d,\d{3}(?!\d)")
+_THOUSANDS = re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?!\d|[.,]\d)")
 
 # An English decimal with three places, such as "1.250", which a Spanish reader would take for a thousand if copied as written.
-_THREE_PLACES = re.compile(r"(?<![\d.,])[1-9]\d*\.\d{3}(?![\d.,])")
+_THREE_PLACES = re.compile(r"(?<![\d.,])[1-9]\d*\.\d{3}(?!\d|[.,]\d)")
 
 # The sentence number of the prompt, which a model sometimes echoes before its translation.
-_SENTENCE_MARKER = re.compile(r"^\[(\d+)\][.:)\-]?\s*")
+_SENTENCE_MARKER = re.compile(r"^\[(\d{1,4})\][.:)\-]?\s*")
 
 # Quoting only adds display text, so a slow provider gets a short timeout and an overloaded one a single retry.
 _TIMEOUT_SECONDS = 30
@@ -165,13 +168,16 @@ def _shown_translation(quote_es: str, quote: str) -> str | None:
     if _numbers(quote_es) != _numbers(quote):
         return None
     copied = _THOUSANDS.findall(quote) + _THREE_PLACES.findall(quote)
-    if any(number in quote_es for number in copied):
+    if any(
+        re.search(rf"(?<![\d.,]){re.escape(number)}(?!\d|[.,]\d)", quote_es)
+        for number in copied
+    ):
         return None
     return quote_es
 
 
 def verified_quote(answer: SourceQuote, sentences: Sequence[str]) -> Quote | None:
-    """The chosen sentence as a Quote, with its translation only when that passes too, or ``None`` when the sentence is unfit to show."""
+    """The chosen sentence as a Quote, with its translation only when that passes too, or ``None`` when the sentence is unfit or the answer does not back it."""
     if not 1 <= answer.sentence <= len(sentences):
         return None
     quote = sentences[answer.sentence - 1]
