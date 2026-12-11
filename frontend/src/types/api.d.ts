@@ -1137,7 +1137,7 @@ export interface components {
              * Quote Es
              * @description Traducción automática al español de `quote`; null cuando no hay cita o no hay traducción.
              */
-            quote_es?: string | null;
+            quote_es: string | null;
             /** Statements */
             statements?: components["schemas"]["StatementStance"][] | null;
         };

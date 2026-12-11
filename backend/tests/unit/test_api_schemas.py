@@ -101,19 +101,17 @@ def test_source_item_keeps_its_quote_and_statement_stance_when_present() -> None
     assert source.quote_es == "No se halló ningún efecto."
 
 
-def test_source_item_reads_a_source_stored_before_translations() -> None:
-    """A Source an older worker stored mid-deploy has no translation key, and reads back without one."""
-    source = SourceItem.model_validate(
-        {
-            "title": "Estudio",
-            "url": "https://x/1",
-            "database": "pubmed",
-            "quote": "No effect was found.",
-            "finding": "No halla efecto.",
-        }
-    )
-
-    assert source.quote_es is None
+def test_source_item_rejects_a_source_without_its_translation() -> None:
+    """A stored Source always says whether its quote has a translation, null when it has none."""
+    with pytest.raises(ValidationError):
+        SourceItem.model_validate(
+            {
+                "title": "Estudio",
+                "url": "https://x/1",
+                "database": "pubmed",
+                "quote": "No effect was found.",
+            }
+        )
 
 
 def test_source_item_rejects_a_source_without_its_quote() -> None:
