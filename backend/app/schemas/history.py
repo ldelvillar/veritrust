@@ -72,8 +72,10 @@ class SourceItem(BaseModel):
     quote: Optional[str] = Field(
         description="Frase del resumen de la fuente con su resultado principal, en su idioma; null si no hay."
     )
+    # Defaulted, so a Source an older worker stores mid-deploy still reads back.
     quote_es: Optional[str] = Field(
-        description="Traducción automática al español de `quote`; null cuando no hay cita o no hay traducción."
+        default=None,
+        description="Traducción automática al español de `quote`; null cuando no hay cita o no hay traducción.",
     )
     statements: Optional[List[StatementStance]] = None
 

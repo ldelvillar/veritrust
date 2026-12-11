@@ -48,10 +48,10 @@ class Judgment:
 
 @dataclass(frozen=True)
 class Quote:
-    """The sentence of a Source's abstract that states its main result, and its Spanish translation."""
+    """The sentence of a Source's abstract that states its main result, and its Spanish translation if one passed."""
 
     quote: str
-    quote_es: str
+    quote_es: str | None
 
 
 @dataclass(frozen=True)

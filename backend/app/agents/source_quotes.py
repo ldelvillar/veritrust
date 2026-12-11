@@ -56,7 +56,7 @@ _MAX_QUOTE_WORDS = 80
 
 # Word counts a translation keeps to beside its sentence, so neither a summary nor an injected paragraph passes as one.
 _MIN_TRANSLATION_RATIO = 0.6
-_MAX_TRANSLATION_RATIO = 1.6
+_MAX_TRANSLATION_RATIO = 1.8
 
 # What the model writes when an abstract reports no result: the prompt's "sin traducción", or a close variant.
 _NO_TRANSLATION = frozenset(
@@ -76,8 +76,11 @@ _UNSAFE_TRANSLATION = re.compile(
     re.IGNORECASE,
 )
 
-# A whole number, decimals included, so "0.5" never vouches for a "5".
-_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+# A whole number, decimals included, so "0.5" never vouches for a "5", and a bare ".001" read as "0.001".
+_NUMBER = re.compile(r"(?<!\d)[.,]?\d+(?:[.,]\d+)*")
+
+# The sentence number of the prompt, which a model sometimes echoes before its translation.
+_SENTENCE_MARKER = re.compile(r"^\[\d+\]\s*")
 
 # Quoting only adds display text, so a slow provider gets a short timeout and an overloaded one a single retry.
 _TIMEOUT_SECONDS = 30
@@ -97,9 +100,10 @@ def _provider_failed(exc: Exception) -> bool:
     return status is not None and (status in (-1, 429) or status >= 500)
 
 
-def _numbers(text: str) -> set[str]:
-    """The numbers in ``text``, with a decimal comma read as a point."""
-    return {number.replace(",", ".") for number in _NUMBER.findall(text)}
+def _numbers(text: str) -> list[str]:
+    """The numbers in ``text`` in order, with a decimal comma read as a point and a leading point given its zero."""
+    numbers = [number.replace(",", ".") for number in _NUMBER.findall(text)]
+    return [f"0{number}" if number.startswith(".") else number for number in numbers]
 
 
 def quote_prompt(system: str, user: str) -> ChatPromptTemplate:
@@ -136,29 +140,37 @@ def _format(item: Evidence, sentences: Sequence[str]) -> str:
     return "\n".join(lines)
 
 
-def verified_quote(answer: SourceQuote, sentences: Sequence[str]) -> Quote | None:
-    """The chosen sentence and its translation as a Quote, or ``None`` when either is unfit to show or their figures differ."""
-    if not 1 <= answer.sentence <= len(sentences):
-        return None
-    quote = sentences[answer.sentence - 1]
-    quote_es = " ".join(answer.quote_es.split())
-    if quote_es.lower().strip(" \"'«»“”.") in _NO_TRANSLATION:
-        return None
-    quote_words = len(quote.split())
-    if not _MIN_QUOTE_WORDS <= quote_words <= _MAX_QUOTE_WORDS:
-        return None
-    # A tag the splitter does not know would show as raw markup in what reads as the paper's words.
-    if MARKUP.search(quote):
-        return None
-    ratio = len(quote_es.split()) / quote_words
+def _verified_translation(quote_es: str, quote: str) -> str | None:
+    """The translation as shown, or ``None`` when it is unfit to sit beside its sentence or its figures differ."""
+    ratio = len(quote_es.split()) / len(quote.split())
     if not _MIN_TRANSLATION_RATIO <= ratio <= _MAX_TRANSLATION_RATIO:
         return None
     if _UNSAFE_TRANSLATION.search(quote_es) or MARKUP.search(quote_es):
         return None
-    # A figure added or dropped means the translation no longer says what the sentence does.
+    # A sentence already in Spanish, or one the model left untranslated, has no translation to show.
+    if quote_es.casefold() == quote.casefold():
+        return None
+    # A figure added, dropped or moved means the translation no longer says what the sentence does.
     if _numbers(quote_es) != _numbers(quote):
         return None
-    return Quote(quote=quote, quote_es=quote_es)
+    return quote_es
+
+
+def verified_quote(answer: SourceQuote, sentences: Sequence[str]) -> Quote | None:
+    """The chosen sentence as a Quote, with its translation only when that passes too, or ``None`` when the sentence is unfit to show."""
+    if not 1 <= answer.sentence <= len(sentences):
+        return None
+    quote = sentences[answer.sentence - 1]
+    quote_es = _SENTENCE_MARKER.sub("", " ".join(answer.quote_es.split()))
+    # The model saying the abstract has no result outweighs the sentence number it gave.
+    if quote_es.lower().strip(" \"'«»“”.") in _NO_TRANSLATION:
+        return None
+    if not _MIN_QUOTE_WORDS <= len(quote.split()) <= _MAX_QUOTE_WORDS:
+        return None
+    # A tag the splitter does not know would show as raw markup in what reads as the paper's words.
+    if MARKUP.search(quote):
+        return None
+    return Quote(quote=quote, quote_es=_verified_translation(quote_es, quote))
 
 
 def _quote_one(

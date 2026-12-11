@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'Análisis real de VeriTrust sobre un texto de prueba, para ver cómo se presenta un informe de credibilidad.',
 };
 
-// Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand, its quotes from the real quoting step (source_quotes v3) run on these abstracts, and its summary and reasons condensed by hand from its original report, since all came later.
+// Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand, its quotes from the real quoting step (source_quotes v3) run on these abstracts with their translations written by hand, and its summary and reasons condensed by hand from its original report, since all came later.
 const SAMPLE_REPORT: ReportView = {
   source_type: 'text',
   input_text:

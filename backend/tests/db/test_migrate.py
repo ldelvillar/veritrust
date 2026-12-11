@@ -248,7 +248,7 @@ def test_older_done_analyses_get_the_label_the_app_showed_as_title(empty_dsn, tm
     assert titles["titled"] == "Titular del Extractor"
 
 
-def test_older_sources_lose_their_summary_and_get_no_translation(empty_dsn, tmp_path):
+def test_older_sources_get_no_translation_and_keep_their_summary(empty_dsn, tmp_path):
     for migration in load_migrations():
         if migration.version < "0009":
             _write(tmp_path, f"{migration.version}.sql", migration.sql)
@@ -273,8 +273,8 @@ def test_older_sources_lose_their_summary_and_get_no_translation(empty_dsn, tmp_
     with psycopg.connect(empty_dsn) as conn:
         stored = dict(conn.execute("SELECT user_id, sources FROM analysis_history"))
     assert stored["old"] == [
-        {"title": "A", "quote": "Vitamin C did not help.", "quote_es": None},
-        {"title": "B", "quote": None, "quote_es": None},
+        {**sources[0], "quote_es": None},
+        {**sources[1], "quote_es": None},
     ]
     assert stored["none"] is None
 

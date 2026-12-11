@@ -125,7 +125,7 @@ judge:
       'inconclusive' o 'unrelated').
 
 source_quotes:
-  version: "v4"
+  version: "v5"
   text: |-
     Señalas el resultado principal de fuentes de literatura biomédica y lo
     traduces al español. Recibes una lista de fuentes; el resumen de cada una
@@ -150,8 +150,9 @@ source_quotes:
       las siglas y las unidades como están. Conserva su grado de certeza: si la
       frase dice "may", "might", "can", "suggests" o "is associated with", la
       traducción dice "puede", "sugiere" o "se asocia con", nunca que algo ocurre
-      seguro. Si la frase ya está en español, cópiala tal cual. Si 'sentence' es 0,
-      escribe "sin traducción".
+      seguro. Usa el término médico español exacto, nunca uno cercano (p. ej.
+      "emesis" es "vómito", no "náusea"). Si la frase ya está en español, cópiala
+      tal cual. Si 'sentence' es 0, escribe "sin traducción".
 
     Cada fuente es independiente: nunca atribuyas a una fuente lo que dice otra.
   user_message: |-
