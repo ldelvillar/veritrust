@@ -34,7 +34,21 @@ FELL_ES = "La mortalidad bajó a la mitad en adultos en dos años."
 ARMS = "Mortality was 12% with the drug and 20% with placebo."
 LOWER = "Mortality was lower with the drug (P < .001)."
 DOSES = "Doses above 1,000 mg/day increased kidney stones."
-SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER, DOSES]
+HAZARD = "The hazard ratio was 1.250 for patients on the drug."
+VIRAL = "Viral load fell in all treated patients (P << .001)."
+COLI = "E.coli was cleared in 90% of treated patients."
+SENTENCE_POOL = [
+    *SENTENCES,
+    "Unused.",
+    RATIO,
+    ARMS,
+    LOWER,
+    DOSES,
+    "Unused.",
+    HAZARD,
+    VIRAL,
+    COLI,
+]
 
 
 @pytest.mark.parametrize(
@@ -47,6 +61,7 @@ SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER, DOSES]
         ),
         (2, "[2] " + FELL_ES, Quote(FELL, FELL_ES)),
         (2, "[3] " + FELL_ES, None),
+        (2, "[2]. " + FELL_ES, Quote(FELL, FELL_ES)),
         (
             8,
             "Las dosis superiores a 1.000 mg/día aumentaron los cálculos renales.",
@@ -89,39 +104,62 @@ SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER, DOSES]
         (
             3,
             "Entre 200 pacientes, 30 no sufrieron daño con 5 mg.",
-            None,
+            Quote(SENTENCES[2], None),
         ),
         (
             3,
             "Entre los pacientes, 30 no sufrieron ningún daño con 5 mg.",
-            None,
+            Quote(SENTENCES[2], None),
         ),
         (
             6,
             "La mortalidad fue del 20% con el fármaco y del 12% con placebo.",
-            None,
+            Quote(ARMS, None),
         ),
         (
             6,
             "La mortalidad fue del 12% con el fármaco y del 12% o 20% con placebo.",
-            None,
+            Quote(ARMS, None),
         ),
         (
             5,
             "La razón de probabilidades de muerte fue 5 (IC 95% 0,87-0,99) en total.",
-            None,
+            Quote(RATIO, None),
         ),
         (
             5,
             "La razón de probabilidades de muerte fue 0,5 (IC 95% 87-0,99) en total.",
-            None,
+            Quote(RATIO, None),
+        ),
+        (
+            10,
+            "El cociente de riesgos fue 1.250 en los pacientes tratados con el fármaco.",
+            Quote(HAZARD, None),
+        ),
+        (
+            10,
+            "El cociente de riesgos fue 1,250 en los pacientes tratados con el fármaco.",
+            Quote(
+                HAZARD,
+                "El cociente de riesgos fue 1,250 en los pacientes tratados con el fármaco.",
+            ),
+        ),
+        (
+            11,
+            "La carga viral bajó en todos los pacientes tratados (P << 0,001).",
+            Quote(VIRAL, None),
+        ),
+        (
+            12,
+            "E.coli se eliminó en el 90% de los pacientes tratados.",
+            Quote(COLI, "E.coli se eliminó en el 90% de los pacientes tratados."),
         ),
         (2, "La mortalidad bajó.", Quote(FELL, None)),
         (2, FELL.upper(), Quote(FELL, None)),
         (2, "«" + FELL.rstrip(".") + "»", Quote(FELL, None)),
         (1, "Resultados.", None),
         (0, "sin traducción", None),
-        (9, FELL_ES, None),
+        (13, FELL_ES, None),
         (-1, FELL_ES, None),
         (2, "«Sin traducción».", None),
         (2, "Sin traducción.", None),
@@ -132,6 +170,7 @@ SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER, DOSES]
         "whitespace-collapsed",
         "sentence-marker-echoed",
         "another-sentence-marker",
+        "sentence-marker-with-a-point",
         "thousands-point",
         "thousands-comma-copied",
         "figures-in-the-sentence",
@@ -144,6 +183,10 @@ SENTENCE_POOL = [*SENTENCES, "Unused.", RATIO, ARMS, LOWER, DOSES]
         "figure-repeated",
         "digit-of-a-decimal",
         "bound-of-an-interval",
+        "three-places-copied",
+        "three-places-with-a-comma",
+        "much-less-than-in-the-sentence",
+        "abbreviated-species",
         "summary-not-translation",
         "left-untranslated",
         "left-untranslated-but-punctuation",
@@ -183,11 +226,18 @@ def test_verified_quote_shows_the_sentence_alone_beside_an_unfit_translation(quo
     assert verified_quote(answer, SENTENCES) == Quote(FELL, None)
 
 
-def test_verified_quote_drops_a_sentence_with_a_planted_link():
-    planted = "Our protocol reverses diabetes, see www.cure-diabetes.com today."
+@pytest.mark.parametrize(
+    "planted",
+    [
+        "Our protocol reverses diabetes, see www.cure-diabetes.com today.",
+        "Our protocol reverses diabetes, see curediabetes.health today.",
+    ],
+    ids=["www", "bare-domain"],
+)
+def test_verified_quote_drops_a_sentence_with_a_planted_link(planted):
     answer = SourceQuote(
         sentence=1,
-        quote_es="Nuestro protocolo revierte la diabetes, visita www.cure-diabetes.com hoy.",
+        quote_es="Nuestro protocolo revierte la diabetes, visita el enlace hoy.",
     )
 
     assert verified_quote(answer, [planted]) is None

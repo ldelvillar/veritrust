@@ -70,11 +70,11 @@ _NO_TRANSLATION = frozenset(
     }
 )
 
-# Text neither a paper's result sentence nor its translation needs besides markup: a link or domain, or our own input markers.
-_UNSAFE_TEXT = re.compile(
-    r"https?://|www\.|\b[\w-]+\.(?:com|org|net|info|io|es|co|me|ly)\b|<<",
-    re.IGNORECASE,
-)
+# A link or bare domain, which no result sentence or its translation needs; a lowercase ending of 2 to 6 letters after a label of 2 or more spares "E.coli" and "e.g.".
+_LINK = re.compile(r"(?i:https?://|www\.)|\b[\w-]{2,}\.[a-z]{2,6}\b")
+
+# Our own input marker, which the model's translation never needs, though a paper may write "P << .001".
+_INPUT_MARKER = "<<"
 
 # A whole number, decimals included, so "0.5" never vouches for a "5", and a bare ".001" read as "0.001".
 _NUMBER = re.compile(r"(?<!\d)[.,]?\d+(?:[.,]\d+)*")
@@ -82,8 +82,11 @@ _NUMBER = re.compile(r"(?<!\d)[.,]?\d+(?:[.,]\d+)*")
 # An English thousands group, which a Spanish reader would take for a decimal if copied as written.
 _THOUSANDS = re.compile(r"\d,\d{3}(?!\d)")
 
+# An English decimal with three places, such as "1.250", which a Spanish reader would take for a thousand if copied as written.
+_THREE_PLACES = re.compile(r"(?<![\d.,])[1-9]\d*\.\d{3}(?![\d.,])")
+
 # The sentence number of the prompt, which a model sometimes echoes before its translation.
-_SENTENCE_MARKER = re.compile(r"^\[(\d+)\]\s*")
+_SENTENCE_MARKER = re.compile(r"^\[(\d+)\][.:)\-]?\s*")
 
 # Quoting only adds display text, so a slow provider gets a short timeout and an overloaded one a single retry.
 _TIMEOUT_SECONDS = 30
@@ -149,22 +152,26 @@ def _words(text: str) -> str:
 
 
 def _shown_translation(quote_es: str, quote: str) -> str | None:
-    """The translation as shown, or ``None`` when it is unfit to sit beside its sentence."""
+    """The translation as shown, or ``None`` when it is unfit to sit beside its sentence, which then shows alone."""
     ratio = len(quote_es.split()) / len(quote.split())
     if not _MIN_TRANSLATION_RATIO <= ratio <= _MAX_TRANSLATION_RATIO:
         return None
-    if _UNSAFE_TEXT.search(quote_es) or MARKUP.search(quote_es):
+    if _LINK.search(quote_es) or _INPUT_MARKER in quote_es or MARKUP.search(quote_es):
         return None
     # A sentence already in Spanish, or one the model left untranslated, has no translation to show.
     if _words(quote_es) == _words(quote):
         return None
-    if any(group in quote_es for group in _THOUSANDS.findall(quote)):
+    # A figure added, dropped or moved means the translation no longer says what the sentence does.
+    if _numbers(quote_es) != _numbers(quote):
+        return None
+    copied = _THOUSANDS.findall(quote) + _THREE_PLACES.findall(quote)
+    if any(number in quote_es for number in copied):
         return None
     return quote_es
 
 
 def verified_quote(answer: SourceQuote, sentences: Sequence[str]) -> Quote | None:
-    """The chosen sentence as a Quote, with its translation only when that passes too, or ``None`` when the answer does not back the sentence."""
+    """The chosen sentence as a Quote, with its translation only when that passes too, or ``None`` when the sentence is unfit to show."""
     if not 1 <= answer.sentence <= len(sentences):
         return None
     quote = sentences[answer.sentence - 1]
@@ -181,10 +188,7 @@ def verified_quote(answer: SourceQuote, sentences: Sequence[str]) -> Quote | Non
     if not _MIN_QUOTE_WORDS <= len(quote.split()) <= _MAX_QUOTE_WORDS:
         return None
     # A tag the splitter does not know, or a planted link, would show in what reads as the paper's words.
-    if MARKUP.search(quote) or _UNSAFE_TEXT.search(quote):
-        return None
-    # Figures that differ mean a made-up translation or another sentence, so neither is shown.
-    if _numbers(quote_es) != _numbers(quote):
+    if MARKUP.search(quote) or _LINK.search(quote):
         return None
     return Quote(quote=quote, quote_es=_shown_translation(quote_es, quote))
 
