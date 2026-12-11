@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import psycopg
 import pytest
 from psycopg.conninfo import make_conninfo
+from psycopg.types.json import Jsonb
 
 from app.core.config import get_settings
 from app.db.migrate import MigrationError, apply_migrations, load_migrations, main
@@ -245,6 +246,37 @@ def test_older_done_analyses_get_the_label_the_app_showed_as_title(empty_dsn, tm
     assert titles["empty"] == "Análisis sin título"
     assert titles["failed"] is None
     assert titles["titled"] == "Titular del Extractor"
+
+
+def test_older_sources_lose_their_summary_and_get_no_translation(empty_dsn, tmp_path):
+    for migration in load_migrations():
+        if migration.version < "0009":
+            _write(tmp_path, f"{migration.version}.sql", migration.sql)
+    apply_migrations(empty_dsn, tmp_path)
+    sources = [
+        {"title": "A", "quote": "Vitamin C did not help.", "finding": "No ayudó."},
+        {"title": "B", "quote": None, "finding": None},
+    ]
+    with psycopg.connect(empty_dsn) as conn:
+        conn.execute(
+            "INSERT INTO analysis_history (user_id, source_type, status, title, "
+            "max_input_chars, sources) VALUES ('old', 'text', 'done', 't', 10000, %s)",
+            (Jsonb(sources),),
+        )
+        conn.execute(
+            "INSERT INTO analysis_history (user_id, source_type, title, "
+            "max_input_chars) VALUES ('none', 'text', 't', 10000)"
+        )
+
+    apply_migrations(empty_dsn)
+
+    with psycopg.connect(empty_dsn) as conn:
+        stored = dict(conn.execute("SELECT user_id, sources FROM analysis_history"))
+    assert stored["old"] == [
+        {"title": "A", "quote": "Vitamin C did not help.", "quote_es": None},
+        {"title": "B", "quote": None, "quote_es": None},
+    ]
+    assert stored["none"] is None
 
 
 @pytest.fixture

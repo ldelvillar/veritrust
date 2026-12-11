@@ -1,4 +1,4 @@
-"""Pick the sentence of each shown Source's abstract that states its main result, and say in Spanish what it finds."""
+"""Pick the sentence of each shown Source's abstract that states its main result, and translate it into Spanish."""
 
 import logging
 import re
@@ -29,13 +29,13 @@ logger = logging.getLogger(__name__)
 
 
 class SourceQuote(BaseModel):
-    """Frase y hallazgo de una fuente: la frase va antes para que el hallazgo salga solo de ella."""
+    """Frase de una fuente y su traducción: la frase va antes para que la traducción salga solo de ella."""
 
     sentence: int = Field(
         description="Número de la frase del resumen con el resultado principal, o 0 si no recoge resultados."
     )
-    finding: str = Field(
-        description="Lo que dice esa frase, en una oración en español."
+    quote_es: str = Field(
+        description="Traducción fiel y completa de esa frase al español."
     )
 
 
@@ -44,26 +44,34 @@ SOURCE_QUOTES = NumberedAnswers(
     name="SourceQuotes",
     field="source",
     answer=SourceQuote,
-    description="Frase y hallazgo de la fuente {n}.",
+    description="Frase y traducción de la fuente {n}.",
 )
 
 # Abstracts with results; drug labels are trimmed section dumps whose cuts can fall mid-sentence.
 _QUOTABLE = frozenset({"pubmed", "europepmc"})
 
-# A quoted sentence short enough to read beside the finding and long enough to carry a result.
+# A quoted sentence short enough to read beside its translation and long enough to carry a result.
 _MIN_QUOTE_WORDS = 5
 _MAX_QUOTE_WORDS = 80
 
-# Longest finding shown, with room over the prompt's 25 words, so an injected paragraph never passes as one.
-_MAX_FINDING_WORDS = 40
+# Word counts a translation keeps to beside its sentence, so neither a summary nor an injected paragraph passes as one.
+_MIN_TRANSLATION_RATIO = 0.6
+_MAX_TRANSLATION_RATIO = 1.6
 
-# What the model writes when an abstract reports no result: the prompt's "sin hallazgo", or a close variant.
-_NO_FINDING = frozenset(
-    {"", "sin hallazgo", "sin hallazgos", "no finding", "no findings"}
+# What the model writes when an abstract reports no result: the prompt's "sin traducción", or a close variant.
+_NO_TRANSLATION = frozenset(
+    {
+        "",
+        "sin traducción",
+        "sin traduccion",
+        "sin hallazgo",
+        "no translation",
+        "no finding",
+    }
 )
 
-# Text no finding about a paper needs besides markup: a link or domain, or our own input markers.
-_UNSAFE_FINDING = re.compile(
+# Text no translation of a paper's sentence needs besides markup: a link or domain, or our own input markers.
+_UNSAFE_TRANSLATION = re.compile(
     r"https?://|www\.|\b[\w-]+\.(?:com|org|net|info|io|es|co|me|ly)\b|<<",
     re.IGNORECASE,
 )
@@ -129,32 +137,34 @@ def _format(item: Evidence, sentences: Sequence[str]) -> str:
 
 
 def verified_quote(answer: SourceQuote, sentences: Sequence[str]) -> Quote | None:
-    """The chosen sentence and its finding as a Quote, or ``None`` when either is unfit to show or the finding gives a digit the sentence lacks."""
+    """The chosen sentence and its translation as a Quote, or ``None`` when either is unfit to show or their figures differ."""
     if not 1 <= answer.sentence <= len(sentences):
         return None
     quote = sentences[answer.sentence - 1]
-    finding = " ".join(answer.finding.split())
-    if finding.lower().strip(" \"'«»“”.") in _NO_FINDING:
+    quote_es = " ".join(answer.quote_es.split())
+    if quote_es.lower().strip(" \"'«»“”.") in _NO_TRANSLATION:
         return None
-    if not _MIN_QUOTE_WORDS <= len(quote.split()) <= _MAX_QUOTE_WORDS:
+    quote_words = len(quote.split())
+    if not _MIN_QUOTE_WORDS <= quote_words <= _MAX_QUOTE_WORDS:
         return None
     # A tag the splitter does not know would show as raw markup in what reads as the paper's words.
     if MARKUP.search(quote):
         return None
-    if len(finding.split()) > _MAX_FINDING_WORDS or _UNSAFE_FINDING.search(finding):
+    ratio = len(quote_es.split()) / quote_words
+    if not _MIN_TRANSLATION_RATIO <= ratio <= _MAX_TRANSLATION_RATIO:
         return None
-    if MARKUP.search(finding):
+    if _UNSAFE_TRANSLATION.search(quote_es) or MARKUP.search(quote_es):
         return None
-    # A figure the sentence does not give was made up, so the finding cannot be shown beside it.
-    if not _numbers(finding) <= _numbers(quote):
+    # A figure added or dropped means the translation no longer says what the sentence does.
+    if _numbers(quote_es) != _numbers(quote):
         return None
-    return Quote(quote=quote, finding=finding)
+    return Quote(quote=quote, quote_es=quote_es)
 
 
 def _quote_one(
     prompt: SourceQuotesPrompt, item: Evidence, sentences: Sequence[str]
 ) -> Quote | None:
-    """Quote one Source, alone in its call so its finding can only come from its own abstract, or ``None`` if the provider fails or the answer is unusable."""
+    """Quote one Source, alone in its call so its translation can only come from its own abstract, or ``None`` if the provider fails or the answer is unusable."""
     # Built outside the try, so a configuration error still fails the Run.
     chain = get_quote_chain(prompt.text, prompt.user_message, next_judge_model())
     try:

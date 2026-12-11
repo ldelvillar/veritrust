@@ -240,7 +240,7 @@ def test_analisis_detail_returns_analysis_for_authenticated_user(monkeypatch):
                 "url": "https://doi.org/10.1/x",
                 "database": "pubmed",
                 "quote": None,
-                "finding": None,
+                "quote_es": None,
             }
         ],
         file_filename=None,

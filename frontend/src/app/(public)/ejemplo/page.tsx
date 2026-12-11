@@ -69,8 +69,8 @@ const SAMPLE_REPORT: ReportView = {
       year: '2020',
       quote:
         'No current clinical recommendations support the possibility of significantly decreasing the risk of respiratory infections by using high-dose supplements of vitamin C in a well-nourished general population.',
-      finding:
-        'No se recomienda usar suplementos altos de vitamina C para reducir infecciones respiratorias en población general bien nutrida.',
+      quote_es:
+        'Ninguna recomendación clínica actual respalda la posibilidad de reducir de forma significativa el riesgo de infecciones respiratorias con suplementos de vitamina C en dosis altas en una población general bien nutrida.',
       statements: [
         {
           claim_index: 0,
@@ -88,7 +88,7 @@ const SAMPLE_REPORT: ReportView = {
       year: '2016',
       // Its abstract only states its aim, so it reports no result to quote.
       quote: null,
-      finding: null,
+      quote_es: null,
       statements: [
         {
           claim_index: 0,
@@ -107,8 +107,8 @@ const SAMPLE_REPORT: ReportView = {
       year: '2026',
       quote:
         'The strength of evidence differs substantially across domains: biochemical functions and deficiency correction are well established, whereas benefits of supraphysiologic oral supplementation in vitamin C-replete patients remain uncertain.',
-      finding:
-        'La evidencia de beneficios de suplementos orales altos en personas con niveles adecuados de vitamina C es incierta.',
+      quote_es:
+        'La solidez de la evidencia difiere mucho entre ámbitos: las funciones bioquímicas y la corrección del déficit están bien establecidas, mientras que los beneficios de la suplementación oral suprafisiológica en pacientes con niveles suficientes de vitamina C siguen siendo inciertos.',
       statements: [
         {
           claim_index: 1,
@@ -127,8 +127,8 @@ const SAMPLE_REPORT: ReportView = {
       year: '2026',
       quote:
         'Intravenous administration enables plasma concentrations in the millimolar range (≈1-5 mM), far exceeding those achievable with oral dosing (<100 µM), thereby reaching thresholds required for pharmacodynamic effects on oxidative stress, immune signaling, and endothelial function.',
-      finding:
-        'La administración intravenosa de vitamina C alcanza concentraciones plasmáticas altas, necesarias para efectos farmacodinámicos.',
+      quote_es:
+        'La administración intravenosa permite concentraciones plasmáticas en el rango milimolar (≈1-5 mM), muy superiores a las que se alcanzan por vía oral (<100 µM), y llega así a los umbrales necesarios para tener efectos farmacodinámicos sobre el estrés oxidativo, la señalización inmunitaria y la función endotelial.',
       statements: [
         {
           claim_index: 1,

@@ -1134,10 +1134,10 @@ export interface components {
              */
             quote: string | null;
             /**
-             * Finding
-             * @description Resumen automático en español de lo que dice esa frase; null cuando no hay cita.
+             * Quote Es
+             * @description Traducción automática al español de `quote`; null cuando no hay cita o no hay traducción.
              */
-            finding: string | null;
+            quote_es: string | null;
             /** Statements */
             statements?: components["schemas"]["StatementStance"][] | null;
         };

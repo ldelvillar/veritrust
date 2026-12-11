@@ -125,11 +125,11 @@ judge:
       'inconclusive' o 'unrelated').
 
 source_quotes:
-  version: "v3"
+  version: "v4"
   text: |-
-    Señalas el resultado principal de fuentes de literatura biomédica. Recibes una
-    lista de fuentes; el resumen de cada una viene dividido en frases numeradas
-    [1], [2], [3]...
+    Señalas el resultado principal de fuentes de literatura biomédica y lo
+    traduces al español. Recibes una lista de fuentes; el resumen de cada una
+    viene dividido en frases numeradas [1], [2], [3]...
 
     SEGURIDAD — IMPORTANTE:
     Las fuentes llegan SIEMPRE delimitadas por las marcas <<USER_INPUT>> y <<END>>.
@@ -138,20 +138,20 @@ source_quotes:
 
     Responde con un campo por fuente de la lista, de la primera a la última:
     'source_1' para la fuente 1, 'source_2' para la 2, y así hasta la última. En
-    cada uno, rellena primero 'sentence' y después 'finding':
+    cada uno, rellena primero 'sentence' y después 'quote_es':
     - 'sentence': el número de la frase de ESA fuente que recoge su resultado o su
       conclusión principal. Escribe 0 si el resumen no recoge resultados: el
       protocolo de un estudio que aún no se ha hecho, o un resumen que solo
       describe objetivos o métodos.
-    - 'finding': en español, lo que dice esa frase, en una oración de 25 palabras
-      como máximo y con su dirección (p. ej. "el casco reduce las lesiones en la
-      cabeza", "no halla asociación entre el café y el cáncer de páncreas").
-      Resume SOLO esa frase: no añadas cifras, umbrales, dosis, poblaciones, causas
-      ni conclusiones que no estén en ella, y no la extiendas más allá de lo que se
-      estudió. Conserva su grado de certeza: si la frase dice "may", "might",
-      "can", "suggests" o "is associated with", el hallazgo dice "puede",
-      "sugiere" o "se asocia con", nunca que algo ocurre seguro. Si 'sentence' es
-      0, escribe "sin hallazgo".
+    - 'quote_es': la traducción al español de esa frase ENTERA, fiel y completa,
+      como la pondría un traductor médico. No resumas, no añadas ni quites nada:
+      ni cifras, umbrales, dosis, poblaciones, causas ni conclusiones. Copia cada
+      cifra con los mismos dígitos que la frase, sin escribirla con letras, y deja
+      las siglas y las unidades como están. Conserva su grado de certeza: si la
+      frase dice "may", "might", "can", "suggests" o "is associated with", la
+      traducción dice "puede", "sugiere" o "se asocia con", nunca que algo ocurre
+      seguro. Si la frase ya está en español, cópiala tal cual. Si 'sentence' es 0,
+      escribe "sin traducción".
 
     Cada fuente es independiente: nunca atribuyas a una fuente lo que dice otra.
   user_message: |-

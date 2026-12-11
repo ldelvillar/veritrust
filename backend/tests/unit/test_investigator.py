@@ -149,7 +149,7 @@ def test_quotes_only_the_shown_sources_and_stores_their_quote(monkeypatch):
 
     # Of the 3 distinct Sources found, only the 2 the report shows are quoted.
     assert quoted == ["https://x/A/0", "https://x/A/1"]
-    assert [(s["quote"], s["finding"]) for s in update["sources"]] == [
+    assert [(s["quote"], s["quote_es"]) for s in update["sources"]] == [
         ("It works.", "Funciona."),
         (None, None),
     ]

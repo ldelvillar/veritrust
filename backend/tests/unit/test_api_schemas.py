@@ -88,7 +88,7 @@ def test_source_item_keeps_its_quote_and_statement_stance_when_present() -> None
             "url": "https://x/1",
             "database": "pubmed",
             "quote": "No effect was found.",
-            "finding": "No halla efecto.",
+            "quote_es": "No se halló ningún efecto.",
             "statements": [{"claim_index": 0, "text": "a", "stance": "contradicts"}],
         }
     )
@@ -98,7 +98,7 @@ def test_source_item_keeps_its_quote_and_statement_stance_when_present() -> None
     assert source.statements[0].text == "a"
     assert source.statements[0].stance == "contradicts"
     assert source.quote == "No effect was found."
-    assert source.finding == "No halla efecto."
+    assert source.quote_es == "No se halló ningún efecto."
 
 
 def test_source_item_rejects_a_source_without_its_quote() -> None:
@@ -118,7 +118,7 @@ def test_source_item_rejects_a_statement_without_its_claim_index() -> None:
                 "url": "https://x/1",
                 "database": "pubmed",
                 "quote": None,
-                "finding": None,
+                "quote_es": None,
                 "statements": [{"text": "a", "stance": "contradicts"}],
             }
         )

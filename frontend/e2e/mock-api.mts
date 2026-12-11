@@ -137,8 +137,8 @@ const FAKE_REPORT = {
       study_type: 'systematic_review',
       quote:
         'Regular supplementation had a modest but consistent effect in reducing the duration of common cold symptoms.',
-      finding:
-        'Tomar vitamina C a diario acortó un poco la duración del resfriado.',
+      quote_es:
+        'La suplementación regular tuvo un efecto modesto pero constante en la reducción de la duración de los síntomas del resfriado común.',
       statements: [
         {
           claim_index: 0,
