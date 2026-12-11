@@ -103,7 +103,7 @@ def test_source_item_keeps_its_quote_and_statement_stance_when_present() -> None
 
 def test_source_item_rejects_a_source_without_its_translation() -> None:
     """A stored Source always says whether its quote has a translation, null when it has none."""
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as error:
         SourceItem.model_validate(
             {
                 "title": "Estudio",
@@ -113,13 +113,22 @@ def test_source_item_rejects_a_source_without_its_translation() -> None:
             }
         )
 
+    assert [e["loc"] for e in error.value.errors()] == [("quote_es",)]
+
 
 def test_source_item_rejects_a_source_without_its_quote() -> None:
     """A stored Source always says whether it has a quote, null when it has none."""
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as error:
         SourceItem.model_validate(
-            {"title": "Estudio", "url": "https://x/1", "database": "pubmed"}
+            {
+                "title": "Estudio",
+                "url": "https://x/1",
+                "database": "pubmed",
+                "quote_es": None,
+            }
         )
+
+    assert [e["loc"] for e in error.value.errors()] == [("quote",)]
 
 
 def test_source_item_rejects_a_statement_without_its_claim_index() -> None:
@@ -139,8 +148,12 @@ def test_source_item_rejects_a_statement_without_its_claim_index() -> None:
 
 def test_source_item_rejects_a_source_without_its_database() -> None:
     """Every stored Source names the search that found it, which older reports did not."""
-    with pytest.raises(ValidationError):
-        SourceItem.model_validate({"title": "Estudio", "url": "https://x/1"})
+    with pytest.raises(ValidationError) as error:
+        SourceItem.model_validate(
+            {"title": "Estudio", "url": "https://x/1", "quote": None, "quote_es": None}
+        )
+
+    assert [e["loc"] for e in error.value.errors()] == [("database",)]
 
 
 def test_analysis_stage_vocabulary_matches_the_worker_stages() -> None:
