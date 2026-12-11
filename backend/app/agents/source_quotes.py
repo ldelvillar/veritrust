@@ -73,11 +73,17 @@ _NO_TRANSLATION = frozenset(
 # A link or an email, which no result sentence needs, anchored at a word's start so a long unspaced run scans once.
 _LINK = re.compile(r"(?i:https?://|www\.)|(?<![\w.+-])[\w.+-]+@[\w-]+\.\w")
 
-# A word joined by a dot to two or more ASCII letters, as a domain of any case is, while "2.ª" or "n.º" are not.
-_DOTTED = re.compile(r"(?<![\w.-])(?:[\w-]+\.)+[A-Za-z]{2,}")
+# A run of word characters, dots and hyphens, found in one linear scan, which a domain always sits in.
+_DOTTED_RUN = re.compile(r"[\w.-]+")
+
+# A dot joining a word to two or more letters, as in a domain of any case or script, while "2.ª" or "n.º" have one.
+_DOMAIN_DOT = re.compile(r"[\w-]\.+[^\W\d_]{2,}")
+
+# A Spanish ordinal such as "1.er" or "3.os", which a translation writes for "1st" or "3rd".
+_ORDINAL = re.compile(r"\d+\.[^\W\d_]+")
 
 # Spanish abbreviations a translation may write with a dot the English sentence lacks.
-_SPANISH_DOTTED = frozenset({"ee.uu"})
+_SPANISH_DOTTED = frozenset({"ee.uu", "p.ej", "n.os"})
 
 # Our own input marker, which the model's translation never needs, though a paper may write "P << .001".
 _INPUT_MARKER = "<<"
@@ -152,13 +158,21 @@ def _format(item: Evidence, sentences: Sequence[str]) -> str:
     return "\n".join(lines)
 
 
-def _adds_dotted(quote_es: str, quote: str) -> bool:
-    """Whether the translation holds a dotted word, such as a domain, that its sentence does not."""
-    found = {token.casefold() for token in _DOTTED.findall(quote)}
-    return any(
-        token.casefold() not in found | _SPANISH_DOTTED
-        for token in _DOTTED.findall(quote_es)
-    )
+def _dotted_words(text: str) -> set[str]:
+    """The text's words joined by a dot to two or more letters, other than Spanish ordinals, folded for comparison."""
+    words = {run.strip(".-").casefold() for run in _DOTTED_RUN.findall(text)}
+    return {
+        word
+        for word in words
+        if _DOMAIN_DOT.search(word) and not _ORDINAL.fullmatch(word)
+    }
+
+
+def _adds_address(quote_es: str, quote: str) -> bool:
+    """Whether the translation holds a dotted word, such as a domain, or an "@" its sentence lacks."""
+    if quote_es.count("@") > quote.count("@"):
+        return True
+    return bool(_dotted_words(quote_es) - _dotted_words(quote) - _SPANISH_DOTTED)
 
 
 def _words(text: str) -> str:
@@ -173,7 +187,7 @@ def _shown_translation(quote_es: str, quote: str) -> str | None:
         return None
     if (
         _LINK.search(quote_es)
-        or _adds_dotted(quote_es, quote)
+        or _adds_address(quote_es, quote)
         or _INPUT_MARKER in quote_es
         or MARKUP.search(quote_es)
     ):

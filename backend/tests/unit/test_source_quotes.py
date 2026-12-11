@@ -332,8 +332,42 @@ def test_verified_quote_keeps_a_sentence_that_only_compares_against_letters():
             "La mortalidad bajó tras la 2.ª dosis en adultos.",
             True,
         ),
+        (
+            "Mortality fell in the 1st trimester among treated women.",
+            "La mortalidad bajó en el 1.er trimestre entre las mujeres tratadas.",
+            True,
+        ),
+        (
+            "Mortality fell by half in treated adults, e.g. over two years.",
+            "La mortalidad bajó a la mitad en adultos tratados, p.ej. en dos años.",
+            True,
+        ),
+        (
+            "Mortality fell by half in treated adults over two years.",
+            "La mortalidad bajó a la mitad en adultos tratados, véase ...cura.es",
+            False,
+        ),
+        (
+            "Mortality fell by half in treated adults over two years.",
+            "La mortalidad bajó a la mitad en adultos tratados, véase лечение.рф",
+            False,
+        ),
+        (
+            "Mortality fell by half in treated adults over two years.",
+            "La mortalidad bajó a la mitad en adultos tratados, síguenos @curadiabetes",
+            False,
+        ),
     ],
-    ids=["units-copied", "domain-added-beside-units", "spanish-ordinal"],
+    ids=[
+        "units-copied",
+        "domain-added-beside-units",
+        "spanish-ordinal",
+        "spanish-ordinal-with-letters",
+        "spanish-abbreviation",
+        "domain-after-dots",
+        "non-ascii-domain",
+        "handle",
+    ],
 )
 def test_verified_quote_shows_a_translation_only_without_dotted_words_it_adds(
     sentence, quote_es, shown
