@@ -52,7 +52,7 @@ describe('Cite', () => {
     expect(link).toHaveAccessibleDescription(/Vitamin C for preventing/);
   });
 
-  describe('rule 1: opens on hover or focus', () => {
+  describe('opening on hover or focus', () => {
     it('shows the source and its stance on focus', async () => {
       render(<Cite reference={reference} stance="contradicts" />);
 
@@ -72,7 +72,7 @@ describe('Cite', () => {
     });
   });
 
-  describe('rule 2: stays while the pointer or focus is on it', () => {
+  describe('staying while the pointer or focus is on it', () => {
     it('closes a moment after the pointer leaves, unless it comes back', () => {
       vi.useFakeTimers();
       render(<Cite reference={reference} />);
@@ -113,7 +113,7 @@ describe('Cite', () => {
     });
   });
 
-  describe('rule 3: Escape dismisses it until pointer and focus leave', () => {
+  describe('dismissing with Escape until pointer and focus leave', () => {
     it('closes a card opened by hover', async () => {
       render(<Cite reference={reference} />);
 
@@ -134,9 +134,23 @@ describe('Cite', () => {
       await userEvent.tab({ shift: true });
       expect(card()).toBeVisible();
     });
+
+    it('opens on focus that arrives while the dismissed hover is still leaving', () => {
+      vi.useFakeTimers();
+      render(<Cite reference={reference} />);
+      const link = screen.getByRole('link');
+
+      fireEvent.mouseEnter(link.parentElement!);
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.mouseLeave(link.parentElement!);
+      act(() => link.focus());
+      act(() => vi.advanceTimersByTime(200));
+
+      expect(card()).toBeVisible();
+    });
   });
 
-  describe('rule 4: one card at a time', () => {
+  describe('showing one card at a time', () => {
     const renderTwo = () => {
       render(
         <>
@@ -172,9 +186,39 @@ describe('Cite', () => {
       act(() => vi.advanceTimersByTime(200));
       expect(shownFor(first)).toBe(true);
     });
+    it('leaves no card on screen after Escape, the hidden focused one included', async () => {
+      const [first, second] = renderTwo();
+
+      act(() => first.focus());
+      await userEvent.hover(second);
+      await userEvent.keyboard('{Escape}');
+
+      expect(screen.queryAllByRole('tooltip')).toHaveLength(0);
+    });
+
+    it('keeps the focused card through quick moves across other cites', () => {
+      vi.useFakeTimers();
+      render(
+        <>
+          <Cite reference={{ ...reference, number: 1 }} />
+          <Cite reference={{ ...reference, number: 2 }} />
+          <Cite reference={{ ...reference, number: 3 }} />
+        </>
+      );
+      const [one, two, three] = screen.getAllByRole('link');
+
+      act(() => three.focus());
+      fireEvent.mouseEnter(one.parentElement!);
+      fireEvent.mouseLeave(one.parentElement!);
+      fireEvent.mouseEnter(two.parentElement!);
+      fireEvent.mouseLeave(two.parentElement!);
+      act(() => vi.advanceTimersByTime(200));
+
+      expect(shownFor(three)).toBe(true);
+    });
   });
 
-  describe('rule 5: follows its cite while it is visible', () => {
+  describe('following its cite while it is visible', () => {
     it('stays open while the page scrolls', async () => {
       render(<Cite reference={reference} />);
 
