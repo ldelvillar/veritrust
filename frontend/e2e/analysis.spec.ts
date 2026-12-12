@@ -118,7 +118,10 @@ test("a report's summary cites its source, which opens in a new tab", async ({
   });
   await expect(cite).toHaveAttribute('target', '_blank');
   await cite.hover();
-  await expect(summary.getByRole('tooltip')).toContainText('Contradice');
+  const card = summary.getByRole('tooltip');
+  await expect(card).toContainText('Vitamin C for preventing and treating');
+  // A summary point states the report's conclusion, so its card shows no Stance on the claim.
+  await expect(card).not.toContainText('Contradice');
 });
 
 test("a claim's card says why it got its verdict", async ({ page }) => {
@@ -132,7 +135,7 @@ test("a claim's card says why it got its verdict", async ({ page }) => {
 test('a source keeps its number in the references', async ({ page }) => {
   await page.goto('/app/analisis/done-fake');
 
-  const heading = page.locator('summary', { hasText: /^Referencias/ });
+  const heading = page.getByText(/^Referencias ·/);
   const references = page.getByRole('group').filter({ has: heading });
   await heading.click();
   await expect(references.getByRole('listitem').first()).toContainText(/^1\./);

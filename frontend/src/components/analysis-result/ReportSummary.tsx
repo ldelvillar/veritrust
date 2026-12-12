@@ -1,5 +1,5 @@
 import MedicalCross from '@/assets/MedicalCross';
-import { sharedStance, type NumberedSource } from '@/lib/evidence';
+import type { NumberedSource } from '@/lib/evidence';
 import Cite from './Cite';
 
 export interface SummaryLine {
@@ -7,13 +7,7 @@ export interface SummaryLine {
   cites: NumberedSource[];
 }
 
-export default function ReportSummary({
-  lines,
-  claimCount,
-}: {
-  lines: SummaryLine[];
-  claimCount: number;
-}) {
+export default function ReportSummary({ lines }: { lines: SummaryLine[] }) {
   if (lines.length === 0) return null;
 
   return (
@@ -41,12 +35,7 @@ export default function ReportSummary({
             <span>
               {line.text}
               {line.cites.map(reference => (
-                <Cite
-                  key={reference.number}
-                  reference={reference}
-                  // A summary line spans claims, so it shows a Stance only when the Source took one on all of them.
-                  stance={sharedStance(reference.source, claimCount)}
-                />
+                <Cite key={reference.number} reference={reference} />
               ))}
             </span>
           </li>

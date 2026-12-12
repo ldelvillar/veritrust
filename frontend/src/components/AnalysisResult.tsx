@@ -159,7 +159,7 @@ export default function AnalysisResult({
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
         <PrintHeader createdAt={result.created_at} />
         <ResultBand result={result} />
-        <ReportSummary lines={summary} claimCount={claims.length} />
+        <ReportSummary lines={summary} />
         <AnalyzedContent result={result} isPublic={isPublic} />
         <ClaimsEvidence evidence={evidence} />
         <References references={evidence.references} />

@@ -6,7 +6,6 @@ import {
   groupSourcesByClaim,
   numberEvidence,
   stanceForClaim,
-  sharedStance,
 } from './evidence';
 
 type Stance = NonNullable<SourceType['statements']>[number]['stance'];
@@ -168,49 +167,6 @@ describe('stanceForClaim', () => {
     const judged = stanced('u1', [{ claim_index: 0, stance: 'supports' }]);
 
     expect(stanceForClaim(judged, 1)).toBeUndefined();
-  });
-});
-
-describe('sharedStance', () => {
-  it('gives the stance a source took on every claim', () => {
-    const judged = stanced('u1', [
-      { claim_index: 0, stance: 'contradicts' },
-      { claim_index: 1, stance: 'contradicts' },
-    ]);
-
-    expect(sharedStance(judged, 2)).toBe('contradicts');
-  });
-
-  it('gives none when the source took different stances', () => {
-    const judged = stanced('u1', [
-      { claim_index: 0, stance: 'supports' },
-      { claim_index: 1, stance: 'contradicts' },
-    ]);
-
-    expect(sharedStance(judged, 2)).toBeNull();
-  });
-
-  it('gives none when one stance is unresolved', () => {
-    const judged = stanced('u1', [
-      { claim_index: 0, stance: 'supports' },
-      { claim_index: 1, stance: null },
-    ]);
-
-    expect(sharedStance(judged, 2)).toBeNull();
-  });
-
-  it('skips stances on a claim index no claim has', () => {
-    const judged = stanced('u1', [
-      { claim_index: -1, stance: 'contradicts' },
-      { claim_index: 0, stance: 'supports' },
-      { claim_index: 5, stance: 'contradicts' },
-    ]);
-
-    expect(sharedStance(judged, 2)).toBe('supports');
-  });
-
-  it('gives none for a source without statements', () => {
-    expect(sharedStance(source('u1', null), 1)).toBeNull();
   });
 });
 

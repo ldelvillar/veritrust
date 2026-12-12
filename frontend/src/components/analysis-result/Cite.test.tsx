@@ -43,6 +43,24 @@ describe('Cite', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
+  it('keeps a card opened by hover until Escape', async () => {
+    render(<Cite reference={reference} />);
+
+    await userEvent.hover(screen.getByRole('link'));
+    expect(screen.getByRole('tooltip')).toBeVisible();
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('describes its link with the card', () => {
+    render(<Cite reference={reference} />);
+
+    expect(screen.getByRole('link')).toHaveAccessibleDescription(
+      /Vitamin C for preventing and treating the common cold/
+    );
+  });
+
   it('shows no stance when it has none', async () => {
     render(<Cite reference={reference} />);
 

@@ -100,20 +100,6 @@ export function citedReferences(
   return references.filter(reference => cited.has(reference.source));
 }
 
-/** The Stance a Source took on every claim the report shows, or null when it took none or more than one. */
-export function sharedStance(
-  source: SourceType,
-  claimCount: number
-): string | null {
-  const stances = new Set(
-    (source.statements ?? [])
-      .filter(({ claim_index }) => claim_index >= 0 && claim_index < claimCount)
-      .map(({ stance }) => stance ?? null)
-  );
-  if (stances.size !== 1) return null;
-  return [...stances][0];
-}
-
 /** How many Sources each database gave, in the order the databases first appear. */
 export function countByDatabase(
   sources: SourceType[]

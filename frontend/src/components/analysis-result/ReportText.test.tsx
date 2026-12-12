@@ -25,12 +25,7 @@ const reference: NumberedSource = {
 
 describe('model text in the report', () => {
   it('shows the summary as plain text, with only its citations as links', () => {
-    render(
-      <ReportSummary
-        lines={[{ text: INJECTED, cites: [reference] }]}
-        claimCount={1}
-      />
-    );
+    render(<ReportSummary lines={[{ text: INJECTED, cites: [reference] }]} />);
 
     expect(screen.getByText(INJECTED, { exact: false })).toBeInTheDocument();
     expect(screen.queryByRole('img')).toBeNull();
