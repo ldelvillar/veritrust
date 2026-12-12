@@ -76,23 +76,42 @@ describe('Cite', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
-  it('closes when the page scrolls', async () => {
+  it('stays open while the page scrolls', async () => {
     render(<Cite reference={reference} />);
 
     await userEvent.hover(screen.getByRole('link'));
     fireEvent.scroll(window);
 
-    expect(screen.queryByRole('tooltip')).toBeNull();
+    expect(screen.getByRole('tooltip')).toBeVisible();
   });
 
-  it('closes when focus leaves while the pointer rests on the number', async () => {
+  it('keeps the card while the pointer rests on the number after focus leaves', async () => {
     render(<Cite reference={reference} />);
 
     await userEvent.hover(screen.getByRole('link'));
     await userEvent.tab();
     await userEvent.tab();
 
-    expect(screen.queryByRole('tooltip')).toBeNull();
+    expect(screen.getByRole('tooltip')).toBeVisible();
+  });
+
+  it('closes an open card when another opens', async () => {
+    render(
+      <>
+        <Cite reference={reference} />
+        <Cite reference={{ ...reference, number: 3 }} />
+      </>
+    );
+    const [first, second] = screen.getAllByRole('link');
+
+    await userEvent.hover(first);
+    await userEvent.hover(second);
+
+    expect(screen.getAllByRole('tooltip')).toHaveLength(1);
+    expect(second).toHaveAccessibleDescription(/Vitamin C/);
+    expect(screen.getByRole('tooltip').id).toBe(
+      second.getAttribute('aria-describedby')
+    );
   });
 
   it('keeps the card while the pointer is on it after the link loses focus', async () => {
