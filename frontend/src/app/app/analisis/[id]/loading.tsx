@@ -1,3 +1,5 @@
+import { PAGE_BLEED } from '@/components/analysis-result/ReportTitleBar';
+
 // Shimmering skeleton bar, whose height and radius each caller sets.
 function Bone({ className }: { className: string }) {
   return <span className={`skeleton block ${className}`} />;
@@ -13,7 +15,7 @@ export default function Loading() {
       <span className="sr-only">Cargando análisis...</span>
       {/* Same frame as page.tsx and AnalysisResult, so nothing jumps when the report arrives. */}
       <div
-        className="-mx-4 -mt-8 mb-8 flex items-center justify-between gap-4 border-b border-line px-4 py-3 md:-mt-10 md:px-6"
+        className={`${PAGE_BLEED} mb-8 flex items-center justify-between gap-4 border-b border-line py-3`}
         aria-hidden="true"
       >
         <Bone className="h-5 w-[60%] rounded-md" />

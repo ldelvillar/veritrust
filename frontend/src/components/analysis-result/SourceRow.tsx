@@ -19,7 +19,7 @@ export default function SourceRow({
   return (
     <li className="flex gap-3.5 py-4 first:pt-0.5 last:pb-0.5 print:break-inside-avoid">
       <DatabaseMark database={source.database} />
-      <div className="min-w-0 flex-1 break-words">
+      <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <a
             href={source.url}

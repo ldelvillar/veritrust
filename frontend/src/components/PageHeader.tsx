@@ -5,7 +5,6 @@ interface PageHeaderProps {
   eyebrow?: string;
   subtitle?: string;
   actions?: ReactNode;
-  actionsClassName?: string;
 }
 
 // Page header shared by the dashboard and History for uniform typography.
@@ -14,7 +13,6 @@ export default function PageHeader({
   eyebrow,
   subtitle,
   actions,
-  actionsClassName = '',
 }: PageHeaderProps) {
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
@@ -34,11 +32,7 @@ export default function PageHeader({
         )}
       </div>
       {actions && (
-        <div
-          className={`flex flex-wrap items-center gap-2.5 ${actionsClassName}`}
-        >
-          {actions}
-        </div>
+        <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
       )}
     </header>
   );

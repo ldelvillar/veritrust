@@ -25,42 +25,66 @@ interface CardState {
   focused: boolean;
   dismissed: boolean;
   inView: boolean;
+  activatedAt: number;
 }
 
 interface CardEntry {
-  wants: () => boolean;
-  dismiss: () => void;
+  state: CardState;
   show: (shown: boolean) => void;
-  activatedAt: number;
+  follow: () => void;
 }
 
 // Every cite card on the page, so they are resolved together and only one shows.
 const cards = new Map<string, CardEntry>();
 let activations = 0;
 
+const engaged = (s: CardState) => s.hovered || s.focused;
+const wants = (s: CardState) => engaged(s) && !s.dismissed && s.inView;
+
 // Shows the most recently activated card that wants to show, and hides every other.
 function refreshCards() {
-  let latest: string | null = null;
-  let latestAt = -1;
-  for (const [id, entry] of cards) {
-    if (entry.wants() && entry.activatedAt > latestAt) {
-      latest = id;
-      latestAt = entry.activatedAt;
-    }
+  let latest: CardEntry | null = null;
+  for (const entry of cards.values()) {
+    if (
+      wants(entry.state) &&
+      (!latest || entry.state.activatedAt > latest.state.activatedAt)
+    )
+      latest = entry;
   }
-  for (const [id, entry] of cards) entry.show(id === latest);
-}
-
-function activateCard(id: string) {
-  const entry = cards.get(id);
-  if (entry) entry.activatedAt = ++activations;
+  for (const entry of cards.values()) entry.show(entry === latest);
+  listenWhileEngaged();
 }
 
 // Escape, while a card is on screen, dismisses every card the pointer or focus is on, so none takes its place.
-function dismissCards() {
-  if (![...cards.values()].some(entry => entry.wants())) return;
-  for (const entry of cards.values()) entry.dismiss();
+function onKey(event: KeyboardEvent) {
+  if (event.key !== 'Escape') return;
+  if (![...cards.values()].some(entry => wants(entry.state))) return;
+  for (const { state } of cards.values())
+    if (engaged(state)) state.dismissed = true;
   refreshCards();
+}
+
+// Each engaged card follows its cite as the page scrolls or resizes.
+function onMove() {
+  for (const entry of cards.values()) if (engaged(entry.state)) entry.follow();
+}
+
+let listening = false;
+
+// Listens for Escape, scrolling and resizing only while the pointer or focus is on some cite.
+function listenWhileEngaged() {
+  const needed = [...cards.values()].some(entry => engaged(entry.state));
+  if (needed === listening) return;
+  listening = needed;
+  if (needed) {
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('scroll', onMove, { capture: true, passive: true });
+    window.addEventListener('resize', onMove);
+  } else {
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('scroll', onMove, { capture: true });
+    window.removeEventListener('resize', onMove);
+  }
 }
 
 // Superscript number that opens its Source, with a card shown on hover or focus that stays while either lasts, dismisses with Escape, shows one at a time and follows its visible cite (WCAG 1.4.13).
@@ -72,17 +96,13 @@ export default function Cite({
   stance?: string | null;
 }) {
   const [open, setOpen] = useState(false);
-  const [engaged, setEngaged] = useState(false);
-  const [position, setPosition] = useState({
-    top: 0,
-    left: 0,
-    width: CARD_WIDTH,
-  });
+  const [position, setPosition] = useState({ top: 0, left: 0 });
   const state = useRef<CardState>({
     hovered: false,
     focused: false,
     dismissed: false,
     inView: true,
+    activatedAt: 0,
   });
   const link = useRef<HTMLAnchorElement>(null);
   const card = useRef<HTMLSpanElement>(null);
@@ -103,8 +123,7 @@ export default function Cite({
   // Records a change to the pointer, focus or visibility, and lets the page decide which card shows.
   const update = useCallback(() => {
     const s = state.current;
-    if (!s.hovered && !s.focused) s.dismissed = false;
-    setEngaged(s.hovered || s.focused);
+    if (!engaged(s)) s.dismissed = false;
     refreshCards();
   }, []);
 
@@ -135,11 +154,11 @@ export default function Cite({
     card.current.style.width = `${width}px`;
     const above = anchor.top - GAP - card.current.offsetHeight;
     const centred = anchor.left + anchor.width / 2 - width / 2;
-    setPosition({
-      top: above >= GAP ? above : anchor.bottom + GAP,
-      left: Math.min(Math.max(centred, GAP), screenWidth - GAP - width),
-      width,
-    });
+    const top = above >= GAP ? above : anchor.bottom + GAP;
+    const left = Math.min(Math.max(centred, GAP), screenWidth - GAP - width);
+    setPosition(prev =>
+      prev.top === top && prev.left === left ? prev : { top, left }
+    );
   }, []);
 
   useLayoutEffect(() => {
@@ -148,43 +167,24 @@ export default function Cite({
 
   useEffect(() => {
     cards.set(cardId, {
-      wants: () => {
-        const s = state.current;
-        return (s.hovered || s.focused) && !s.dismissed && s.inView;
-      },
-      dismiss: () => {
-        const s = state.current;
-        if (s.hovered || s.focused) s.dismissed = true;
-      },
+      state: state.current,
       show: setOpen,
-      activatedAt: 0,
+      follow: () => {
+        track();
+        if (wants(state.current)) place();
+      },
     });
     return () => {
       clearTimeout(leaveTimer.current);
       cards.delete(cardId);
       refreshCards();
     };
-  }, [cardId]);
+  }, [cardId, track, place]);
 
-  // While the pointer or focus is on the cite, Escape dismisses the card on screen and it follows the page as it scrolls or resizes.
-  useEffect(() => {
-    if (!engaged) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') dismissCards();
-    };
-    const onMove = () => {
-      track();
-      if (cards.get(cardId)?.wants()) place();
-    };
-    document.addEventListener('keydown', onKey);
-    window.addEventListener('scroll', onMove, { capture: true, passive: true });
-    window.addEventListener('resize', onMove);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      window.removeEventListener('scroll', onMove, { capture: true });
-      window.removeEventListener('resize', onMove);
-    };
-  }, [engaged, cardId, track, place]);
+  const activate = () => {
+    state.current.activatedAt = ++activations;
+    track();
+  };
 
   return (
     <span
@@ -193,8 +193,7 @@ export default function Cite({
         clearTimeout(leaveTimer.current);
         if (!state.current.hovered) state.current.dismissed = false;
         state.current.hovered = true;
-        activateCard(cardId);
-        track();
+        activate();
       }}
       onMouseLeave={() => {
         leaveTimer.current = setTimeout(() => {
@@ -213,8 +212,7 @@ export default function Cite({
         onFocus={() => {
           state.current.focused = true;
           state.current.dismissed = false;
-          activateCard(cardId);
-          track();
+          activate();
         }}
         onBlur={() => {
           state.current.focused = false;
@@ -230,7 +228,7 @@ export default function Cite({
         role="tooltip"
         data-cite-card
         hidden={!open}
-        // Fixed to the screen and over the sticky bars, so no container clips it and no bar covers it.
+        // Fixed to the screen and over the sticky bars, so no container clips it and no bar covers it; its width is set while placing it.
         style={position}
         className="fixed z-60 rounded-xl border border-line bg-white p-3 text-left text-xs leading-snug font-normal text-body shadow-lg print:hidden"
       >

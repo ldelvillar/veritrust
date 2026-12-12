@@ -32,7 +32,7 @@ export default function ReportSummary({ lines }: { lines: SummaryLine[] }) {
               className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary"
               aria-hidden
             />
-            <span className="min-w-0 break-words">
+            <span className="min-w-0">
               {line.text}
               {line.cites.map(reference => (
                 <Cite key={reference.number} reference={reference} />

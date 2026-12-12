@@ -30,7 +30,7 @@ export default function ClaimCard({
           {claimIndex + 1}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-2xl leading-snug break-words text-ink">
+          <p className="font-display text-2xl leading-snug text-ink">
             “{claim.text}”
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -62,7 +62,7 @@ export default function ClaimCard({
               <h3 className="text-2xs font-bold tracking-[.12em] text-faint uppercase">
                 Por qué
               </h3>
-              <p className="mt-1.5 mb-5 text-base leading-relaxed break-words text-body">
+              <p className="mt-1.5 mb-5 text-base leading-relaxed text-body">
                 {claim.why}
                 {sources.map(reference => (
                   <Cite
