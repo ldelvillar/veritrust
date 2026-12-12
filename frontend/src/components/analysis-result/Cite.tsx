@@ -17,11 +17,22 @@ import { DATABASE_LABEL, STUDY_TYPE_LABEL } from './format';
 const GAP = 8;
 // The card's width where the screen allows it, in pixels.
 const CARD_WIDTH = 288;
-
-// Announces a cite card opening, so the one open before it closes.
+// Time the pointer has to cross the gap from the number to the card, in milliseconds.
+const LEAVE_GRACE = 120;
+// Window events by which each card tells the others it opened or closed, so only one shows at a time.
 const CARD_OPENED = 'cite-card-opened';
+const CARD_CLOSED = 'cite-card-closed';
 
-// Superscript number that opens its Source, with a card about it on hover or focus (WCAG 1.4.13).
+interface CardState {
+  hovered: boolean;
+  focused: boolean;
+  dismissed: boolean;
+  hiddenBy: string | null;
+  inView: boolean;
+  open: boolean;
+}
+
+// Superscript number that opens its Source, with a card about it that follows the rules in the PR (WCAG 1.4.13).
 export default function Cite({
   reference,
   stance,
@@ -30,15 +41,23 @@ export default function Cite({
   stance?: string | null;
 }) {
   const [open, setOpen] = useState(false);
+  const [engaged, setEngaged] = useState(false);
   const [position, setPosition] = useState({
     top: 0,
     left: 0,
     width: CARD_WIDTH,
   });
-  const hovered = useRef(false);
+  const state = useRef<CardState>({
+    hovered: false,
+    focused: false,
+    dismissed: false,
+    hiddenBy: null,
+    inView: true,
+    open: false,
+  });
   const link = useRef<HTMLAnchorElement>(null);
   const card = useRef<HTMLSpanElement>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
   const cardId = useId();
@@ -52,28 +71,44 @@ export default function Cite({
     .filter(Boolean)
     .join(' · ');
 
-  const dismiss = useCallback(() => {
-    clearTimeout(closeTimer.current);
-    setOpen(false);
-  }, []);
-  const show = () => {
-    clearTimeout(closeTimer.current);
-    window.dispatchEvent(new CustomEvent(CARD_OPENED, { detail: cardId }));
-    setOpen(true);
-  };
-  // Delayed close so the card is not lost while crossing the gap to it, and kept while the link has focus.
-  const hide = () => {
-    closeTimer.current = setTimeout(() => {
-      if (document.activeElement !== link.current) dismiss();
-    }, 120);
-  };
+  // Shows the card exactly when the pointer or focus is on it, it was not dismissed or hidden by another, and its cite is visible.
+  const sync = useCallback(() => {
+    const s = state.current;
+    if (!s.hovered && !s.focused) {
+      s.dismissed = false;
+      s.hiddenBy = null;
+    }
+    setEngaged(s.hovered || s.focused);
+    const next =
+      (s.hovered || s.focused) && !s.dismissed && !s.hiddenBy && s.inView;
+    if (next === s.open) return;
+    s.open = next;
+    setOpen(next);
+    window.dispatchEvent(
+      new CustomEvent(next ? CARD_OPENED : CARD_CLOSED, { detail: cardId })
+    );
+  }, [cardId]);
 
-  // Places the card on the screen itself, above its cite when there is room and below otherwise, inside the screen's sides.
+  // Whether the cite's centre is on screen and not under a sticky bar or anything else.
+  const track = useCallback(() => {
+    if (!link.current) return;
+    const anchor = link.current.getBoundingClientRect();
+    const x = anchor.left + anchor.width / 2;
+    const y = anchor.top + anchor.height / 2;
+    const onScreen =
+      x >= 0 && y >= 0 && x <= window.innerWidth && y <= window.innerHeight;
+    const hit = onScreen ? document.elementFromPoint?.(x, y) : null;
+    state.current.inView = onScreen && (!hit || link.current.contains(hit));
+    sync();
+  }, [sync]);
+
+  // Places the card above its cite when it fits and below otherwise, inside the screen's sides, measured at its final width.
   const place = useCallback(() => {
     if (!link.current || !card.current) return;
     const anchor = link.current.getBoundingClientRect();
     const screenWidth = document.documentElement.clientWidth;
     const width = Math.min(CARD_WIDTH, screenWidth - 2 * GAP);
+    card.current.style.width = `${width}px`;
     const above = anchor.top - GAP - card.current.offsetHeight;
     const centred = anchor.left + anchor.width / 2 - width / 2;
     setPosition({
@@ -83,43 +118,72 @@ export default function Cite({
     });
   }, []);
 
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
-
   useLayoutEffect(() => {
     if (open) place();
   }, [open, place]);
 
-  // Escape or another card opening closes the card, and it follows its cite as the page scrolls or resizes.
+  // Another card opening closes this one, or only hides it while this cite has focus, until that card closes.
   useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') dismiss();
+    const onOpened = (event: Event) => {
+      const other = (event as CustomEvent<string>).detail;
+      if (other === cardId) return;
+      if (state.current.focused) state.current.hiddenBy = other;
+      else state.current.dismissed = true;
+      sync();
     };
-    const onOtherOpened = (event: Event) => {
-      if ((event as CustomEvent<string>).detail !== cardId) dismiss();
+    const onClosed = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== state.current.hiddenBy)
+        return;
+      state.current.hiddenBy = null;
+      sync();
+    };
+    window.addEventListener(CARD_OPENED, onOpened);
+    window.addEventListener(CARD_CLOSED, onClosed);
+    const current = state.current;
+    return () => {
+      window.removeEventListener(CARD_OPENED, onOpened);
+      window.removeEventListener(CARD_CLOSED, onClosed);
+      clearTimeout(leaveTimer.current);
+      if (current.open)
+        window.dispatchEvent(new CustomEvent(CARD_CLOSED, { detail: cardId }));
+    };
+  }, [cardId, sync]);
+
+  // While the pointer or focus is on the cite, Escape dismisses the card and it follows the page as it scrolls or resizes.
+  useEffect(() => {
+    if (!engaged) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !state.current.open) return;
+      state.current.dismissed = true;
+      sync();
+    };
+    const onMove = () => {
+      track();
+      if (state.current.open) place();
     };
     document.addEventListener('keydown', onKey);
-    window.addEventListener(CARD_OPENED, onOtherOpened);
-    window.addEventListener('scroll', place, { capture: true, passive: true });
-    window.addEventListener('resize', place);
+    window.addEventListener('scroll', onMove, { capture: true, passive: true });
+    window.addEventListener('resize', onMove);
     return () => {
       document.removeEventListener('keydown', onKey);
-      window.removeEventListener(CARD_OPENED, onOtherOpened);
-      window.removeEventListener('scroll', place, { capture: true });
-      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', onMove, { capture: true });
+      window.removeEventListener('resize', onMove);
     };
-  }, [open, cardId, dismiss, place]);
+  }, [engaged, sync, track, place]);
 
   return (
     <span
       className="relative -top-1.5 inline-block leading-none"
       onMouseEnter={() => {
-        hovered.current = true;
-        show();
+        clearTimeout(leaveTimer.current);
+        state.current.hovered = true;
+        track();
       }}
       onMouseLeave={() => {
-        hovered.current = false;
-        hide();
+        leaveTimer.current = setTimeout(() => {
+          state.current.hovered = false;
+          sync();
+        }, LEAVE_GRACE);
       }}
     >
       <a
@@ -129,9 +193,13 @@ export default function Cite({
         rel="noopener noreferrer"
         aria-label={label}
         aria-describedby={cardId}
-        onFocus={show}
+        onFocus={() => {
+          state.current.focused = true;
+          track();
+        }}
         onBlur={() => {
-          if (!hovered.current) dismiss();
+          state.current.focused = false;
+          sync();
         }}
         className="mx-px inline-grid h-4 min-w-4 place-items-center rounded bg-primary-soft px-1 text-2xs leading-none font-bold text-primary-strong no-underline transition hover:bg-primary hover:text-white focus:ring-2 focus:ring-primary/30 focus:outline-none"
       >
