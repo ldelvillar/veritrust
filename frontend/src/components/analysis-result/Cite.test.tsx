@@ -149,6 +149,17 @@ describe('Cite', () => {
       expect(card()).toBeVisible();
     });
 
+    it('opens on focus that arrives while the pointer still rests on the cite', async () => {
+      render(<Cite reference={reference} />);
+      const link = screen.getByRole('link');
+
+      await userEvent.hover(link);
+      await userEvent.keyboard('{Escape}');
+      act(() => link.focus());
+
+      expect(card()).toBeVisible();
+    });
+
     it('ignores Escape while its card is off screen', async () => {
       render(<Cite reference={reference} />);
       const link = screen.getByRole('link');
