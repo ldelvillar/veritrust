@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { NumberedSource } from '@/lib/evidence';
 import Cite from './Cite';
 
@@ -43,7 +43,11 @@ describe('Cite', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
-  it('keeps a card opened by hover until Escape', async () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('closes a card opened by hover on Escape', async () => {
     render(<Cite reference={reference} />);
 
     await userEvent.hover(screen.getByRole('link'));
@@ -51,6 +55,35 @@ describe('Cite', () => {
 
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('closes a card a moment after the pointer leaves, unless it comes back', () => {
+    vi.useFakeTimers();
+    render(<Cite reference={reference} />);
+    const cite = screen.getByRole('link').parentElement!;
+    const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+    fireEvent.mouseEnter(cite);
+    fireEvent.mouseLeave(cite);
+    wait(100);
+    expect(screen.getByRole('tooltip')).toBeVisible();
+    fireEvent.mouseEnter(cite);
+    wait(200);
+    expect(screen.getByRole('tooltip')).toBeVisible();
+
+    fireEvent.mouseLeave(cite);
+    wait(200);
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('keeps the card while the pointer is on it after the link loses focus', async () => {
+    render(<Cite reference={reference} />);
+
+    await userEvent.tab();
+    await userEvent.hover(screen.getByRole('tooltip'));
+    await userEvent.tab();
+
+    expect(screen.getByRole('tooltip')).toBeVisible();
   });
 
   it('describes its link with the card', () => {

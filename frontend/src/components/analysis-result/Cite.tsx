@@ -19,6 +19,8 @@ export default function Cite({
 }) {
   const [open, setOpen] = useState(false);
   const [shift, setShift] = useState(0);
+  const [below, setBelow] = useState(false);
+  const hovered = useRef(false);
   const link = useRef<HTMLAnchorElement>(null);
   const card = useRef<HTMLSpanElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -62,24 +64,37 @@ export default function Cite({
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
-  // Moves the card sideways so it stays on screen beside a cite near an edge.
+  // Keeps the card on screen: sideways beside a cite near an edge, and under it when there is no room above.
   useLayoutEffect(() => {
-    if (!open || !link.current || !card.current) return;
-    const anchor = link.current.getBoundingClientRect();
-    const width = card.current.offsetWidth;
-    const left = anchor.left + anchor.width / 2 - width / 2;
-    const right = left + width;
-    if (left < EDGE) setShift(EDGE - left);
-    else if (right > window.innerWidth - EDGE)
-      setShift(window.innerWidth - EDGE - right);
-    else setShift(0);
+    if (!open) return;
+    const place = () => {
+      if (!link.current || !card.current) return;
+      const anchor = link.current.getBoundingClientRect();
+      const { offsetWidth: width, offsetHeight: height } = card.current;
+      const screenWidth = document.documentElement.clientWidth;
+      const left = anchor.left + anchor.width / 2 - width / 2;
+      const right = left + width;
+      if (left < EDGE) setShift(EDGE - left);
+      else if (right > screenWidth - EDGE) setShift(screenWidth - EDGE - right);
+      else setShift(0);
+      setBelow(anchor.top - height - EDGE < EDGE);
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
   }, [open]);
 
   return (
     <span
       className="relative -top-1.5 inline-block leading-none"
-      onMouseEnter={show}
-      onMouseLeave={hide}
+      onMouseEnter={() => {
+        hovered.current = true;
+        show();
+      }}
+      onMouseLeave={() => {
+        hovered.current = false;
+        hide();
+      }}
     >
       <a
         ref={link}
@@ -89,7 +104,9 @@ export default function Cite({
         aria-label={label}
         aria-describedby={cardId}
         onFocus={show}
-        onBlur={dismiss}
+        onBlur={() => {
+          if (!hovered.current) dismiss();
+        }}
         className="mx-px inline-grid h-4 min-w-4 place-items-center rounded bg-primary-soft px-1 text-2xs leading-none font-bold text-primary-strong no-underline transition hover:bg-primary hover:text-white focus:ring-2 focus:ring-primary/30 focus:outline-none"
       >
         {number}
@@ -100,7 +117,7 @@ export default function Cite({
         role="tooltip"
         hidden={!open}
         style={{ transform: `translateX(calc(-50% + ${shift}px))` }}
-        className="absolute bottom-full left-1/2 z-30 mb-2 w-72 max-w-[calc(100vw-1rem)] rounded-xl border border-line bg-white p-3 text-left align-baseline text-xs leading-snug font-normal text-body shadow-lg print:hidden"
+        className={`absolute left-1/2 z-30 w-72 ${below ? 'top-full mt-2' : 'bottom-full mb-2'} max-w-[calc(100vw-1rem)] rounded-xl border border-line bg-white p-3 text-left align-baseline text-xs leading-snug font-normal text-body shadow-lg print:hidden`}
       >
         <span className="flex items-center gap-2.5">
           <DatabaseMark database={source.database} size="sm" />
