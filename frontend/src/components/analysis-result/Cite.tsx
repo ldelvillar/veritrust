@@ -191,7 +191,6 @@ export default function Cite({
       className="relative -top-1.5 inline-block leading-none"
       onMouseEnter={() => {
         clearTimeout(leaveTimer.current);
-        leaveTimer.current = undefined;
         if (!state.current.hovered) state.current.dismissed = false;
         state.current.hovered = true;
         activateCard(cardId);
@@ -199,7 +198,6 @@ export default function Cite({
       }}
       onMouseLeave={() => {
         leaveTimer.current = setTimeout(() => {
-          leaveTimer.current = undefined;
           state.current.hovered = false;
           update();
         }, LEAVE_GRACE);
@@ -214,8 +212,7 @@ export default function Cite({
         aria-describedby={cardId}
         onFocus={() => {
           state.current.focused = true;
-          if (!state.current.hovered || leaveTimer.current)
-            state.current.dismissed = false;
+          state.current.dismissed = false;
           activateCard(cardId);
           track();
         }}

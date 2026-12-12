@@ -149,17 +149,6 @@ describe('Cite', () => {
       expect(card()).toBeVisible();
     });
 
-    it('keeps a hover-dismissed card closed when its cite gets focus under the pointer', async () => {
-      render(<Cite reference={reference} />);
-      const link = screen.getByRole('link');
-
-      await userEvent.hover(link);
-      await userEvent.keyboard('{Escape}');
-      act(() => link.focus());
-
-      expect(card()).toBeNull();
-    });
-
     it('ignores Escape while its card is off screen', async () => {
       render(<Cite reference={reference} />);
       const link = screen.getByRole('link');
@@ -259,9 +248,12 @@ describe('Cite', () => {
       const secondCard = document.getElementById(
         second.getAttribute('aria-describedby')!
       )!;
+      moveCite(first, 100);
+      moveCite(second, 300);
       Object.defineProperty(document, 'elementsFromPoint', {
         configurable: true,
-        value: () => [secondCard, first],
+        value: (_x: number, y: number) =>
+          y < 200 ? [secondCard, first] : [second],
       });
       onTestFinished(() => {
         delete (document as Partial<Document>).elementsFromPoint;
@@ -269,6 +261,7 @@ describe('Cite', () => {
 
       act(() => first.focus());
       fireEvent.mouseEnter(second.parentElement!);
+      expect(secondCard).toBeVisible();
       fireEvent.scroll(window);
       fireEvent.mouseLeave(second.parentElement!);
       act(() => vi.advanceTimersByTime(200));
