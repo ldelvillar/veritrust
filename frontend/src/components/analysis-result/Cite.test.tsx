@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { NumberedSource } from '@/lib/evidence';
 import Cite from './Cite';
 
@@ -148,6 +148,31 @@ describe('Cite', () => {
 
       expect(card()).toBeVisible();
     });
+
+    it('keeps a hover-dismissed card closed when its cite gets focus under the pointer', async () => {
+      render(<Cite reference={reference} />);
+      const link = screen.getByRole('link');
+
+      await userEvent.hover(link);
+      await userEvent.keyboard('{Escape}');
+      act(() => link.focus());
+
+      expect(card()).toBeNull();
+    });
+
+    it('ignores Escape while its card is off screen', async () => {
+      render(<Cite reference={reference} />);
+      const link = screen.getByRole('link');
+
+      await userEvent.tab();
+      moveCite(link, -100);
+      fireEvent.scroll(window);
+      await userEvent.keyboard('{Escape}');
+      moveCite(link, 300);
+      fireEvent.scroll(window);
+
+      expect(card()).toBeVisible();
+    });
   });
 
   describe('showing one card at a time', () => {
@@ -219,6 +244,38 @@ describe('Cite', () => {
   });
 
   describe('following its cite while it is visible', () => {
+    it('does not count another cite card over it as covering its cite', () => {
+      vi.useFakeTimers();
+      render(
+        <>
+          <Cite reference={reference} />
+          <Cite reference={{ ...reference, number: 3 }} />
+        </>
+      );
+      const [first, second] = screen.getAllByRole('link');
+      const firstCard = document.getElementById(
+        first.getAttribute('aria-describedby')!
+      );
+      const secondCard = document.getElementById(
+        second.getAttribute('aria-describedby')!
+      )!;
+      Object.defineProperty(document, 'elementsFromPoint', {
+        configurable: true,
+        value: () => [secondCard, first],
+      });
+      onTestFinished(() => {
+        delete (document as Partial<Document>).elementsFromPoint;
+      });
+
+      act(() => first.focus());
+      fireEvent.mouseEnter(second.parentElement!);
+      fireEvent.scroll(window);
+      fireEvent.mouseLeave(second.parentElement!);
+      act(() => vi.advanceTimersByTime(200));
+
+      expect(firstCard).toBeVisible();
+    });
+
     it('stays open while the page scrolls', async () => {
       render(<Cite reference={reference} />);
 

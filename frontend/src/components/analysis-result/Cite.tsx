@@ -56,8 +56,9 @@ function activateCard(id: string) {
   if (entry) entry.activatedAt = ++activations;
 }
 
-// Escape dismisses every card the pointer or focus is on, so none takes the closed one's place.
+// Escape, while a card is on screen, dismisses every card the pointer or focus is on, so none takes its place.
 function dismissCards() {
+  if (![...cards.values()].some(entry => entry.wants())) return;
   for (const entry of cards.values()) entry.dismiss();
   refreshCards();
 }
@@ -165,7 +166,7 @@ export default function Cite({
     };
   }, [cardId]);
 
-  // While the pointer or focus is on the cite, Escape dismisses the card and it follows the page as it scrolls or resizes.
+  // While the pointer or focus is on the cite, Escape dismisses the card on screen and it follows the page as it scrolls or resizes.
   useEffect(() => {
     if (!engaged) return;
     const onKey = (event: KeyboardEvent) => {
@@ -190,6 +191,7 @@ export default function Cite({
       className="relative -top-1.5 inline-block leading-none"
       onMouseEnter={() => {
         clearTimeout(leaveTimer.current);
+        leaveTimer.current = undefined;
         if (!state.current.hovered) state.current.dismissed = false;
         state.current.hovered = true;
         activateCard(cardId);
@@ -197,6 +199,7 @@ export default function Cite({
       }}
       onMouseLeave={() => {
         leaveTimer.current = setTimeout(() => {
+          leaveTimer.current = undefined;
           state.current.hovered = false;
           update();
         }, LEAVE_GRACE);
@@ -211,7 +214,8 @@ export default function Cite({
         aria-describedby={cardId}
         onFocus={() => {
           state.current.focused = true;
-          state.current.dismissed = false;
+          if (!state.current.hovered || leaveTimer.current)
+            state.current.dismissed = false;
           activateCard(cardId);
           track();
         }}
