@@ -7,7 +7,6 @@ export type SourceType = NonNullable<ResultType['sources']>[number];
 export type Database = SourceType['database'];
 export type StudyType = NonNullable<SourceType['study_type']>;
 export type Verdict = ResultType['verdict'];
-export type ConfidenceLevel = NonNullable<ResultType['confidence_level']>;
 export type AnalysisStage = NonNullable<ResultType['stage']>;
 export type ErrorCode = components['schemas']['ErrorCode'];
 

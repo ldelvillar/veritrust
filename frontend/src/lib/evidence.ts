@@ -16,12 +16,6 @@ export interface GroupedEvidence {
   unmatched: SourceType[];
 }
 
-export interface StanceSummary {
-  supports: number;
-  contradicts: number;
-  inconclusive: number;
-}
-
 /** Stance of a Source on a specific claim, resolved by the `claim_index` the investigator attaches to each `statement`. */
 export function stanceForClaim(
   source: SourceType,
@@ -106,27 +100,18 @@ export function citedReferences(
   return references.filter(reference => cited.has(reference.source));
 }
 
-/** Count every Stance the judge gave on the report's claims, one per Source and claim, skipping indices no claim card shows. */
-export function summarizeAllStances(
-  sources: SourceType[],
+/** The Stance a Source took on every claim the report shows, or null when it took none or more than one. */
+export function sharedStance(
+  source: SourceType,
   claimCount: number
-): StanceSummary {
-  const summary: StanceSummary = {
-    supports: 0,
-    contradicts: 0,
-    inconclusive: 0,
-  };
-
-  for (const source of sources) {
-    for (const { claim_index, stance } of source.statements ?? []) {
-      if (claim_index < 0 || claim_index >= claimCount) continue;
-      if (stance === 'supports') summary.supports += 1;
-      else if (stance === 'contradicts') summary.contradicts += 1;
-      else if (stance === 'inconclusive') summary.inconclusive += 1;
-    }
-  }
-
-  return summary;
+): string | null {
+  const stances = new Set(
+    (source.statements ?? [])
+      .filter(({ claim_index }) => claim_index >= 0 && claim_index < claimCount)
+      .map(({ stance }) => stance ?? null)
+  );
+  if (stances.size !== 1) return null;
+  return [...stances][0];
 }
 
 /** How many Sources each database gave, in the order the databases first appear. */

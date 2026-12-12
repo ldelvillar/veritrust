@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
-import type { ComponentType, SVGProps } from 'react';
+import type { ComponentType, ReactNode, SVGProps } from 'react';
 import Chevron from '@/assets/Chevron';
-import Button from '@/components/Button';
 
 export type MenuAction = {
   label: string;
@@ -13,8 +12,14 @@ export type MenuAction = {
   danger?: boolean;
 } & ({ onSelect: () => void } | { href: string });
 
-// The report's less frequent actions, folded under one button so the header stays short.
-export default function ActionsMenu({ actions }: { actions: MenuAction[] }) {
+// The report's actions, folded under a chevron beside its title.
+export default function ActionsMenu({
+  actions,
+  children,
+}: {
+  actions: MenuAction[];
+  children?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -46,25 +51,27 @@ export default function ActionsMenu({ actions }: { actions: MenuAction[] }) {
     }`;
 
   return (
-    <div ref={wrapper} className="relative">
-      <Button
+    <div ref={wrapper} className="relative flex min-w-0 items-center gap-1">
+      {children}
+      <button
         ref={trigger}
-        variant="soft"
+        type="button"
         onClick={() => setOpen(value => !value)}
         aria-expanded={open}
         aria-controls={panelId}
+        aria-label="Más acciones"
+        className="grid size-7 shrink-0 place-items-center rounded-md text-muted transition hover:bg-surface hover:text-ink focus:ring-2 focus:ring-primary/20 focus:outline-none print:hidden"
       >
-        Más acciones
         <Chevron
-          className={`transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`}
           aria-hidden
         />
-      </Button>
+      </button>
       {/* A disclosure of plain buttons and links, so Tab reaches each action. */}
       <ul
         id={panelId}
         hidden={!open}
-        className="absolute top-full right-0 z-30 mt-2 w-56 rounded-xl border border-line bg-white p-1.5 shadow-lg"
+        className="absolute top-full left-0 z-30 mt-2 w-56 rounded-xl border border-line bg-white p-1.5 shadow-lg"
       >
         {actions.map(action => {
           const content = (

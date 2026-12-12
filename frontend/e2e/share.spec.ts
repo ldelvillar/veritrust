@@ -26,12 +26,12 @@ test('a shared report opens for a visitor without an account', async ({
   await expect(
     visitorPage.getByRole('heading', { name: 'Contenido falso' })
   ).toBeVisible();
+  // The public view does not link to /app/*, which requires an account, nor offers the owner's sharing.
   await expect(
-    visitorPage.getByText(/^Analizado el .+ · 1 afirmación · 1 fuente/)
-  ).toBeVisible();
-  // The public view does not link to /app/*, which requires an account.
+    visitorPage.getByRole('link', { name: 'Cómo leer este informe →' })
+  ).toHaveCount(0);
   await expect(
-    visitorPage.getByRole('link', { name: 'Analizar otro contenido' })
+    visitorPage.getByRole('button', { name: 'Compartir' })
   ).toHaveCount(0);
   await visitor.close();
 });

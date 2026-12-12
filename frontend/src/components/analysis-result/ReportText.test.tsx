@@ -25,12 +25,19 @@ const reference: NumberedSource = {
 
 describe('model text in the report', () => {
   it('shows the summary as plain text, with only its citations as links', () => {
-    render(<ReportSummary lines={[{ text: INJECTED, cites: [reference] }]} />);
+    render(
+      <ReportSummary
+        lines={[{ text: INJECTED, cites: [reference] }]}
+        claimCount={1}
+      />
+    );
 
     expect(screen.getByText(INJECTED, { exact: false })).toBeInTheDocument();
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.getAllByRole('link')).toEqual([
-      screen.getByRole('link', { name: 'Fuente 1: Cochrane, 2013' }),
+      screen.getByRole('link', {
+        name: 'Fuente 1: Cochrane, 2013 (se abre en una pestaña nueva)',
+      }),
     ]);
   });
 

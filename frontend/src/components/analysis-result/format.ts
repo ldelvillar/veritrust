@@ -2,7 +2,7 @@ import Check from '@/assets/Check';
 import Cross from '@/assets/Cross';
 import WarningIcon from '@/assets/Warning';
 import type { HistoryItem } from '@/lib/historyQuery';
-import type { ConfidenceLevel, Database, StudyType, Verdict } from './types';
+import type { Database, StudyType, Verdict } from './types';
 
 // Single source of Verdict label and color classes, backed by semantic tokens.
 export const VERDICT_META: Record<
@@ -99,26 +99,6 @@ export function formatCoverage(value: number): string {
   return `${Math.round(value * 100)}%`;
 }
 
-// How long the pipeline took (submission to end), null if the row predates completed_at.
-export function formatDuration(
-  createdAt: string,
-  completedAt?: string | null
-): string | null {
-  if (!completedAt) return null;
-  const seconds = Math.round(
-    (new Date(completedAt).getTime() - new Date(createdAt).getTime()) / 1000
-  );
-  if (!Number.isFinite(seconds) || seconds < 0) return null;
-  return seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
-}
-
-// The backend sets the Confidence tiers alongside the Verdict bands, and this only labels them.
-export const CONFIDENCE_LEVEL_LABEL: Record<ConfidenceLevel, string> = {
-  high: 'Alta',
-  medium: 'Media',
-  low: 'Baja',
-};
-
 // Count with its noun, as in "1 fuente" or "3 fuentes".
 export function pluralize(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
@@ -131,6 +111,11 @@ export function displayHostname(url: string): string {
   } catch {
     return url;
   }
+}
+
+// A Source's link without its protocol or trailing slash, as in «doi.org/10.1000/x».
+export function displayUrl(url: string): string {
+  return url.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
 }
 
 export type AnalysisStatusKey = 'pending' | 'failed' | 'failed_no_claims';
@@ -173,17 +158,6 @@ export function isPdfFilename(name?: string | null): boolean {
   return Boolean(name && name.toLowerCase().endsWith('.pdf'));
 }
 
-// "For / against" summary of the report's Sources, in order.
-export const STANCE_SUMMARY_META = [
-  { key: 'supports', label: 'a favor', dot: VERDICT_META.real.solid },
-  { key: 'contradicts', label: 'en contra', dot: VERDICT_META.fake.solid },
-  {
-    key: 'inconclusive',
-    label: 'no concluyente',
-    dot: VERDICT_META.uncertain.solid,
-  },
-] as const;
-
 // Stance of a Source on the claim it is linked to.
 export function getStanceInfo(
   stance: string | null | undefined
@@ -216,12 +190,18 @@ export const DATABASE_LABEL: Record<Database, string> = {
   openfda: 'openFDA',
 };
 
-// Short name on each Source's tile.
-export const DATABASE_MARK: Record<Database, string> = {
-  pubmed: 'PM',
-  europepmc: 'EPMC',
-  cima: 'CIMA',
-  openfda: 'FDA',
+// Short name and colours on each Source's tile.
+export const DATABASE_MARK: Record<
+  Database,
+  { abbr: string; className: string }
+> = {
+  pubmed: { abbr: 'PM', className: 'bg-db-pubmed-soft text-db-pubmed' },
+  europepmc: {
+    abbr: 'EPMC',
+    className: 'bg-db-europepmc-soft text-db-europepmc',
+  },
+  cima: { abbr: 'CIMA', className: 'bg-db-cima-soft text-db-cima' },
+  openfda: { abbr: 'FDA', className: 'bg-db-openfda-soft text-db-openfda' },
 };
 
 // Kind of publication each Source is, as its database names it.

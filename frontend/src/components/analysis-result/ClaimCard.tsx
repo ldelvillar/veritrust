@@ -1,6 +1,7 @@
 import BookIcon from '@/assets/Book';
 import { stanceForClaim, type NumberedSource } from '@/lib/evidence';
 import Bar from './Bar';
+import Cite from './Cite';
 import SourceRow from './SourceRow';
 import { VERDICT_META } from './format';
 import type { ClaimType } from './types';
@@ -63,6 +64,13 @@ export default function ClaimCard({
               </h3>
               <p className="mt-1.5 mb-5 text-base leading-relaxed text-body">
                 {claim.why}
+                {sources.map(reference => (
+                  <Cite
+                    key={reference.number}
+                    reference={reference}
+                    stance={stanceForClaim(reference.source, claimIndex)}
+                  />
+                ))}
               </p>
             </>
           )}

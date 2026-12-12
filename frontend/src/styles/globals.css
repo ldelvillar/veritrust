@@ -75,6 +75,16 @@
   --color-warning-soft: #fffbeb;
   --color-warning-ink: #b45309;
 
+  /* Database tiles on each Source: a tint and an ink per search, after each one's own colours */
+  --color-db-pubmed: #1f4e8c;
+  --color-db-pubmed-soft: #e6eef9;
+  --color-db-europepmc: #9b1c31;
+  --color-db-europepmc-soft: #fbe7ea;
+  --color-db-openfda: #1d3a7a;
+  --color-db-openfda-soft: #e8ecf7;
+  --color-db-cima: #8f1238;
+  --color-db-cima-soft: #f9e6ec;
+
   /* Gradient stops (light to dark) for rails and meters rendered in the browser */
   --color-verdict-real-g1: #2bc488;
   --color-verdict-real-g2: #10a566;

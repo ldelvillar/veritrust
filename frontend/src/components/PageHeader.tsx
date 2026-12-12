@@ -8,7 +8,7 @@ interface PageHeaderProps {
   actionsClassName?: string;
 }
 
-// Page header shared by the dashboard, History and report for uniform typography.
+// Page header shared by the dashboard and History for uniform typography.
 export default function PageHeader({
   title,
   eyebrow,

@@ -1,17 +1,14 @@
 import type { ReactNode } from 'react';
 import QuestionIcon from '@/assets/Question';
 import Tooltip from '@/components/Tooltip';
-import { summarizeAllStances, type StanceSummary } from '@/lib/evidence';
 import Bar from './Bar';
 import {
-  CONFIDENCE_LEVEL_LABEL,
-  STANCE_SUMMARY_META,
   VERDICT_META,
   formatCoverage,
   getVerdictInfo,
   pluralize,
 } from './format';
-import type { ReportView } from './types';
+import type { ClaimType, ReportView } from './types';
 
 // Meter under the verdict, a plain bar unless it brings its own.
 function Meter({
@@ -36,39 +33,42 @@ function Meter({
   );
 }
 
-// How the judge read the shown Sources, one segment per Stance it gave on a claim.
-function StanceBar({
-  counts,
-  total,
-}: {
-  counts: StanceSummary;
-  total: number;
-}) {
-  const items = STANCE_SUMMARY_META.map(meta => ({
-    ...meta,
-    count: counts[meta.key],
+// A claim only takes these verdicts, in this order.
+const CLAIM_VERDICTS = ['real', 'fake', 'uncertain'] as const;
+
+// The report's claims by verdict, one segment per verdict.
+function ClaimsBar({ claims }: { claims: ClaimType[] }) {
+  const items = CLAIM_VERDICTS.map(verdict => ({
+    verdict,
+    meta: VERDICT_META[verdict],
+    count: claims.filter(claim => claim.verdict === verdict).length,
   })).filter(item => item.count > 0);
 
   return (
     <>
       <div
-        className="flex h-0.75 gap-0.5 overflow-hidden rounded-full"
+        className="flex h-0.75 gap-0.5"
         role="img"
-        aria-label={items.map(item => `${item.count} ${item.label}`).join(', ')}
+        aria-label={items
+          .map(item => `${item.count} ${item.meta.label}`)
+          .join(', ')}
       >
         {items.map(item => (
           <span
-            key={item.key}
-            className={`h-full ${item.dot}`}
-            style={{ width: `${(item.count / total) * 100}%` }}
+            key={item.verdict}
+            className={`h-full rounded-full ${item.meta.solid}`}
+            style={{ flex: `${item.count} 1 0%` }}
           />
         ))}
       </div>
-      <span className="flex flex-wrap gap-x-3 text-2xs font-semibold text-white/65">
+      <span
+        className="flex flex-wrap gap-x-3 gap-y-1 text-2xs font-semibold text-white/65"
+        aria-hidden
+      >
         {items.map(item => (
-          <span key={item.key} className="inline-flex items-center gap-1.5">
-            <span className={`size-1.5 rounded-full ${item.dot}`} aria-hidden />
-            {item.count} {item.label}
+          <span key={item.verdict} className="inline-flex items-center gap-1.5">
+            <span className={`size-1.5 rounded-full ${item.meta.solid}`} />
+            {item.count} {item.meta.label}
           </span>
         ))}
       </span>
@@ -80,13 +80,8 @@ export default function ResultBand({ result }: { result: ReportView }) {
   const score = result.credibility ?? null;
   const verdict = getVerdictInfo(result.verdict);
   const meta = VERDICT_META[result.verdict];
-  const level = result.confidence_level ?? null;
-  const confidence =
-    result.confidence != null ? Math.round(result.confidence * 100) : null;
   const coverage = result.evidence_coverage ?? null;
-  const sources = result.sources ?? [];
-  const stances = summarizeAllStances(sources, result.claims?.length ?? 0);
-  const judged = stances.supports + stances.contradicts + stances.inconclusive;
+  const claims = result.claims ?? [];
 
   const ariaLabel =
     score === null
@@ -95,8 +90,8 @@ export default function ResultBand({ result }: { result: ReportView }) {
 
   return (
     <div className="@container print:break-inside-avoid">
-      <div className="grid rounded-3xl bg-ink-deep text-white shadow-[0_18px_44px_rgba(10,43,46,.18)] @4xl:grid-cols-[300px_minmax(0,1fr)]">
-        <div className="flex flex-col justify-between gap-5 border-b border-white/10 p-6 @lg:px-8 @lg:py-7 @4xl:border-r @4xl:border-b-0">
+      <div className="grid rounded-3xl bg-ink-deep text-white shadow-[0_18px_44px_rgba(10,43,46,.18)] @3xl:grid-cols-[260px_minmax(0,1fr)]">
+        <div className="flex flex-col justify-between gap-5 border-b border-white/10 p-6 @lg:px-8 @lg:py-7 @3xl:border-r @3xl:border-b-0">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold tracking-[.06em] text-white/65 uppercase">
               Veracidad
@@ -119,7 +114,7 @@ export default function ResultBand({ result }: { result: ReportView }) {
             role="img"
             aria-label={ariaLabel}
           >
-            <b className="text-7xl leading-[.9] font-black tracking-[-.05em] @4xl:text-8xl">
+            <b className="text-7xl leading-[.9] font-black tracking-[-.05em] @3xl:text-8xl">
               {score === null ? '?' : score}
             </b>
             <small className="shrink-0 text-lg font-semibold whitespace-nowrap text-white/55">
@@ -145,19 +140,8 @@ export default function ResultBand({ result }: { result: ReportView }) {
           <p className="max-w-150 text-base leading-normal text-pretty text-white/78">
             {verdict.description}
           </p>
-          {(level || coverage != null || judged > 0) && (
-            <div className="mt-2 grid gap-5 @lg:grid-cols-3 @lg:gap-7">
-              {level && (
-                <Meter
-                  label="Confianza en el veredicto"
-                  value={
-                    confidence != null
-                      ? `${CONFIDENCE_LEVEL_LABEL[level]} · ${confidence}%`
-                      : CONFIDENCE_LEVEL_LABEL[level]
-                  }
-                  percent={confidence ?? 0}
-                />
-              )}
+          {(coverage != null || claims.length > 0) && (
+            <div className="mt-2 grid gap-5 @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @lg:gap-9">
               {coverage != null && (
                 <Meter
                   label="Cobertura de evidencia"
@@ -165,12 +149,12 @@ export default function ResultBand({ result }: { result: ReportView }) {
                   percent={Math.round(coverage * 100)}
                 />
               )}
-              {judged > 0 && (
+              {claims.length > 0 && (
                 <Meter
-                  label="Posturas de las fuentes"
-                  value={pluralize(judged, 'postura', 'posturas')}
+                  label="Afirmaciones"
+                  value={pluralize(claims.length, 'afirmación', 'afirmaciones')}
                 >
-                  <StanceBar counts={stances} total={judged} />
+                  <ClaimsBar claims={claims} />
                 </Meter>
               )}
             </div>

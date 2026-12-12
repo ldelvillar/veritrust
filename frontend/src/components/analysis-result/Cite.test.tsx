@@ -1,0 +1,53 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import type { NumberedSource } from '@/lib/evidence';
+import Cite from './Cite';
+
+const reference: NumberedSource = {
+  number: 2,
+  source: {
+    title: 'Vitamin C for preventing and treating the common cold',
+    url: 'https://doi.org/10.1002/14651858.CD000980.pub4',
+    database: 'pubmed',
+    source: 'Cochrane Database Syst Rev',
+    year: '2013',
+    study_type: 'systematic_review',
+    quote: null,
+    quote_es: null,
+    statements: null,
+  },
+};
+
+describe('Cite', () => {
+  it('opens its source in a new tab', () => {
+    render(<Cite reference={reference} />);
+
+    const link = screen.getByRole('link', {
+      name: 'Fuente 2: Cochrane Database Syst Rev, 2013 (se abre en una pestaña nueva)',
+    });
+    expect(link).toHaveAttribute('href', reference.source.url);
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('shows the source and its stance on focus, and hides them on Escape', async () => {
+    render(<Cite reference={reference} stance="contradicts" />);
+
+    await userEvent.tab();
+    const card = screen.getByRole('tooltip');
+    expect(card).toHaveTextContent('Revisión sistemática · 2013');
+    expect(card).toHaveTextContent(reference.source.title);
+    expect(card).toHaveTextContent('Contradice');
+
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('shows no stance when it has none', async () => {
+    render(<Cite reference={reference} />);
+
+    await userEvent.hover(screen.getByRole('link'));
+    expect(screen.getByRole('tooltip')).not.toHaveTextContent('Contradice');
+    expect(screen.getByRole('tooltip')).not.toHaveTextContent('Respalda');
+  });
+});

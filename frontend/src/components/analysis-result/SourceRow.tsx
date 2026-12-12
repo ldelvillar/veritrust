@@ -1,5 +1,6 @@
 import DatabaseMark from './DatabaseMark';
-import { DATABASE_LABEL, STUDY_TYPE_LABEL, getStanceInfo } from './format';
+import StanceChip from './StanceChip';
+import { DATABASE_LABEL } from './format';
 import type { SourceType } from './types';
 
 export default function SourceRow({
@@ -11,15 +12,9 @@ export default function SourceRow({
   number: number;
   stance?: string | null;
 }) {
-  const stanceInfo = getStanceInfo(stance);
   const database = DATABASE_LABEL[source.database];
-  const meta = [
-    source.study_type && STUDY_TYPE_LABEL[source.study_type],
-    source.year,
-    `vía ${database}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const journal = source.source || database;
+  const meta = [source.year, `vía ${database}`].filter(Boolean).join(' · ');
 
   return (
     <li className="flex gap-3.5 py-4 first:pt-0.5 last:pb-0.5 print:break-inside-avoid">
@@ -30,19 +25,13 @@ export default function SourceRow({
             href={source.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-bold text-ink underline-offset-2 hover:text-primary hover:underline focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            aria-label={`[${number}] ${journal} (se abre en una pestaña nueva)`}
+            className="text-xs font-bold text-ink underline-offset-2 hover:text-primary hover:underline focus:rounded focus:ring-2 focus:ring-primary/30 focus:outline-none"
           >
-            [{number}] {source.source || database}
+            [{number}] {journal}
           </a>
-          {meta && <span className="text-xs text-faint">{meta}</span>}
-          {stanceInfo && (
-            <span
-              className={`ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-2xs font-bold tracking-wide uppercase ${stanceInfo.className}`}
-            >
-              <stanceInfo.Icon className="size-3" aria-hidden />
-              {stanceInfo.text}
-            </span>
-          )}
+          <span className="text-xs text-faint">{meta}</span>
+          <StanceChip stance={stance} className="ml-auto" />
         </div>
         {source.quote ? (
           // A whole sentence of the Source's abstract, with its translation when the pipeline made one.
