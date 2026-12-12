@@ -22,9 +22,9 @@ export default function ClaimCard({
   const hasBody = Boolean(claim.why) || showEvidence;
 
   return (
-    <article className="rounded-2xl border border-line bg-white shadow-sm">
+    <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
       <header
-        className={`flex gap-4 rounded-t-2xl bg-surface-subtle px-6 py-5 ${hasBody ? 'border-b border-line' : 'rounded-b-2xl'}`}
+        className={`flex gap-4 bg-surface-subtle px-6 py-5 ${hasBody ? 'border-b border-line' : ''}`}
       >
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink-deep text-sm font-bold text-white">
           {claimIndex + 1}

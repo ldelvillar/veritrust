@@ -6,8 +6,8 @@ import DatabaseMark from './DatabaseMark';
 import StanceChip from './StanceChip';
 import { DATABASE_LABEL, STUDY_TYPE_LABEL } from './format';
 
-// Space kept between the card and the edges of the screen, in pixels.
-const EDGE = 8;
+// Space kept between the card, its cite and the edges of the screen, in pixels.
+const GAP = 8;
 
 // Superscript number that opens its Source, with a card about it on hover or focus (WCAG 1.4.13).
 export default function Cite({
@@ -18,9 +18,8 @@ export default function Cite({
   stance?: string | null;
 }) {
   const [open, setOpen] = useState(false);
-  const [shift, setShift] = useState(0);
-  const [below, setBelow] = useState(false);
-  const hovered = useRef(false);
+  const [position, setPosition] = useState({ top: 0, left: 0 });
+  const cardHovered = useRef(false);
   const link = useRef<HTMLAnchorElement>(null);
   const card = useRef<HTMLSpanElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -49,52 +48,50 @@ export default function Cite({
   };
   const dismiss = () => {
     clearTimeout(closeTimer.current);
+    cardHovered.current = false;
     setOpen(false);
   };
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
-  // Escape closes the card however it opened, hover included.
+  // Escape closes the card however it opened, and scrolling or resizing closes it rather than leave it behind.
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') dismiss();
     };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    window.addEventListener('scroll', dismiss, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener('resize', dismiss);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('scroll', dismiss, { capture: true });
+      window.removeEventListener('resize', dismiss);
+    };
   }, [open]);
 
-  // Keeps the card on screen: sideways beside a cite near an edge, and under it when there is no room above.
+  // Places the card on the screen itself, above its cite when there is room and below otherwise, inside the screen's sides.
   useLayoutEffect(() => {
-    if (!open) return;
-    const place = () => {
-      if (!link.current || !card.current) return;
-      const anchor = link.current.getBoundingClientRect();
-      const { offsetWidth: width, offsetHeight: height } = card.current;
-      const screenWidth = document.documentElement.clientWidth;
-      const left = anchor.left + anchor.width / 2 - width / 2;
-      const right = left + width;
-      if (left < EDGE) setShift(EDGE - left);
-      else if (right > screenWidth - EDGE) setShift(screenWidth - EDGE - right);
-      else setShift(0);
-      setBelow(anchor.top - height - EDGE < EDGE);
-    };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    if (!open || !link.current || !card.current) return;
+    const anchor = link.current.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = card.current;
+    const screenWidth = document.documentElement.clientWidth;
+    const above = anchor.top - GAP - height;
+    const centred = anchor.left + anchor.width / 2 - width / 2;
+    setPosition({
+      top: above >= GAP ? above : anchor.bottom + GAP,
+      left: Math.min(Math.max(centred, GAP), screenWidth - GAP - width),
+    });
   }, [open]);
 
   return (
     <span
       className="relative -top-1.5 inline-block leading-none"
-      onMouseEnter={() => {
-        hovered.current = true;
-        show();
-      }}
-      onMouseLeave={() => {
-        hovered.current = false;
-        hide();
-      }}
+      onMouseEnter={show}
+      onMouseLeave={hide}
     >
       <a
         ref={link}
@@ -105,7 +102,7 @@ export default function Cite({
         aria-describedby={cardId}
         onFocus={show}
         onBlur={() => {
-          if (!hovered.current) dismiss();
+          if (!cardHovered.current) dismiss();
         }}
         className="mx-px inline-grid h-4 min-w-4 place-items-center rounded bg-primary-soft px-1 text-2xs leading-none font-bold text-primary-strong no-underline transition hover:bg-primary hover:text-white focus:ring-2 focus:ring-primary/30 focus:outline-none"
       >
@@ -116,8 +113,15 @@ export default function Cite({
         id={cardId}
         role="tooltip"
         hidden={!open}
-        style={{ transform: `translateX(calc(-50% + ${shift}px))` }}
-        className={`absolute left-1/2 z-30 w-72 ${below ? 'top-full mt-2' : 'bottom-full mb-2'} max-w-[calc(100vw-1rem)] rounded-xl border border-line bg-white p-3 text-left align-baseline text-xs leading-snug font-normal text-body shadow-lg print:hidden`}
+        // Fixed to the screen and over the sticky bars, so no container clips it and no bar covers it.
+        style={{ top: position.top, left: position.left }}
+        onMouseEnter={() => {
+          cardHovered.current = true;
+        }}
+        onMouseLeave={() => {
+          cardHovered.current = false;
+        }}
+        className="fixed z-60 w-72 max-w-[calc(100vw-1rem)] rounded-xl border border-line bg-white p-3 text-left text-xs leading-snug font-normal text-body shadow-lg print:hidden"
       >
         <span className="flex items-center gap-2.5">
           <DatabaseMark database={source.database} size="sm" />

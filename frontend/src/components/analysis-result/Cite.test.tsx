@@ -76,6 +76,25 @@ describe('Cite', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
+  it('closes when the page scrolls', async () => {
+    render(<Cite reference={reference} />);
+
+    await userEvent.hover(screen.getByRole('link'));
+    fireEvent.scroll(window);
+
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('closes when focus leaves while the pointer rests on the number', async () => {
+    render(<Cite reference={reference} />);
+
+    await userEvent.hover(screen.getByRole('link'));
+    await userEvent.tab();
+    await userEvent.tab();
+
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
   it('keeps the card while the pointer is on it after the link loses focus', async () => {
     render(<Cite reference={reference} />);
 
