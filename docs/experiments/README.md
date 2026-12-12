@@ -220,4 +220,5 @@ closed era:
 - 2026-12-02 Extractor v6: an Analysis title in the same answer — adopted, title first
 - 2026-12-03 Judge v8 (quote, then finding, in the judge's answer) — rejected
 - 2026-12-03 A separate quoting step for the shown Sources — superseded
-- 2026-12-03 Quoting by numbered sentence (`source_quotes` v3) — adopted
+- 2026-12-03 Quoting by numbered sentence (`source_quotes` v3) — adopted, its finding superseded by a translation
+- 2026-12-11 Translating the quoted sentence (`source_quotes` v4, v5) — adopted

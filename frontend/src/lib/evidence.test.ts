@@ -22,7 +22,7 @@ const source = (url: string, claimIndices: number[] | null): SourceType => ({
   url,
   database: 'pubmed',
   quote: null,
-  finding: null,
+  quote_es: null,
   statements:
     claimIndices?.map(claim_index => ({
       claim_index,
@@ -38,7 +38,7 @@ const stanced = (
   url,
   database: 'pubmed',
   quote: null,
-  finding: null,
+  quote_es: null,
   statements: statements.map(s => ({ ...s, text: `claim ${s.claim_index}` })),
 });
 

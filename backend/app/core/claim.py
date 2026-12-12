@@ -48,10 +48,10 @@ class Judgment:
 
 @dataclass(frozen=True)
 class Quote:
-    """The sentence of a Source's abstract that states its main result, and what it says in Spanish."""
+    """The sentence of a Source's abstract that states its main result, and its Spanish translation if one passed."""
 
     quote: str
-    finding: str
+    quote_es: str | None
 
 
 @dataclass(frozen=True)
@@ -183,7 +183,7 @@ def source_records(claims: Sequence[Claim]) -> list[dict]:
                     "year": item.year,
                     "study_type": item.study_type,
                     "quote": item.quote.quote if item.quote else None,
-                    "finding": item.quote.finding if item.quote else None,
+                    "quote_es": item.quote.quote_es if item.quote else None,
                     "statements": [],
                 },
             )

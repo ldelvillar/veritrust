@@ -198,7 +198,7 @@ def test_source_records_merge_a_shared_url_and_link_each_claim_by_index():
             "year": "2021",
             "study_type": "review",
             "quote": None,
-            "finding": None,
+            "quote_es": None,
             "statements": list(statements),
         }
 

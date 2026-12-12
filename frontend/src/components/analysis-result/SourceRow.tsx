@@ -44,22 +44,29 @@ export default function SourceRow({
             </span>
           )}
         </div>
-        {source.finding && source.quote ? (
-          <>
-            {/* Labelled as automatic, since a model wrote it, unlike the quote below. */}
-            <p className="mt-1.5 text-sm leading-relaxed text-body">
-              <span className="font-semibold text-muted">
-                Resumen automático:
-              </span>{' '}
-              {source.finding}
+        {source.quote ? (
+          // A whole sentence of the Source's abstract, with its translation when the pipeline made one.
+          <blockquote className="mt-2 border-l-2 border-line-strong pl-3">
+            {source.quote_es && (
+              <p className="text-sm leading-relaxed text-body">
+                «{source.quote_es}»
+              </p>
+            )}
+            <p
+              lang="en"
+              className={`text-xs leading-relaxed text-muted italic ${source.quote_es ? 'mt-1.5' : ''}`}
+            >
+              {source.quote_es ? source.quote : `«${source.quote}»`}
             </p>
-            {/* A whole sentence of the Source's abstract, so the summary can be checked against it. */}
-            <blockquote className="mt-1.5 border-l-2 border-line-strong pl-3 text-xs leading-relaxed text-muted italic">
-              «{source.quote}»
-            </blockquote>
-          </>
+            {/* Labelled as automatic, since a model wrote the translation, unlike the quote. */}
+            {source.quote_es && (
+              <p className="mt-1.5 text-2xs text-faint not-italic">
+                Traducción automática
+              </p>
+            )}
+          </blockquote>
         ) : (
-          // Drug labels and unquoted studies have no finding, so their title says what they are.
+          // Drug labels and unquoted studies have no quote, so their title says what they are.
           <p className="mt-1.5 text-sm leading-relaxed text-body">
             {source.title}
           </p>

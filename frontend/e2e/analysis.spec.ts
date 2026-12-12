@@ -83,20 +83,21 @@ test("a claim's sources say what kind of study each is and where it comes from",
   );
 });
 
-test("a claim's source says what it found, beside its own words", async ({
+test("a claim's source quotes its own words, with their translation", async ({
   page,
 }) => {
   await page.goto('/app/analisis/done-fake');
 
-  const sources = page.getByRole('list', {
-    name: 'Fuentes sobre esta afirmación',
-  });
-  await expect(sources).toContainText(
-    'Tomar vitamina C a diario acortó un poco la duración del resfriado.'
+  const quote = page
+    .getByRole('list', { name: 'Fuentes sobre esta afirmación' })
+    .getByRole('blockquote');
+  await expect(quote).toContainText(
+    '«La suplementación regular tuvo un efecto modesto pero constante en la reducción de la duración de los síntomas del resfriado común.»'
   );
-  await expect(sources.getByRole('blockquote')).toHaveText(
-    '«Regular supplementation had a modest but consistent effect in reducing the duration of common cold symptoms.»'
+  await expect(quote).toContainText(
+    'Regular supplementation had a modest but consistent effect in reducing the duration of common cold symptoms.'
   );
+  await expect(quote).toContainText('Traducción automática');
 });
 
 test("a report's summary cites its source, which leads to the reference", async ({

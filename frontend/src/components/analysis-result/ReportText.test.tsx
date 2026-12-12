@@ -18,7 +18,7 @@ const reference: NumberedSource = {
     source: 'Cochrane',
     year: '2013',
     quote: null,
-    finding: null,
+    quote_es: null,
     statements: [{ claim_index: 0, text: 'a', stance: 'contradicts' }],
   } satisfies SourceType,
 };

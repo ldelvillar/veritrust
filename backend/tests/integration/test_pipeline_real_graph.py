@@ -28,6 +28,7 @@ from app.utils.llm import LLMUnavailableError
 from tests.support.lifecycle import FakeRun
 
 QUOTED = "No reduce el riesgo en adultos sanos."
+QUOTED_ES = "No disminuye el riesgo en adultos sanos."
 
 PIPELINE = {"provider": "test", "models": {}, "prompts": {"judge": "v0"}}
 
@@ -42,7 +43,7 @@ class _QuoteChain:
     def invoke(self, payload):
         return self._schema.model_validate(
             {
-                f"source_{n}": {"sentence": 1, "finding": "Hallazgo."}
+                f"source_{n}": {"sentence": 1, "quote_es": QUOTED_ES}
                 for n in range(1, self._sources + 1)
             }
         )
@@ -311,9 +312,9 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
         "La vitamina C previene el resfriado",
     }
     # Only a study's abstract is quoted, never the drug label's.
-    quoted = {s["url"]: (s["quote"], s["finding"]) for s in result["sources"]}
+    quoted = {s["url"]: (s["quote"], s["quote_es"]) for s in result["sources"]}
     assert quoted["https://cima.aemps.es/ibuprofeno"] == (None, None)
-    assert set(quoted.values()) == {(QUOTED, "Hallazgo."), (None, None)}
+    assert set(quoted.values()) == {(QUOTED, QUOTED_ES), (None, None)}
     # The expert's report is grounded in the retrieved Sources.
     assert "Estudio sobre" in captured["human"]
 
@@ -717,7 +718,7 @@ def _stored_source(key: str, *links: tuple[int, str | None]) -> dict:
         "year": hit["year"],
         "study_type": hit["study_type"],
         "quote": None,
-        "finding": None,
+        "quote_es": None,
         "statements": [
             {"claim_index": index, "text": f"Afirmación {index}", "stance": stance}
             for index, stance in links

@@ -72,8 +72,8 @@ class SourceItem(BaseModel):
     quote: Optional[str] = Field(
         description="Frase del resumen de la fuente con su resultado principal, en su idioma; null si no hay."
     )
-    finding: Optional[str] = Field(
-        description="Resumen automático en español de lo que dice esa frase; null cuando no hay cita."
+    quote_es: Optional[str] = Field(
+        description="Traducción automática al español de `quote`; null cuando no hay cita o no hay traducción.",
     )
     statements: Optional[List[StatementStance]] = None
 

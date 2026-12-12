@@ -62,7 +62,7 @@ async def test_completed_analysis_round_trips_claims_and_sources(db_pool):
             "year": "2021",
             "study_type": "rct",
             "quote": "Vitamin C did not shorten colds.",
-            "finding": "La vitamina C no acortó los resfriados.",
+            "quote_es": "La vitamina C no acortó los resfriados.",
             "statements": [
                 {"claim_index": 0, "text": "Afirmación", "stance": "contradicts"}
             ],
