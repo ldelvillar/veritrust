@@ -63,7 +63,12 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
   } = useHistoryFilters(toolsLocked);
 
   const [pendingDelete, setPendingDelete] = useState<HistoryItem | null>(null);
-  const { setPinned: setItemPinned, error: pinError } = useAnalysisPin();
+  const [pinningId, setPinningId] = useState<string | null>(null);
+  const {
+    setPinned: setItemPinned,
+    error: pinError,
+    setError: setPinError,
+  } = useAnalysisPin();
 
   const {
     runExport,
@@ -122,6 +127,26 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     // useAnalysisDeletion already refreshes the current page, so only step back if it became empty.
     if (wasLastOnPage && currentPage > 1) setPage(currentPage - 1);
   }, [pendingDelete, history.length, deleteAnalysis, currentPage, setPage]);
+
+  // A pin error belongs to the results it happened on, so a new query clears it.
+  const [pinErrorPath, setPinErrorPath] = useState(path);
+  if (pinErrorPath !== path) {
+    setPinErrorPath(path);
+    setPinError(null);
+  }
+
+  const handleTogglePin = useCallback(
+    async (item: HistoryItem) => {
+      const wasLastOnPage = history.length === 1;
+      setPinningId(item.analysis_id);
+      const success = await setItemPinned(item.analysis_id, !item.pinned);
+      setPinningId(null);
+      // Under a pinned filter the row leaves the page, so step back if it was the last one there.
+      if (success && pinnedFilter !== 'all' && wasLastOnPage && currentPage > 1)
+        setPage(currentPage - 1);
+    },
+    [history.length, setItemPinned, pinnedFilter, currentPage, setPage]
+  );
 
   // The backend's verdict Facet, independent of the page and of the Verdict filter itself.
   const verdictFacets = data?.verdict_counts ?? null;
@@ -305,7 +330,8 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         onRetry={fetchHistory}
         onPageChange={setPage}
         onDelete={handleDeleteRequest}
-        onTogglePin={item => void setItemPinned(item.analysis_id, !item.pinned)}
+        onTogglePin={item => void handleTogglePin(item)}
+        pinningId={pinningId}
         deletingId={isDeleting ? (pendingDelete?.analysis_id ?? null) : null}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearFilters}

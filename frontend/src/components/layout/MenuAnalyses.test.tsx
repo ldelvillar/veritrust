@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { HistoryItem } from '@/lib/historyQuery';
@@ -168,5 +168,31 @@ describe('MenuAnalyses', () => {
     await user.click(textarea);
     await user.keyboard('{ArrowDown}');
     expect(textarea).toHaveFocus();
+  });
+
+  it('closes when focus moves to another control, but not on a click that focuses nothing', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <textarea aria-label="Texto" />
+        <MenuAnalyses
+          label="Recientes"
+          items={[item({ input_text: 'El 5G debilita' })]}
+          actions={actions()}
+        />
+      </>
+    );
+
+    const button = screen.getByRole('button', {
+      name: 'Más acciones: El 5G debilita',
+    });
+
+    await user.click(button);
+    act(() => screen.getByRole('textbox', { name: 'Texto' }).focus());
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    await user.click(button);
+    act(() => (document.activeElement as HTMLElement).blur());
+    expect(screen.getByRole('menu')).toBeInTheDocument();
   });
 });

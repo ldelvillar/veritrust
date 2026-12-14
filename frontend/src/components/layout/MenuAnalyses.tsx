@@ -7,6 +7,7 @@ import {
   useId,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
@@ -116,6 +117,13 @@ function RowMenu({
     items[next]?.focus();
   };
 
+  // Focus moved to another control closes the menu; a null target is a click Safari does not focus, so it stays.
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget;
+    if (!next || event.currentTarget.contains(next) || next === anchor) return;
+    onClose(false);
+  };
+
   // Focus goes back to the row's button, and a dialog the action opens then takes it; a pin moves the row, losing it.
   const run = (action: (item: HistoryItem) => void) => () => {
     onClose(true);
@@ -131,6 +139,7 @@ function RowMenu({
       role="menu"
       aria-label={`Acciones: ${title}`}
       onKeyDown={handleKeyDown}
+      onBlur={handleBlur}
       style={{ top: position.top, left: position.left }}
       className={`fixed z-60 min-w-46 rounded-xl border border-line bg-white p-1.5 shadow-xl ${
         position.up

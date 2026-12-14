@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import ArrowRightIcon from '@/assets/ArrowRight';
 import { VERDICT_LABEL } from '@/components/analysis-result/format';
+import { historyPagePath } from '@/lib/historyQuery';
 import type { DashboardAlertItem } from './types';
 
 // Alerts arrive filtered by the backend to 'fake' or 'mixed', and each is rendered with its Verdict.
@@ -124,13 +125,13 @@ export default function AlertsCard({
 
           <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
             <Link
-              href="/app/historial?verdict=fake"
+              href={historyPagePath({ verdict: 'fake' })}
               className="inline-flex items-center gap-2 text-sm font-semibold text-accent"
             >
               Ver falsos <ArrowRightIcon className="size-4" strokeWidth={2.1} />
             </Link>
             <Link
-              href="/app/historial?verdict=mixed"
+              href={historyPagePath({ verdict: 'mixed' })}
               className="inline-flex items-center gap-2 text-sm font-semibold text-accent"
             >
               Ver parcialmente falsos{' '}

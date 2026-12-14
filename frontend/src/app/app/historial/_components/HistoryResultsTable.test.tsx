@@ -30,7 +30,11 @@ function doneItem(overrides: Partial<HistoryItem>): HistoryItem {
   };
 }
 
-function renderRow(item: HistoryItem, onTogglePin = () => {}) {
+function renderRow(
+  item: HistoryItem,
+  onTogglePin = () => {},
+  pinningId: string | null = null
+) {
   render(
     <HistoryResultsTable
       history={[item]}
@@ -41,6 +45,7 @@ function renderRow(item: HistoryItem, onTogglePin = () => {}) {
       onPageChange={() => {}}
       onDelete={() => {}}
       onTogglePin={onTogglePin}
+      pinningId={pinningId}
       hasActiveFilters={false}
       onClearFilters={() => {}}
     />
@@ -63,6 +68,15 @@ describe('HistoryResultsTable', () => {
       expect(onTogglePin).toHaveBeenCalledWith(item);
     }
   );
+
+  it('disables the pin toggle while its own request runs', () => {
+    const item = doneItem({});
+    renderRow(item, () => {}, item.analysis_id);
+
+    expect(
+      screen.getByRole('button', { name: 'Fijar análisis' })
+    ).toBeDisabled();
+  });
 
   it.each([
     {
