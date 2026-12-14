@@ -8,7 +8,6 @@ import Trash from '@/assets/Trash';
 import Magnifier from '@/assets/Magnifier';
 import FunnelIcon from '@/assets/Funnel';
 import TypeIcon from '@/assets/Type';
-import LinkIcon from '@/assets/Link';
 import DocumentIcon from '@/assets/Document';
 import GlobeIcon from '@/assets/Globe';
 import RefreshIcon from '@/assets/Refresh';
@@ -87,7 +86,7 @@ const TYPE_META = {
     label: 'Enlace',
     tint: 'var(--color-primary-soft)',
     color: 'var(--color-accent)',
-    Icon: LinkIcon,
+    Icon: GlobeIcon,
   },
   file: {
     label: 'Archivo',
