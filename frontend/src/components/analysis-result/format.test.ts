@@ -1,31 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, getAnalysisTitle } from './format';
+import { displayUrl, getAnalysisTitle } from './format';
 
-describe('formatDuration', () => {
-  it('redondea a minutos los análisis que pasan del minuto', () => {
-    expect(
-      formatDuration('2026-06-13T10:52:00.000Z', '2026-06-13T10:55:00.000Z')
-    ).toBe('3 min');
+describe('displayUrl', () => {
+  it('quita el protocolo y la barra final', () => {
+    expect(displayUrl('https://doi.org/10.3390/nu9111211')).toBe(
+      'doi.org/10.3390/nu9111211'
+    );
+    expect(displayUrl('http://pubmed.ncbi.nlm.nih.gov/123/')).toBe(
+      'pubmed.ncbi.nlm.nih.gov/123'
+    );
   });
 
-  it('usa segundos por debajo del minuto', () => {
-    expect(
-      formatDuration('2026-06-13T10:52:00.000Z', '2026-06-13T10:52:42.000Z')
-    ).toBe('42 s');
-  });
-
-  it('no informa duración sin fecha de fin (informes antiguos)', () => {
-    expect(formatDuration('2026-06-13T10:52:00.000Z', null)).toBeNull();
-    expect(formatDuration('2026-06-13T10:52:00.000Z')).toBeNull();
-  });
-
-  it('descarta un fin anterior al inicio o una fecha inválida', () => {
-    expect(
-      formatDuration('2026-06-13T10:55:00.000Z', '2026-06-13T10:52:00.000Z')
-    ).toBeNull();
-    expect(
-      formatDuration('2026-06-13T10:52:00.000Z', 'no-es-fecha')
-    ).toBeNull();
+  it('deja tal cual un enlace sin protocolo', () => {
+    expect(displayUrl('doi.org/10.1000/x')).toBe('doi.org/10.1000/x');
   });
 });
 

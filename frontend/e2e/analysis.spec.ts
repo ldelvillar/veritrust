@@ -67,7 +67,7 @@ test("a report's tab title gives way to the next page's", async ({ page }) => {
   await expect(page).toHaveTitle(/^Dashboard/);
 });
 
-test("a claim's sources say what kind of study each is and where it comes from", async ({
+test("a claim's sources say where each comes from, and its cite what kind of study", async ({
   page,
 }) => {
   await page.goto('/app/analisis/done-fake');
@@ -78,8 +78,12 @@ test("a claim's sources say what kind of study each is and where it comes from",
   await expect(sources).toContainText(
     '[1] Cochrane Database of Systematic Reviews'
   );
-  await expect(sources).toContainText(
-    'Revisión sistemática · 2013 · vía Europe PMC'
+  await expect(sources).toContainText('2013 · vía Europe PMC');
+
+  const claim = page.getByRole('article');
+  await claim.getByRole('link', { name: /^Fuente 1:/ }).hover();
+  await expect(claim.getByRole('tooltip')).toContainText(
+    'Revisión sistemática · 2013'
   );
 });
 
@@ -100,7 +104,7 @@ test("a claim's source quotes its own words, with their translation", async ({
   await expect(quote).toContainText('Traducción automática');
 });
 
-test("a report's summary cites its source, which leads to the reference", async ({
+test("a report's summary cites its source, which opens in a new tab", async ({
   page,
 }) => {
   await page.goto('/app/analisis/done-fake');
@@ -109,16 +113,15 @@ test("a report's summary cites its source, which leads to the reference", async 
   await expect(summary).toContainText(
     'La vitamina C en dosis altas no previene el resfriado común.'
   );
-  await summary
-    .getByRole('link', {
-      name: 'Fuente 1: Cochrane Database of Systematic Reviews, 2013',
-    })
-    .click();
-
-  await expect(page).toHaveURL(/#ref-1$/);
-  await expect(
-    page.getByRole('region', { name: 'Referencias' }).locator('#ref-1')
-  ).toBeInViewport();
+  const cite = summary.getByRole('link', {
+    name: 'Fuente 1: Cochrane Database of Systematic Reviews, 2013 (se abre en una pestaña nueva)',
+  });
+  await expect(cite).toHaveAttribute('target', '_blank');
+  await cite.hover();
+  const card = summary.getByRole('tooltip');
+  await expect(card).toContainText('Vitamin C for preventing and treating');
+  // A summary point states the report's conclusion, so its card shows no Stance on the claim.
+  await expect(card).not.toContainText('Contradice');
 });
 
 test("a claim's card says why it got its verdict", async ({ page }) => {
@@ -132,7 +135,9 @@ test("a claim's card says why it got its verdict", async ({ page }) => {
 test('a source keeps its number in the references', async ({ page }) => {
   await page.goto('/app/analisis/done-fake');
 
-  const references = page.getByRole('region', { name: 'Referencias' });
+  const heading = page.getByText(/^Referencias ·/);
+  const references = page.getByRole('group').filter({ has: heading });
+  await heading.click();
   await expect(references.getByRole('listitem').first()).toContainText(/^1\./);
   await expect(references).toContainText('Bases consultadas');
 });

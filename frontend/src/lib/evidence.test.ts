@@ -6,7 +6,6 @@ import {
   groupSourcesByClaim,
   numberEvidence,
   stanceForClaim,
-  summarizeAllStances,
 } from './evidence';
 
 type Stance = NonNullable<SourceType['statements']>[number]['stance'];
@@ -168,64 +167,6 @@ describe('stanceForClaim', () => {
     const judged = stanced('u1', [{ claim_index: 0, stance: 'supports' }]);
 
     expect(stanceForClaim(judged, 1)).toBeUndefined();
-  });
-});
-
-describe('summarizeAllStances', () => {
-  it('counts each stance a source got on each claim', () => {
-    const summary = summarizeAllStances(
-      [
-        stanced('u1', [
-          { claim_index: 0, stance: 'supports' },
-          { claim_index: 1, stance: 'contradicts' },
-        ]),
-        stanced('u2', [{ claim_index: 0, stance: 'inconclusive' }]),
-      ],
-      2
-    );
-
-    expect(summary).toEqual({ supports: 1, contradicts: 1, inconclusive: 1 });
-  });
-
-  it('skips stances on a claim index no claim has', () => {
-    const summary = summarizeAllStances(
-      [
-        stanced('u1', [
-          { claim_index: 0, stance: 'supports' },
-          { claim_index: 5, stance: 'contradicts' },
-        ]),
-      ],
-      2
-    );
-
-    expect(summary).toEqual({ supports: 1, contradicts: 0, inconclusive: 0 });
-  });
-
-  it('skips a negative claim index and every stance when there are no claims', () => {
-    const judged = stanced('u1', [
-      { claim_index: -1, stance: 'contradicts' },
-      { claim_index: 0, stance: 'supports' },
-    ]);
-
-    expect(summarizeAllStances([judged], 1)).toEqual({
-      supports: 1,
-      contradicts: 0,
-      inconclusive: 0,
-    });
-    expect(summarizeAllStances([judged], 0)).toEqual({
-      supports: 0,
-      contradicts: 0,
-      inconclusive: 0,
-    });
-  });
-
-  it('ignores unresolved stances and sources without statements', () => {
-    const summary = summarizeAllStances(
-      [stanced('u1', [{ claim_index: 0, stance: null }]), source('u2', null)],
-      1
-    );
-
-    expect(summary).toEqual({ supports: 0, contradicts: 0, inconclusive: 0 });
   });
 });
 

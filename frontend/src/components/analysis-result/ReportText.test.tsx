@@ -30,7 +30,9 @@ describe('model text in the report', () => {
     expect(screen.getByText(INJECTED, { exact: false })).toBeInTheDocument();
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.getAllByRole('link')).toEqual([
-      screen.getByRole('link', { name: 'Fuente 1: Cochrane, 2013' }),
+      screen.getByRole('link', {
+        name: 'Fuente 1: Cochrane, 2013 (se abre en una pestaña nueva)',
+      }),
     ]);
   });
 

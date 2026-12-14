@@ -117,8 +117,8 @@ export const FAQ = [
   },
   {
     cat: 'Informe',
-    q: '¿Qué significa el nivel de confianza?',
-    a: 'Indica cuánta evidencia concordante respalda el veredicto. Una confianza baja sugiere revisar las fuentes antes de tomar una decisión.',
+    q: '¿Qué significa la confianza de cada afirmación?',
+    a: 'Cada afirmación muestra un porcentaje de confianza: cuánta evidencia concordante respalda su veredicto. Una confianza baja sugiere revisar sus fuentes antes de tomar una decisión.',
   },
 ] satisfies HelpFaqItem[];
 
@@ -182,7 +182,7 @@ export const ARTICLES = [
     category: 'Cómo leer un informe',
     title: 'Leer la puntuación',
     summary:
-      'La puntuación resume la credibilidad del contenido en una escala de 0 a 100 y debe leerse junto con las afirmaciones y la confianza.',
+      'La puntuación resume la credibilidad del contenido en una escala de 0 a 100 y debe leerse junto con las afirmaciones y la confianza de cada una.',
     tags: ['Puntuación', 'Credibilidad', 'Informe'],
   },
   {
@@ -196,9 +196,9 @@ export const ARTICLES = [
   {
     id: 'nivel-de-confianza',
     category: 'Cómo leer un informe',
-    title: 'Nivel de confianza',
+    title: 'Confianza de cada afirmación',
     summary:
-      'La confianza refleja cuántas fuentes coinciden en el mismo sentido y cuántas afirmaciones tienen evidencia; no mide la calidad de cada estudio ni la gravedad médica.',
+      'Cada afirmación muestra su confianza, que refleja cuántas fuentes coinciden en el mismo sentido; la cobertura de evidencia del informe dice cuántas afirmaciones tienen fuentes. Ninguna mide la calidad de cada estudio ni la gravedad médica.',
     tags: ['Confianza', 'Fuentes', 'Riesgo'],
   },
   {
@@ -374,7 +374,7 @@ export const ARTICLES = [
     category: 'Solución de problemas',
     title: 'Resultados con baja confianza',
     summary:
-      'Una confianza baja suele aparecer con afirmaciones vagas, evidencia insuficiente o temas muy recientes; añade contexto y repite el análisis.',
+      'Una confianza baja en las afirmaciones suele aparecer con afirmaciones vagas, evidencia insuficiente o temas muy recientes; añade contexto y repite el análisis.',
     tags: ['Confianza', 'Evidencia', 'Contexto'],
   },
   {

@@ -1,7 +1,6 @@
 'use client';
 
 import DownloadIcon from '@/assets/Download';
-import LinkIcon from '@/assets/Link';
 import LockIcon from '@/assets/Lock';
 import RefreshIcon from '@/assets/Refresh';
 import TrashIcon from '@/assets/Trash';
@@ -12,10 +11,8 @@ import {
   numberEvidence,
 } from '@/lib/evidence';
 import Button from './Button';
-import PageHeader from './PageHeader';
 import PendingAnalysis from './PendingAnalysis';
-import { ProLockedButton } from './UpgradePrompt';
-import ActionsMenu, { type MenuAction } from './analysis-result/ActionsMenu';
+import { type MenuAction } from './analysis-result/ActionsMenu';
 import AnalyzedContent from './analysis-result/AnalyzedContent';
 import ClaimsEvidence from './analysis-result/ClaimsEvidence';
 import Disclaimer from './analysis-result/Disclaimer';
@@ -25,8 +22,8 @@ import PrintFooter from './analysis-result/PrintFooter';
 import PrintHeader from './analysis-result/PrintHeader';
 import References from './analysis-result/References';
 import ReportSummary from './analysis-result/ReportSummary';
+import ReportTitleBar from './analysis-result/ReportTitleBar';
 import ResultBand from './analysis-result/ResultBand';
-import { formatDuration, pluralize } from './analysis-result/format';
 import type { ReportView } from './analysis-result/types';
 
 const PDF_LOCKED_TITLE =
@@ -108,26 +105,6 @@ export default function AnalysisResult({
     text: point.text,
     cites: citedReferences(point.sources, sources, evidence.references),
   }));
-  const analyzedAt = new Date(
-    result.completed_at ?? result.created_at
-  ).toLocaleString('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const duration = formatDuration(result.created_at, result.completed_at);
-  const runFacts = [
-    `Analizado el ${analyzedAt}`,
-    pluralize(claims.length, 'afirmación', 'afirmaciones'),
-    pluralize(sources.length, 'fuente', 'fuentes'),
-    duration && `duró ${duration}`,
-    result.origin === 'mcp' && 'desde un asistente de IA (MCP)',
-  ]
-    .filter(Boolean)
-    .join(' · ');
-
   // Export opens the browser's print dialog, where the user saves the report as a PDF.
   const handleExport = () => {
     const formattedDate = new Date(result.created_at).toLocaleDateString(
@@ -153,55 +130,35 @@ export default function AnalysisResult({
         title: PDF_LOCKED_TITLE,
       }
     : { label: 'Exportar PDF', Icon: DownloadIcon, onSelect: handleExport };
+  const menuActions: MenuAction[] = reportActions
+    ? [
+        exportAction,
+        {
+          label: 'Volver a analizar',
+          Icon: RefreshIcon,
+          onSelect: reportActions.onReanalyze,
+        },
+        {
+          label: 'Eliminar',
+          Icon: TrashIcon,
+          onSelect: reportActions.onDelete,
+          danger: true,
+        },
+      ]
+    : [exportAction];
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <PrintHeader createdAt={result.created_at} />
-
-      <PageHeader
+    <div className="flex w-full flex-col gap-8">
+      <ReportTitleBar
         title={result.title || 'Resultado del análisis'}
-        subtitle={runFacts}
-        actionsClassName="print:hidden"
-        actions={
-          reportActions ? (
-            <>
-              <Button variant="soft" onClick={reportActions.onShare}>
-                <LinkIcon className="size-4" />
-                Compartir
-              </Button>
-              <ActionsMenu
-                actions={[
-                  exportAction,
-                  {
-                    label: 'Volver a analizar',
-                    Icon: RefreshIcon,
-                    onSelect: reportActions.onReanalyze,
-                  },
-                  {
-                    label: 'Eliminar',
-                    Icon: TrashIcon,
-                    onSelect: reportActions.onDelete,
-                    danger: true,
-                  },
-                ]}
-              />
-            </>
-          ) : pdfLocked ? (
-            <ProLockedButton title={PDF_LOCKED_TITLE}>
-              Exportar PDF
-            </ProLockedButton>
-          ) : (
-            <Button variant="soft" onClick={handleExport}>
-              <DownloadIcon className="size-4" />
-              Exportar PDF
-            </Button>
-          )
-        }
+        actions={menuActions}
+        onShare={reportActions?.onShare}
+        bleed={!isPublic}
       />
 
-      <ResultBand result={result} />
-
-      <div className="flex min-w-0 flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 break-words">
+        <PrintHeader createdAt={result.created_at} />
+        <ResultBand result={result} />
         <ReportSummary lines={summary} />
         <AnalyzedContent result={result} isPublic={isPublic} />
         <ClaimsEvidence evidence={evidence} />
@@ -213,22 +170,10 @@ export default function AnalysisResult({
             initialFeedback={result.feedback ?? null}
           />
         )}
-        <Disclaimer />
+        {/* Links to /app/* require an account, so they are hidden in the public view. */}
+        <Disclaimer showHelp={!isPublic} />
+        <PrintFooter />
       </div>
-
-      {/* Links to /app/* require an account, so they are hidden in the public view. */}
-      {!isPublic && (
-        <div className="flex flex-wrap gap-3 print:hidden">
-          <Button href="/app/analisis" variant="soft">
-            Analizar otro contenido
-          </Button>
-          <Button href="/app/ayuda" variant="soft">
-            Cómo leer este informe
-          </Button>
-        </div>
-      )}
-
-      <PrintFooter />
     </div>
   );
 }
