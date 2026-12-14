@@ -619,7 +619,10 @@ export interface components {
         };
         /** Body_analyze_file_analysis_file_post */
         Body_analyze_file_analysis_file_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /**
