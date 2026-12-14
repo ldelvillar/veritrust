@@ -24,6 +24,7 @@ function doneItem(overrides: Partial<HistoryItem>): HistoryItem {
     verdict: 'uncertain',
     credibility: null,
     confidence_level: null,
+    pinned: false,
     ...overrides,
   };
 }

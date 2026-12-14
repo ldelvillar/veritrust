@@ -163,6 +163,7 @@ function analysis(
     verdict: 'uncertain',
     credibility: null,
     confidence_level: null,
+    pinned: false,
     ...fields,
   };
 }
@@ -426,6 +427,7 @@ function toListItem(a: Analysis): Schemas['HistoryListItem'] {
     file_filename: a.file_filename,
     share_token: a.share_token,
     stage: a.stage,
+    pinned: a.pinned,
     verdict: a.verdict,
     credibility: a.credibility,
     confidence_level: a.confidence_level,
@@ -473,7 +475,9 @@ function searchHistory(query: URLSearchParams): Ok<'/history', 'get'> {
         [a.title, a.input_text, a.input_url, a.file_filename].some(value =>
           value?.toLowerCase().includes(search)
         )) &&
-      (!days || withinDays(a, days))
+      (!days || withinDays(a, days)) &&
+      (filter('pinned') === 'all' ||
+        a.pinned === (filter('pinned') === 'pinned'))
   );
   // Pending and failed rows have no Verdict in the database.
   const verdictOf = (a: Analysis) => (a.status === 'done' ? a.verdict : null);
@@ -655,6 +659,32 @@ const ROUTES: Route[] = [
     },
   },
   {
+    method: 'PUT',
+    pattern: /^\/analysis\/([^/]+)\/pin$/,
+    handle: id => {
+      const found = find(id);
+      if (!found) return fail(404, 'ANALYSIS_NOT_FOUND');
+      found.pinned = true;
+      return ok<'/analysis/{analysis_id}/pin', 'put'>({
+        status: 'pinned',
+        analysis_id: id,
+      });
+    },
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/analysis\/([^/]+)\/pin$/,
+    handle: id => {
+      const found = find(id);
+      if (!found) return fail(404, 'ANALYSIS_NOT_FOUND');
+      found.pinned = false;
+      return ok<'/analysis/{analysis_id}/pin', 'delete'>({
+        status: 'unpinned',
+        analysis_id: id,
+      });
+    },
+  },
+  {
     method: 'GET',
     pattern: /^\/history$/,
     handle: (_id, _req, url) => {
@@ -815,7 +845,10 @@ async function dispatch(req: IncomingMessage, url: URL): Promise<Reply> {
 createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', WEB_ORIGIN);
   res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+  res.setHeader(
+    'Access-Control-Allow-Methods',
+    'GET, POST, PUT, DELETE, OPTIONS'
+  );
   if (req.method === 'OPTIONS') {
     res.writeHead(204).end();
     return;

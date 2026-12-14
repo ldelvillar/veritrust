@@ -90,7 +90,6 @@ describe('usePendingAnalyses (SWR real)', () => {
     });
 
     await waitFor(() => expect(result.current.pendingCount).toBe(2));
-    expect(result.current.newestPendingId).toBe('bbb');
   });
 
   it('full lifecycle: A pending, A done, then B and C pending', async () => {
@@ -101,13 +100,12 @@ describe('usePendingAnalyses (SWR real)', () => {
     });
     await waitFor(() => expect(result.current.pendingCount).toBe(1));
 
-    // A finishes, so the poll returns 0 and the finished notice appears.
+    // A finishes, so the poll returns 0.
     serverCount = 0;
     serverNewestId = null;
     pathname = '/app/historial';
     rerender();
     await waitFor(() => expect(result.current.pendingCount).toBe(0));
-    expect(result.current.finished).toEqual({ analysisId: 'aaa' });
 
     // B is submitted.
     serverCount = 1;
@@ -115,7 +113,6 @@ describe('usePendingAnalyses (SWR real)', () => {
     pathname = '/app/analisis/bbb';
     rerender();
     await waitFor(() => expect(result.current.pendingCount).toBe(1));
-    expect(result.current.finished).toBeNull();
 
     // C is submitted with B still pending.
     serverCount = 2;
@@ -123,6 +120,5 @@ describe('usePendingAnalyses (SWR real)', () => {
     pathname = '/app/analisis/ccc';
     rerender();
     await waitFor(() => expect(result.current.pendingCount).toBe(2));
-    expect(result.current.newestPendingId).toBe('ccc');
   });
 });

@@ -48,6 +48,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analysis/{analysis_id}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Pin Analysis
+         * @description Fija un análisis propio en el menú.
+         */
+        put: operations["pin_analysis_analysis__analysis_id__pin_put"];
+        post?: never;
+        /**
+         * Unpin Analysis
+         * @description Desfija un análisis propio del menú.
+         */
+        delete: operations["unpin_analysis_analysis__analysis_id__pin_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analysis/file": {
         parameters: {
             query?: never;
@@ -536,6 +560,11 @@ export interface components {
             share_token?: string | null;
             /** Stage */
             stage?: ("preparing" | "extractor" | "translator" | "investigator" | "health_expert") | null;
+            /**
+             * Pinned
+             * @default false
+             */
+            pinned: boolean;
             /** User Id */
             user_id: string;
             /** Explanation */
@@ -834,7 +863,7 @@ export interface components {
          * @description Códigos estables que el frontend puede usar para identificar errores.
          * @enum {string}
          */
-        ErrorCode: "CONNECTION" | "INTERNAL" | "NO_MEDICAL_CLAIMS" | "ANALYSIS_SAVE_FAILED" | "SERVICE_UNAVAILABLE" | "URL_EXTRACTION" | "INVALID_FILE" | "FILE_TOO_LARGE" | "FILE_EXTRACTION" | "INVALID_ANALYSIS_ID" | "ANALYSIS_NOT_FOUND" | "EVIDENCE_SEARCH_NOT_FOUND" | "ANALYSIS_FETCH_FAILED" | "ANALYSIS_DELETE_FAILED" | "ANALYSIS_NOT_RETRYABLE" | "ANALYSIS_RETRY_FAILED" | "ANALYSIS_NOT_REANALYZABLE" | "ANALYSIS_REANALYZE_FAILED" | "FEEDBACK_NOT_ALLOWED" | "FEEDBACK_ALREADY_SUBMITTED" | "FEEDBACK_SAVE_FAILED" | "ANALYSIS_NOT_SHAREABLE" | "SHARE_FAILED" | "SHARED_REPORT_NOT_FOUND" | "HISTORY_FETCH_FAILED" | "HISTORY_DELETE_FAILED" | "DASHBOARD_FETCH_FAILED" | "CONTACT_SEND_FAILED" | "PLAN_REQUIRED" | "ALLOWANCE_EXHAUSTED" | "TEXT_TOO_LONG_FOR_PLAN" | "ALREADY_SUBSCRIBED" | "BILLING_ACCOUNT_NOT_FOUND" | "BILLING_UNAVAILABLE" | "BILLING_FETCH_FAILED" | "INVALID_WEBHOOK" | "VALIDATION" | "RATE_LIMIT" | "UNAUTHENTICATED" | "INVALID_TOKEN" | "EXPIRED_TOKEN" | "AUTH_MISCONFIGURED";
+        ErrorCode: "CONNECTION" | "INTERNAL" | "NO_MEDICAL_CLAIMS" | "ANALYSIS_SAVE_FAILED" | "SERVICE_UNAVAILABLE" | "URL_EXTRACTION" | "INVALID_FILE" | "FILE_TOO_LARGE" | "FILE_EXTRACTION" | "INVALID_ANALYSIS_ID" | "ANALYSIS_NOT_FOUND" | "EVIDENCE_SEARCH_NOT_FOUND" | "ANALYSIS_FETCH_FAILED" | "ANALYSIS_DELETE_FAILED" | "ANALYSIS_NOT_RETRYABLE" | "ANALYSIS_RETRY_FAILED" | "ANALYSIS_NOT_REANALYZABLE" | "ANALYSIS_REANALYZE_FAILED" | "FEEDBACK_NOT_ALLOWED" | "FEEDBACK_ALREADY_SUBMITTED" | "FEEDBACK_SAVE_FAILED" | "ANALYSIS_NOT_SHAREABLE" | "SHARE_FAILED" | "PIN_FAILED" | "SHARED_REPORT_NOT_FOUND" | "HISTORY_FETCH_FAILED" | "HISTORY_DELETE_FAILED" | "DASHBOARD_FETCH_FAILED" | "CONTACT_SEND_FAILED" | "PLAN_REQUIRED" | "ALLOWANCE_EXHAUSTED" | "TEXT_TOO_LONG_FOR_PLAN" | "ALREADY_SUBSCRIBED" | "BILLING_ACCOUNT_NOT_FOUND" | "BILLING_UNAVAILABLE" | "BILLING_FETCH_FAILED" | "INVALID_WEBHOOK" | "VALIDATION" | "RATE_LIMIT" | "UNAUTHENTICATED" | "INVALID_TOKEN" | "EXPIRED_TOKEN" | "AUTH_MISCONFIGURED";
         /**
          * ErrorDetail
          * @description Forma del campo `detail` que se envía en HTTPException.
@@ -913,6 +942,11 @@ export interface components {
             share_token?: string | null;
             /** Stage */
             stage?: ("preparing" | "extractor" | "translator" | "investigator" | "health_expert") | null;
+            /**
+             * Pinned
+             * @default false
+             */
+            pinned: boolean;
             /**
              * Verdict
              * @description Bucket del veredicto (`real`/`fake`/`mixed`/`uncertain`) derivado de la etiqueta.
@@ -1378,6 +1412,162 @@ export interface operations {
         };
     };
     unshare_analysis_analysis__analysis_id__share_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                analysis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    pin_analysis_analysis__analysis_id__pin_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                analysis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    unpin_analysis_analysis__analysis_id__pin_delete: {
         parameters: {
             query?: never;
             header?: {
@@ -2309,6 +2499,7 @@ export interface operations {
                 verdict?: "all" | "real" | "fake" | "mixed" | "uncertain";
                 status?: "all" | "pending" | "done" | "failed";
                 date_range?: "all" | "7d" | "30d" | "90d";
+                pinned?: "all" | "pinned" | "unpinned";
                 sort?: "recent" | "oldest" | "credibility_high" | "credibility_low";
             };
             header?: {
@@ -2499,6 +2690,7 @@ export interface operations {
                 verdict?: "all" | "real" | "fake" | "mixed" | "uncertain";
                 status?: "all" | "pending" | "done" | "failed";
                 date_range?: "all" | "7d" | "30d" | "90d";
+                pinned?: "all" | "pinned" | "unpinned";
                 sort?: "recent" | "oldest" | "credibility_high" | "credibility_low";
             };
             header?: {

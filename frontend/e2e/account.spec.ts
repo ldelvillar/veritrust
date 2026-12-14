@@ -1,13 +1,13 @@
 import { expect, test } from './fixtures';
 
-test('deleting all activity empties the history and clears the pending indicator', async ({
+test('deleting all activity empties the history and the menu', async ({
   page,
 }) => {
   await page.goto('/app/cuenta');
-  const pendingIndicator = page.getByRole('link', {
-    name: '1 análisis en curso',
-  });
-  await expect(pendingIndicator).toBeVisible();
+  const pendingRow = page
+    .getByRole('complementary')
+    .getByRole('link', { name: /^En curso:/ });
+  await expect(pendingRow).toBeVisible();
 
   await page
     .getByRole('button', { name: /Eliminar toda mi actividad/ })
@@ -23,7 +23,10 @@ test('deleting all activity empties the history and clears the pending indicator
   await expect(
     page.getByText('No tienes actividad que eliminar.')
   ).toBeVisible();
-  await expect(pendingIndicator).toBeHidden();
+  await expect(pendingRow).toBeHidden();
+  await expect(
+    page.getByText('Aún no hay análisis recientes.').first()
+  ).toBeVisible();
 
   await page.goto('/app/historial');
   await expect(page.getByText('Aún no has analizado nada')).toBeVisible();

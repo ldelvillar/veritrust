@@ -14,6 +14,7 @@ from app.db.history import (
     get_shared_analysis_by_token,
     get_user_analysis_by_id,
     get_user_analysis_status,
+    set_analysis_pinned,
     set_analysis_share_token,
 )
 from app.db.history_query import search_history
@@ -103,6 +104,28 @@ async def test_completed_analysis_round_trips_claims_and_sources(db_pool):
     assert [(s.claim_index, s.text, s.stance) for s in stored_source.statements] == [
         (0, "Afirmación", "contradicts")
     ]
+
+
+async def test_only_the_owner_pins_and_unpins_an_analysis(db_pool):
+    """Pinning answers whether the own row exists and the report reads it back."""
+    analysis_id = await _pending()
+
+    assert not await set_analysis_pinned(
+        user_id="otro-usuario", analysis_id=analysis_id, pinned=True
+    )
+    assert await set_analysis_pinned(user_id=USER, analysis_id=analysis_id, pinned=True)
+    record = await get_user_analysis_by_id(
+        user_id=USER, analysis_id=analysis_id, visible_since=None
+    )
+    assert record is not None and record.pinned
+
+    assert await set_analysis_pinned(
+        user_id=USER, analysis_id=analysis_id, pinned=False
+    )
+    record = await get_user_analysis_by_id(
+        user_id=USER, analysis_id=analysis_id, visible_since=None
+    )
+    assert record is not None and not record.pinned
 
 
 async def test_share_token_issued_only_for_done_rows(db_pool):

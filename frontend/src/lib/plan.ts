@@ -31,6 +31,12 @@ const dateFormatter = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'Europe/Madrid',
 });
 
+const shortDateFormatter = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'Europe/Madrid',
+});
+
 const fullDateFormatter = new Intl.DateTimeFormat('es-ES', {
   day: 'numeric',
   month: 'long',
@@ -40,6 +46,11 @@ const fullDateFormatter = new Intl.DateTimeFormat('es-ES', {
 
 export function formatPlanDate(iso: string): string {
   return dateFormatter.format(new Date(iso));
+}
+
+// Abbreviated for the menu's plan card, where «1 nov» has to fit beside the usage.
+export function formatPlanShortDate(iso: string): string {
+  return shortDateFormatter.format(new Date(iso));
 }
 
 // With the year, since a yearly renewal or a cancellation can fall next year.

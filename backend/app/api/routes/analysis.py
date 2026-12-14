@@ -28,6 +28,7 @@ from app.db.history import (
     get_analysis_file,
     get_user_analysis_by_id,
     get_user_analysis_status,
+    set_analysis_pinned,
     set_analysis_share_token,
 )
 from app.db.pool import DatabaseError
@@ -165,6 +166,13 @@ _UNSHARE_ERROR_RESPONSES: dict[int | str, dict] = {
     500: {"model": ErrorResponse},
 }
 
+_PIN_ERROR_RESPONSES: dict[int | str, dict] = {
+    400: {"model": ErrorResponse},
+    401: {"model": ErrorResponse},
+    404: {"model": ErrorResponse},
+    500: {"model": ErrorResponse},
+}
+
 
 @router.post(
     "",
@@ -253,6 +261,53 @@ async def unshare_analysis(
         )
 
     return {"status": "unshared", "analysis_id": analysis_id}
+
+
+async def _set_pinned(user_id: str, analysis_id: str, pinned: bool) -> None:
+    """Pin or unpin an own Analysis, answering 404 when it does not exist."""
+    try:
+        found = await set_analysis_pinned(
+            user_id=user_id, analysis_id=analysis_id, pinned=pinned
+        )
+    except DatabaseError as e:
+        raise HTTPException(
+            status_code=500,
+            detail=make_error_detail(ErrorCode.PIN_FAILED),
+        ) from e
+
+    if not found:
+        raise HTTPException(
+            status_code=404,
+            detail=make_error_detail(ErrorCode.ANALYSIS_NOT_FOUND),
+        )
+
+
+@router.put(
+    "/{analysis_id}/pin",
+    response_model=AnalysisResponse,
+    responses=_PIN_ERROR_RESPONSES,
+)
+async def pin_analysis(
+    user=Depends(get_current_user),
+    analysis_id: str = Depends(valid_analysis_id),
+):
+    """Fija un análisis propio en el menú."""
+    await _set_pinned(user["sub"], analysis_id, True)
+    return {"status": "pinned", "analysis_id": analysis_id}
+
+
+@router.delete(
+    "/{analysis_id}/pin",
+    response_model=AnalysisResponse,
+    responses=_PIN_ERROR_RESPONSES,
+)
+async def unpin_analysis(
+    user=Depends(get_current_user),
+    analysis_id: str = Depends(valid_analysis_id),
+):
+    """Desfija un análisis propio del menú."""
+    await _set_pinned(user["sub"], analysis_id, False)
+    return {"status": "unpinned", "analysis_id": analysis_id}
 
 
 @router.post(

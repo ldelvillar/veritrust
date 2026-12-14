@@ -12,8 +12,9 @@ test.describe('on the Free plan', () => {
 
     // The seeded pending Analysis reserves one unit, so 4 used plus 1 pending.
     const menu = page.getByRole('complementary');
-    await expect(menu.getByText('Gratis', { exact: true })).toBeVisible();
-    await expect(menu.getByText('5 de 10 análisis este mes')).toBeVisible();
+    await expect(menu.getByText('Te quedan 5 análisis este mes')).toBeVisible();
+    await expect(menu.getByText('5/10 usados')).toBeVisible();
+    await expect(menu.getByRole('link', { name: 'Ver planes' })).toBeVisible();
 
     await page.getByRole('tab', { name: /Archivo/ }).click();
     await expect(page.getByText('Analiza archivos con Pro')).toBeVisible();

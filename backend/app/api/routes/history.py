@@ -65,8 +65,11 @@ async def get_history(
     visible_since: datetime | None = Depends(history_window),
 ):
     """Endpoint para listar el historial de análisis del usuario autenticado."""
-    # Without search, filters or sort in the Plan, only the default query is allowed, though paging is.
-    if not limits.history_tools and query != HistoryQuery():
+    # Without search, filters or sort in the Plan, only the default query is allowed, though paging and the menu's pinned split are.
+    if (
+        not limits.history_tools
+        and query.model_copy(update={"pinned": "all"}) != HistoryQuery()
+    ):
         raise plan_required()
 
     try:

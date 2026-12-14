@@ -16,6 +16,8 @@ export type VerdictFilter = NonNullable<HistoryParams['verdict']>;
 export type StatusFilter = NonNullable<HistoryParams['status']>;
 export type DateRangeFilter = NonNullable<HistoryParams['date_range']>;
 export type SortOrder = NonNullable<HistoryParams['sort']>;
+// The menu's split of pinned analyses from the rest, which the History page does not offer.
+type MenuPinned = Exclude<NonNullable<HistoryParams['pinned']>, 'all'>;
 
 export interface HistoryFilters {
   search: string;
@@ -125,9 +127,11 @@ function withSearch(
 export function historyPath(
   filters: HistoryFilters,
   page: number,
-  pageSize: number = PAGE_SIZE
+  pageSize: number = PAGE_SIZE,
+  pinned?: MenuPinned
 ): string {
-  const query: Required<Omit<HistoryParams, 'search'>> = {
+  const query: Required<Omit<HistoryParams, 'search' | 'pinned'>> &
+    Pick<HistoryParams, 'pinned'> = {
     page,
     page_size: pageSize,
     source_type: filters.sourceType,
@@ -136,11 +140,12 @@ export function historyPath(
     date_range: filters.dateRange,
     sort: filters.sort,
   };
+  if (pinned) query.pinned = pinned;
   return withSearch('/history', query, filters.search);
 }
 
 export function historyExportPath(filters: HistoryFilters): string {
-  const query: Required<Omit<ExportParams, 'search'>> = {
+  const query: Required<Omit<ExportParams, 'search' | 'pinned'>> = {
     source_type: filters.sourceType,
     verdict: filters.verdict,
     status: filters.status,
@@ -158,5 +163,16 @@ export function isExportable(status: StatusFilter): boolean {
 // The query the server preloads, whose initialData the client only reuses when its path matches.
 export const INITIAL_HISTORY_PATH = historyPath(DEFAULT_HISTORY_FILTERS, 1);
 
-// The menu's own key, since sharing the History's would void its server preload.
-export const RECENT_HISTORY_PATH = historyPath(DEFAULT_HISTORY_FILTERS, 1, 5);
+// The menu's own keys, since sharing the History's would void its server preload.
+export const RECENT_HISTORY_PATH = historyPath(
+  DEFAULT_HISTORY_FILTERS,
+  1,
+  5,
+  'unpinned'
+);
+export const PINNED_HISTORY_PATH = historyPath(
+  DEFAULT_HISTORY_FILTERS,
+  1,
+  10,
+  'pinned'
+);

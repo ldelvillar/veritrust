@@ -41,6 +41,7 @@ _HISTORY_COLUMNS = (
     "file_filename",
     "share_token",
     "stage",
+    "pinned",
 )
 _HISTORY_SELECT = ", ".join(_HISTORY_COLUMNS)
 
@@ -82,6 +83,7 @@ def _map_history_record(row: dict[str, Any]) -> AnalysisHistoryItem:
         file_filename=row["file_filename"],
         share_token=row["share_token"],
         stage=row["stage"],
+        pinned=row["pinned"],
     )
 
 
@@ -329,6 +331,27 @@ async def clear_analysis_share_token(*, user_id: str, analysis_id: str) -> bool:
             _build_database_error(
                 "No se pudo desactivar el enlace público en la base de datos."
             )
+        ) from exc
+
+
+async def set_analysis_pinned(*, user_id: str, analysis_id: str, pinned: bool) -> bool:
+    """Pin or unpin an own Analysis, True if the row exists."""
+    pool = await get_pool()
+
+    query = """
+        UPDATE public.analysis_history
+        SET pinned = %s
+        WHERE user_id = %s AND id = %s
+    """
+
+    try:
+        async with pool.connection() as conn:
+            async with conn.cursor() as cur:
+                await cur.execute(query, (pinned, user_id, analysis_id))
+                return cur.rowcount > 0
+    except psycopg.Error as exc:
+        raise DatabaseError(
+            _build_database_error("No se pudo fijar el análisis en la base de datos.")
         ) from exc
 
 

@@ -7,9 +7,13 @@ import {
   refreshHistoryLists,
   refreshPending,
 } from '@/lib/historyCache';
-import { PENDING_HISTORY_PATH, RECENT_HISTORY_PATH } from '@/lib/historyQuery';
+import {
+  PENDING_HISTORY_PATH,
+  PINNED_HISTORY_PATH,
+  RECENT_HISTORY_PATH,
+} from '@/lib/historyQuery';
 import { usePendingAnalyses } from './usePendingAnalyses';
-import { useRecentAnalyses } from './useRecentAnalyses';
+import { usePinnedAnalyses, useRecentAnalyses } from './useRecentAnalyses';
 
 vi.mock('@clerk/nextjs', () => ({
   useAuth: () => ({ isSignedIn: true, getToken: vi.fn(async () => 'jwt-123') }),
@@ -54,9 +58,11 @@ describe('history lists refresh (SWR real)', () => {
     renderHook(() => {
       usePendingAnalyses();
       useRecentAnalyses();
+      usePinnedAnalyses();
       useApiQuery(OTHER_PATH);
     });
     await waitFor(() => expect(callsFor(RECENT_HISTORY_PATH)).toBe(1));
+    await waitFor(() => expect(callsFor(PINNED_HISTORY_PATH)).toBe(1));
     const pendingBefore = callsFor(PENDING_HISTORY_PATH);
     const otherBefore = callsFor(OTHER_PATH);
 
@@ -65,6 +71,7 @@ describe('history lists refresh (SWR real)', () => {
     });
 
     expect(callsFor(RECENT_HISTORY_PATH)).toBe(2);
+    expect(callsFor(PINNED_HISTORY_PATH)).toBe(2);
     expect(callsFor(PENDING_HISTORY_PATH)).toBe(pendingBefore);
     expect(callsFor(OTHER_PATH)).toBe(otherBefore);
   });

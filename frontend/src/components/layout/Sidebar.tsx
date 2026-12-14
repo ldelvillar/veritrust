@@ -2,8 +2,9 @@
 
 import { Show, SignInButton, UserButton, useUser } from '@clerk/nextjs';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { mutate } from 'swr';
 import SidebarIcon from '@/assets/Sidebar';
 import Logo from '@/assets/Logo';
 import DashboardIcon from '@/assets/Dashboard';
@@ -11,21 +12,37 @@ import NewIcon from '@/assets/New';
 import HistoryIcon from '@/assets/History';
 import QuestionIcon from '@/assets/Question';
 import UserIcon from '@/assets/User';
-import PendingIndicator from '@/components/layout/PendingIndicator';
+import ConfirmDialog from '@/components/ConfirmDialog';
+import ShareDialog from '@/components/ShareDialog';
+import MenuAnalyses, {
+  type MenuAnalysisActions,
+} from '@/components/layout/MenuAnalyses';
 import PlanMeter from '@/components/layout/PlanMeter';
-import RecentAnalyses from '@/components/layout/RecentAnalyses';
+import { getAnalysisTitle } from '@/components/analysis-result/format';
 import Wordmark from '@/components/Wordmark';
-import { useRecentAnalyses } from '@/hooks/useRecentAnalyses';
+import { useAnalysisDeletion } from '@/hooks/useAnalysisDeletion';
+import { useAnalysisPin } from '@/hooks/useAnalysisPin';
+import { useAnalysisShare } from '@/hooks/useAnalysisShare';
+import { usePlan } from '@/hooks/usePlan';
+import {
+  usePinnedAnalyses,
+  useRecentAnalyses,
+} from '@/hooks/useRecentAnalyses';
+import { refreshHistoryLists } from '@/lib/historyCache';
 import type { HistoryItem } from '@/lib/historyQuery';
 import { usePendingAnalyses } from '@/hooks/usePendingAnalyses';
 
-type PendingState = ReturnType<typeof usePendingAnalyses>;
+interface MenuLists {
+  pinned: HistoryItem[];
+  recent: HistoryItem[] | undefined;
+  actions: MenuAnalysisActions;
+  pinError: string | null;
+}
 
 const navItems = [
   { href: '/app/analisis', label: 'Nuevo análisis', Icon: NewIcon },
   { href: '/app/historial', label: 'Análisis anteriores', Icon: HistoryIcon },
   { href: '/app/dashboard', label: 'Dashboard', Icon: DashboardIcon },
-  { href: '/app/ayuda', label: 'Ayuda', Icon: QuestionIcon },
 ];
 
 function Brand({
@@ -79,15 +96,13 @@ function Brand({
 }
 
 function SidebarContent({
-  pending,
-  recent,
+  lists,
   onNavigate,
   onCollapse,
   onExpand,
   collapsed,
 }: {
-  pending: PendingState;
-  recent: HistoryItem[];
+  lists: MenuLists;
   onNavigate?: () => void;
   onCollapse?: () => void;
   onExpand?: () => void;
@@ -140,26 +155,67 @@ function SidebarContent({
         })}
       </div>
 
-      <PendingIndicator
-        pendingCount={pending.pendingCount}
-        newestPendingId={pending.newestPendingId}
-        finished={pending.finished}
-        dismissFinished={pending.dismissFinished}
-        collapsed={collapsed}
-        onNavigate={onNavigate}
-      />
-
-      {!collapsed && <RecentAnalyses items={recent} onNavigate={onNavigate} />}
+      {!collapsed && (
+        <>
+          {lists.pinError && (
+            <p
+              role="alert"
+              className="px-3.5 pt-3 text-xs font-semibold text-danger-ink"
+            >
+              {lists.pinError}
+            </p>
+          )}
+          {lists.pinned.length > 0 && (
+            <MenuAnalyses
+              label="Fijados"
+              items={lists.pinned}
+              actions={lists.actions}
+              onNavigate={onNavigate}
+            />
+          )}
+          {lists.recent && (
+            <MenuAnalyses
+              label="Recientes"
+              items={lists.recent}
+              actions={lists.actions}
+              onNavigate={onNavigate}
+              emptyText="Aún no hay análisis recientes."
+              compact
+              headerAction={
+                <Link
+                  href="/app/historial"
+                  onClick={onNavigate}
+                  className="text-xs font-semibold tracking-normal whitespace-nowrap text-accent normal-case transition hover:text-primary-strong"
+                >
+                  Ver todo
+                </Link>
+              }
+            />
+          )}
+        </>
+      )}
 
       <div className="mt-auto pt-4">
         {!collapsed && <PlanMeter onNavigate={onNavigate} />}
 
         <Show when="signed-in">
           <div
-            className={`flex items-center py-1.5 ${collapsed ? 'mt-2 justify-center border-t border-line pt-4' : 'gap-3 px-1.5'}`}
+            className={`relative flex items-center ${collapsed ? 'mt-2 justify-center border-t border-line pt-4 pb-1.5' : 'gap-3 rounded-xl p-1.5 transition hover:bg-surface has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent'}`}
           >
             {/* API keys are issued by hand to each Institución client, not self-served. */}
-            <UserButton userProfileProps={{ apiKeysProps: { hide: true } }}>
+            <UserButton
+              userProfileProps={{ apiKeysProps: { hide: true } }}
+              appearance={{
+                elements: {
+                  avatarBox: 'size-9',
+                  rootBox: collapsed ? undefined : 'static!',
+                  // The trigger's overlay makes the whole row open the menu, as in the design.
+                  userButtonTrigger: collapsed
+                    ? undefined
+                    : "static! focus:shadow-none! after:absolute after:inset-0 after:rounded-xl after:content-['']",
+                },
+              }}
+            >
               <UserButton.MenuItems>
                 <UserButton.Link
                   label="Cuenta y plan"
@@ -174,11 +230,11 @@ function SidebarContent({
               </UserButton.MenuItems>
             </UserButton>
             {!collapsed && (
-              <div className="min-w-0">
-                <div className="truncate text-sm font-bold text-body">
+              <div className="pointer-events-none min-w-0 flex-1">
+                <div className="truncate text-sm leading-tight font-bold text-body">
                   {user?.fullName ?? 'Mi cuenta'}
                 </div>
-                <div className="truncate text-2xs text-faint">
+                <div className="overflow-hidden mask-r-from-[calc(100%-1.75rem)] text-xs whitespace-nowrap text-faint">
                   {user?.primaryEmailAddress?.emailAddress ?? ''}
                 </div>
               </div>
@@ -222,9 +278,95 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   // A single poll instance shared by desktop, drawer and mobile launcher.
-  const pending = usePendingAnalyses();
+  const { pendingCount } = usePendingAnalyses();
   const recent = useRecentAnalyses();
+  const pinned = usePinnedAnalyses();
+  const pathname = usePathname();
+  const router = useRouter();
+  const { limits } = usePlan();
   const close = () => setOpen(false);
+
+  const [sharing, setSharing] = useState<HistoryItem | null>(null);
+  const [deleting, setDeleting] = useState<HistoryItem | null>(null);
+  const { setPinned, error: pinError } = useAnalysisPin();
+  const {
+    createShare,
+    removeShare,
+    isSharing,
+    error: shareError,
+    setError: setShareError,
+  } = useAnalysisShare();
+  const {
+    remove,
+    isDeleting,
+    error: deleteError,
+    setError: setDeleteError,
+  } = useAnalysisDeletion();
+
+  const actions: MenuAnalysisActions = {
+    onPin: item => void setPinned(item.analysis_id, !item.pinned),
+    onShare: item => {
+      setShareError(null);
+      setSharing(item);
+    },
+    onDelete: item => {
+      setDeleteError(null);
+      setDeleting(item);
+    },
+  };
+  const lists: MenuLists = {
+    pinned: pinned ?? [],
+    recent,
+    actions,
+    pinError,
+  };
+
+  // The share state lives on the row and on the open report, so both are refetched.
+  const applyShare = async (analysisId: string, token: string | null) => {
+    setSharing(current => current && { ...current, share_token: token });
+    await Promise.all([
+      refreshHistoryLists(),
+      mutate(`/analysis/${analysisId}`),
+    ]);
+  };
+
+  const handleShareCreate = async () => {
+    if (!sharing) return;
+    const token = await createShare(sharing.analysis_id);
+    if (token) await applyShare(sharing.analysis_id, token);
+  };
+
+  const handleShareRemove = async () => {
+    if (!sharing) return;
+    if (await removeShare(sharing.analysis_id))
+      await applyShare(sharing.analysis_id, null);
+  };
+
+  const handleShareClose = () => {
+    if (isSharing) return;
+    setShareError(null);
+    setSharing(null);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleting) return;
+    const reportPath = `/app/analisis/${deleting.analysis_id}`;
+    if (!(await remove(deleting.analysis_id))) return;
+    setDeleting(null);
+    // The open report of a deleted Analysis would only show its absence.
+    if (pathname === reportPath) router.push('/app/historial');
+  };
+
+  const handleDeleteCancel = () => {
+    if (isDeleting) return;
+    setDeleteError(null);
+    setDeleting(null);
+  };
+
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const shareUrl = sharing?.share_token
+    ? `${origin}/r/${sharing.share_token}`
+    : null;
 
   return (
     <>
@@ -232,8 +374,7 @@ export default function Sidebar() {
         className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-line bg-white pt-2 pb-2 transition-all duration-300 md:flex print:hidden ${collapsed ? 'w-16 items-center px-0' : 'w-66.5 px-1.5'}`}
       >
         <SidebarContent
-          pending={pending}
-          recent={recent}
+          lists={lists}
           onCollapse={() => setCollapsed(true)}
           onExpand={() => setCollapsed(false)}
           collapsed={collapsed}
@@ -259,7 +400,7 @@ export default function Sidebar() {
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
           {/* Dot signalling a pending Analysis, whose details live in the drawer. */}
-          {pending.pendingCount > 0 && (
+          {pendingCount > 0 && (
             <span
               aria-hidden="true"
               className="absolute -top-1 -right-1 size-2.5 animate-pulse rounded-full bg-primary"
@@ -279,14 +420,35 @@ export default function Sidebar() {
             aria-hidden="true"
           />
           <aside className="absolute top-0 left-0 flex h-full w-70 max-w-[85%] flex-col overflow-y-auto border-r border-line bg-white px-4.5 pt-6.5 pb-5.5">
-            <SidebarContent
-              pending={pending}
-              recent={recent}
-              onNavigate={close}
-            />
+            <SidebarContent lists={lists} onNavigate={close} />
           </aside>
         </div>
       )}
+
+      <ShareDialog
+        open={sharing !== null}
+        shareUrl={shareUrl}
+        isSharing={isSharing}
+        error={shareError}
+        onCreate={handleShareCreate}
+        onRemove={handleShareRemove}
+        onClose={handleShareClose}
+        locked={limits?.share === false}
+      />
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="¿Eliminar este análisis?"
+        description={
+          deleting
+            ? `«${getAnalysisTitle(deleting)}» se borrará de tu historial. Esta acción no se puede deshacer.`
+            : ''
+        }
+        isConfirming={isDeleting}
+        errorMessage={deleteError}
+        onConfirm={handleDeleteConfirm}
+        onCancel={handleDeleteCancel}
+      />
     </>
   );
 }

@@ -14,8 +14,17 @@ test('the mobile menu shows the navigation and the signed-in account', async ({
   await expect(
     drawer.getByRole('link', { name: 'Análisis anteriores' })
   ).toBeVisible();
-  await expect(drawer.getByText(E2E_USER_EMAIL)).toBeVisible();
-  await drawer.getByRole('link', { name: 'Ayuda' }).click();
+  const email = drawer.getByText(E2E_USER_EMAIL);
+  await expect(email).toBeVisible();
+
+  // The whole account row opens the account menu once Clerk loads, so click where the email is.
+  await expect(
+    drawer.getByRole('button', { name: 'Abrir menú de usuario' })
+  ).toBeVisible();
+  const box = await email.boundingBox();
+  if (!box) throw new Error('The account row has no box');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.getByRole('button', { name: 'Ayuda' }).click();
   await expect(page).toHaveURL(/\/app\/ayuda$/);
 });
 

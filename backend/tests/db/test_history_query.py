@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from app.db.history import set_analysis_share_token
+from app.db.history import set_analysis_pinned, set_analysis_share_token
 from app.db.history_query import (
     HISTORY_LIST_TEXT_CHARS,
     HistoryPage,
@@ -234,6 +234,20 @@ async def test_the_content_type_filter_keeps_only_that_type(db_pool):
 
     assert [item.analysis_id for item in page.items] == [file_id]
     assert page.verdict_counts.total == 1
+
+
+async def test_the_pinned_filter_splits_pinned_from_unpinned(db_pool):
+    """The menu lists pinned analyses apart from the recent ones, and each row says which it is."""
+    pinned_id = await _done("Un análisis fijado", "falsa")
+    unpinned_id = await _pending("Un análisis sin fijar")
+    assert await set_analysis_pinned(user_id=USER, analysis_id=pinned_id, pinned=True)
+
+    pinned = await _search(pinned="pinned")
+    unpinned = await _search(pinned="unpinned")
+
+    assert [(i.analysis_id, i.pinned) for i in pinned.items] == [(pinned_id, True)]
+    assert [(i.analysis_id, i.pinned) for i in unpinned.items] == [(unpinned_id, False)]
+    assert (await _search()).verdict_counts.total == 2
 
 
 async def test_the_date_range_leaves_out_older_analyses(db_pool):
