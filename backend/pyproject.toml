@@ -17,7 +17,7 @@ dependencies = [
     "httpx>=0.29.0",
     # Auth
     "PyJWT>=2.15.1",
-    "cryptography>=50.0.2",
+    "cryptography>=51.0.1",
     # Database
     "psycopg[binary,pool]>=3.3.9",
     # Background job queue + rate limiting
