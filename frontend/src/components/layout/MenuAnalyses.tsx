@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import DotsIcon from '@/assets/Dots';
-import LinkIcon from '@/assets/Link';
+import UploadIcon from '@/assets/Upload';
 import Spinner from '@/assets/Spinner';
 import ThumbtackIcon from '@/assets/Thumbtack';
 import ThumbtackOffIcon from '@/assets/ThumbtackOff';
@@ -167,7 +167,7 @@ function RowMenu({
           onClick={run(actions.onShare)}
           className={`${itemClass} text-body hover:bg-surface focus-visible:bg-surface`}
         >
-          <LinkIcon className="size-4 shrink-0 text-muted" />
+          <UploadIcon className="size-4 shrink-0 text-muted" />
           Compartir
         </button>
       )}
