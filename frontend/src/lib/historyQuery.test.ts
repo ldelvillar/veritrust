@@ -9,6 +9,7 @@ import {
   parseHistoryFilters,
   parseHistoryPage,
   type HistoryFilters,
+  historyPagePath,
 } from './historyQuery';
 
 const FILTERS: HistoryFilters = {
@@ -61,6 +62,20 @@ describe('historyQuery', () => {
 
     expect(parseHistoryFilters(params)).toEqual(DEFAULT_HISTORY_FILTERS);
     expect(parseHistoryPage(params)).toBe(1);
+  });
+
+  it('links to the History page with only the filters that differ from the default', () => {
+    expect(historyPagePath({})).toBe('/app/historial');
+    expect(historyPagePath({ pinned: 'pinned', sort: 'recent' })).toBe(
+      '/app/historial?pinned=pinned'
+    );
+    expect(
+      parseHistoryFilters(
+        new URLSearchParams(
+          historyPagePath({ status: 'pending' }).split('?')[1]
+        )
+      )
+    ).toEqual({ ...DEFAULT_HISTORY_FILTERS, status: 'pending' });
   });
 
   it('exports with every filter, the status included, and no page', () => {

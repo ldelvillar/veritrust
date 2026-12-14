@@ -18,6 +18,7 @@ import UpgradePrompt, { ProLockedButton } from '@/components/UpgradePrompt';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useAnalysisDeletion } from '@/hooks/useAnalysisDeletion';
 import { useHistoryExport } from '@/hooks/useHistoryExport';
+import { useAnalysisPin } from '@/hooks/useAnalysisPin';
 import { useHistoryFilters } from '@/hooks/useHistoryFilters';
 import { usePlan } from '@/hooks/usePlan';
 import {
@@ -62,6 +63,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
   } = useHistoryFilters(toolsLocked);
 
   const [pendingDelete, setPendingDelete] = useState<HistoryItem | null>(null);
+  const { setPinned: setItemPinned, error: pinError } = useAnalysisPin();
 
   const {
     runExport,
@@ -287,6 +289,12 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         ) : null}
       </div>
 
+      {pinError && (
+        <p role="alert" className="mb-3 text-sm font-semibold text-danger-ink">
+          {pinError}
+        </p>
+      )}
+
       <HistoryResultsTable
         history={history}
         totalCount={totalCount}
@@ -297,6 +305,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         onRetry={fetchHistory}
         onPageChange={setPage}
         onDelete={handleDeleteRequest}
+        onTogglePin={item => void setItemPinned(item.analysis_id, !item.pinned)}
         deletingId={isDeleting ? (pendingDelete?.analysis_id ?? null) : null}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearFilters}

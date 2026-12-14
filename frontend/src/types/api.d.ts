@@ -269,7 +269,7 @@ export interface paths {
         };
         /**
          * Get Pending Analyses
-         * @description Resumen de los análisis en curso, para el indicador global del menú.
+         * @description Resumen de los análisis en curso, que el menú sigue para refrescar sus listas.
          */
         get: operations["get_pending_analyses_history_pending_get"];
         put?: never;
@@ -999,7 +999,7 @@ export interface components {
         };
         /**
          * PendingAnalysesSummary
-         * @description Análisis en curso del usuario, para el indicador global del menú.
+         * @description Análisis en curso del usuario, que el menú sigue para refrescar sus listas.
          */
         PendingAnalysesSummary: {
             /** Count */

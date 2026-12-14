@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import HistoryResultsTable from './HistoryResultsTable';
 
@@ -29,7 +30,7 @@ function doneItem(overrides: Partial<HistoryItem>): HistoryItem {
   };
 }
 
-function renderRow(item: HistoryItem) {
+function renderRow(item: HistoryItem, onTogglePin = () => {}) {
   render(
     <HistoryResultsTable
       history={[item]}
@@ -39,6 +40,7 @@ function renderRow(item: HistoryItem) {
       isLoading={false}
       onPageChange={() => {}}
       onDelete={() => {}}
+      onTogglePin={onTogglePin}
       hasActiveFilters={false}
       onClearFilters={() => {}}
     />
@@ -46,6 +48,22 @@ function renderRow(item: HistoryItem) {
 }
 
 describe('HistoryResultsTable', () => {
+  it.each([
+    { pinned: false, action: 'Fijar análisis' },
+    { pinned: true, action: 'Desfijar análisis' },
+  ])(
+    'offers to $action a row whose pinned is $pinned',
+    async ({ pinned, action }) => {
+      const onTogglePin = vi.fn();
+      const item = doneItem({ pinned });
+      renderRow(item, onTogglePin);
+
+      await userEvent.click(screen.getByRole('button', { name: action }));
+
+      expect(onTogglePin).toHaveBeenCalledWith(item);
+    }
+  );
+
   it.each([
     {
       verdict: 'real',

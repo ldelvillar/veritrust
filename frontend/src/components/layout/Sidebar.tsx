@@ -32,6 +32,7 @@ import {
 import {
   PINNED_HISTORY_PAGE,
   PINNED_MENU_LIMIT,
+  historyPagePath,
   type HistoryItem,
 } from '@/lib/historyQuery';
 import { usePendingAnalyses } from '@/hooks/usePendingAnalyses';
@@ -42,6 +43,7 @@ interface MenuLists {
   recent: HistoryItem[] | undefined;
   pendingCount: number;
   newestPendingId: string | null;
+  canFilterHistory: boolean;
   actions: MenuAnalysisActions;
   pinError: string | null;
 }
@@ -106,16 +108,19 @@ function Brand({
 function PendingRailLink({
   count,
   newestId,
+  canFilter,
 }: {
   count: number;
   newestId: string | null;
+  canFilter: boolean;
 }) {
   const label =
     count === 1 ? '1 análisis en curso' : `${count} análisis en curso`;
+  // Several open the History filtered by status, a Pro tool, so Free opens the newest one.
   const href =
-    count === 1 && newestId
+    newestId && (count === 1 || !canFilter)
       ? `/app/analisis/${newestId}`
-      : '/app/historial?status=pending';
+      : historyPagePath({ status: 'pending' });
   return (
     <Link
       href={href}
@@ -192,6 +197,7 @@ function SidebarContent({
         <PendingRailLink
           count={lists.pendingCount}
           newestId={lists.newestPendingId}
+          canFilter={lists.canFilterHistory}
         />
       )}
 
@@ -382,6 +388,7 @@ export default function Sidebar() {
     recent,
     pendingCount,
     newestPendingId,
+    canFilterHistory: limits?.history_tools !== false,
     actions,
     pinError,
   };

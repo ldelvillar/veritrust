@@ -7,7 +7,6 @@ import {
   useId,
   useRef,
   useState,
-  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
@@ -94,8 +93,9 @@ function RowMenu({
       onClose(true);
       return;
     }
+    // Back on the row's button first, so Tab moves on from there and not from the portal.
     if (event.key === 'Tab') {
-      onClose(false);
+      onClose(true);
       return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -116,14 +116,7 @@ function RowMenu({
     items[next]?.focus();
   };
 
-  // Focus leaving for anything but the menu's own button closes it, as a click outside does.
-  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
-    const next = event.relatedTarget as Node | null;
-    if (next && (event.currentTarget.contains(next) || next === anchor)) return;
-    onClose(false);
-  };
-
-  // Focus goes back to the row's button, and a dialog the action opens then takes it.
+  // Focus goes back to the row's button, and a dialog the action opens then takes it; a pin moves the row, losing it.
   const run = (action: (item: HistoryItem) => void) => () => {
     onClose(true);
     action(item);
@@ -138,7 +131,6 @@ function RowMenu({
       role="menu"
       aria-label={`Acciones: ${title}`}
       onKeyDown={handleKeyDown}
-      onBlur={handleBlur}
       style={{ top: position.top, left: position.left }}
       className={`fixed z-60 min-w-46 rounded-xl border border-line bg-white p-1.5 shadow-xl ${
         position.up

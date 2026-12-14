@@ -131,6 +131,19 @@ function withSearch(
   return `${endpoint}?${params.toString()}`;
 }
 
+function filterParams(
+  filters: HistoryFilters
+): Required<Omit<HistoryParams, 'search' | 'page' | 'page_size'>> {
+  return {
+    source_type: filters.sourceType,
+    verdict: filters.verdict,
+    status: filters.status,
+    date_range: filters.dateRange,
+    pinned: filters.pinned,
+    sort: filters.sort,
+  };
+}
+
 export function historyPath(
   filters: HistoryFilters,
   page: number,
@@ -139,14 +152,24 @@ export function historyPath(
   const query: Required<Omit<HistoryParams, 'search'>> = {
     page,
     page_size: pageSize,
-    source_type: filters.sourceType,
-    verdict: filters.verdict,
-    status: filters.status,
-    date_range: filters.dateRange,
-    pinned: filters.pinned,
-    sort: filters.sort,
+    ...filterParams(filters),
   };
   return withSearch('/history', query, filters.search);
+}
+
+// A link to the History page with only the filters that differ from the default, as its URL keeps them.
+export function historyPagePath(
+  changes: Partial<Omit<HistoryFilters, 'search'>>
+): string {
+  const defaults: Record<string, string> = filterParams(
+    DEFAULT_HISTORY_FILTERS
+  );
+  const chosen = filterParams({ ...DEFAULT_HISTORY_FILTERS, ...changes });
+  const params = new URLSearchParams(
+    Object.entries(chosen).filter(([name, value]) => defaults[name] !== value)
+  );
+  const query = params.toString();
+  return query ? `/app/historial?${query}` : '/app/historial';
 }
 
 export function historyExportPath(filters: HistoryFilters): string {
@@ -183,4 +206,4 @@ export const PINNED_HISTORY_PATH = historyPath(
   1,
   PINNED_MENU_LIMIT
 );
-export const PINNED_HISTORY_PAGE = '/app/historial?pinned=pinned';
+export const PINNED_HISTORY_PAGE = historyPagePath({ pinned: 'pinned' });

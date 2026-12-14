@@ -117,5 +117,9 @@ test.describe('on the Free plan', () => {
 
     await expect(page).toHaveURL(/pinned=pinned/);
     await expect(page.getByText('1 análisis que coinciden')).toBeVisible();
+
+    // Past the menu's limit a pin lives only here, so the History row unpins it too.
+    await page.getByRole('button', { name: 'Desfijar análisis' }).click();
+    await expect(menu.getByRole('region', { name: 'Fijados' })).toBeHidden();
   });
 });

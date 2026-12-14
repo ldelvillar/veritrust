@@ -2,6 +2,8 @@ import Link from 'next/link';
 import Spinner from '@/assets/Spinner';
 import ArrowRightIcon from '@/assets/ArrowRight';
 import Warning from '@/assets/Warning';
+import ThumbtackIcon from '@/assets/Thumbtack';
+import ThumbtackOffIcon from '@/assets/ThumbtackOff';
 import Trash from '@/assets/Trash';
 import Magnifier from '@/assets/Magnifier';
 import FunnelIcon from '@/assets/Funnel';
@@ -35,6 +37,7 @@ interface HistoryResultsTableProps {
   onPageChange: (page: number) => void;
   onDelete: (item: HistoryItem) => void;
   deletingId?: string | null;
+  onTogglePin: (item: HistoryItem) => void;
   hasActiveFilters: boolean;
   onClearFilters: () => void;
 }
@@ -262,6 +265,7 @@ export default function HistoryResultsTable({
   onPageChange,
   onDelete,
   deletingId,
+  onTogglePin,
   hasActiveFilters,
   onClearFilters,
 }: HistoryResultsTableProps) {
@@ -510,6 +514,23 @@ export default function HistoryResultsTable({
                       {detailLabel}
                       <ArrowRightIcon className="size-3.75 transition-transform group-hover:translate-x-0.5" />
                     </Link>
+                    <button
+                      type="button"
+                      onClick={() => onTogglePin(item)}
+                      aria-label={
+                        item.pinned ? 'Desfijar análisis' : 'Fijar análisis'
+                      }
+                      title={item.pinned ? 'Desfijar' : 'Fijar'}
+                      className={`flex size-8.5 items-center justify-center rounded-lg transition hover:bg-primary/8 hover:text-primary focus:ring-2 focus:ring-primary/20 focus:outline-none ${
+                        item.pinned ? 'text-primary' : 'text-faint'
+                      }`}
+                    >
+                      {item.pinned ? (
+                        <ThumbtackOffIcon className="size-4" />
+                      ) : (
+                        <ThumbtackIcon className="size-4" />
+                      )}
+                    </button>
                     <button
                       type="button"
                       onClick={() => onDelete(item)}
