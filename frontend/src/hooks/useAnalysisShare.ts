@@ -5,6 +5,7 @@ import { useAuth } from '@clerk/nextjs';
 
 import { fetchJsonWithAuth } from '@/lib/apiClient';
 import { useApiMutation } from '@/hooks/useApiMutation';
+import { refreshHistoryLists } from '@/lib/historyCache';
 import type { paths } from '@/types/api';
 
 type ShareResponse =
@@ -18,13 +19,16 @@ export function useAnalysisShare() {
 
   const createShare = useCallback(
     async (analysisId: string): Promise<string | null> => {
-      const data = await mutate(() =>
-        fetchJsonWithAuth<ShareResponse>(
+      // The lists carry each row's link too, so they refresh with the report.
+      const data = await mutate(async () => {
+        const shared = await fetchJsonWithAuth<ShareResponse>(
           getToken,
           `/analysis/${analysisId}/share`,
           { method: 'POST' }
-        )
-      );
+        );
+        await refreshHistoryLists();
+        return shared;
+      });
       return data?.share_token ?? null;
     },
     [getToken, mutate]
@@ -32,13 +36,15 @@ export function useAnalysisShare() {
 
   const removeShare = useCallback(
     async (analysisId: string): Promise<boolean> => {
-      const data = await mutate(() =>
-        fetchJsonWithAuth<UnshareResponse>(
+      const data = await mutate(async () => {
+        const unshared = await fetchJsonWithAuth<UnshareResponse>(
           getToken,
           `/analysis/${analysisId}/share`,
           { method: 'DELETE' }
-        )
-      );
+        );
+        await refreshHistoryLists();
+        return unshared;
+      });
       return data !== null;
     },
     [getToken, mutate]

@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Spinner from '@/assets/Spinner';
 import Check from '@/assets/Check';
-import LinkIcon from '@/assets/Link';
+import UploadIcon from '@/assets/Upload';
 import Button from '@/components/Button';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
@@ -73,7 +73,7 @@ export default function ShareDialog({
       >
         <div className="flex items-start gap-4">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <LinkIcon className="size-5 text-primary" />
+            <UploadIcon className="size-5 text-primary" />
           </span>
           <div className="min-w-0">
             <h2

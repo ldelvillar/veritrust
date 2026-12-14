@@ -99,6 +99,7 @@ class HistoryListItem(BaseModel):
     file_filename: Optional[str] = None
     share_token: Optional[str] = None
     stage: Optional[AnalysisStage] = None
+    pinned: bool = False
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -188,6 +189,7 @@ class HistoryQuery(BaseModel):
     verdict: Literal["all", VerdictKind] = "all"
     status: Literal["all", AnalysisStatus] = "all"
     date_range: Literal["all", "7d", "30d", "90d"] = "all"
+    pinned: Literal["all", "pinned", "unpinned"] = "all"
     sort: Literal["recent", "oldest", "credibility_high", "credibility_low"] = "recent"
 
     @field_validator("search")
@@ -198,7 +200,7 @@ class HistoryQuery(BaseModel):
 
 
 class PendingAnalysesSummary(BaseModel):
-    """Análisis en curso del usuario, para el indicador global del menú."""
+    """Análisis en curso del usuario, que el menú sigue para refrescar sus listas."""
 
     count: int
     newest_analysis_id: Optional[str] = None

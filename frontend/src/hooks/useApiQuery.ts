@@ -1,5 +1,5 @@
 import { useAuth } from '@clerk/nextjs';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import { ApiError, fetchJsonWithAuth } from '@/lib/apiClient';
 import { refreshPlanOnPlanError } from '@/lib/planCache';
@@ -17,6 +17,12 @@ export function useApiQuery<T>(
 ) {
   const { getToken } = useAuth();
   const { cache } = useSWRConfig();
+
+  // Server fallback data stands for the path the hook mounted with, until it leaves that path.
+  const [fallbackPath, setFallbackPath] = useState(
+    options.fallbackData !== undefined ? path : null
+  );
+  if (fallbackPath !== null && path !== fallbackPath) setFallbackPath(null);
 
   // Server data is fresh, but a cached copy outranks it in SWR: only skip the refetch when none exists.
   const skipMountRefetch =
@@ -53,7 +59,9 @@ export function useApiQuery<T>(
 
   return {
     data: data ?? null,
-    isLoading,
+    // SWR counts fallback data as not loaded, so a refresh of the mounted path would show as loading.
+    isLoading:
+      isLoading && !(path === fallbackPath && data !== undefined && !error),
     error: normalizedError,
     refetch,
   };

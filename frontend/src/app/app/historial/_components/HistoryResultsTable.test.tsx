@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import HistoryResultsTable from './HistoryResultsTable';
 
@@ -24,11 +25,16 @@ function doneItem(overrides: Partial<HistoryItem>): HistoryItem {
     verdict: 'uncertain',
     credibility: null,
     confidence_level: null,
+    pinned: false,
     ...overrides,
   };
 }
 
-function renderRow(item: HistoryItem) {
+function renderRow(
+  item: HistoryItem,
+  onTogglePin = () => {},
+  pinningIds: ReadonlySet<string> = new Set()
+) {
   render(
     <HistoryResultsTable
       history={[item]}
@@ -38,6 +44,8 @@ function renderRow(item: HistoryItem) {
       isLoading={false}
       onPageChange={() => {}}
       onDelete={() => {}}
+      onTogglePin={onTogglePin}
+      pinningIds={pinningIds}
       hasActiveFilters={false}
       onClearFilters={() => {}}
     />
@@ -45,6 +53,84 @@ function renderRow(item: HistoryItem) {
 }
 
 describe('HistoryResultsTable', () => {
+  it.each([
+    { pinned: false, action: 'Fijar análisis' },
+    { pinned: true, action: 'Desfijar análisis' },
+  ])(
+    'offers to $action a row whose pinned is $pinned',
+    async ({ pinned, action }) => {
+      const onTogglePin = vi.fn();
+      const item = doneItem({ pinned });
+      renderRow(item, onTogglePin);
+
+      await userEvent.click(screen.getByRole('button', { name: action }));
+
+      expect(onTogglePin).toHaveBeenCalledWith(item);
+    }
+  );
+
+  function renderEmptiedPage(
+    hasActiveFilters: boolean,
+    onPageChange = () => {}
+  ) {
+    render(
+      <HistoryResultsTable
+        history={[]}
+        totalCount={21}
+        currentPage={5}
+        pageSize={10}
+        isLoading={false}
+        onPageChange={onPageChange}
+        onDelete={() => {}}
+        onTogglePin={() => {}}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={() => {}}
+      />
+    );
+  }
+
+  it.each([
+    {
+      hasActiveFilters: true,
+      text: 'Los análisis que coinciden están en páginas anteriores.',
+    },
+    {
+      hasActiveFilters: false,
+      text: 'Tus análisis están en páginas anteriores.',
+    },
+  ])(
+    'tells where the results went on an emptied page (filters: $hasActiveFilters)',
+    ({ hasActiveFilters, text }) => {
+      renderEmptiedPage(hasActiveFilters);
+
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+  );
+
+  it('offers the last page when matches remain only on earlier pages', async () => {
+    const onPageChange = vi.fn();
+    renderEmptiedPage(false, onPageChange);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ir a la última página' })
+    );
+
+    expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it('ignores clicks on a pin toggle whose request runs, but keeps it focusable', async () => {
+    const onTogglePin = vi.fn();
+    const item = doneItem({});
+    renderRow(item, onTogglePin, new Set([item.analysis_id]));
+
+    const toggle = screen.getByRole('button', { name: 'Fijar análisis' });
+    await userEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute('aria-disabled', 'true');
+    expect(toggle).toBeEnabled();
+    expect(onTogglePin).not.toHaveBeenCalled();
+  });
+
   it.each([
     {
       verdict: 'real',

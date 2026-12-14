@@ -16,6 +16,7 @@ export type VerdictFilter = NonNullable<HistoryParams['verdict']>;
 export type StatusFilter = NonNullable<HistoryParams['status']>;
 export type DateRangeFilter = NonNullable<HistoryParams['date_range']>;
 export type SortOrder = NonNullable<HistoryParams['sort']>;
+export type PinnedFilter = NonNullable<HistoryParams['pinned']>;
 
 export interface HistoryFilters {
   search: string;
@@ -23,6 +24,7 @@ export interface HistoryFilters {
   verdict: VerdictFilter;
   status: StatusFilter;
   dateRange: DateRangeFilter;
+  pinned: PinnedFilter;
   sort: SortOrder;
 }
 
@@ -36,6 +38,7 @@ export const DEFAULT_HISTORY_FILTERS: HistoryFilters = {
   verdict: 'all',
   status: 'all',
   dateRange: 'all',
+  pinned: 'all',
   sort: 'recent',
 };
 
@@ -65,6 +68,11 @@ const DATE_RANGES = {
   '30d': true,
   '90d': true,
 } satisfies Record<DateRangeFilter, true>;
+const PINNED = {
+  all: true,
+  pinned: true,
+  unpinned: true,
+} satisfies Record<PinnedFilter, true>;
 const SORTS = {
   recent: true,
   oldest: true,
@@ -101,13 +109,14 @@ export function parseHistoryFilters(params: ParamReader): HistoryFilters {
       DATE_RANGES,
       defaults.dateRange
     ),
+    pinned: parseParam(params.get('pinned'), PINNED, defaults.pinned),
     sort: parseParam(params.get('sort'), SORTS, defaults.sort),
   };
 }
 
 export function parseHistoryPage(params: ParamReader): number {
   const page = Number.parseInt(params.get('page') ?? '1', 10);
-  return Number.isFinite(page) && page > 0 ? page : 1;
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
 function withSearch(
@@ -122,6 +131,19 @@ function withSearch(
   return `${endpoint}?${params.toString()}`;
 }
 
+function filterParams(
+  filters: HistoryFilters
+): Required<Omit<HistoryParams, 'search' | 'page' | 'page_size'>> {
+  return {
+    source_type: filters.sourceType,
+    verdict: filters.verdict,
+    status: filters.status,
+    date_range: filters.dateRange,
+    pinned: filters.pinned,
+    sort: filters.sort,
+  };
+}
+
 export function historyPath(
   filters: HistoryFilters,
   page: number,
@@ -130,13 +152,24 @@ export function historyPath(
   const query: Required<Omit<HistoryParams, 'search'>> = {
     page,
     page_size: pageSize,
-    source_type: filters.sourceType,
-    verdict: filters.verdict,
-    status: filters.status,
-    date_range: filters.dateRange,
-    sort: filters.sort,
+    ...filterParams(filters),
   };
   return withSearch('/history', query, filters.search);
+}
+
+// A link to the History page with only the filters that differ from the default, as its URL keeps them.
+export function historyPagePath(
+  changes: Partial<Omit<HistoryFilters, 'search'>>
+): string {
+  const defaults: Record<string, string> = filterParams(
+    DEFAULT_HISTORY_FILTERS
+  );
+  const chosen = filterParams({ ...DEFAULT_HISTORY_FILTERS, ...changes });
+  const params = new URLSearchParams(
+    Object.entries(chosen).filter(([name, value]) => defaults[name] !== value)
+  );
+  const query = params.toString();
+  return query ? `/app/historial?${query}` : '/app/historial';
 }
 
 export function historyExportPath(filters: HistoryFilters): string {
@@ -145,6 +178,7 @@ export function historyExportPath(filters: HistoryFilters): string {
     verdict: filters.verdict,
     status: filters.status,
     date_range: filters.dateRange,
+    pinned: filters.pinned,
     sort: filters.sort,
   };
   return withSearch('/history/export', query, filters.search);
@@ -158,5 +192,18 @@ export function isExportable(status: StatusFilter): boolean {
 // The query the server preloads, whose initialData the client only reuses when its path matches.
 export const INITIAL_HISTORY_PATH = historyPath(DEFAULT_HISTORY_FILTERS, 1);
 
-// The menu's own key, since sharing the History's would void its server preload.
-export const RECENT_HISTORY_PATH = historyPath(DEFAULT_HISTORY_FILTERS, 1, 5);
+// The menu's own keys, since sharing the History's would void its server preload.
+export const RECENT_HISTORY_PATH = historyPath(
+  { ...DEFAULT_HISTORY_FILTERS, pinned: 'unpinned' },
+  1,
+  5
+);
+
+// The menu shows this many pinned analyses and links to the rest in the History.
+export const PINNED_MENU_LIMIT = 10;
+export const PINNED_HISTORY_PATH = historyPath(
+  { ...DEFAULT_HISTORY_FILTERS, pinned: 'pinned' },
+  1,
+  PINNED_MENU_LIMIT
+);
+export const PINNED_HISTORY_PAGE = historyPagePath({ pinned: 'pinned' });

@@ -3,9 +3,11 @@ import CrossIcon from '@/assets/Cross';
 import FunnelIcon from '@/assets/Funnel';
 import Magnifier from '@/assets/Magnifier';
 import SortIcon from '@/assets/Sort';
+import ThumbtackIcon from '@/assets/Thumbtack';
 import { STATUS_LABEL } from '@/components/analysis-result/format';
 import type {
   DateRangeFilter,
+  PinnedFilter,
   SortOrder,
   SourceTypeFilter,
   StatusFilter,
@@ -33,6 +35,12 @@ const DATE_RANGE_OPTIONS = [
   { value: '90d' as DateRangeFilter, label: 'Últimos 90 días' },
 ];
 
+const PINNED_OPTIONS = [
+  { value: 'all' as PinnedFilter, label: 'Fijados y sin fijar' },
+  { value: 'pinned' as PinnedFilter, label: 'Fijados' },
+  { value: 'unpinned' as PinnedFilter, label: 'Sin fijar' },
+];
+
 const SORT_OPTIONS = [
   { value: 'recent' as SortOrder, label: 'Más recientes' },
   { value: 'oldest' as SortOrder, label: 'Más antiguos' },
@@ -49,6 +57,8 @@ interface HistoryToolbarProps {
   onStatusChange: (value: StatusFilter) => void;
   dateRangeFilter: DateRangeFilter;
   onDateRangeChange: (value: DateRangeFilter) => void;
+  pinnedFilter: PinnedFilter;
+  onPinnedChange: (value: PinnedFilter) => void;
   sortOrder: SortOrder;
   onSortChange: (value: SortOrder) => void;
   disabled?: boolean;
@@ -64,6 +74,8 @@ export default function HistoryToolbar({
   onStatusChange,
   dateRangeFilter,
   onDateRangeChange,
+  pinnedFilter,
+  onPinnedChange,
   sortOrder,
   onSortChange,
   disabled = false,
@@ -122,6 +134,16 @@ export default function HistoryToolbar({
         ariaLabel="Filtrar por rango de fechas"
         className="flex-[1_1_100%] sm:flex-none"
         disabled={disabled}
+      />
+
+      {/* Pinning is in every Plan, so its filter stays open when the other tools are locked. */}
+      <FilterSelect
+        value={pinnedFilter}
+        onChange={onPinnedChange}
+        options={PINNED_OPTIONS}
+        icon={<ThumbtackIcon className="size-4" aria-hidden />}
+        ariaLabel="Filtrar por fijados"
+        className="flex-[1_1_100%] sm:flex-none"
       />
 
       <FilterSelect

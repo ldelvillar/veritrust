@@ -54,6 +54,7 @@ _MESSAGES: dict[ErrorCode, str] = {
         "Solo se pueden compartir los análisis completados."
     ),
     ErrorCode.SHARE_FAILED: "No se pudo actualizar el enlace para compartir.",
+    ErrorCode.PIN_FAILED: "No se pudo fijar o desfijar el análisis.",
     ErrorCode.SHARED_REPORT_NOT_FOUND: (
         "Este informe compartido no existe o ya no está disponible."
     ),

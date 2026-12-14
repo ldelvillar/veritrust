@@ -1966,6 +1966,71 @@ def test_unshare_returns_500_when_clear_fails(monkeypatch):
     assert response.json()["detail"]["code"] == "SHARE_FAILED"
 
 
+@pytest.mark.parametrize(
+    ("method", "pinned", "status"),
+    [("put", True, "pinned"), ("delete", False, "unpinned")],
+)
+def test_pin_sets_the_own_analysis(monkeypatch, method, pinned, status):
+    server_module, _ = _load_server_module(monkeypatch)
+    client = TestClient(server_module.app)
+    calls = []
+
+    async def fake_set(*, user_id, analysis_id, pinned):
+        calls.append((user_id, analysis_id, pinned))
+        return True
+
+    monkeypatch.setattr("app.api.routes.analysis.set_analysis_pinned", fake_set)
+
+    response = client.request(method, f"/analysis/{_SHARE_ID}/pin")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == status
+    assert calls == [("test-user", _SHARE_ID, pinned)]
+
+
+@pytest.mark.parametrize("method", ["put", "delete"])
+def test_pin_returns_404_when_not_found(monkeypatch, method):
+    server_module, _ = _load_server_module(monkeypatch)
+    client = TestClient(server_module.app)
+
+    async def fake_set(*, user_id, analysis_id, pinned):
+        return False
+
+    monkeypatch.setattr("app.api.routes.analysis.set_analysis_pinned", fake_set)
+
+    response = client.request(method, f"/analysis/{_SHARE_ID}/pin")
+
+    assert response.status_code == 404
+    assert response.json()["detail"]["code"] == "ANALYSIS_NOT_FOUND"
+
+
+@pytest.mark.parametrize("method", ["put", "delete"])
+def test_pin_returns_500_when_the_update_fails(monkeypatch, method):
+    server_module, _ = _load_server_module(monkeypatch)
+    client = TestClient(server_module.app)
+
+    async def fake_set(*, user_id, analysis_id, pinned):
+        raise DatabaseError("db down")
+
+    monkeypatch.setattr("app.api.routes.analysis.set_analysis_pinned", fake_set)
+
+    response = client.request(method, f"/analysis/{_SHARE_ID}/pin")
+
+    assert response.status_code == 500
+    assert response.json()["detail"]["code"] == "PIN_FAILED"
+
+
+@pytest.mark.parametrize("method", ["put", "delete"])
+def test_pin_returns_400_when_id_invalid(monkeypatch, method):
+    server_module, _ = _load_server_module(monkeypatch)
+    client = TestClient(server_module.app)
+
+    response = client.request(method, "/analysis/not-a-uuid/pin")
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "INVALID_ANALYSIS_ID"
+
+
 def test_unshare_returns_400_when_id_invalid(monkeypatch):
     server_module, _ = _load_server_module(monkeypatch)
     client = TestClient(server_module.app)
@@ -2289,6 +2354,24 @@ def test_free_history_pages_the_default_query_within_thirty_days(monkeypatch):
     [(query, visible_since, page)] = seen
     assert (query, page) == (HistoryQuery(), 2)
     assert _within_thirty_days(visible_since)
+
+
+@pytest.mark.parametrize("pinned", ["pinned", "unpinned"])
+def test_free_history_lists_pinned_and_unpinned_for_the_menu(monkeypatch, pinned):
+    server_module, _ = _load_server_module(monkeypatch)
+    _as_free(server_module)
+    seen = []
+
+    async def fake_search_history(*, query, **kwargs):
+        seen.append(query)
+        return HistoryPage(items=[], total=0, verdict_counts=_EMPTY_FACET)
+
+    monkeypatch.setattr("app.api.routes.history.search_history", fake_search_history)
+
+    response = TestClient(server_module.app).get(f"/history?pinned={pinned}")
+
+    assert response.status_code == 200
+    assert seen == [HistoryQuery(pinned=pinned)]
 
 
 @pytest.mark.parametrize(

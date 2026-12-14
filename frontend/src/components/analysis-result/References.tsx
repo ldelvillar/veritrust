@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Chevron from '@/assets/Chevron';
-import LinkIcon from '@/assets/Link';
+import GlobeIcon from '@/assets/Globe';
 import { countByDatabase, type NumberedSource } from '@/lib/evidence';
 import DatabaseMark from './DatabaseMark';
 import { DATABASE_LABEL, displayUrl, pluralize } from './format';
@@ -63,7 +63,7 @@ export default function References({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-semibold break-all text-muted underline-offset-2 hover:text-primary hover:underline focus:ring-2 focus:ring-primary/20 focus:outline-none"
                 >
-                  <LinkIcon className="size-3.5 shrink-0" aria-hidden />
+                  <GlobeIcon className="size-3.5 shrink-0" aria-hidden />
                   {displayUrl(source.url)}
                 </a>
               </span>

@@ -45,15 +45,26 @@ describe('useHistoryFilters', () => {
 
   it('carries every URL filter into the query path', () => {
     currentQuery =
-      'page=3&source_type=url&verdict=fake&status=done&date_range=30d&sort=oldest&search=gripe';
+      'page=3&source_type=url&verdict=fake&status=done&date_range=30d&pinned=unpinned&sort=oldest&search=gripe';
 
     const { result } = renderHook(() => useHistoryFilters());
 
     expect(result.current.path).toBe(
-      '/history?page=3&page_size=10&source_type=url&verdict=fake&status=done&date_range=30d&sort=oldest&search=gripe'
+      '/history?page=3&page_size=10&source_type=url&verdict=fake&status=done&date_range=30d&pinned=unpinned&sort=oldest&search=gripe'
     );
     expect(result.current.isInitialQuery).toBe(false);
     expect(result.current.hasActiveFilters).toBe(true);
+  });
+
+  it('keeps only the pinned filter of the URL when the History tools are locked', () => {
+    currentQuery = 'pinned=pinned&verdict=fake&search=gripe';
+
+    const { result } = renderHook(() => useHistoryFilters(true));
+
+    expect(result.current.pinnedFilter).toBe('pinned');
+    expect(result.current.path).toBe(
+      '/history?page=1&page_size=10&source_type=all&verdict=all&status=all&date_range=all&pinned=pinned&sort=recent'
+    );
   });
 
   it('falls back to the defaults when the URL carries values off-contract', () => {
@@ -73,7 +84,7 @@ describe('useHistoryFilters', () => {
     const { result } = renderHook(() => useHistoryFilters());
 
     expect(result.current.exportPath).toBe(
-      '/history/export?source_type=all&verdict=real&status=failed&date_range=all&sort=recent'
+      '/history/export?source_type=all&verdict=real&status=failed&date_range=all&pinned=all&sort=recent'
     );
   });
 

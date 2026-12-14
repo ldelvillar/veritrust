@@ -13,7 +13,7 @@ export type ErrorCode = components['schemas']['ErrorCode'];
 // View shared by the owner's report and the public shared one, which carries no identity data, so analysis_id and origin are optional.
 export type ReportView = Omit<
   ResultType,
-  'user_id' | 'analysis_id' | 'origin'
+  'user_id' | 'analysis_id' | 'origin' | 'pinned'
 > & {
   analysis_id?: string;
   origin?: string;

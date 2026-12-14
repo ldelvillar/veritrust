@@ -14,8 +14,16 @@ test('the mobile menu shows the navigation and the signed-in account', async ({
   await expect(
     drawer.getByRole('link', { name: 'Análisis anteriores' })
   ).toBeVisible();
-  await expect(drawer.getByText(E2E_USER_EMAIL)).toBeVisible();
-  await drawer.getByRole('link', { name: 'Ayuda' }).click();
+  const email = drawer.getByText(E2E_USER_EMAIL);
+  await expect(email).toBeVisible();
+
+  // The whole account row opens the account menu once Clerk loads, so click its email.
+  await expect(
+    drawer.getByRole('button', { name: 'Abrir menú de usuario' })
+  ).toBeVisible();
+  // The email lets clicks through to the row's overlay, which force sends them to.
+  await email.click({ force: true });
+  await page.getByRole('button', { name: 'Ayuda' }).click();
   await expect(page).toHaveURL(/\/app\/ayuda$/);
 });
 

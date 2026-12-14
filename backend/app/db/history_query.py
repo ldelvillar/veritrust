@@ -49,6 +49,7 @@ _HISTORY_LIST_COLUMNS = (
     "error_code",
     "file_filename",
     "share_token",
+    "pinned",
 )
 
 # Pasted text reaches 10,000 characters and the row only uses it as a title, so SQL trims it.
@@ -113,6 +114,7 @@ def _map_history_list_record(row: dict[str, Any]) -> HistoryListItem:
         error_code=row["error_code"],
         file_filename=row["file_filename"],
         share_token=row["share_token"],
+        pinned=row["pinned"],
     )
 
 
@@ -177,6 +179,10 @@ def _where(
     if query.verdict != "all":
         clauses.append("verdict = %s")
         params.append(query.verdict)
+
+    if query.pinned != "all":
+        clauses.append("pinned = %s")
+        params.append(query.pinned == "pinned")
 
     if query.date_range != "all":
         clauses.append("created_at >= %s")

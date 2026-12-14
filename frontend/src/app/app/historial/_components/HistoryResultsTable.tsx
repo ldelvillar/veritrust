@@ -2,11 +2,12 @@ import Link from 'next/link';
 import Spinner from '@/assets/Spinner';
 import ArrowRightIcon from '@/assets/ArrowRight';
 import Warning from '@/assets/Warning';
+import ThumbtackIcon from '@/assets/Thumbtack';
+import ThumbtackOffIcon from '@/assets/ThumbtackOff';
 import Trash from '@/assets/Trash';
 import Magnifier from '@/assets/Magnifier';
 import FunnelIcon from '@/assets/Funnel';
 import TypeIcon from '@/assets/Type';
-import LinkIcon from '@/assets/Link';
 import DocumentIcon from '@/assets/Document';
 import GlobeIcon from '@/assets/Globe';
 import RefreshIcon from '@/assets/Refresh';
@@ -35,6 +36,8 @@ interface HistoryResultsTableProps {
   onPageChange: (page: number) => void;
   onDelete: (item: HistoryItem) => void;
   deletingId?: string | null;
+  onTogglePin: (item: HistoryItem) => void;
+  pinningIds?: ReadonlySet<string>;
   hasActiveFilters: boolean;
   onClearFilters: () => void;
 }
@@ -83,7 +86,7 @@ const TYPE_META = {
     label: 'Enlace',
     tint: 'var(--color-primary-soft)',
     color: 'var(--color-accent)',
-    Icon: LinkIcon,
+    Icon: GlobeIcon,
   },
   file: {
     label: 'Archivo',
@@ -262,9 +265,36 @@ export default function HistoryResultsTable({
   onPageChange,
   onDelete,
   deletingId,
+  onTogglePin,
+  pinningIds,
   hasActiveFilters,
   onClearFilters,
 }: HistoryResultsTableProps) {
+  // Matches on other pages, so this page was emptied by a delete, an unpin or a stale link.
+  if (!isLoading && !errorMessage && history.length === 0 && totalCount > 0) {
+    return (
+      <div className="rounded-2xl border border-line bg-white shadow-sm">
+        <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+          <h3 className="text-lg font-bold tracking-tight text-ink">
+            Esta página ya no tiene análisis
+          </h3>
+          <p className="mt-1.5 max-w-sm text-sm font-medium text-muted">
+            {hasActiveFilters
+              ? 'Los análisis que coinciden están en páginas anteriores.'
+              : 'Tus análisis están en páginas anteriores.'}
+          </p>
+          <Button
+            variant="soft"
+            onClick={() => onPageChange(Math.ceil(totalCount / pageSize))}
+            className="mt-4.5"
+          >
+            Ir a la última página
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   if (!isLoading && !errorMessage && history.length === 0) {
     return (
       <div className="rounded-2xl border border-line bg-white shadow-sm">
@@ -510,6 +540,30 @@ export default function HistoryResultsTable({
                       {detailLabel}
                       <ArrowRightIcon className="size-3.75 transition-transform group-hover:translate-x-0.5" />
                     </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!pinningIds?.has(item.analysis_id))
+                          onTogglePin(item);
+                      }}
+                      disabled={isDeleting}
+                      aria-disabled={
+                        pinningIds?.has(item.analysis_id) || undefined
+                      }
+                      aria-label={
+                        item.pinned ? 'Desfijar análisis' : 'Fijar análisis'
+                      }
+                      title={item.pinned ? 'Desfijar' : 'Fijar'}
+                      className={`flex size-8.5 items-center justify-center rounded-lg transition hover:bg-primary/8 hover:text-primary focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50 ${
+                        item.pinned ? 'text-primary' : 'text-faint'
+                      }`}
+                    >
+                      {item.pinned ? (
+                        <ThumbtackOffIcon className="size-4" />
+                      ) : (
+                        <ThumbtackIcon className="size-4" />
+                      )}
+                    </button>
                     <button
                       type="button"
                       onClick={() => onDelete(item)}

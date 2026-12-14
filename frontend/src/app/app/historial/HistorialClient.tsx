@@ -18,6 +18,7 @@ import UpgradePrompt, { ProLockedButton } from '@/components/UpgradePrompt';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useAnalysisDeletion } from '@/hooks/useAnalysisDeletion';
 import { useHistoryExport } from '@/hooks/useHistoryExport';
+import { useAnalysisPin } from '@/hooks/useAnalysisPin';
 import { useHistoryFilters } from '@/hooks/useHistoryFilters';
 import { usePlan } from '@/hooks/usePlan';
 import {
@@ -43,6 +44,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     verdictFilter,
     statusFilter,
     dateRangeFilter,
+    pinnedFilter,
     sortOrder,
     currentPage,
     path,
@@ -54,12 +56,21 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     setVerdict,
     setStatus,
     setDateRange,
+    setPinned,
     setSort,
     setPage,
     clearFilters,
   } = useHistoryFilters(toolsLocked);
 
   const [pendingDelete, setPendingDelete] = useState<HistoryItem | null>(null);
+  const [pinningIds, setPinningIds] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
+  const {
+    setPinned: setItemPinned,
+    error: pinError,
+    setError: setPinError,
+  } = useAnalysisPin();
 
   const {
     runExport,
@@ -119,6 +130,27 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     if (wasLastOnPage && currentPage > 1) setPage(currentPage - 1);
   }, [pendingDelete, history.length, deleteAnalysis, currentPage, setPage]);
 
+  // A pin error belongs to the results it happened on, so a new query clears it.
+  const [pinErrorPath, setPinErrorPath] = useState(path);
+  if (pinErrorPath !== path) {
+    setPinErrorPath(path);
+    setPinError(null);
+  }
+
+  const handleTogglePin = useCallback(
+    async (item: HistoryItem) => {
+      const id = item.analysis_id;
+      setPinningIds(ids => new Set(ids).add(id));
+      await setItemPinned(id, !item.pinned);
+      setPinningIds(ids => {
+        const next = new Set(ids);
+        next.delete(id);
+        return next;
+      });
+    },
+    [setItemPinned]
+  );
+
   // The backend's verdict Facet, independent of the page and of the Verdict filter itself.
   const verdictFacets = data?.verdict_counts ?? null;
   const canExport = isExportable(statusFilter);
@@ -128,7 +160,8 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     historyDays !== null ? (
       <UpgradePrompt variant="inline" className="mb-4">
         Mostrando los últimos {historyDays} días. El historial completo, la
-        búsqueda, los filtros y la exportación a CSV son del plan Pro.
+        búsqueda, los filtros por tipo, estado, fecha y veredicto, la ordenación
+        y la exportación a CSV son del plan Pro.
       </UpgradePrompt>
     ) : null;
 
@@ -254,6 +287,8 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         onStatusChange={setStatus}
         dateRangeFilter={dateRangeFilter}
         onDateRangeChange={setDateRange}
+        pinnedFilter={pinnedFilter}
+        onPinnedChange={setPinned}
         sortOrder={sortOrder}
         onSortChange={setSort}
         disabled={toolsLocked}
@@ -261,7 +296,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
 
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3.5">
         <div className="text-sm font-semibold text-muted">
-          {history.length > 0 ? (
+          {fetchError ? null : totalCount > 0 ? (
             <>
               <b className="font-bold text-ink">{totalCount}</b> análisis
               {hasActiveFilters ? ' que coinciden' : ''}
@@ -282,16 +317,26 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         ) : null}
       </div>
 
+      {pinError && (
+        <p role="alert" className="mb-3 text-sm font-semibold text-danger-ink">
+          {pinError}
+        </p>
+      )}
+
       <HistoryResultsTable
         history={history}
         totalCount={totalCount}
         currentPage={effectivePage}
         pageSize={PAGE_SIZE}
         isLoading={isLoading}
-        errorMessage={fetchError?.message ?? null}
+        errorMessage={
+          fetchError ? fetchError.message || 'Error desconocido.' : null
+        }
         onRetry={fetchHistory}
         onPageChange={setPage}
         onDelete={handleDeleteRequest}
+        onTogglePin={item => void handleTogglePin(item)}
+        pinningIds={pinningIds}
         deletingId={isDeleting ? (pendingDelete?.analysis_id ?? null) : null}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearFilters}
