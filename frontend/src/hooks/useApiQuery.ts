@@ -60,7 +60,8 @@ export function useApiQuery<T>(
   return {
     data: data ?? null,
     // SWR counts fallback data as not loaded, so a refresh of the mounted path would show as loading.
-    isLoading: isLoading && !(path === fallbackPath && data !== undefined),
+    isLoading:
+      isLoading && !(path === fallbackPath && data !== undefined && !error),
     error: normalizedError,
     refetch,
   };

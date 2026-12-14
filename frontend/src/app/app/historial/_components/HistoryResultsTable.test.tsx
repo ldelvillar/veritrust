@@ -69,6 +69,30 @@ describe('HistoryResultsTable', () => {
     }
   );
 
+  it('offers the last page when matches remain only on earlier pages', async () => {
+    const onPageChange = vi.fn();
+    render(
+      <HistoryResultsTable
+        history={[]}
+        totalCount={21}
+        currentPage={3}
+        pageSize={10}
+        isLoading={false}
+        onPageChange={onPageChange}
+        onDelete={() => {}}
+        onTogglePin={() => {}}
+        hasActiveFilters={false}
+        onClearFilters={() => {}}
+      />
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Ir a la última página' })
+    );
+
+    expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
   it('ignores clicks on a pin toggle whose request runs, but keeps it focusable', async () => {
     const onTogglePin = vi.fn();
     const item = doneItem({});

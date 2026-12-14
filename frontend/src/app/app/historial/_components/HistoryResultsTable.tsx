@@ -271,6 +271,29 @@ export default function HistoryResultsTable({
   hasActiveFilters,
   onClearFilters,
 }: HistoryResultsTableProps) {
+  // Matches on other pages, so this page was emptied by a delete, an unpin or a stale link.
+  if (!isLoading && !errorMessage && history.length === 0 && totalCount > 0) {
+    return (
+      <div className="rounded-2xl border border-line bg-white shadow-sm">
+        <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+          <h3 className="text-lg font-bold tracking-tight text-ink">
+            Esta página ya no tiene análisis
+          </h3>
+          <p className="mt-1.5 max-w-sm text-sm font-medium text-muted">
+            Sus análisis se han eliminado o ya no coinciden con los filtros.
+          </p>
+          <Button
+            variant="soft"
+            onClick={() => onPageChange(Math.ceil(totalCount / pageSize))}
+            className="mt-4.5"
+          >
+            Ir a la última página
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   if (!isLoading && !errorMessage && history.length === 0) {
     return (
       <div className="rounded-2xl border border-line bg-white shadow-sm">

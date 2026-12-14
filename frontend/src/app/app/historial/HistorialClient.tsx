@@ -95,11 +95,6 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     // While analyses are pending, refresh so they turn done or failed on their own.
     refreshInterval: latest =>
       latest?.items?.some(item => item.status === 'pending') ? 5000 : 0,
-    // Only a response just fetched for this page may step it back, never a cached copy.
-    onSuccess: latest => {
-      const lastPage = Math.max(1, Math.ceil(latest.count / PAGE_SIZE));
-      if (currentPage > lastPage) setPage(lastPage);
-    },
   });
 
   const history = useMemo<HistoryItem[]>(
@@ -127,24 +122,20 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
 
   const handleDeleteConfirm = useCallback(async () => {
     if (!pendingDelete) return;
+    const wasLastOnPage = history.length === 1;
     const success = await deleteAnalysis(pendingDelete.analysis_id);
-    if (success) setPendingDelete(null);
-  }, [pendingDelete, deleteAnalysis]);
+    if (!success) return;
+    setPendingDelete(null);
+    // useAnalysisDeletion already refreshes the current page, so only step back if it became empty.
+    if (wasLastOnPage && currentPage > 1) setPage(currentPage - 1);
+  }, [pendingDelete, history.length, deleteAnalysis, currentPage, setPage]);
 
-  // A pin error belongs to its filters; the automatic step-back keeps it, a page change clears it.
-  const [pinErrorFilters, setPinErrorFilters] = useState(exportPath);
-  if (pinErrorFilters !== exportPath) {
-    setPinErrorFilters(exportPath);
+  // A pin error belongs to the results it happened on, so a new query clears it.
+  const [pinErrorPath, setPinErrorPath] = useState(path);
+  if (pinErrorPath !== path) {
+    setPinErrorPath(path);
     setPinError(null);
   }
-
-  const handlePageChange = useCallback(
-    (page: number) => {
-      setPinError(null);
-      setPage(page);
-    },
-    [setPinError, setPage]
-  );
 
   const handleTogglePin = useCallback(
     async (item: HistoryItem) => {
@@ -305,7 +296,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
 
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3.5">
         <div className="text-sm font-semibold text-muted">
-          {history.length > 0 ? (
+          {totalCount > 0 ? (
             <>
               <b className="font-bold text-ink">{totalCount}</b> análisis
               {hasActiveFilters ? ' que coinciden' : ''}
@@ -340,7 +331,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         isLoading={isLoading}
         errorMessage={fetchError?.message ?? null}
         onRetry={fetchHistory}
-        onPageChange={handlePageChange}
+        onPageChange={setPage}
         onDelete={handleDeleteRequest}
         onTogglePin={item => void handleTogglePin(item)}
         pinningIds={pinningIds}
