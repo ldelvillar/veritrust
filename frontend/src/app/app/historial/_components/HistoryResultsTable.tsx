@@ -280,7 +280,9 @@ export default function HistoryResultsTable({
             Esta página ya no tiene análisis
           </h3>
           <p className="mt-1.5 max-w-sm text-sm font-medium text-muted">
-            Los análisis que coinciden están en páginas anteriores.
+            {hasActiveFilters
+              ? 'Los análisis que coinciden están en páginas anteriores.'
+              : 'Tus análisis están en páginas anteriores.'}
           </p>
           <Button
             variant="soft"

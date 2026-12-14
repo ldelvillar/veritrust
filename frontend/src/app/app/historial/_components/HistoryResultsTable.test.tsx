@@ -69,8 +69,10 @@ describe('HistoryResultsTable', () => {
     }
   );
 
-  it('offers the last page when matches remain only on earlier pages', async () => {
-    const onPageChange = vi.fn();
+  function renderEmptiedPage(
+    hasActiveFilters: boolean,
+    onPageChange = () => {}
+  ) {
     render(
       <HistoryResultsTable
         history={[]}
@@ -81,10 +83,33 @@ describe('HistoryResultsTable', () => {
         onPageChange={onPageChange}
         onDelete={() => {}}
         onTogglePin={() => {}}
-        hasActiveFilters={false}
+        hasActiveFilters={hasActiveFilters}
         onClearFilters={() => {}}
       />
     );
+  }
+
+  it.each([
+    {
+      hasActiveFilters: true,
+      text: 'Los análisis que coinciden están en páginas anteriores.',
+    },
+    {
+      hasActiveFilters: false,
+      text: 'Tus análisis están en páginas anteriores.',
+    },
+  ])(
+    'tells where the results went on an emptied page (filters: $hasActiveFilters)',
+    ({ hasActiveFilters, text }) => {
+      renderEmptiedPage(hasActiveFilters);
+
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+  );
+
+  it('offers the last page when matches remain only on earlier pages', async () => {
+    const onPageChange = vi.fn();
+    renderEmptiedPage(false, onPageChange);
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Ir a la última página' })
