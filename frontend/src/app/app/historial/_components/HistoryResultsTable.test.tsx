@@ -75,7 +75,7 @@ describe('HistoryResultsTable', () => {
       <HistoryResultsTable
         history={[]}
         totalCount={21}
-        currentPage={3}
+        currentPage={5}
         pageSize={10}
         isLoading={false}
         onPageChange={onPageChange}

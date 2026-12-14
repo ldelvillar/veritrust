@@ -280,7 +280,9 @@ export default function HistoryResultsTable({
             Esta página ya no tiene análisis
           </h3>
           <p className="mt-1.5 max-w-sm text-sm font-medium text-muted">
-            Sus análisis se han eliminado o ya no coinciden con los filtros.
+            {hasActiveFilters
+              ? 'Sus análisis se han eliminado o ya no coinciden con los filtros.'
+              : 'Sus análisis se han eliminado.'}
           </p>
           <Button
             variant="soft"

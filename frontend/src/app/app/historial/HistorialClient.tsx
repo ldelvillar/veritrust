@@ -296,7 +296,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
 
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3.5">
         <div className="text-sm font-semibold text-muted">
-          {totalCount > 0 ? (
+          {fetchError ? null : totalCount > 0 ? (
             <>
               <b className="font-bold text-ink">{totalCount}</b> análisis
               {hasActiveFilters ? ' que coinciden' : ''}

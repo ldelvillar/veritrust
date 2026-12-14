@@ -115,6 +115,21 @@ describe('useApiQuery', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(true));
   });
 
+  it('reports loading while it retries after an error on the path it mounted with', async () => {
+    mockedFetch.mockRejectedValueOnce(new Error('Caído'));
+    const { result } = renderHook(
+      () => useApiQuery('/history', { fallbackData: { items: ['fresh'] } }),
+      { wrapper }
+    );
+    act(() => void result.current.refetch());
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+
+    mockedFetch.mockReturnValueOnce(new Promise(() => {}));
+    act(() => void result.current.refetch());
+
+    await waitFor(() => expect(result.current.isLoading).toBe(true));
+  });
+
   it('refetches on mount when a cached copy would hide the server fallback data', async () => {
     mockedFetch.mockResolvedValueOnce({ items: ['fresh'] });
     const warmCache = new Map([['/history', { data: { items: ['stale'] } }]]);
