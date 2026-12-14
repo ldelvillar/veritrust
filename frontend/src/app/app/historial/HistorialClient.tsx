@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Spinner from '@/assets/Spinner';
 import DownloadIcon from '@/assets/Download';
 import CrossIcon from '@/assets/Cross';
@@ -63,7 +63,6 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
   } = useHistoryFilters(toolsLocked);
 
   const [pendingDelete, setPendingDelete] = useState<HistoryItem | null>(null);
-  const [pinningId, setPinningId] = useState<string | null>(null);
   const {
     setPinned: setItemPinned,
     error: pinError,
@@ -104,6 +103,12 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const effectivePage = Math.min(currentPage, totalPages);
 
+  // A page left past the end, by a delete, an unpin or any other change, steps back to the last one.
+  useEffect(() => {
+    if (data && !isLoading && !fetchError && currentPage > totalPages)
+      setPage(totalPages);
+  }, [data, isLoading, fetchError, currentPage, totalPages, setPage]);
+
   const handleDeleteRequest = useCallback(
     (item: HistoryItem) => {
       setDeleteError(null);
@@ -120,13 +125,9 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
 
   const handleDeleteConfirm = useCallback(async () => {
     if (!pendingDelete) return;
-    const wasLastOnPage = history.length === 1;
     const success = await deleteAnalysis(pendingDelete.analysis_id);
-    if (!success) return;
-    setPendingDelete(null);
-    // useAnalysisDeletion already refreshes the current page, so only step back if it became empty.
-    if (wasLastOnPage && currentPage > 1) setPage(currentPage - 1);
-  }, [pendingDelete, history.length, deleteAnalysis, currentPage, setPage]);
+    if (success) setPendingDelete(null);
+  }, [pendingDelete, deleteAnalysis]);
 
   // A pin error belongs to the results it happened on, so a new query clears it.
   const [pinErrorPath, setPinErrorPath] = useState(path);
@@ -136,16 +137,8 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
   }
 
   const handleTogglePin = useCallback(
-    async (item: HistoryItem) => {
-      const wasLastOnPage = history.length === 1;
-      setPinningId(item.analysis_id);
-      const success = await setItemPinned(item.analysis_id, !item.pinned);
-      setPinningId(null);
-      // Under a pinned filter the row leaves the page, so step back if it was the last one there.
-      if (success && pinnedFilter !== 'all' && wasLastOnPage && currentPage > 1)
-        setPage(currentPage - 1);
-    },
-    [history.length, setItemPinned, pinnedFilter, currentPage, setPage]
+    (item: HistoryItem) => void setItemPinned(item.analysis_id, !item.pinned),
+    [setItemPinned]
   );
 
   // The backend's verdict Facet, independent of the page and of the Verdict filter itself.
@@ -330,8 +323,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         onRetry={fetchHistory}
         onPageChange={setPage}
         onDelete={handleDeleteRequest}
-        onTogglePin={item => void handleTogglePin(item)}
-        pinningId={pinningId}
+        onTogglePin={handleTogglePin}
         deletingId={isDeleting ? (pendingDelete?.analysis_id ?? null) : null}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearFilters}

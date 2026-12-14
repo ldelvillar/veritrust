@@ -53,7 +53,8 @@ export function useApiQuery<T>(
 
   return {
     data: data ?? null,
-    isLoading,
+    // SWR counts fallback data as not loaded, so a refresh of it would show as loading.
+    isLoading: isLoading && data === undefined,
     error: normalizedError,
     refetch,
   };

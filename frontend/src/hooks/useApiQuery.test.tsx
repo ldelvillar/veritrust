@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { SWRConfig } from 'swr';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, fetchJsonWithAuth } from '@/lib/apiClient';
@@ -76,6 +76,25 @@ describe('useApiQuery', () => {
     await new Promise(resolve => setTimeout(resolve, 50));
     expect(mockedFetch).not.toHaveBeenCalled();
     expect(result.current.data).toEqual({ items: ['fresh'] });
+  });
+
+  it('keeps showing server fallback data, not a loading state, while it refreshes', async () => {
+    let resolve: (value: unknown) => void = () => {};
+    mockedFetch.mockReturnValueOnce(new Promise(r => (resolve = r)));
+    const { result } = renderHook(
+      () => useApiQuery('/history', { fallbackData: { items: ['fresh'] } }),
+      { wrapper }
+    );
+
+    act(() => void result.current.refetch());
+    await waitFor(() => expect(mockedFetch).toHaveBeenCalledTimes(1));
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.data).toEqual({ items: ['fresh'] });
+
+    act(() => resolve({ items: ['newer'] }));
+    await waitFor(() =>
+      expect(result.current.data).toEqual({ items: ['newer'] })
+    );
   });
 
   it('refetches on mount when a cached copy would hide the server fallback data', async () => {

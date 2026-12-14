@@ -13,6 +13,15 @@ test('a verdict card filters the history and keeps the filter in the URL', async
   await expect(rows).toContainText('Vitamina C y resfriado común');
 });
 
+test('a page past the last one steps back to the last page with results', async ({
+  page,
+}) => {
+  await page.goto('/app/historial?page=2');
+
+  await expect(page).not.toHaveURL(/page=/);
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(6);
+});
+
 test.describe('on the Free plan', () => {
   test.use({ mockPlan: { plan: 'free', used: 0 } });
 
