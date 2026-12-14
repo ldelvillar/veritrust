@@ -329,7 +329,9 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         currentPage={effectivePage}
         pageSize={PAGE_SIZE}
         isLoading={isLoading}
-        errorMessage={fetchError?.message ?? null}
+        errorMessage={
+          fetchError ? fetchError.message || 'Error desconocido.' : null
+        }
         onRetry={fetchHistory}
         onPageChange={setPage}
         onDelete={handleDeleteRequest}
