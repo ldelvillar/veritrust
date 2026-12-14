@@ -43,6 +43,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     verdictFilter,
     statusFilter,
     dateRangeFilter,
+    pinnedFilter,
     sortOrder,
     currentPage,
     path,
@@ -54,6 +55,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     setVerdict,
     setStatus,
     setDateRange,
+    setPinned,
     setSort,
     setPage,
     clearFilters,
@@ -128,7 +130,8 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     historyDays !== null ? (
       <UpgradePrompt variant="inline" className="mb-4">
         Mostrando los últimos {historyDays} días. El historial completo, la
-        búsqueda, los filtros y la exportación a CSV son del plan Pro.
+        búsqueda, los filtros por tipo, estado, fecha y veredicto, la ordenación
+        y la exportación a CSV son del plan Pro.
       </UpgradePrompt>
     ) : null;
 
@@ -254,6 +257,8 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         onStatusChange={setStatus}
         dateRangeFilter={dateRangeFilter}
         onDateRangeChange={setDateRange}
+        pinnedFilter={pinnedFilter}
+        onPinnedChange={setPinned}
         sortOrder={sortOrder}
         onSortChange={setSort}
         disabled={toolsLocked}

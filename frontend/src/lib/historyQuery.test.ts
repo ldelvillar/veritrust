@@ -17,6 +17,7 @@ const FILTERS: HistoryFilters = {
   verdict: 'fake',
   status: 'failed',
   dateRange: '30d',
+  pinned: 'pinned',
   sort: 'credibility_low',
 };
 
@@ -28,7 +29,7 @@ describe('historyQuery', () => {
       historyPath(parseHistoryFilters(empty), parseHistoryPage(empty))
     ).toBe(INITIAL_HISTORY_PATH);
     expect(INITIAL_HISTORY_PATH).toBe(
-      '/history?page=1&page_size=10&source_type=all&verdict=all&status=all&date_range=all&sort=recent'
+      '/history?page=1&page_size=10&source_type=all&verdict=all&status=all&date_range=all&pinned=all&sort=recent'
     );
   });
 
@@ -55,7 +56,7 @@ describe('historyQuery', () => {
 
   it('falls back to the defaults for values off the contract', () => {
     const params = new URLSearchParams(
-      'source_type=pdf&verdict=constructor&status=toString&date_range=1y&sort=zzz&page=-2'
+      'source_type=pdf&verdict=constructor&status=toString&date_range=1y&pinned=maybe&sort=zzz&page=-2'
     );
 
     expect(parseHistoryFilters(params)).toEqual(DEFAULT_HISTORY_FILTERS);
@@ -64,7 +65,7 @@ describe('historyQuery', () => {
 
   it('exports with every filter, the status included, and no page', () => {
     expect(historyExportPath(FILTERS)).toBe(
-      '/history/export?source_type=url&verdict=fake&status=failed&date_range=30d&sort=credibility_low&search=gripe+aviar'
+      '/history/export?source_type=url&verdict=fake&status=failed&date_range=30d&pinned=pinned&sort=credibility_low&search=gripe+aviar'
     );
   });
 

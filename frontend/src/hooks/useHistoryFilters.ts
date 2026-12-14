@@ -11,6 +11,7 @@ import {
   parseHistoryFilters,
   parseHistoryPage,
   type DateRangeFilter,
+  type PinnedFilter,
   type SortOrder,
   type SourceTypeFilter,
   type StatusFilter,
@@ -19,17 +20,18 @@ import {
 
 const SEARCH_DEBOUNCE_MS = 300;
 
-// Without History tools in the Plan the URL does not count, only the default query, paginated.
+// Without History tools in the Plan only the pinned filter of the URL counts, on the default query, paginated.
 export function useHistoryFilters(toolsLocked = false) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
 
-  const filters = useMemo(
-    () =>
-      toolsLocked ? DEFAULT_HISTORY_FILTERS : parseHistoryFilters(searchParams),
-    [searchParams, toolsLocked]
-  );
+  const filters = useMemo(() => {
+    const parsed = parseHistoryFilters(searchParams);
+    return toolsLocked
+      ? { ...DEFAULT_HISTORY_FILTERS, pinned: parsed.pinned }
+      : parsed;
+  }, [searchParams, toolsLocked]);
   const currentPage = parseHistoryPage(searchParams);
   const urlSearch = filters.search;
 
@@ -77,7 +79,8 @@ export function useHistoryFilters(toolsLocked = false) {
     filters.sourceType !== 'all' ||
     filters.verdict !== 'all' ||
     filters.status !== 'all' ||
-    filters.dateRange !== 'all';
+    filters.dateRange !== 'all' ||
+    filters.pinned !== 'all';
 
   const setFilter = useCallback(
     (key: string, value: string, defaultValue: string) => {
@@ -119,6 +122,12 @@ export function useHistoryFilters(toolsLocked = false) {
     [setFilter]
   );
 
+  const setPinned = useCallback(
+    (value: PinnedFilter) =>
+      setFilter('pinned', value, DEFAULT_HISTORY_FILTERS.pinned),
+    [setFilter]
+  );
+
   const setPage = useCallback(
     (page: number) => {
       const next = Math.max(1, page);
@@ -138,6 +147,7 @@ export function useHistoryFilters(toolsLocked = false) {
     verdictFilter: filters.verdict,
     statusFilter: filters.status,
     dateRangeFilter: filters.dateRange,
+    pinnedFilter: filters.pinned,
     sortOrder: filters.sort,
     currentPage,
     path,
@@ -149,6 +159,7 @@ export function useHistoryFilters(toolsLocked = false) {
     setVerdict,
     setStatus,
     setDateRange,
+    setPinned,
     setSort,
     setPage,
     clearFilters,

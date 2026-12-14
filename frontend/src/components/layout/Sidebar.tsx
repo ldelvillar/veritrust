@@ -11,6 +11,7 @@ import DashboardIcon from '@/assets/Dashboard';
 import NewIcon from '@/assets/New';
 import HistoryIcon from '@/assets/History';
 import QuestionIcon from '@/assets/Question';
+import Spinner from '@/assets/Spinner';
 import UserIcon from '@/assets/User';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import ShareDialog from '@/components/ShareDialog';
@@ -28,13 +29,19 @@ import {
   usePinnedAnalyses,
   useRecentAnalyses,
 } from '@/hooks/useRecentAnalyses';
-import { refreshHistoryLists } from '@/lib/historyCache';
-import type { HistoryItem } from '@/lib/historyQuery';
+import {
+  PINNED_HISTORY_PAGE,
+  PINNED_MENU_LIMIT,
+  type HistoryItem,
+} from '@/lib/historyQuery';
 import { usePendingAnalyses } from '@/hooks/usePendingAnalyses';
 
 interface MenuLists {
   pinned: HistoryItem[];
+  pinnedTotal: number;
   recent: HistoryItem[] | undefined;
+  pendingCount: number;
+  newestPendingId: string | null;
   actions: MenuAnalysisActions;
   pinError: string | null;
 }
@@ -92,6 +99,32 @@ function Brand({
         </button>
       )}
     </div>
+  );
+}
+
+// The collapsed rail has no lists, so a spinner tells it an analysis is still running.
+function PendingRailLink({
+  count,
+  newestId,
+}: {
+  count: number;
+  newestId: string | null;
+}) {
+  const label =
+    count === 1 ? '1 análisis en curso' : `${count} análisis en curso`;
+  const href =
+    count === 1 && newestId
+      ? `/app/analisis/${newestId}`
+      : '/app/historial?status=pending';
+  return (
+    <Link
+      href={href}
+      title={label}
+      aria-label={label}
+      className="mt-2 flex size-11 items-center justify-center self-center rounded-xl bg-primary-soft text-accent transition hover:bg-primary-soft-strong"
+    >
+      <Spinner className="size-4.75 animate-spin text-primary motion-reduce:animate-none" />
+    </Link>
   );
 }
 
@@ -155,6 +188,13 @@ function SidebarContent({
         })}
       </div>
 
+      {collapsed && lists.pendingCount > 0 && (
+        <PendingRailLink
+          count={lists.pendingCount}
+          newestId={lists.newestPendingId}
+        />
+      )}
+
       {!collapsed && (
         <>
           {lists.pinError && (
@@ -171,6 +211,17 @@ function SidebarContent({
               items={lists.pinned}
               actions={lists.actions}
               onNavigate={onNavigate}
+              headerAction={
+                lists.pinnedTotal > PINNED_MENU_LIMIT && (
+                  <Link
+                    href={PINNED_HISTORY_PAGE}
+                    onClick={onNavigate}
+                    className="text-xs font-semibold tracking-normal whitespace-nowrap text-accent normal-case transition hover:text-primary-strong"
+                  >
+                    Ver todos
+                  </Link>
+                )
+              }
             />
           )}
           {lists.recent && (
@@ -278,7 +329,7 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   // A single poll instance shared by desktop, drawer and mobile launcher.
-  const { pendingCount } = usePendingAnalyses();
+  const { pendingCount, newestPendingId } = usePendingAnalyses();
   const recent = useRecentAnalyses();
   const pinned = usePinnedAnalyses();
   const pathname = usePathname();
@@ -288,7 +339,18 @@ export default function Sidebar() {
 
   const [sharing, setSharing] = useState<HistoryItem | null>(null);
   const [deleting, setDeleting] = useState<HistoryItem | null>(null);
-  const { setPinned, error: pinError } = useAnalysisPin();
+  const {
+    setPinned,
+    error: pinError,
+    setError: setPinError,
+  } = useAnalysisPin();
+
+  // A pin error belongs to the page it happened on, so navigating clears it.
+  const [pinErrorPath, setPinErrorPath] = useState(pathname);
+  if (pinErrorPath !== pathname) {
+    setPinErrorPath(pathname);
+    setPinError(null);
+  }
   const {
     createShare,
     removeShare,
@@ -315,19 +377,19 @@ export default function Sidebar() {
     },
   };
   const lists: MenuLists = {
-    pinned: pinned ?? [],
+    pinned: pinned?.items ?? [],
+    pinnedTotal: pinned?.count ?? 0,
     recent,
+    pendingCount,
+    newestPendingId,
     actions,
     pinError,
   };
 
-  // The share state lives on the row and on the open report, so both are refetched.
+  // The hook refreshes the lists, and the open report is refetched here.
   const applyShare = async (analysisId: string, token: string | null) => {
     setSharing(current => current && { ...current, share_token: token });
-    await Promise.all([
-      refreshHistoryLists(),
-      mutate(`/analysis/${analysisId}`),
-    ]);
+    await mutate(`/analysis/${analysisId}`);
   };
 
   const handleShareCreate = async () => {
@@ -354,7 +416,10 @@ export default function Sidebar() {
     if (!(await remove(deleting.analysis_id))) return;
     setDeleting(null);
     // The open report of a deleted Analysis would only show its absence.
-    if (pathname === reportPath) router.push('/app/historial');
+    if (pathname === reportPath) {
+      close();
+      router.push('/app/historial');
+    }
   };
 
   const handleDeleteCancel = () => {

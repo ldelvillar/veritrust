@@ -74,3 +74,48 @@ test('deleting the open analysis from the menu goes back to the history', async 
 
   await expect(page).toHaveURL(/\/app\/historial$/);
 });
+
+test('the recent list links to the whole history', async ({ page }) => {
+  await page.goto('/app/analisis');
+  await expect(
+    page
+      .getByRole('complementary')
+      .getByRole('region', { name: 'Recientes' })
+      .getByRole('link', { name: 'Ver todo' })
+  ).toHaveAttribute('href', '/app/historial');
+});
+
+test('the collapsed menu still shows a running analysis', async ({ page }) => {
+  await page.goto('/app/dashboard');
+  await page.getByRole('button', { name: 'Colapsar menú' }).click();
+
+  await expect(
+    page.getByRole('link', { name: '1 análisis en curso' })
+  ).toHaveAttribute('href', '/app/analisis/pending-investigator');
+});
+
+test.describe('on the Free plan', () => {
+  test.use({ mockPlan: { plan: 'free', used: 0 } });
+
+  test('pins from the menu and filters the history by pinned', async ({
+    page,
+  }) => {
+    await page.goto('/app/historial');
+    const menu = page.getByRole('complementary');
+    await menu
+      .getByRole('button', { name: `Más acciones: ${DONE_TITLE}` })
+      .click();
+    await page.getByRole('menuitem', { name: 'Fijar' }).click();
+    await expect(
+      menu
+        .getByRole('region', { name: 'Fijados' })
+        .getByRole('link', { name: `Falso: ${DONE_TITLE}` })
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Filtrar por fijados' }).click();
+    await page.getByRole('option', { name: 'Fijados', exact: true }).click();
+
+    await expect(page).toHaveURL(/pinned=pinned/);
+    await expect(page.getByText('1 análisis que coinciden')).toBeVisible();
+  });
+});

@@ -17,15 +17,15 @@ export function useAnalysisPin() {
 
   const setPinned = useCallback(
     async (analysisId: string, pinned: boolean): Promise<boolean> => {
-      const data = await mutate(async () => {
-        const result = await fetchJsonWithAuth<PinResponse>(
+      const data = await mutate(() =>
+        fetchJsonWithAuth<PinResponse>(
           getToken,
           `/analysis/${analysisId}/pin`,
           { method: pinned ? 'PUT' : 'DELETE' }
-        );
-        await refreshHistoryLists();
-        return result;
-      });
+        )
+      );
+      // Also after a failure, which may mean the row no longer exists.
+      await refreshHistoryLists();
       return data !== null;
     },
     [getToken, mutate]

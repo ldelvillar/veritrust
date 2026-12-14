@@ -141,4 +141,32 @@ describe('MenuAnalyses', () => {
     expect(button).toHaveFocus();
     expect(button).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('leaves arrow keys outside the menu alone and closes on Tab', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <textarea aria-label="Texto" />
+        <MenuAnalyses
+          label="Recientes"
+          items={[item({ input_text: 'El 5G debilita' })]}
+          actions={actions()}
+        />
+      </>
+    );
+    const button = screen.getByRole('button', {
+      name: 'Más acciones: El 5G debilita',
+    });
+
+    await user.click(button);
+    await user.keyboard('{ArrowUp}');
+    expect(screen.getByRole('menuitem', { name: 'Eliminar' })).toHaveFocus();
+    await user.keyboard('{Tab}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    const textarea = screen.getByRole('textbox', { name: 'Texto' });
+    await user.click(textarea);
+    await user.keyboard('{ArrowDown}');
+    expect(textarea).toHaveFocus();
+  });
 });

@@ -7,6 +7,8 @@ import {
   useId,
   useRef,
   useState,
+  type FocusEvent,
+  type KeyboardEvent,
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -74,36 +76,56 @@ function RowMenu({
       const target = event.target as Node;
       if (!menu?.contains(target) && !anchor.contains(target)) close();
     };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose(true);
-        return;
-      }
-      if (!menu || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp'))
-        return;
-      const items = [
-        ...menu.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-      ];
-      const index = items.indexOf(document.activeElement as HTMLElement);
-      const step = event.key === 'ArrowDown' ? 1 : -1;
-      items[(index + step + items.length) % items.length]?.focus();
-      event.preventDefault();
-    };
     document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('scroll', close, true);
     window.addEventListener('resize', close);
     menu?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     return () => {
       document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('scroll', close, true);
       window.removeEventListener('resize', close);
     };
   }, [anchor, onClose]);
 
-  const run = (action: (item: HistoryItem) => void) => () => {
+  // Keys act only while focus is inside the menu, so the rest of the page keeps its own.
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onClose(true);
+      return;
+    }
+    if (event.key === 'Tab') {
+      onClose(false);
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const items = [
+      ...event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ];
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    const last = items.length - 1;
+    const next =
+      event.key === 'ArrowDown'
+        ? index >= last
+          ? 0
+          : index + 1
+        : index <= 0
+          ? last
+          : index - 1;
+    items[next]?.focus();
+  };
+
+  // Focus leaving for anything but the menu's own button closes it, as a click outside does.
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && (event.currentTarget.contains(next) || next === anchor)) return;
     onClose(false);
+  };
+
+  // Focus goes back to the row's button, and a dialog the action opens then takes it.
+  const run = (action: (item: HistoryItem) => void) => () => {
+    onClose(true);
     action(item);
   };
 
@@ -115,6 +137,8 @@ function RowMenu({
       ref={menuRef}
       role="menu"
       aria-label={`Acciones: ${title}`}
+      onKeyDown={handleKeyDown}
+      onBlur={handleBlur}
       style={{ top: position.top, left: position.left }}
       className={`fixed z-60 min-w-46 rounded-xl border border-line bg-white p-1.5 shadow-xl ${
         position.up

@@ -90,6 +90,7 @@ describe('usePendingAnalyses (SWR real)', () => {
     });
 
     await waitFor(() => expect(result.current.pendingCount).toBe(2));
+    expect(result.current.newestPendingId).toBe('bbb');
   });
 
   it('full lifecycle: A pending, A done, then B and C pending', async () => {

@@ -200,7 +200,7 @@ class HistoryQuery(BaseModel):
 
 
 class PendingAnalysesSummary(BaseModel):
-    """Análisis en curso del usuario, para el indicador global del menú."""
+    """Análisis en curso del usuario, que el menú sigue para refrescar sus listas."""
 
     count: int
     newest_analysis_id: Optional[str] = None

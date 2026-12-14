@@ -102,7 +102,7 @@ async def get_history(
     responses=_GET_PENDING_ERROR_RESPONSES,
 )
 async def get_pending_analyses(user=Depends(get_current_user)):
-    """Resumen de los análisis en curso, para el indicador global del menú."""
+    """Resumen de los análisis en curso, que el menú sigue para refrescar sus listas."""
     user_id = user["sub"]
 
     try:

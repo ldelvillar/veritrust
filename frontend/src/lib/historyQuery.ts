@@ -16,8 +16,7 @@ export type VerdictFilter = NonNullable<HistoryParams['verdict']>;
 export type StatusFilter = NonNullable<HistoryParams['status']>;
 export type DateRangeFilter = NonNullable<HistoryParams['date_range']>;
 export type SortOrder = NonNullable<HistoryParams['sort']>;
-// The menu's split of pinned analyses from the rest, which the History page does not offer.
-type MenuPinned = Exclude<NonNullable<HistoryParams['pinned']>, 'all'>;
+export type PinnedFilter = NonNullable<HistoryParams['pinned']>;
 
 export interface HistoryFilters {
   search: string;
@@ -25,6 +24,7 @@ export interface HistoryFilters {
   verdict: VerdictFilter;
   status: StatusFilter;
   dateRange: DateRangeFilter;
+  pinned: PinnedFilter;
   sort: SortOrder;
 }
 
@@ -38,6 +38,7 @@ export const DEFAULT_HISTORY_FILTERS: HistoryFilters = {
   verdict: 'all',
   status: 'all',
   dateRange: 'all',
+  pinned: 'all',
   sort: 'recent',
 };
 
@@ -67,6 +68,11 @@ const DATE_RANGES = {
   '30d': true,
   '90d': true,
 } satisfies Record<DateRangeFilter, true>;
+const PINNED = {
+  all: true,
+  pinned: true,
+  unpinned: true,
+} satisfies Record<PinnedFilter, true>;
 const SORTS = {
   recent: true,
   oldest: true,
@@ -103,6 +109,7 @@ export function parseHistoryFilters(params: ParamReader): HistoryFilters {
       DATE_RANGES,
       defaults.dateRange
     ),
+    pinned: parseParam(params.get('pinned'), PINNED, defaults.pinned),
     sort: parseParam(params.get('sort'), SORTS, defaults.sort),
   };
 }
@@ -127,29 +134,28 @@ function withSearch(
 export function historyPath(
   filters: HistoryFilters,
   page: number,
-  pageSize: number = PAGE_SIZE,
-  pinned?: MenuPinned
+  pageSize: number = PAGE_SIZE
 ): string {
-  const query: Required<Omit<HistoryParams, 'search' | 'pinned'>> &
-    Pick<HistoryParams, 'pinned'> = {
+  const query: Required<Omit<HistoryParams, 'search'>> = {
     page,
     page_size: pageSize,
     source_type: filters.sourceType,
     verdict: filters.verdict,
     status: filters.status,
     date_range: filters.dateRange,
+    pinned: filters.pinned,
     sort: filters.sort,
   };
-  if (pinned) query.pinned = pinned;
   return withSearch('/history', query, filters.search);
 }
 
 export function historyExportPath(filters: HistoryFilters): string {
-  const query: Required<Omit<ExportParams, 'search' | 'pinned'>> = {
+  const query: Required<Omit<ExportParams, 'search'>> = {
     source_type: filters.sourceType,
     verdict: filters.verdict,
     status: filters.status,
     date_range: filters.dateRange,
+    pinned: filters.pinned,
     sort: filters.sort,
   };
   return withSearch('/history/export', query, filters.search);
@@ -165,14 +171,16 @@ export const INITIAL_HISTORY_PATH = historyPath(DEFAULT_HISTORY_FILTERS, 1);
 
 // The menu's own keys, since sharing the History's would void its server preload.
 export const RECENT_HISTORY_PATH = historyPath(
-  DEFAULT_HISTORY_FILTERS,
+  { ...DEFAULT_HISTORY_FILTERS, pinned: 'unpinned' },
   1,
-  5,
-  'unpinned'
+  5
 );
+
+// The menu shows this many pinned analyses and links to the rest in the History.
+export const PINNED_MENU_LIMIT = 10;
 export const PINNED_HISTORY_PATH = historyPath(
-  DEFAULT_HISTORY_FILTERS,
+  { ...DEFAULT_HISTORY_FILTERS, pinned: 'pinned' },
   1,
-  10,
-  'pinned'
+  PINNED_MENU_LIMIT
 );
+export const PINNED_HISTORY_PAGE = '/app/historial?pinned=pinned';

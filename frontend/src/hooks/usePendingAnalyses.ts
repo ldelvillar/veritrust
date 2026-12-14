@@ -55,7 +55,8 @@ export function usePendingAnalyses() {
   }, [pathname, refetch]);
 
   return {
-    // A poll failure leaves data null and the mobile dot simply does not show.
+    // A poll failure leaves data null and the pending markers simply do not show.
     pendingCount: data?.count ?? 0,
+    newestPendingId: data?.newest_analysis_id ?? null,
   };
 }

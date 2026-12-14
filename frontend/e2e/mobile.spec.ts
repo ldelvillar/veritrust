@@ -17,13 +17,12 @@ test('the mobile menu shows the navigation and the signed-in account', async ({
   const email = drawer.getByText(E2E_USER_EMAIL);
   await expect(email).toBeVisible();
 
-  // The whole account row opens the account menu once Clerk loads, so click where the email is.
+  // The whole account row opens the account menu once Clerk loads, so click its email.
   await expect(
     drawer.getByRole('button', { name: 'Abrir menú de usuario' })
   ).toBeVisible();
-  const box = await email.boundingBox();
-  if (!box) throw new Error('The account row has no box');
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  // The email lets clicks through to the row's overlay, which force sends them to.
+  await email.click({ force: true });
   await page.getByRole('button', { name: 'Ayuda' }).click();
   await expect(page).toHaveURL(/\/app\/ayuda$/);
 });

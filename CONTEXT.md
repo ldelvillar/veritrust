@@ -105,8 +105,12 @@ What was submitted for an Analysis: pasted text, a URL or a file.
 _Avoid_: source type (a source is literature), input kind
 
 **History query**:
-The search text, the filters (Content type, Verdict, status, date range) and the sort order that pick and order Analyses from the History.
+The search text, the filters (Content type, Verdict, status, date range, Pinned) and the sort order that pick and order Analyses from the History.
 _Avoid_: filter state, params
+
+**Pinned**:
+An Analysis the user keeps at the top of the menu, apart from the recent ones; every Plan can pin and filter its History by it.
+_Avoid_: favourite, starred, bookmarked
 
 **Facet**:
 For one filter, how many Analyses each of its values would find, keeping every other filter of the History query.

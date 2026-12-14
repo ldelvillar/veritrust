@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, fetchJsonWithAuth } from '@/lib/apiClient';
+import { refreshHistoryLists } from '@/lib/historyCache';
 import { useAnalysisShare } from './useAnalysisShare';
 
 vi.mock('@clerk/nextjs', () => ({
@@ -12,11 +13,17 @@ vi.mock('@/lib/apiClient', async importOriginal => {
   return { ...actual, fetchJsonWithAuth: vi.fn() };
 });
 
+vi.mock('@/lib/historyCache', () => ({
+  refreshHistoryLists: vi.fn(),
+}));
+
 const mockedFetch = vi.mocked(fetchJsonWithAuth);
+const mockedRefresh = vi.mocked(refreshHistoryLists);
 
 describe('useAnalysisShare', () => {
   beforeEach(() => {
     mockedFetch.mockReset();
+    mockedRefresh.mockReset();
   });
 
   it('returns the token and POSTs to the share endpoint on create', async () => {
@@ -82,5 +89,7 @@ describe('useAnalysisShare', () => {
       '/analysis/abc/share',
       { method: 'DELETE' }
     );
+    // The menu's rows carry the link too, so a stale one is never offered.
+    expect(mockedRefresh).toHaveBeenCalledTimes(1);
   });
 });
