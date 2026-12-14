@@ -116,7 +116,7 @@ export function parseHistoryFilters(params: ParamReader): HistoryFilters {
 
 export function parseHistoryPage(params: ParamReader): number {
   const page = Number.parseInt(params.get('page') ?? '1', 10);
-  return Number.isFinite(page) && page > 0 ? page : 1;
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
 function withSearch(

@@ -64,6 +64,12 @@ describe('historyQuery', () => {
     expect(parseHistoryPage(params)).toBe(1);
   });
 
+  it('falls back to the first page for a page past the safe integers', () => {
+    const params = new URLSearchParams('page=1000000000000000000000');
+
+    expect(parseHistoryPage(params)).toBe(1);
+  });
+
   it('links to the History page with only the filters that differ from the default', () => {
     expect(historyPagePath({})).toBe('/app/historial');
     expect(historyPagePath({ pinned: 'pinned', sort: 'recent' })).toBe(

@@ -97,6 +97,24 @@ describe('useApiQuery', () => {
     );
   });
 
+  it('reports loading again once it returns to the path it mounted with', async () => {
+    mockedFetch.mockResolvedValueOnce({ items: ['other'] });
+    const { result, rerender } = renderHook(
+      ({ path }) => useApiQuery(path, { fallbackData: { items: ['fresh'] } }),
+      { wrapper, initialProps: { path: '/history' } }
+    );
+    rerender({ path: '/history?verdict=fake' });
+    await waitFor(() =>
+      expect(result.current.data).toEqual({ items: ['other'] })
+    );
+
+    mockedFetch.mockReturnValueOnce(new Promise(() => {}));
+    rerender({ path: '/history' });
+    act(() => void result.current.refetch());
+
+    await waitFor(() => expect(result.current.isLoading).toBe(true));
+  });
+
   it('refetches on mount when a cached copy would hide the server fallback data', async () => {
     mockedFetch.mockResolvedValueOnce({ items: ['fresh'] });
     const warmCache = new Map([['/history', { data: { items: ['stale'] } }]]);

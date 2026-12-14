@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Spinner from '@/assets/Spinner';
 import DownloadIcon from '@/assets/Download';
 import CrossIcon from '@/assets/Cross';
@@ -63,6 +63,9 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
   } = useHistoryFilters(toolsLocked);
 
   const [pendingDelete, setPendingDelete] = useState<HistoryItem | null>(null);
+  const [pinningIds, setPinningIds] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
   const {
     setPinned: setItemPinned,
     error: pinError,
@@ -92,6 +95,11 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     // While analyses are pending, refresh so they turn done or failed on their own.
     refreshInterval: latest =>
       latest?.items?.some(item => item.status === 'pending') ? 5000 : 0,
+    // Only a response just fetched for this page may step it back, never a cached copy.
+    onSuccess: latest => {
+      const lastPage = Math.max(1, Math.ceil(latest.count / PAGE_SIZE));
+      if (currentPage > lastPage) setPage(lastPage);
+    },
   });
 
   const history = useMemo<HistoryItem[]>(
@@ -102,12 +110,6 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     typeof data?.count === 'number' ? data.count : history.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const effectivePage = Math.min(currentPage, totalPages);
-
-  // A page left past the end, by a delete, an unpin or any other change, steps back to the last one.
-  useEffect(() => {
-    if (data && !isLoading && !fetchError && currentPage > totalPages)
-      setPage(totalPages);
-  }, [data, isLoading, fetchError, currentPage, totalPages, setPage]);
 
   const handleDeleteRequest = useCallback(
     (item: HistoryItem) => {
@@ -129,15 +131,32 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     if (success) setPendingDelete(null);
   }, [pendingDelete, deleteAnalysis]);
 
-  // A pin error belongs to the results it happened on, so a new query clears it.
-  const [pinErrorPath, setPinErrorPath] = useState(path);
-  if (pinErrorPath !== path) {
-    setPinErrorPath(path);
+  // A pin error belongs to its filters; the automatic step-back keeps it, a page change clears it.
+  const [pinErrorFilters, setPinErrorFilters] = useState(exportPath);
+  if (pinErrorFilters !== exportPath) {
+    setPinErrorFilters(exportPath);
     setPinError(null);
   }
 
+  const handlePageChange = useCallback(
+    (page: number) => {
+      setPinError(null);
+      setPage(page);
+    },
+    [setPinError, setPage]
+  );
+
   const handleTogglePin = useCallback(
-    (item: HistoryItem) => void setItemPinned(item.analysis_id, !item.pinned),
+    async (item: HistoryItem) => {
+      const id = item.analysis_id;
+      setPinningIds(ids => new Set(ids).add(id));
+      await setItemPinned(id, !item.pinned);
+      setPinningIds(ids => {
+        const next = new Set(ids);
+        next.delete(id);
+        return next;
+      });
+    },
     [setItemPinned]
   );
 
@@ -321,9 +340,10 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         isLoading={isLoading}
         errorMessage={fetchError?.message ?? null}
         onRetry={fetchHistory}
-        onPageChange={setPage}
+        onPageChange={handlePageChange}
         onDelete={handleDeleteRequest}
-        onTogglePin={handleTogglePin}
+        onTogglePin={item => void handleTogglePin(item)}
+        pinningIds={pinningIds}
         deletingId={isDeleting ? (pendingDelete?.analysis_id ?? null) : null}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearFilters}

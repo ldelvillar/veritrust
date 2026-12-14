@@ -30,7 +30,11 @@ function doneItem(overrides: Partial<HistoryItem>): HistoryItem {
   };
 }
 
-function renderRow(item: HistoryItem, onTogglePin = () => {}) {
+function renderRow(
+  item: HistoryItem,
+  onTogglePin = () => {},
+  pinningIds: ReadonlySet<string> = new Set()
+) {
   render(
     <HistoryResultsTable
       history={[item]}
@@ -41,6 +45,7 @@ function renderRow(item: HistoryItem, onTogglePin = () => {}) {
       onPageChange={() => {}}
       onDelete={() => {}}
       onTogglePin={onTogglePin}
+      pinningIds={pinningIds}
       hasActiveFilters={false}
       onClearFilters={() => {}}
     />
@@ -63,6 +68,19 @@ describe('HistoryResultsTable', () => {
       expect(onTogglePin).toHaveBeenCalledWith(item);
     }
   );
+
+  it('ignores clicks on a pin toggle whose request runs, but keeps it focusable', async () => {
+    const onTogglePin = vi.fn();
+    const item = doneItem({});
+    renderRow(item, onTogglePin, new Set([item.analysis_id]));
+
+    const toggle = screen.getByRole('button', { name: 'Fijar análisis' });
+    await userEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute('aria-disabled', 'true');
+    expect(toggle).toBeEnabled();
+    expect(onTogglePin).not.toHaveBeenCalled();
+  });
 
   it.each([
     {

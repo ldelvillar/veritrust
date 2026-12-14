@@ -38,6 +38,7 @@ interface HistoryResultsTableProps {
   onDelete: (item: HistoryItem) => void;
   deletingId?: string | null;
   onTogglePin: (item: HistoryItem) => void;
+  pinningIds?: ReadonlySet<string>;
   hasActiveFilters: boolean;
   onClearFilters: () => void;
 }
@@ -266,6 +267,7 @@ export default function HistoryResultsTable({
   onDelete,
   deletingId,
   onTogglePin,
+  pinningIds,
   hasActiveFilters,
   onClearFilters,
 }: HistoryResultsTableProps) {
@@ -516,13 +518,19 @@ export default function HistoryResultsTable({
                     </Link>
                     <button
                       type="button"
-                      onClick={() => onTogglePin(item)}
+                      onClick={() => {
+                        if (!pinningIds?.has(item.analysis_id))
+                          onTogglePin(item);
+                      }}
                       disabled={isDeleting}
+                      aria-disabled={
+                        pinningIds?.has(item.analysis_id) || undefined
+                      }
                       aria-label={
                         item.pinned ? 'Desfijar análisis' : 'Fijar análisis'
                       }
                       title={item.pinned ? 'Desfijar' : 'Fijar'}
-                      className={`flex size-8.5 items-center justify-center rounded-lg transition hover:bg-primary/8 hover:text-primary focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`flex size-8.5 items-center justify-center rounded-lg transition hover:bg-primary/8 hover:text-primary focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50 ${
                         item.pinned ? 'text-primary' : 'text-faint'
                       }`}
                     >
