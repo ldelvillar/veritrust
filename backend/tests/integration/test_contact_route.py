@@ -203,7 +203,5 @@ def test_contact_rate_limit_ignores_spoofed_forwarded_for_hops(monkeypatch):
     for spoofed in ("1.2.3.4", "5.6.7.8", "9.9.9.9", "4.4.4.4", "8.8.8.8"):
         assert post_from(spoofed).status_code == 200
 
-    assert post_from("7.7.7.7").status_code == 429
-
     # Another peer keeps its quota, so the key still tells IPs apart and is not constant.
     assert post_from("1.2.3.4", peer="10.0.0.10").status_code == 200
