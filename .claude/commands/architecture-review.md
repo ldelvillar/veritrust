@@ -31,22 +31,22 @@ Red flags: hidden coupling between frontend/backend/evaluation, duplicated logic
 
 ## 2. FRONTEND — `frontend/`
 
-Scope: App Router layout (public pages vs the Clerk-protected `/app` tree in `src/proxy.ts`), server vs client component split and server preloads (`src/lib/serverApi.ts`), data fetching with SWR (`useApiQuery`/`useApiMutation`) and pending-analysis polling, error/loading boundaries, form handling, typing against the generated `api.d.ts`.
+Scope: App Router layout (public pages vs the Clerk-protected `/app` tree), server vs client component split and server preloads, data fetching and pending-analysis polling, error/loading boundaries, form handling, typing against the generated `api.d.ts`.
 Red flags: business logic leaking into UI (e.g. re-deriving a Verdict the backend already sends), API contracts duplicated instead of using the generated types, needless rerenders or polling, data-fetching patterns that won't scale, drift from `frontend/AGENTS.md`.
 
 ## 3. BACKEND — `backend/app` (API, worker, MCP)
 
-Scope: router/dependency design, async correctness, DB access (raw psycopg3 pool) and schema evolution (`backend/db/migrations/` applied by `app/db/migrate.py`, no migration framework — ADR-0004), the Analysis lifecycle across routes, arq worker and orphan reaper, the MCP server (`app/mcp/`) as a second entry point, config (`Settings`), the `ErrorCode` contract, logging/observability, auth (Clerk JWT for the web API, Clerk OAuth for MCP).
+Scope: router/dependency design, async correctness, DB access (raw psycopg3 pool) and schema evolution (ADR-0004), the Analysis lifecycle across routes, arq worker and orphan reaper, the MCP server as a second entry point, config (`Settings`), the `ErrorCode` contract, logging/observability, auth (Clerk JWT for the web API, Clerk OAuth for MCP).
 Red flags: fat routers / business logic in endpoints, sync calls blocking async routes, hidden global state, weak typing, circular imports, the MCP path diverging from the web API (auth, rate limits, intake), writes or decisions that bypass the modules `backend/AGENTS.md` names as sole owners.
 
 ## 4. AI PIPELINE — `backend/app/agents`, `backend/evaluation`
 
-Scope: the LangGraph graph and agent boundaries (Extractor → Translator → Investigator → Health Expert), the LLM provider layer (`app/utils/llm.py`) and per-agent models, structured-output robustness, the evidence clients (Europe PMC, PubMed, openFDA, CIMA under `app/utils/`) and Evidence outage handling, what the deterministic `app/core/verdict.py` decides vs what the LLM writes, prompt management (`prompts.yaml`), and the evaluation harness in `backend/evaluation` (datasets and splits, gold set, metrics, evidence replay and checkpoints, run metadata; `docs/experiments/` is its lab notebook).
-Red flags: LLM output trusted without validation, Verdict logic leaking into prompts or agents, the harness drifting from the production graph or config, thresholds tuned on the test split, eval runs that can't be reproduced (live evidence APIs, unpinned models), behaviour that holds on a development-only hosted provider but not on production Ollama.
+Scope: the LangGraph graph and agent boundaries (Extractor → Translator → Investigator → Health Expert), the LLM provider layer and per-agent models, structured-output robustness, the evidence clients (Europe PMC, PubMed, openFDA, CIMA) and Evidence outage handling, what the deterministic Verdict decides vs what the LLM writes, prompt management, and the evaluation harness in `backend/evaluation` (datasets and splits, gold set, metrics, evidence replay and checkpoints, run metadata; `docs/experiments/` is its lab notebook).
+Red flags: LLM output trusted without validation, Verdict logic leaking into prompts or agents, the harness drifting from the production graph or config, thresholds tuned on the test split, eval runs that can't be reproduced (live evidence APIs, unpinned models), behaviour that holds on a development-only hosted provider but not on the production provider (the Mistral API today, self-hosted Ollama after the GPU server).
 
 ## 5. SCALABILITY
 
-Scope: the single-VM deployment, statelessness/horizontal scaling of web and worker, worker concurrency and Ollama throughput, external evidence API rate limits, polling load, caching, DB pool and query bottlenecks.
+Scope: the single-VM deployment, statelessness/horizontal scaling of web and worker, worker concurrency and LLM provider throughput and rate limits, external evidence API rate limits, polling load, caching, DB pool and query bottlenecks.
 Classify each finding as: current problem, future risk, or premature optimization.
 
 ## 6. MAINTAINABILITY
