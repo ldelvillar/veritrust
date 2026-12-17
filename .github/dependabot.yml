@@ -8,6 +8,18 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      critical:
+        patterns:
+          - "fastapi"
+          - "uvicorn*"
+          - "psycopg*"
+          - "langgraph*"
+          - "langchain*"
+          - "groq"
+          - "stripe"
+          - "svix"
+          - "PyJWT"
+          - "cryptography"
       minor-and-patch:
         patterns: ["*"]
         update-types: [minor, patch]
@@ -19,6 +31,10 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      critical:
+        patterns:
+          - "next"
+          - "@clerk/*"
       minor-and-patch:
         patterns: ["*"]
         update-types: [minor, patch]
