@@ -9,7 +9,7 @@ requires-python = ">=3.11.5"
 dependencies = [
     # API
     "fastapi>=0.167.0",
-    "uvicorn[standard]>=0.55.0",
+    "uvicorn[standard]>=0.56.0",
     "python-multipart>=0.0.34",
     "python-dotenv>=1.2.4",
     "pydantic>=2.14.4",
@@ -19,7 +19,7 @@ dependencies = [
     "PyJWT>=2.15.1",
     "cryptography>=51.0.1",
     # Database
-    "psycopg[binary,pool]>=3.3.9",
+    "psycopg[binary,pool]>=3.3.10",
     # Background job queue + rate limiting
     "arq>=0.26",
     "redis>=5",
