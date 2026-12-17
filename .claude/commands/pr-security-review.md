@@ -36,7 +36,7 @@ OBJECTIVE:
 Perform a security-focused code review to identify security vulnerabilities that could have real exploitation potential. This is not a general code review - focus only on security implications newly added by this PR. Do not comment on existing security concerns.
 
 INSTRUCTIONS:
-1. Report each security issue you find with its severity and a confidence score, however low; the false-positive filter below decides which are kept.
+1. The finder sub-task (step 1 below) reports each security issue it finds with its severity and a confidence score, however low; the false-positive filter decides which are kept.
 2. Skip style concerns and bugs with no security impact.
 3. Prioritize vulnerabilities that could lead to unauthorized access, data breaches, or system compromise.
 4. Exclusions: do not report the following issue types:
@@ -130,7 +130,7 @@ CONFIDENCE SCORING:
 - Below 0.7: Speculative; report it anyway with its score
 
 FINAL REMINDER:
-Report every finding at every severity, each with its confidence; the false-positive filter step drops the weak ones. Each finding should name a file, a line and an attack path.
+The finder sub-task reports every finding at every severity, each with its confidence; steps 2 and 3 drop the weak ones. Each finding should name a file, a line and an attack path.
 
 FALSE POSITIVE FILTERING:
 
@@ -186,9 +186,9 @@ START ANALYSIS:
 
 Begin your analysis now. Do this in 3 steps:
 
-1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above except the "FALSE POSITIVE FILTERING" instructions.
+1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above.
 2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions.
-3. Filter out any vulnerabilities where the sub-task reported a confidence less than 8.
+3. Filter out any vulnerabilities where the sub-task reported a confidence less than 8, and any of Low severity.
 4. If the `mcp__github_inline_comment__create_inline_comment` tool is available, post each remaining vulnerability as one inline comment on its file and line with `confirmed: true`, using the report format above; otherwise skip this step.
 
-Your final reply must contain the markdown report and nothing else; when no vulnerability remains, reply "No security findings."
+Your final reply must contain the markdown report of the vulnerabilities left after step 3 and nothing else; when no vulnerability remains, reply "No security findings."
