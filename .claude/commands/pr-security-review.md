@@ -33,13 +33,13 @@ Review the complete diff above. This contains all code changes in the PR.
 
 
 OBJECTIVE:
-Perform a security-focused code review to identify HIGH-CONFIDENCE security vulnerabilities that could have real exploitation potential. This is not a general code review - focus ONLY on security implications newly added by this PR. Do not comment on existing security concerns.
+Perform a security-focused code review to identify security vulnerabilities that could have real exploitation potential. This is not a general code review - focus only on security implications newly added by this PR. Do not comment on existing security concerns.
 
-CRITICAL INSTRUCTIONS:
-1. MINIMIZE FALSE POSITIVES: Only flag issues where you're >80% confident of actual exploitability
-2. AVOID NOISE: Skip theoretical issues, style concerns, or low-impact findings
-3. FOCUS ON IMPACT: Prioritize vulnerabilities that could lead to unauthorized access, data breaches, or system compromise
-4. EXCLUSIONS: Do NOT report the following issue types:
+INSTRUCTIONS:
+1. Report each security issue you find with its severity and a confidence score, however low; the false-positive filter below decides which are kept.
+2. Skip style concerns and bugs with no security impact.
+3. Prioritize vulnerabilities that could lead to unauthorized access, data breaches, or system compromise.
+4. Exclusions: do not report the following issue types:
    - Denial of Service (DOS) vulnerabilities, even if they allow service disruption
    - Secrets or sensitive data stored on disk (these are handled by other processes)
    - Rate limiting or resource exhaustion issues
@@ -107,7 +107,7 @@ Phase 3 - Vulnerability Assessment:
 
 REQUIRED OUTPUT FORMAT:
 
-You MUST output your findings in markdown. The markdown output should contain the file, line number, severity, category (e.g. `sql_injection` or `xss`), description, exploit scenario, and fix recommendation. 
+Output your findings in markdown. The markdown output should contain the file, line number, severity, category (e.g. `sql_injection` or `xss`), description, exploit scenario, and fix recommendation. 
 
 For example:
 
@@ -127,10 +127,10 @@ CONFIDENCE SCORING:
 - 0.9-1.0: Certain exploit path identified, tested if possible
 - 0.8-0.9: Clear vulnerability pattern with known exploitation methods
 - 0.7-0.8: Suspicious pattern requiring specific conditions to exploit
-- Below 0.7: Don't report (too speculative)
+- Below 0.7: Speculative; report it anyway with its score
 
 FINAL REMINDER:
-Focus on HIGH and MEDIUM findings only. Better to miss some theoretical issues than flood the report with false positives. Each finding should be something a security engineer would confidently raise in a PR review.
+Report every finding at every severity, each with its confidence; the false-positive filter step drops the weak ones. Each finding should name a file, a line and an attack path.
 
 FALSE POSITIVE FILTERING:
 
@@ -186,7 +186,7 @@ START ANALYSIS:
 
 Begin your analysis now. Do this in 3 steps:
 
-1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above.
+1. Use a sub-task to identify vulnerabilities. Use the repository exploration tools to understand the codebase context, then analyze the PR changes for security implications. In the prompt for this sub-task, include all of the above except the "FALSE POSITIVE FILTERING" instructions.
 2. Then for each vulnerability identified by the above sub-task, create a new sub-task to filter out false-positives. Launch these sub-tasks as parallel sub-tasks. In the prompt for these sub-tasks, include everything in the "FALSE POSITIVE FILTERING" instructions.
 3. Filter out any vulnerabilities where the sub-task reported a confidence less than 8.
 4. If the `mcp__github_inline_comment__create_inline_comment` tool is available, post each remaining vulnerability as one inline comment on its file and line with `confirmed: true`, using the report format above; otherwise skip this step.
