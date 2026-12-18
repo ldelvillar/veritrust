@@ -108,6 +108,7 @@ def _record(status="done", **overrides) -> AnalysisHistoryItem:
         "input_text": "La lejía cura la COVID",
         "created_at": "2026-09-17T00:00:00+00:00",
         "status": status,
+        "headline": None,
     }
     if status == "done":
         base.update(

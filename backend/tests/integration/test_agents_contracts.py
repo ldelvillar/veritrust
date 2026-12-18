@@ -392,6 +392,7 @@ def _stub_health_llm(monkeypatch, health_module, captured=None, answer=None):
                 if callable(answer):
                     return answer()
                 fields = answer or {
+                    "headline": "Titular del informe",
                     **_points(("Informe médico", [1])),
                     **{f"reason_{n}": f"Motivo {n}" for n in range(1, claims + 1)},
                 }
@@ -715,6 +716,110 @@ def test_health_expert_stores_no_report_when_nothing_usable_is_left(
     assert update["verdict"].kind == "fake"
 
 
+def test_health_expert_keeps_the_headline_without_its_final_period(
+    monkeypatch, health_module, dummy_prompts
+):
+    _stub_health_llm(
+        monkeypatch,
+        health_module,
+        answer={
+            "headline": "  La vitamina C no previene el resfriado.\n",
+            **_points(("Sin respaldo.", [1])),
+            "reason_1": "Sin efecto.",
+        },
+    )
+
+    update = health_module.health_expert(
+        {"evidence_search": _ONE_COVERED, **_evidenced(contradicts=1)},
+        dummy_prompts,
+    )
+
+    assert update["report"].headline == "La vitamina C no previene el resfriado"
+
+
+@pytest.mark.parametrize(
+    "headline",
+    [
+        {"headline": ""},
+        {"headline": "   "},
+        {"headline": None},
+        {"headline": "<br>"},
+        {},
+        {"headline": "x" * 76},
+    ],
+    ids=["empty", "blank", "null", "only-markup", "missing", "too-long"],
+)
+def test_health_expert_leaves_out_an_unusable_headline_and_keeps_the_report(
+    monkeypatch, health_module, dummy_prompts, headline
+):
+    """Without a usable headline the page falls back to the Verdict's generic one, and the rest of the report stays."""
+    _stub_health_llm(
+        monkeypatch,
+        health_module,
+        answer={
+            **headline,
+            **_points(("Sin respaldo.", [1])),
+            "reason_1": "Sin efecto.",
+        },
+    )
+
+    update = health_module.health_expert(
+        {"evidence_search": _ONE_COVERED, **_evidenced(contradicts=1)},
+        dummy_prompts,
+    )
+
+    report = update["report"]
+    assert report.headline is None
+    assert report.summary == (SummaryPoint(text="Sin respaldo.", sources=(0,)),)
+    assert report.reasons == ("Sin efecto.",)
+
+
+def test_health_expert_keeps_a_headline_at_the_length_cap(
+    monkeypatch, health_module, dummy_prompts
+):
+    headline = "x" * health_module.HEADLINE_MAX_CHARS
+    _stub_health_llm(
+        monkeypatch,
+        health_module,
+        answer={
+            "headline": headline,
+            **_points(("Sin respaldo.", [1])),
+            "reason_1": "Sin efecto.",
+        },
+    )
+
+    update = health_module.health_expert(
+        {"evidence_search": _ONE_COVERED, **_evidenced(contradicts=1)},
+        dummy_prompts,
+    )
+
+    assert update["report"].headline == headline
+
+
+@pytest.mark.parametrize(
+    ("stances", "kind", "closing"),
+    [
+        ({"supports": 2}, "real", "closing_real"),
+        ({"contradicts": 2}, "fake", "closing_fake"),
+        ({"supports": 1, "contradicts": 1}, "uncertain", "closing_uncertain"),
+    ],
+)
+def test_health_expert_asks_for_the_headline_of_its_verdict(
+    monkeypatch, health_module, dummy_prompts, stances, kind, closing
+):
+    """Each Verdict gets its own headline rule; the mixed one is checked with its two claims below."""
+    captured = {}
+    _stub_health_llm(monkeypatch, health_module, captured)
+
+    update = health_module.health_expert(
+        {"evidence_search": _ONE_COVERED, **_evidenced(**stances)},
+        dummy_prompts,
+    )
+
+    assert update["verdict"].kind == kind
+    assert getattr(dummy_prompts.health_expert, closing) in captured["human"]
+
+
 def test_health_expert_lists_a_source_shared_by_two_claims_once(
     monkeypatch, health_module, dummy_prompts
 ):
@@ -912,6 +1017,7 @@ def test_health_expert_generates_explanation_by_default(
     update = health_module.health_expert(state, dummy_prompts)
 
     assert update["report"] == Report(
+        headline="Titular del informe",
         summary=(SummaryPoint(text="Informe médico", sources=(0,)),),
         reasons=("Motivo 1",),
     )

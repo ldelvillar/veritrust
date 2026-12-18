@@ -71,6 +71,7 @@ async def seed_done(
         # The seeded explanation becomes a one-point summary with no reasons.
         report=(
             Report(
+                headline=None,
                 summary=(SummaryPoint(text=explanation, sources=()),),
                 reasons=(None,) * len(verdict.claims),
             )

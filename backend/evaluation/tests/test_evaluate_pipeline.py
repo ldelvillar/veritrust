@@ -24,7 +24,9 @@ from app.utils.evidence import EvidenceRetrievalError
 from evaluation import evaluate_pipeline as ep
 
 # Report the expert leaves for a Verdict without claims, citing the first Source.
-REPORT = Report(summary=(SummaryPoint(text="informe", sources=(0,)),), reasons=())
+REPORT = Report(
+    headline=None, summary=(SummaryPoint(text="informe", sources=(0,)),), reasons=()
+)
 
 
 def _verdict(kind, confidence: float, falsehood: float = 0.5) -> Verdict:

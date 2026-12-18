@@ -45,6 +45,9 @@ _STANCE_LABEL = {
 # The design shows a short summary, so the schema has room for this many points.
 _SUMMARY_POINTS = 4
 
+# Hard cap on the band headline, above the prompt's 70 characters; same cap as the CHECK on analysis_history.headline.
+HEADLINE_MAX_CHARS = 75
+
 _SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,;:])")
 # A web address or email a GFM renderer would link: a scheme URL, mailto: or xmpp:, www. or an email, with an autolink's "<".
 _URL = re.compile(
@@ -125,7 +128,18 @@ class _Answers(BaseModel):
         return {**empty, **data}
 
 
-_ReportAnswer = create_model("_ReportAnswer", __base__=_Answers, **_summary_fields())
+_ReportAnswer = create_model(
+    "_ReportAnswer",
+    __base__=_Answers,
+    headline=(
+        _Sentence,
+        Field(
+            ...,
+            description="Titular del informe, de 60 a 70 caracteres y sin punto final.",
+        ),
+    ),
+    **_summary_fields(),
+)
 
 
 # One reason per claim, which Ollama enforces; a reason Mistral leaves out drops every reason, and is logged.
@@ -195,6 +209,14 @@ def _clean(text: str) -> str:
     return _SPACE_BEFORE_PUNCTUATION.sub(r"\1", " ".join(text.split()))
 
 
+def _headline(raw: str) -> str | None:
+    """The model's headline without a final period, or ``None`` when it is empty or too long for the band."""
+    headline = _clean(raw).rstrip(".").rstrip()
+    if not headline or len(headline) > HEADLINE_MAX_CHARS:
+        return None
+    return headline
+
+
 def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
     """The validated answer as a Report citing only Sources the model was shown, or ``None`` when nothing usable is left."""
     known = set(numbers)
@@ -222,7 +244,9 @@ def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
         reasons = (None,) * claims
     if not summary and not any(reasons):
         return None
-    return Report(summary=tuple(summary), reasons=reasons)
+    return Report(
+        headline=_headline(answer.headline), summary=tuple(summary), reasons=reasons
+    )
 
 
 def _write_report(messages: list, claims: int, numbers: Sequence[int]) -> Report | None:
@@ -268,14 +292,17 @@ def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
     # An uncertain Verdict must not read as a firm conclusion, so the report explains the ambiguity.
     if verdict.kind == "uncertain":
         verdict_line = prompt.verdict_uncertain
-        closing_line = prompt.closing_uncertain
     else:
         verdict_line = prompt.verdict_certain.format(
             label=verdict.label, confidence=verdict.confidence * 100
         )
-        closing_line = (
-            prompt.closing_mixed if verdict.kind == "mixed" else prompt.closing_certain
-        )
+    # Each Verdict asks the headline for something else: confirm, correct or say what is missing.
+    closing_line = {
+        "real": prompt.closing_real,
+        "fake": prompt.closing_fake,
+        "mixed": prompt.closing_mixed,
+        "uncertain": prompt.closing_uncertain,
+    }[verdict.kind]
 
     expert_message = HumanMessage(
         content=prompt.user_message.format(

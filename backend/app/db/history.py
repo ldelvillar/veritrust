@@ -31,6 +31,7 @@ _HISTORY_COLUMNS = (
     "confidence",
     "evidence_coverage",
     "explanation",
+    "headline",
     "summary",
     "created_at",
     "completed_at",
@@ -71,6 +72,7 @@ def _map_history_record(row: dict[str, Any]) -> AnalysisHistoryItem:
             else None
         ),
         explanation=str(row["explanation"]) if row["explanation"] is not None else None,
+        headline=row["headline"],
         summary=row["summary"],
         created_at=str(row["created_at"]),
         completed_at=(
@@ -372,6 +374,7 @@ async def get_shared_analysis_by_token(
             confidence,
             evidence_coverage,
             explanation,
+            headline,
             summary,
             created_at,
             completed_at,
@@ -412,6 +415,7 @@ async def get_shared_analysis_by_token(
             else None
         ),
         explanation=str(row["explanation"]) if row["explanation"] is not None else None,
+        headline=row["headline"],
         summary=row["summary"],
         created_at=str(row["created_at"]),
         completed_at=(

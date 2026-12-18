@@ -139,6 +139,7 @@ async def _done(pool, intake, queue) -> str:
         confidence=0.9,
         evidence_coverage=0.5,
         explanation="Sin evidencia.",
+        headline="La lejía no cura nada",
         summary=Jsonb([{"text": "Sin respaldo.", "sources": [0]}]),
         claims=Jsonb([{"text": "La lejía cura", "label": "falsa", "confidence": 0.9}]),
         sources=Jsonb([{"title": "Estudio", "url": "https://doi.org/10.1/x"}]),
@@ -321,6 +322,7 @@ async def test_reanalyze_discards_the_verdict_but_keeps_input_and_share_link(
         "confidence",
         "evidence_coverage",
         "explanation",
+        "headline",
         "summary",
         "claims",
         "sources",
@@ -480,6 +482,7 @@ PIPELINE = {"provider": "test", "models": {}, "prompts": {"judge": "v0"}}
 
 
 REPORT = Report(
+    headline="La lejía no cura nada",
     summary=(SummaryPoint(text="Ninguna fuente la respalda.", sources=(0,)),),
     reasons=("Sin evidencia.",),
 )
@@ -572,6 +575,7 @@ async def test_run_completes_the_analysis_and_notifies_the_submitter(
     assert (row["confidence"], row["evidence_coverage"]) == (0.9, 0.5)
     assert row["explanation"] == REPORT.markdown(["La lejía cura"])
     assert row["summary"] == [{"text": "Ninguna fuente la respalda.", "sources": [0]}]
+    assert row["headline"] == "La lejía no cura nada"
     assert row["claims"] == [
         {
             "text": "La lejía cura",
@@ -598,7 +602,12 @@ async def test_run_stores_a_verdict_without_report_and_a_zero_coverage(
     )
 
     row = await _row(db_pool, analysis_id)
-    assert (row["status"], row["explanation"], row["summary"]) == ("done", None, None)
+    assert (row["status"], row["explanation"], row["headline"], row["summary"]) == (
+        "done",
+        None,
+        None,
+        None,
+    )
     assert row["claims"][0]["why"] is None
     # Zero coverage is a measurement, stored as 0.0 and not as NULL.
     assert row["evidence_coverage"] == 0.0

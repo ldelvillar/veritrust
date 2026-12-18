@@ -27,13 +27,33 @@ def test_load_prompts_reads_packaged_yaml_with_all_agents():
         expert.user_message,
         expert.verdict_certain,
         expert.verdict_uncertain,
-        expert.closing_certain,
+        expert.closing_real,
+        expert.closing_fake,
         expert.closing_uncertain,
         expert.closing_mixed,
         expert.evidence_sources,
         expert.evidence_missing,
     ):
         assert template.strip()
+
+
+def test_health_expert_summary_does_not_restate_the_verdict():
+    """The band shows the verdict, so the expert writes a headline and a summary told not to repeat it."""
+    text = prompts_module.load_prompts().health_expert.text
+
+    assert "TITULAR" in text
+    assert "el resumen NO repite ni resume el veredicto global" in text
+    assert "la primera da la conclusion" not in text
+
+
+def test_health_expert_headline_rule_follows_each_verdict():
+    """Each verdict's closing tells the headline what to do: correct, say what is missing or confirm."""
+    expert = prompts_module.load_prompts().health_expert
+
+    assert "corrige la afirmación falsa más importante" in expert.closing_fake
+    assert "corrige la afirmación falsa más importante" in expert.closing_mixed
+    assert "no corrige nada ni afirma que algo no funciona" in expert.closing_uncertain
+    assert "confirma la afirmación principal" in expert.closing_real
 
 
 def test_agents_reading_user_derived_text_are_told_it_is_delimited_data():

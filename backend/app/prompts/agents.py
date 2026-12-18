@@ -30,7 +30,8 @@ class HealthExpertPrompt(PromptItem):
     user_message: str
     verdict_certain: str
     verdict_uncertain: str
-    closing_certain: str
+    closing_real: str
+    closing_fake: str
     closing_uncertain: str
     closing_mixed: str
     evidence_sources: str

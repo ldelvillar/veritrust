@@ -89,7 +89,10 @@ export default function ResultBand({ result }: { result: ReportView }) {
       : `Puntuación de credibilidad: ${score} de 100`;
 
   return (
-    <div className="@container print:break-inside-avoid">
+    <section
+      aria-label="Veredicto"
+      className="@container print:break-inside-avoid"
+    >
       <div className="grid rounded-3xl bg-ink-deep text-white shadow-[0_18px_44px_rgba(10,43,46,.18)] @3xl:grid-cols-[260px_minmax(0,1fr)]">
         <div className="flex flex-col justify-between gap-5 border-b border-white/10 p-6 @lg:px-8 @lg:py-7 @3xl:border-r @3xl:border-b-0">
           <div className="flex items-center justify-between">
@@ -134,12 +137,9 @@ export default function ResultBand({ result }: { result: ReportView }) {
             />
             {meta.label}
           </span>
-          <h2 className="text-3xl leading-tight font-extrabold tracking-tight">
-            {verdict.text}
+          <h2 className="max-w-160 text-2xl leading-tight font-extrabold tracking-tight text-balance @lg:text-3xl">
+            {result.headline ?? verdict.text}
           </h2>
-          <p className="max-w-150 text-base leading-normal text-pretty text-white/78">
-            {verdict.description}
-          </p>
           {(coverage != null || claims.length > 0) && (
             <div className="mt-2 grid gap-5 @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @lg:gap-9">
               {coverage != null && (
@@ -161,6 +161,6 @@ export default function ResultBand({ result }: { result: ReportView }) {
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
