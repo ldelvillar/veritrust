@@ -11,23 +11,21 @@ export const metadata: Metadata = {
     'Análisis real de VeriTrust sobre un texto de prueba, para ver cómo se presenta un informe de credibilidad.',
 };
 
-// Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand, its quotes from the real quoting step (source_quotes v3) run on these abstracts and their translations from source_quotes v5 run on those quotes, and its summary and reasons condensed by hand from its original report, since all came later.
+// Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand, its quotes from the real quoting step (source_quotes v3) run on these abstracts and their translations from source_quotes v5 run on those quotes, and its headline, summary and reasons condensed by hand from its original report, since all came later.
 const SAMPLE_REPORT: ReportView = {
   source_type: 'text',
   input_text:
     'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común y refuerza el sistema inmunitario sin ningún riesgo, según un estudio reciente.',
   input_url: null,
   title: 'Vitamina C en dosis altas y prevención del resfriado',
+  headline:
+    'La vitamina C en dosis altas no previene el resfriado ni es inocua',
   label: 'falsa',
   confidence: 0.7083333333333333,
   evidence_coverage: 1.0,
   // The report shows the summary and reasons, never the Markdown explanation.
   explanation: null,
   summary: [
-    {
-      text: 'Ninguna de las dos afirmaciones tiene respaldo científico.',
-      sources: [],
-    },
     {
       text: 'Los suplementos de vitamina C en dosis altas no previenen el resfriado en la población general.',
       sources: [0],

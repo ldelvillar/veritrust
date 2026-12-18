@@ -60,37 +60,28 @@ export const VERDICT_LABEL: Record<Verdict, string> = {
 
 export function getVerdictInfo(verdict: Verdict): {
   text: string;
-  description: string;
   band: string;
 } {
   if (verdict === 'real') {
     return {
       text: `Contenido ${VERDICT_LABEL.real.toLowerCase()}`,
-      description:
-        'Las fuentes médicas del informe respaldan todas las afirmaciones del contenido.',
       band: 'linear-gradient(135deg,#2bc488,#10a566 70%,#0c9059)',
     };
   }
   if (verdict === 'fake') {
     return {
       text: `Contenido ${VERDICT_LABEL.fake.toLowerCase()}`,
-      description:
-        'Las fuentes médicas del informe contradicen al menos una afirmación del contenido y no respaldan ninguna.',
       band: 'linear-gradient(135deg,#e2607a,#d23c5d 70%,#c33051)',
     };
   }
   if (verdict === 'mixed') {
     return {
       text: `Contenido ${VERDICT_LABEL.mixed.toLowerCase()}`,
-      description:
-        'El contenido mezcla afirmaciones respaldadas por fuentes médicas con otras que estas contradicen. Revisa el desglose para ver cuáles son falsas.',
       band: 'linear-gradient(135deg,#ee8c4f,#db6a28 70%,#c95d1f)',
     };
   }
   return {
     text: `Contenido ${VERDICT_LABEL.uncertain.toLowerCase()}`,
-    description:
-      'No se ha podido determinar con certeza la veracidad del contenido. Se recomienda consultar fuentes adicionales.',
     band: 'linear-gradient(135deg,#e8b057,#d98e29 70%,#c97e1c)',
   };
 }

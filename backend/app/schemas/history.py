@@ -131,6 +131,8 @@ class AnalysisHistoryItem(HistoryListItem):
 
     user_id: str
     explanation: Optional[str] = None
+    # The Health Expert's band headline; None when it gave no usable one, and the page shows the Verdict's generic one.
+    headline: Optional[str]
     summary: Optional[List[SummaryPoint]] = None
     completed_at: Optional[str] = None
     claims: Optional[List[ClaimItem]] = None
@@ -152,6 +154,8 @@ class PublicAnalysisReport(BaseModel):
     confidence: Optional[float] = None
     evidence_coverage: Optional[float] = None
     explanation: Optional[str] = None
+    # The Health Expert's band headline; None when it gave no usable one, and the page shows the Verdict's generic one.
+    headline: Optional[str]
     summary: Optional[List[SummaryPoint]] = None
     status: AnalysisStatus = "done"
     created_at: str

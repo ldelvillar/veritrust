@@ -33,7 +33,9 @@ VERDICT = Verdict(
     evidence_coverage=0.5,
     claims=(ClaimVerdict(text="La lejía cura", kind="fake", confidence=0.9),),
 )
-REPORT = Report(summary=(), reasons=("No hay evidencia clínica sólida.",))
+REPORT = Report(
+    headline=None, summary=(), reasons=("No hay evidencia clínica sólida.",)
+)
 
 
 def _graph_returning(result, seen=None):

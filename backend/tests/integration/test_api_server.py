@@ -213,6 +213,7 @@ def test_analisis_detail_returns_analysis_for_authenticated_user(monkeypatch):
     record = AnalysisHistoryItem(
         analysis_id="11111111-1111-1111-1111-111111111111",
         user_id="test-user",
+        headline=None,
         source_type="text",
         origin="mcp",
         input_text="Texto ejemplo",
@@ -295,6 +296,7 @@ def test_analisis_detail_returns_pending_status(monkeypatch):
     record = AnalysisHistoryItem(
         analysis_id="11111111-1111-1111-1111-111111111111",
         user_id="test-user",
+        headline=None,
         source_type="text",
         origin="web",
         input_text="Texto ejemplo",
@@ -339,6 +341,7 @@ def test_analisis_detail_returns_failed_status_with_error_code(monkeypatch):
     record = AnalysisHistoryItem(
         analysis_id="11111111-1111-1111-1111-111111111111",
         user_id="test-user",
+        headline=None,
         source_type="text",
         origin="web",
         input_text="Texto sin claim",
@@ -679,6 +682,7 @@ def _failed_record(
     return AnalysisHistoryItem(
         analysis_id=_RETRY_ID,
         user_id="test-user",
+        headline=None,
         source_type=source_type,
         input_text=input_text,
         input_url=input_url,
@@ -698,6 +702,7 @@ def _done_record(
     return AnalysisHistoryItem(
         analysis_id=_RETRY_ID,
         user_id="test-user",
+        headline=None,
         source_type=source_type,
         input_text=input_text,
         input_url=input_url,
@@ -1813,6 +1818,7 @@ _SHARED_REPORT = PublicAnalysisReport(
     source_type="text",
     input_text="Bleach cures COVID",
     title="Lejía y COVID",
+    headline=None,
     label="falsa",
     confidence=0.9,
     explanation="Sin respaldo científico.",

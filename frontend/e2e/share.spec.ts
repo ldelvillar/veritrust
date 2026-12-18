@@ -24,7 +24,9 @@ test('a shared report opens for a visitor without an account', async ({
     })
   ).toBeVisible();
   await expect(
-    visitorPage.getByRole('heading', { name: 'Contenido falso' })
+    visitorPage.getByRole('heading', {
+      name: 'La vitamina C en dosis altas no previene el resfriado',
+    })
   ).toBeVisible();
   // The public view does not link to /app/*, which requires an account, nor offers the owner's sharing.
   await expect(

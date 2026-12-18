@@ -134,12 +134,9 @@ export default function ResultBand({ result }: { result: ReportView }) {
             />
             {meta.label}
           </span>
-          <h2 className="text-3xl leading-tight font-extrabold tracking-tight">
-            {verdict.text}
+          <h2 className="max-w-160 text-2xl leading-tight font-extrabold tracking-tight text-balance @lg:text-3xl">
+            {result.headline ?? verdict.text}
           </h2>
-          <p className="max-w-150 text-base leading-normal text-pretty text-white/78">
-            {verdict.description}
-          </p>
           {(coverage != null || claims.length > 0) && (
             <div className="mt-2 grid gap-5 @lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @lg:gap-9">
               {coverage != null && (

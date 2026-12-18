@@ -5,6 +5,7 @@ from app.core.report import Report, SummaryPoint
 
 def test_markdown_cites_sources_from_one_and_skips_claims_without_a_reason():
     report = Report(
+        headline=None,
         summary=(
             SummaryPoint(text="Es falso.", sources=()),
             SummaryPoint(text="No previene el resfriado.", sources=(0, 2)),
@@ -26,14 +27,16 @@ def test_markdown_cites_sources_from_one_and_skips_claims_without_a_reason():
 
 def test_markdown_has_no_reasons_section_when_no_claim_has_one():
     report = Report(
-        summary=(SummaryPoint(text="Incierto.", sources=()),), reasons=(None,)
+        headline=None,
+        summary=(SummaryPoint(text="Incierto.", sources=()),),
+        reasons=(None,),
     )
 
     assert report.markdown(["Afirmación"]) == "**En resumen**\n\n- Incierto."
 
 
 def test_markdown_has_no_summary_heading_without_points():
-    report = Report(summary=(), reasons=("Sin fuentes.",))
+    report = Report(headline=None, summary=(), reasons=("Sin fuentes.",))
 
     assert report.markdown(["Afirmación"]) == (
         "**Por qué**\n\n- *Afirmación*: Sin fuentes."
@@ -54,7 +57,9 @@ def test_markdown_has_no_summary_heading_without_points():
 )
 def test_markdown_writes_model_text_literally(text, written):
     """No link, image, autolink, tag or emphasis can form from what the model wrote."""
-    report = Report(summary=(SummaryPoint(text=text, sources=()),), reasons=(text,))
+    report = Report(
+        headline=None, summary=(SummaryPoint(text=text, sources=()),), reasons=(text,)
+    )
 
     assert report.markdown([text]) == (
         f"**En resumen**\n\n- {written}\n\n**Por qué**\n\n- *{written}*: {written}"

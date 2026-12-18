@@ -108,6 +108,7 @@ const FAKE_REPORT = {
   confidence: 0.82,
   evidence_coverage: 1,
   verdict: 'fake',
+  headline: 'La vitamina C en dosis altas no previene el resfriado',
   credibility: 18,
   confidence_level: 'medium',
   explanation:
@@ -163,6 +164,7 @@ function analysis(
     verdict: 'uncertain',
     credibility: null,
     confidence_level: null,
+    headline: null,
     pinned: false,
     ...fields,
   };
@@ -447,6 +449,7 @@ function toPublicReport(
     confidence: a.confidence,
     evidence_coverage: a.evidence_coverage,
     explanation: a.explanation,
+    headline: a.headline,
     summary: a.summary,
     status: a.status,
     created_at: a.created_at,

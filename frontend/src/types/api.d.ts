@@ -569,6 +569,8 @@ export interface components {
             user_id: string;
             /** Explanation */
             explanation?: string | null;
+            /** Headline */
+            headline: string | null;
             /** Summary */
             summary?: components["schemas"]["SummaryPoint"][] | null;
             /** Completed At */
@@ -1096,6 +1098,8 @@ export interface components {
             evidence_coverage?: number | null;
             /** Explanation */
             explanation?: string | null;
+            /** Headline */
+            headline: string | null;
             /** Summary */
             summary?: components["schemas"]["SummaryPoint"][] | null;
             /**

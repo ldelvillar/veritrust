@@ -24,8 +24,10 @@ class SummaryPoint:
 
 @dataclass(frozen=True)
 class Report:
-    """Summary of the Analysis and the reason for each claim's Verdict."""
+    """Headline, summary of the Analysis and the reason for each claim's Verdict."""
 
+    # None when the model gave no usable headline, so the page shows the Verdict's generic one.
+    headline: str | None
     summary: tuple[SummaryPoint, ...]
     # One per claim, in the order of the Verdict's claims; all None when the model left any out.
     reasons: tuple[str | None, ...]

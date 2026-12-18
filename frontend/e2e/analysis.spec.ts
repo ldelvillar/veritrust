@@ -1,7 +1,9 @@
 import { expect, test } from './fixtures';
 
-// The mock finishes every enqueued Analysis as false within a few seconds.
-const FINISHED_VERDICT = { name: 'Contenido falso' } as const;
+// The mock finishes every enqueued Analysis as false within a few seconds, under its own headline.
+const FINISHED_VERDICT = {
+  name: 'La vitamina C en dosis altas no previene el resfriado',
+} as const;
 const PIPELINE_TIMEOUT = { timeout: 15_000 } as const;
 
 test('a submitted text opens its report, which shows the verdict once the pipeline finishes', async ({
