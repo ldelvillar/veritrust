@@ -23,11 +23,13 @@ test('a shared report opens for a visitor without an account', async ({
       name: 'Vitamina C y resfriado común',
     })
   ).toBeVisible();
+  const band = visitorPage.getByRole('region', { name: 'Veredicto' });
   await expect(
-    visitorPage.getByRole('heading', {
+    band.getByRole('heading', {
       name: 'La vitamina C en dosis altas no previene el resfriado',
     })
   ).toBeVisible();
+  await expect(band.getByText('Falso', { exact: true })).toBeVisible();
   // The public view does not link to /app/*, which requires an account, nor offers the owner's sharing.
   await expect(
     visitorPage.getByRole('link', { name: 'Cómo leer este informe →' })

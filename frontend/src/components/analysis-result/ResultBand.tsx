@@ -89,7 +89,10 @@ export default function ResultBand({ result }: { result: ReportView }) {
       : `Puntuación de credibilidad: ${score} de 100`;
 
   return (
-    <div className="@container print:break-inside-avoid">
+    <section
+      aria-label="Veredicto"
+      className="@container print:break-inside-avoid"
+    >
       <div className="grid rounded-3xl bg-ink-deep text-white shadow-[0_18px_44px_rgba(10,43,46,.18)] @3xl:grid-cols-[260px_minmax(0,1fr)]">
         <div className="flex flex-col justify-between gap-5 border-b border-white/10 p-6 @lg:px-8 @lg:py-7 @3xl:border-r @3xl:border-b-0">
           <div className="flex items-center justify-between">
@@ -158,6 +161,6 @@ export default function ResultBand({ result }: { result: ReportView }) {
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

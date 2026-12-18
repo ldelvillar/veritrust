@@ -1,9 +1,10 @@
 import { expect, test } from './fixtures';
 
 // The mock finishes every enqueued Analysis as false within a few seconds, under its own headline.
-const FINISHED_VERDICT = {
+const FINISHED_HEADLINE = {
   name: 'La vitamina C en dosis altas no previene el resfriado',
 } as const;
+const BAND = { name: 'Veredicto' } as const;
 const PIPELINE_TIMEOUT = { timeout: 15_000 } as const;
 
 test('a submitted text opens its report, which shows the verdict once the pipeline finishes', async ({
@@ -23,9 +24,11 @@ test('a submitted text opens its report, which shows the verdict once the pipeli
     .getByRole('complementary')
     .getByRole('link', { name: /El consumo diario de vitamina C/ });
   await expect(recent).toContainText('En curso');
-  await expect(page.getByRole('heading', FINISHED_VERDICT)).toBeVisible(
+  const band = page.getByRole('region', BAND);
+  await expect(band.getByRole('heading', FINISHED_HEADLINE)).toBeVisible(
     PIPELINE_TIMEOUT
   );
+  await expect(band.getByText('Falso', { exact: true })).toBeVisible();
   // The indicator's poll sees the Analysis finish and the menu renames it to its title.
   await expect(
     page.getByRole('complementary').getByRole('link', {
@@ -44,9 +47,11 @@ test('a failed analysis can be retried until it finishes', async ({ page }) => {
   await expect(
     page.getByText('El informe aparecerá aquí en cuanto termine el análisis')
   ).toBeVisible();
-  await expect(page.getByRole('heading', FINISHED_VERDICT)).toBeVisible(
+  const band = page.getByRole('region', BAND);
+  await expect(band.getByRole('heading', FINISHED_HEADLINE)).toBeVisible(
     PIPELINE_TIMEOUT
   );
+  await expect(band.getByText('Falso', { exact: true })).toBeVisible();
 });
 
 test('an unknown analysis id shows the not-found page', async ({ page }) => {
