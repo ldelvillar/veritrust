@@ -97,7 +97,7 @@ export default function ResultBand({ result }: { result: ReportView }) {
         <div className="flex flex-col justify-between gap-5 border-b border-white/10 p-6 @lg:px-8 @lg:py-7 @3xl:border-r @3xl:border-b-0">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold tracking-[.06em] text-white/65 uppercase">
-              Veracidad
+              Credibilidad
             </h2>
             <Tooltip
               className="relative inline-flex print:hidden"
