@@ -1,9 +1,9 @@
 """Claims of an Analysis, the record the pipeline builds once and carries to the Verdict."""
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import Literal
+from typing import Literal, get_args
 
 Stance = Literal["supports", "contradicts", "inconclusive"]
 # Judge answer per Source, a Stance or "unrelated" when it is about another topic.
@@ -97,6 +97,8 @@ class Claim:
     outcome: ClaimOutcome = "unsearched"
     # Found Sources the judge did not discard, in arrival order.
     evidence: tuple[Evidence, ...] = ()
+    # Literature sources that answered its search, with or without results.
+    searched_in: frozenset[Database] = frozenset()
 
     def __post_init__(self) -> None:
         """Mark a still unsearched claim as unsearchable if it has no query, and vice versa."""
@@ -126,15 +128,28 @@ def locate_excerpt(text: str, excerpt: str) -> str | None:
     return match.group(0) if match else None
 
 
-def with_hits(claim: Claim, hits: Sequence[dict] | None) -> Claim:
-    """Record what the searched sources returned, ``None`` if they all failed, or their results."""
+def with_hits(
+    claim: Claim,
+    hits: Sequence[dict] | None,
+    searched_in: Iterable[Database] = (),
+) -> Claim:
+    """Record what the searched sources returned, ``None`` if they all failed, or their results and the sources that answered."""
     if hits is None:
         return replace(claim, outcome="unavailable")
     evidence = _unique_evidence(hits)
     # Without Evidence there is nothing the judge could leave unjudged.
     return replace(
-        claim, outcome="unjudged" if evidence else "judged", evidence=evidence
+        claim,
+        outcome="unjudged" if evidence else "judged",
+        evidence=evidence,
+        searched_in=frozenset(searched_in),
     )
+
+
+def searched_databases(claims: Sequence[Claim]) -> list[Database]:
+    """Literature sources that answered any claim's search, in a fixed order."""
+    searched = {database for claim in claims for database in claim.searched_in}
+    return [database for database in get_args(Database) if database in searched]
 
 
 def with_judgments(claim: Claim, judgments: Sequence[Judgment] | None) -> Claim:

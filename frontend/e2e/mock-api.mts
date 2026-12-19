@@ -109,6 +109,8 @@ const FAKE_REPORT = {
   evidence_coverage: 1,
   verdict: 'fake',
   headline: 'La vitamina C en dosis altas no previene el resfriado',
+  // PubMed and openFDA answered without a shown Source.
+  searched_databases: ['pubmed', 'europepmc', 'openfda'],
   credibility: 18,
   confidence_level: 'medium',
   explanation:
@@ -166,6 +168,7 @@ function analysis(
     credibility: null,
     confidence_level: null,
     headline: null,
+    searched_databases: null,
     pinned: false,
     ...fields,
   };
@@ -465,6 +468,7 @@ function toPublicReport(
     file_filename: a.file_filename,
     claims: a.claims,
     sources: a.sources,
+    searched_databases: a.searched_databases,
     verdict: a.verdict,
     credibility: a.credibility,
     confidence_level: a.confidence_level,

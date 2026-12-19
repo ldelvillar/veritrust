@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol, get_args
 
+from app.core.claim import Database
 from app.core.plans import PlanLimits, history_floor
 from app.core.report import Report
 from app.core.verdict import Verdict
@@ -345,6 +346,7 @@ class Completion:
     title: str
     report: Report | None
     sources: list[dict]
+    searched_databases: list[Database]
     pipeline: dict
 
 
@@ -504,6 +506,7 @@ class AnalysisRunner:
                     title=result.title,
                     report=result.report,
                     sources=result.sources,
+                    searched_databases=result.searched_databases,
                     pipeline=result.pipeline,
                 )
             except DatabaseError:

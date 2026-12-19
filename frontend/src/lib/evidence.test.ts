@@ -172,16 +172,19 @@ describe('stanceForClaim', () => {
 });
 
 describe('countByDatabase', () => {
-  it('counts sources per database in order of first appearance', () => {
-    const counts = countByDatabase([
-      { ...source('u1', null), database: 'europepmc' },
-      source('u2', null),
-      { ...source('u3', null), database: 'europepmc' },
-    ]);
+  it('lists every searched database, those with sources first', () => {
+    const counts = countByDatabase(
+      ['pubmed', 'europepmc', 'openfda'],
+      [
+        { ...source('u1', null), database: 'europepmc' },
+        { ...source('u2', null), database: 'europepmc' },
+      ]
+    );
 
     expect(counts).toEqual([
       { database: 'europepmc', count: 2 },
-      { database: 'pubmed', count: 1 },
+      { database: 'pubmed', count: 0 },
+      { database: 'openfda', count: 0 },
     ]);
   });
 });

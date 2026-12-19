@@ -9,6 +9,7 @@ const report: ReportView = {
   input_url: null,
   title: 'Vitamina C y resfriado',
   headline: 'La vitamina C en dosis altas no previene el resfriado',
+  searched_databases: null,
   label: 'falsa',
   confidence: 0.8,
   evidence_coverage: 1,
