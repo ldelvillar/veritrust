@@ -6,7 +6,7 @@ from typing import Any, List
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.agents.state import ClaimsState
 from app.core.claim import Claim, locate_excerpt
@@ -45,11 +45,13 @@ class ExtractedClaim(BaseModel):
         )
     )
 
-    @field_validator("excerpt", mode="before")
+    @model_validator(mode="before")
     @classmethod
-    def _null_excerpt_is_blank(cls, value: Any) -> Any:
-        """Read a null excerpt as blank, so the Claim goes unmarked instead of failing the Run."""
-        return "" if value is None else value
+    def _missing_excerpt_is_blank(cls, data: Any) -> Any:
+        """Read a null or missing excerpt as blank, so the Claim goes unmarked instead of failing the Run."""
+        if isinstance(data, dict) and data.get("excerpt") is None:
+            return {**data, "excerpt": ""}
+        return data
 
     search_query: str = Field(
         description=(

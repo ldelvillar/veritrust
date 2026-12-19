@@ -243,8 +243,9 @@ def test_extractor_titles_a_null_headline_with_its_first_usable_claim(
     assert update["title"] == "La lejía cura la COVID"
 
 
-def test_extractor_leaves_a_claim_with_a_null_excerpt_unmarked(
-    monkeypatch, extractor_module, dummy_prompts
+@pytest.mark.parametrize("excerpt", [{"excerpt": None}, {}], ids=["null", "missing"])
+def test_extractor_leaves_a_claim_with_no_excerpt_unmarked(
+    monkeypatch, extractor_module, dummy_prompts, excerpt
 ):
 
     class _FakeChain:
@@ -255,10 +256,10 @@ def test_extractor_leaves_a_claim_with_a_null_excerpt_unmarked(
                     "claims": [
                         {
                             "statement": "La lejía cura la COVID",
-                            "excerpt": None,
                             "search_query": "q",
                             "drug_term": "",
                         }
+                        | excerpt
                     ],
                 }
             )

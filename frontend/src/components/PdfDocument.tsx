@@ -36,8 +36,10 @@ export default function PdfDocument({ file, className }: PdfDocumentProps) {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    // Remeasures on any size change, a hidden panel opening included, which a window resize would miss.
-    const observer = new ResizeObserver(() => setWidth(container.clientWidth));
+    // Remeasures on any size change, a hidden panel opening included, and keeps the last width while it is hidden.
+    const observer = new ResizeObserver(() => {
+      if (container.clientWidth) setWidth(container.clientWidth);
+    });
     observer.observe(container);
     return () => observer.disconnect();
   }, []);
