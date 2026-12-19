@@ -91,7 +91,10 @@ def _stub_extractor(monkeypatch, statements, queries, drug_terms=None):
             return extractor_module.MedicalStatements(
                 claims=[
                     extractor_module.ExtractedClaim(
-                        statement=statement, search_query=query, drug_term=drug
+                        statement=statement,
+                        excerpt="",
+                        search_query=query,
+                        drug_term=drug,
                     )
                     for statement, query, drug in zip(
                         statements,

@@ -122,6 +122,7 @@ const FAKE_REPORT = {
   claims: [
     {
       text: 'La vitamina C en dosis altas previene por completo el resfriado común.',
+      excerpt: 'previene por completo el resfriado común',
       label: 'falsa',
       confidence: 0.82,
       why: 'Tomarla a diario solo acorta un poco la duración del resfriado.',
@@ -218,6 +219,8 @@ function seed(): Map<string, Row> {
         created_at: hoursAgo(26),
         completed_at: hoursAgo(25.9),
         input_url: 'https://www.example.org/salud/lavado-de-manos',
+        input_text:
+          'Lavarse las manos con agua y jabón reduce las infecciones respiratorias.',
         title: 'Lavado de manos e infecciones respiratorias',
         label: 'verdadera',
         confidence: 0.9,
@@ -230,6 +233,8 @@ function seed(): Map<string, Row> {
         claims: [
           {
             text: 'Lavarse las manos reduce las infecciones respiratorias.',
+            excerpt:
+              'Lavarse las manos con agua y jabón reduce las infecciones respiratorias',
             label: 'verdadera',
             confidence: 0.9,
             verdict: 'real',
@@ -260,6 +265,8 @@ function seed(): Map<string, Row> {
         claims: [
           {
             text: 'La dieta cetogénica mejora la memoria en adultos sanos.',
+            // A claim the extractor gave no locatable excerpt for, so it is not marked in the text.
+            excerpt: null,
             label: 'incierta',
             confidence: 0.5,
             verdict: 'uncertain',
@@ -289,6 +296,7 @@ function seed(): Map<string, Row> {
         claims: [
           {
             text: 'Caminar a diario reduce el riesgo cardiovascular.',
+            excerpt: 'Caminar a diario reduce el riesgo cardiovascular',
             label: 'verdadera',
             confidence: 0.88,
             verdict: 'real',

@@ -139,6 +139,35 @@ test("a claim's card says why it got its verdict", async ({ page }) => {
   );
 });
 
+test('a claim marked in the analysed text jumps to its card and back', async ({
+  page,
+}) => {
+  await page.goto('/app/analisis/done-fake');
+
+  const mark = page
+    .getByRole('region', { name: 'Texto analizado' })
+    .getByRole('link', { name: /^previene por completo el resfriado común/ });
+  await mark.click();
+  const card = page.getByRole('article');
+  await expect(card).toBeFocused();
+
+  await card.getByRole('link', { name: 'Ver en el texto' }).click();
+  await expect(mark).toBeFocused();
+});
+
+test('a claim the text does not show has no link back to it', async ({
+  page,
+}) => {
+  await page.goto('/app/analisis/done-uncertain');
+
+  await expect(
+    page.getByRole('region', { name: 'Texto analizado' })
+  ).toContainText('La dieta cetogénica mejora la memoria en adultos sanos.');
+  await expect(page.getByRole('link', { name: 'Ver en el texto' })).toHaveCount(
+    0
+  );
+});
+
 test('a source keeps its number in the references', async ({ page }) => {
   await page.goto('/app/analisis/done-fake');
 

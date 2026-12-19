@@ -60,9 +60,7 @@ async def _input_text(run: AnalysisRun) -> str:
         except URLExtractionError as exc:
             logger.info("[Worker] Extracción de URL fallida para %s", run.analysis_id)
             raise AnalysisFailure(ErrorCode.URL_EXTRACTION) from exc
-        return text[: content.max_chars]
-
-    if isinstance(content, FileContent):
+    elif isinstance(content, FileContent):
         try:
             text = await asyncio.to_thread(
                 extract_text_from_file, content.data, content.filename
@@ -72,12 +70,13 @@ async def _input_text(run: AnalysisRun) -> str:
                 "[Worker] Extracción de archivo fallida para %s", run.analysis_id
             )
             raise AnalysisFailure(ErrorCode.FILE_EXTRACTION) from exc
-        # Store what is actually analysed, the text already cut to the Plan's cap.
-        text = text[: content.max_chars]
-        await run.keep_input_text(text)
-        return text
+    else:
+        return content.text
 
-    return content.text
+    # Store what is actually analysed, the text already cut to the Plan's cap.
+    text = text[: content.max_chars]
+    await run.keep_input_text(text)
+    return text
 
 
 async def analyse(ctx: dict, run: AnalysisRun) -> Completion:

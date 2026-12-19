@@ -42,6 +42,8 @@ class ClaimVerdict:
     """Verdict of one claim."""
 
     text: str
+    # The claim's verbatim fragment of the analysed text, carried to the report unchanged.
+    excerpt: str | None
     kind: VerdictKind
     confidence: float
 
@@ -82,7 +84,12 @@ def decide(claims: Sequence[Claim], search: EvidenceSearch) -> Verdict:
             evidenced.append(falsehood)
         kind, confidence = _band(falsehood, has_evidence)
         claim_verdicts.append(
-            ClaimVerdict(text=claim.text, kind=kind, confidence=confidence)
+            ClaimVerdict(
+                text=claim.text,
+                excerpt=claim.excerpt,
+                kind=kind,
+                confidence=confidence,
+            )
         )
 
     # Only averages the claims the literature rules on.

@@ -31,7 +31,9 @@ VERDICT = Verdict(
     confidence=0.92,
     falsehood=0.92,
     evidence_coverage=0.5,
-    claims=(ClaimVerdict(text="La lejía cura", kind="fake", confidence=0.9),),
+    claims=(
+        ClaimVerdict(text="La lejía cura", excerpt=None, kind="fake", confidence=0.9),
+    ),
 )
 REPORT = Report(
     headline=None, summary=(), reasons=("No hay evidencia clínica sólida.",)
@@ -157,8 +159,9 @@ async def test_analyse_neutralizes_injection_markers_in_the_input(monkeypatch):
     assert "<<USER_INPUT>>" not in seen[0]["input_text"]
 
 
-async def test_analyse_cuts_the_page_text_to_the_rows_limit(monkeypatch):
+async def test_analyse_keeps_the_page_text_cut_to_the_rows_limit(monkeypatch):
     seen: list = []
+    run = FakeRun(UrlContent("https://ejemplo.com/noticia", max_chars=3000))
     monkeypatch.setattr(worker, "extract_text_from_url", lambda url: "a" * 5000)
     monkeypatch.setattr(
         worker,
@@ -166,10 +169,10 @@ async def test_analyse_cuts_the_page_text_to_the_rows_limit(monkeypatch):
         _graph_returning({"verdict": VERDICT, "title": "T"}, seen),
     )
 
-    await worker.analyse(
-        CTX, FakeRun(UrlContent("https://ejemplo.com/noticia", max_chars=3000))
-    )
+    await worker.analyse(CTX, run)
 
+    # The History stores the same text that was analysed.
+    assert run.kept_text == ["a" * 3000]
     assert seen[0]["input_text"] == "a" * 3000
 
 

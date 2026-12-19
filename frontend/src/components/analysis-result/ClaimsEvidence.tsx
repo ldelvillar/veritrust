@@ -7,8 +7,11 @@ const FLAT_SOURCES_CAPTION =
 
 export default function ClaimsEvidence({
   evidence,
+  anchored,
 }: {
   evidence: NumberedEvidence;
+  // Claims marked in «Texto analizado», whose cards link back to the text.
+  anchored: Set<number>;
 }) {
   const { groups, unmatched, references } = evidence;
   const hasEvidence = references.length > 0;
@@ -48,6 +51,7 @@ export default function ClaimsEvidence({
           sources={group.sources}
           // Analyses from before the investigator have no Sources, so do not claim "no Evidence" for a search that never ran.
           showEvidence={hasEvidence}
+          inText={anchored.has(index)}
         />
       ))}
 

@@ -674,6 +674,11 @@ export interface components {
         ClaimItem: {
             /** Text */
             text: string;
+            /**
+             * Excerpt
+             * @description Fragmento literal del texto analizado que expresa la afirmación; null si no se localizó.
+             */
+            excerpt: string | null;
             /** Label */
             label: string;
             /** Confidence */

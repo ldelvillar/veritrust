@@ -78,8 +78,21 @@ def test_one_claim_is_banded_by_its_smoothed_falsehood(
     assert verdict.kind == kind
     assert verdict.confidence == pytest.approx(confidence)
     assert verdict.claims == (
-        ClaimVerdict(text="S1", kind=kind, confidence=pytest.approx(confidence)),
+        ClaimVerdict(
+            text="S1",
+            excerpt=None,
+            kind=kind,
+            confidence=pytest.approx(confidence),
+        ),
     )
+
+
+def test_each_claim_verdict_carries_its_excerpt() -> None:
+    claims = [replace(_claim(1), excerpt="el ajo cura"), _claim(1, index=1)]
+
+    verdict = decide(claims, _full(2))
+
+    assert [claim.excerpt for claim in verdict.claims] == ["el ajo cura", None]
 
 
 def test_inconclusive_or_unjudged_evidence_does_not_count() -> None:

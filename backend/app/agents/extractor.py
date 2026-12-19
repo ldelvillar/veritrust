@@ -6,10 +6,10 @@ from typing import Any, List
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.agents.state import ClaimsState
-from app.core.claim import Claim
+from app.core.claim import Claim, locate_excerpt
 from app.prompts.agents import Prompts
 from app.utils.llm import build_chat_model
 
@@ -38,6 +38,21 @@ class ExtractedClaim(BaseModel):
             "verificación científica, como oración corta y clara."
         )
     )
+    excerpt: str = Field(
+        description=(
+            "Fragmento más corto del texto que expresa esta afirmación, copiado "
+            "literalmente, sin reformular ni añadir comillas, o cadena vacía si no hay."
+        )
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _missing_excerpt_is_blank(cls, data: Any) -> Any:
+        """Read a null or missing excerpt as blank, so the Claim goes unmarked instead of failing the Run."""
+        if isinstance(data, dict) and data.get("excerpt") is None:
+            return {**data, "excerpt": ""}
+        return data
+
     search_query: str = Field(
         description=(
             "Consulta de búsqueda en inglés para esta afirmación, con los términos "
@@ -120,6 +135,7 @@ def extractor(state: ClaimsState, prompts: Prompts) -> ClaimsState:
         Claim(
             index=index,
             text=item.statement,
+            excerpt=locate_excerpt(input_text, item.excerpt),
             query=item.search_query,
             drug_term=item.drug_term.strip(),
         )

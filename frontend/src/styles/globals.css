@@ -298,7 +298,32 @@ html {
   animation: typingDot 1.2s ease-in-out infinite;
 }
 
+/* Jump target in the report: a ring that fades, or holds still under reduced motion, until the class goes. */
+@keyframes flash {
+  from {
+    box-shadow: 0 0 0 3px var(--color-primary);
+  }
+  to {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+@keyframes flashStill {
+  from,
+  to {
+    box-shadow: 0 0 0 3px var(--color-primary);
+  }
+}
+
+.animate-flash {
+  animation: flash 1.4s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-flash {
+    animation-name: flashStill;
+  }
+
   .skeleton,
   .animate-thinking,
   .animate-pulse-ring::after,

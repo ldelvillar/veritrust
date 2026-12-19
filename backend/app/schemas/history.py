@@ -26,6 +26,9 @@ class ClaimItem(BaseModel):
     """Veredicto de una afirmación concreta dentro de un análisis."""
 
     text: str
+    excerpt: Optional[str] = Field(
+        description="Fragmento literal del texto analizado que expresa la afirmación; null si no se localizó."
+    )
     label: str
     confidence: float
     why: Optional[str] = Field(
