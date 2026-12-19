@@ -11,6 +11,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from app.core.claim import Database
 from app.core.plans import PlanLimits, month_window, remaining
 from app.core.report import Report
 from app.core.verdict import Verdict
@@ -156,6 +157,7 @@ async def reopen(
             summary = NULL,
             claims = NULL,
             sources = NULL,
+            searched_databases = NULL,
             pipeline = NULL,
             error_code = NULL,
             stage = NULL,
@@ -241,6 +243,7 @@ async def complete(
     title: str,
     report: Report | None,
     sources: list[dict],
+    searched_databases: list[Database],
     pipeline: dict,
 ) -> bool:
     """Move a still ``pending`` Analysis to ``done`` with its Verdict and record its Run in the Usage, True if it changed."""
@@ -277,6 +280,7 @@ async def complete(
             summary = %s,
             claims = %s,
             sources = %s,
+            searched_databases = %s,
             pipeline = %s,
             status = 'done',
             error_code = NULL,
@@ -295,6 +299,7 @@ async def complete(
         Jsonb(summary) if summary else None,
         Jsonb(claims) if claims else None,
         Jsonb(sources) if sources else None,
+        searched_databases,
         Jsonb(pipeline) if pipeline else None,
         analysis_id,
     )

@@ -100,13 +100,17 @@ export function citedReferences(
   return references.filter(reference => cited.has(reference.source));
 }
 
-/** How many Sources each database gave, in the order the databases first appear. */
+/** How many Sources each searched database gave, those with Sources first and then those without, each in the searched order. */
 export function countByDatabase(
+  searched: Database[],
   sources: SourceType[]
 ): { database: Database; count: number }[] {
-  const counts = new Map<Database, number>();
-  for (const source of sources) {
-    counts.set(source.database, (counts.get(source.database) ?? 0) + 1);
-  }
-  return [...counts].map(([database, count]) => ({ database, count }));
+  const counts = searched.map(database => ({
+    database,
+    count: sources.filter(source => source.database === database).length,
+  }));
+  return [
+    ...counts.filter(({ count }) => count > 0),
+    ...counts.filter(({ count }) => count === 0),
+  ];
 }

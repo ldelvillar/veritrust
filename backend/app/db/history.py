@@ -39,6 +39,7 @@ _HISTORY_COLUMNS = (
     "error_code",
     "claims",
     "sources",
+    "searched_databases",
     "file_filename",
     "share_token",
     "stage",
@@ -82,6 +83,7 @@ def _map_history_record(row: dict[str, Any]) -> AnalysisHistoryItem:
         error_code=row["error_code"],
         claims=row["claims"],
         sources=row["sources"],
+        searched_databases=row["searched_databases"],
         file_filename=row["file_filename"],
         share_token=row["share_token"],
         stage=row["stage"],
@@ -381,6 +383,7 @@ async def get_shared_analysis_by_token(
             status,
             claims,
             sources,
+            searched_databases,
             file_filename
         FROM public.analysis_history
         WHERE share_token = %s AND status = 'done'
@@ -424,5 +427,6 @@ async def get_shared_analysis_by_token(
         status=row["status"],
         claims=row["claims"],
         sources=row["sources"],
+        searched_databases=row["searched_databases"],
         file_filename=row["file_filename"],
     )

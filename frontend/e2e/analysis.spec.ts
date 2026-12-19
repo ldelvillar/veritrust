@@ -178,6 +178,21 @@ test('a source keeps its number in the references', async ({ page }) => {
   await expect(references).toContainText('Bases consultadas');
 });
 
+test('the references list every searched database, even without results', async ({
+  page,
+}) => {
+  await page.goto('/app/analisis/done-fake');
+
+  const heading = page.getByText(
+    'Referencias · 1 fuente · 3 bases consultadas'
+  );
+  const references = page.getByRole('group').filter({ has: heading });
+  await heading.click();
+  await expect(
+    references.getByRole('listitem').filter({ hasText: 'openFDA' })
+  ).toContainText('Consultada, sin fuentes en el informe');
+});
+
 test("a report's menu deletes it after confirming", async ({ page }) => {
   await page.goto('/app/analisis/done-fake');
 

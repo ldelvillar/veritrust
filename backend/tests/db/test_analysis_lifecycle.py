@@ -326,6 +326,7 @@ async def test_reanalyze_discards_the_verdict_but_keeps_input_and_share_link(
         "summary",
         "claims",
         "sources",
+        "searched_databases",
         "pipeline",
         "completed_at",
     ):
@@ -510,6 +511,7 @@ def _completion(
         title="Lejía y COVID",
         report=report,
         sources=[{"title": "Estudio", "url": "https://doi.org/10.1/x"}],
+        searched_databases=["pubmed", "openfda"],
         pipeline=PIPELINE,
     )
 
@@ -593,6 +595,7 @@ async def test_run_completes_the_analysis_and_notifies_the_submitter(
         }
     ]
     assert row["sources"] == [{"title": "Estudio", "url": "https://doi.org/10.1/x"}]
+    assert row["searched_databases"] == ["pubmed", "openfda"]
     # The result is attributed to the configuration the worker started with.
     assert row["pipeline"] == PIPELINE
     assert row["completed_at"] is not None

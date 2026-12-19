@@ -109,6 +109,7 @@ def _record(status="done", **overrides) -> AnalysisHistoryItem:
         "created_at": "2026-09-17T00:00:00+00:00",
         "status": status,
         "headline": None,
+        "searched_databases": None,
     }
     if status == "done":
         base.update(

@@ -13,8 +13,10 @@ from app.agents.source_quotes import quote_sources
 from app.agents.state import AgentState
 from app.core.claim import (
     Claim,
+    Database,
     evidence_search,
     keep_shown_sources,
+    searched_databases,
     source_records,
     with_hits,
     with_judgments,
@@ -31,32 +33,40 @@ EVIDENCE_MAX_SOURCES = 12
 
 
 def _search_source(
-    index: int, query: str, search: Search
-) -> tuple[int, list[dict] | None]:
+    index: int, query: str, database: Database, search: Search
+) -> tuple[int, Database, list[dict] | None]:
     """Query one Literature source for a claim, with ``None`` in its hits if it fails."""
     try:
-        return index, search(query, max_results=EVIDENCE_RESULTS_PER_STATEMENT)
+        return (
+            index,
+            database,
+            search(query, max_results=EVIDENCE_RESULTS_PER_STATEMENT),
+        )
     except EvidenceRetrievalError as exc:
         logger.warning(
             "[Investigador] Fallo recuperando evidencia; se continúa: %s", exc
         )
-        return index, None
+        return index, database, None
 
 
 def _search_all(claims: Sequence[Claim], literature: LiteratureSources) -> list[Claim]:
     """Search every claim in all its Literature sources at once and record what they returned."""
     # Europe PMC, PubMed and openFDA take the focused English query, while CIMA takes the Spanish drug_term when the claim names a drug.
-    topic_sources = (literature.europepmc, literature.pubmed, literature.openfda)
+    topic_sources: tuple[tuple[Database, Search], ...] = (
+        ("europepmc", literature.europepmc),
+        ("pubmed", literature.pubmed),
+        ("openfda", literature.openfda),
+    )
 
     # Each claim and source pair is independent network I/O, so they all run in parallel.
-    tasks: list[tuple[int, str, Search]] = []
+    tasks: list[tuple[int, str, Database, Search]] = []
     per_claim_attempts = [0] * len(claims)
     for position, claim in enumerate(claims):
-        for search in topic_sources:
-            tasks.append((position, claim.search_query, search))
+        for database, search in topic_sources:
+            tasks.append((position, claim.search_query, database, search))
             per_claim_attempts[position] += 1
         if claim.drug_term:
-            tasks.append((position, claim.drug_term, literature.cima))
+            tasks.append((position, claim.drug_term, "cima", literature.cima))
             per_claim_attempts[position] += 1
 
     with ContextThreadPoolExecutor(max_workers=len(tasks)) as pool:
@@ -64,12 +74,14 @@ def _search_all(claims: Sequence[Claim], literature: LiteratureSources) -> list[
 
     # Regroup by claim, where a claim only fails when ALL its queried Literature sources fail.
     per_claim_hits: list[list[dict]] = [[] for _ in claims]
+    per_claim_searched: list[list[Database]] = [[] for _ in claims]
     per_claim_failures = [0] * len(claims)
-    for position, hits in outcomes:
+    for position, database, hits in outcomes:
         if hits is None:
             per_claim_failures[position] += 1
         else:
             per_claim_hits[position].extend(hits)
+            per_claim_searched[position].append(database)
 
     return [
         with_hits(
@@ -79,6 +91,7 @@ def _search_all(claims: Sequence[Claim], literature: LiteratureSources) -> list[
                 if per_claim_failures[position] == per_claim_attempts[position]
                 else per_claim_hits[position]
             ),
+            per_claim_searched[position],
         )
         for position, claim in enumerate(claims)
     ]
@@ -193,6 +206,7 @@ def investigator(
         "claims": claims,
         "shown_claims": shown,
         "sources": sources,
+        "searched_databases": searched_databases(claims),
         "evidence_search": search,
         "judge_failures": judge_failures,
     }

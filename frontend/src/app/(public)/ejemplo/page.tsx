@@ -20,6 +20,7 @@ const SAMPLE_REPORT: ReportView = {
   title: 'Vitamina C en dosis altas y prevención del resfriado',
   headline:
     'La vitamina C en dosis altas no previene el resfriado ni es inocua',
+  searched_databases: ['pubmed', 'europepmc', 'openfda'],
   label: 'falsa',
   confidence: 0.7083333333333333,
   evidence_coverage: 1.0,
