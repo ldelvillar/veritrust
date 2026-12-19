@@ -230,6 +230,7 @@ def test_analisis_detail_returns_analysis_for_authenticated_user(monkeypatch):
         claims=[
             {
                 "text": "Afirmación",
+                "excerpt": "la afirmación",
                 "label": "falsa",
                 "confidence": 0.88,
                 "why": "Ninguna fuente la respalda.",
@@ -280,6 +281,7 @@ def test_analisis_detail_returns_analysis_for_authenticated_user(monkeypatch):
     assert body["claims"] == [
         {
             "text": "Afirmación",
+            "excerpt": "la afirmación",
             "label": "falsa",
             "confidence": 0.88,
             "why": "Ninguna fuente la respalda.",

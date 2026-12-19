@@ -4,6 +4,7 @@ import DownloadIcon from '@/assets/Download';
 import LockIcon from '@/assets/Lock';
 import RefreshIcon from '@/assets/Refresh';
 import TrashIcon from '@/assets/Trash';
+import { annotate } from '@/lib/claimSpans';
 import { UPGRADE_HREF } from '@/lib/plan';
 import {
   citedReferences,
@@ -101,6 +102,8 @@ export default function AnalysisResult({
   const claims = result.claims ?? [];
   const sources = result.sources ?? [];
   const evidence = numberEvidence(groupSourcesByClaim(claims, sources));
+  // One annotation feeds the text and the cards, so both agree on which claims link to each other.
+  const { segments, anchored } = annotate(result.input_text ?? '', claims);
   const summary = (result.summary ?? []).map(point => ({
     text: point.text,
     cites: citedReferences(point.sources, sources, evidence.references),
@@ -160,8 +163,12 @@ export default function AnalysisResult({
         <PrintHeader createdAt={result.created_at} />
         <ResultBand result={result} />
         <ReportSummary lines={summary} />
-        <AnalyzedContent result={result} isPublic={isPublic} />
-        <ClaimsEvidence evidence={evidence} />
+        <AnalyzedContent
+          result={result}
+          isPublic={isPublic}
+          segments={segments}
+        />
+        <ClaimsEvidence evidence={evidence} anchored={anchored} />
         <References references={evidence.references} />
         {/* Only the owner rates their report, so the public view and the sample do not show it. */}
         {!isPublic && result.analysis_id && (

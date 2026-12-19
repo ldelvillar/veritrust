@@ -12,10 +12,44 @@ from app.core.claim import (
     evidence_report,
     evidence_search,
     keep_shown_sources,
+    locate_excerpt,
     source_records,
     with_hits,
     with_judgments,
 )
+
+TEXT = (
+    "Dicen que el ajo (crudo) cura\nel cáncer. El ajo cura el resfriado en 2+2 días."
+    " La leche de\ncúrcuma\n, especia dorada, adelgaza."
+)
+
+
+@pytest.mark.parametrize(
+    ("excerpt", "expected"),
+    [
+        ("el ajo (crudo) cura", "el ajo (crudo) cura"),
+        # Any run of whitespace matches, and the text's own spelling is returned.
+        ("cura el cáncer", "cura\nel cáncer"),
+        ("  cura   el\tcáncer ", "cura\nel cáncer"),
+        # A scraped page may break the line before a punctuation mark the excerpt keeps attached.
+        ("cúrcuma, especia dorada", "cúrcuma\n, especia dorada"),
+        # Words still need whitespace between them.
+        ("lalechede cúrcuma", None),
+        # Regex metacharacters are matched literally.
+        ("en 2+2 días.", "en 2+2 días."),
+        ("en 2.2 días", None),
+        # A fragment the text repeats is still found.
+        ("ajo", "ajo"),
+        # A reworded, recased or unaccented fragment is not in the text.
+        ("el ajo cura el cáncer", None),
+        ("El ajo (crudo)", None),
+        ("cura el cancer", None),
+        ("", None),
+        (" \n ", None),
+    ],
+)
+def test_locate_excerpt_only_keeps_fragments_of_the_text(excerpt, expected) -> None:
+    assert locate_excerpt(TEXT, excerpt) == expected
 
 
 @pytest.mark.parametrize(

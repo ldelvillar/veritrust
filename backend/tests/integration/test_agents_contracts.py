@@ -81,6 +81,7 @@ def test_extractor_returns_only_expected_field_and_preserves_state(
                 claims=[
                     extractor_module.ExtractedClaim(
                         statement="Afirmacion 1",
+                        excerpt="",
                         search_query='"claim 1"',
                         drug_term="ibuprofeno",
                     )
@@ -115,11 +116,13 @@ def test_extractor_builds_each_claim_from_its_own_object(
                     "claims": [
                         {
                             "statement": "El ibuprofeno cura la gripe",
+                            "excerpt": " el ibuprofeno cura la gripe ",
                             "search_query": "(ibuprofen) AND (flu)",
                             "drug_term": "  ibuprofeno ",
                         },
                         {
                             "statement": "El ajo previene el cáncer",
+                            "excerpt": "el ajo previene todo cáncer",
                             "search_query": "",
                             "drug_term": "",
                         },
@@ -132,12 +135,15 @@ def test_extractor_builds_each_claim_from_its_own_object(
         extractor_module, "get_extractor_chain", lambda prompt_text: _FakeChain()
     )
 
-    update = extractor_module.extractor({"input_text": "Texto"}, dummy_prompts)
+    text = "Dicen que el ibuprofeno\ncura la gripe y que el ajo previene el cáncer."
+    update = extractor_module.extractor({"input_text": text}, dummy_prompts)
 
+    # The excerpt is kept as the text spells it, and one the text lacks is dropped.
     assert update["claims"] == [
         Claim(
             index=0,
             text="El ibuprofeno cura la gripe",
+            excerpt="el ibuprofeno\ncura la gripe",
             query="(ibuprofen) AND (flu)",
             drug_term="ibuprofeno",
         ),
@@ -149,7 +155,12 @@ def test_extractor_schema_requires_every_field_of_each_claim(extractor_module):
     # This is what Ollama receives to constrain its output.
     schema = extractor_module.ExtractedClaim.model_json_schema()
 
-    assert set(schema["required"]) == {"statement", "search_query", "drug_term"}
+    assert set(schema["required"]) == {
+        "statement",
+        "excerpt",
+        "search_query",
+        "drug_term",
+    }
 
 
 def test_extractor_schema_asks_for_the_title_before_the_claims(extractor_module):
@@ -207,7 +218,12 @@ def test_extractor_titles_a_null_headline_with_its_first_usable_claim(
 ):
 
     def claim(statement):
-        return {"statement": statement, "search_query": "q", "drug_term": ""}
+        return {
+            "statement": statement,
+            "excerpt": "",
+            "search_query": "q",
+            "drug_term": "",
+        }
 
     class _FakeChain:
         def invoke(self, payload):

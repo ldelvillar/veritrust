@@ -58,6 +58,7 @@ async def seed_done(
         claims=tuple(
             ClaimVerdict(
                 text=claim["text"],
+                excerpt=claim.get("excerpt"),
                 kind=kind_of(claim["label"]),
                 confidence=claim["confidence"],
             )

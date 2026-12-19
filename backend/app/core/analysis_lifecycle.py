@@ -401,7 +401,7 @@ class AnalysisRun:
             raise _AnalysisGone(self.analysis_id)
 
     async def keep_input_text(self, text: str) -> None:
-        """Store the text extracted from a file so the History finds it even if the Run fails."""
+        """Store the text extracted from a URL or file so the History finds it even if the Run fails."""
         await transitions.set_input_text(analysis_id=self.analysis_id, input_text=text)
 
 

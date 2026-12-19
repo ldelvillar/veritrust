@@ -116,7 +116,14 @@ def _record(status="done", **overrides) -> AnalysisHistoryItem:
             confidence=0.9,
             evidence_coverage=0.5,
             explanation="No hay evidencia.",
-            claims=[{"text": "La lejía cura", "label": "falsa", "confidence": 0.9}],
+            claims=[
+                {
+                    "text": "La lejía cura",
+                    "excerpt": None,
+                    "label": "falsa",
+                    "confidence": 0.9,
+                }
+            ],
             sources=[
                 {
                     "title": "Estudio",

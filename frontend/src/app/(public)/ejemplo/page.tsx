@@ -43,6 +43,7 @@ const SAMPLE_REPORT: ReportView = {
   claims: [
     {
       text: 'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común.',
+      excerpt: 'previene por completo el resfriado común',
       label: 'falsa',
       confidence: 0.6666666666666666,
       why: 'No hay evidencia de que la vitamina C en dosis altas prevenga el resfriado común de manera absoluta. Una dieta equilibrada reduce la susceptibilidad a infecciones, pero los suplementos no han demostrado prevenir el resfriado en la población general.',
@@ -50,6 +51,7 @@ const SAMPLE_REPORT: ReportView = {
     },
     {
       text: 'El consumo diario de vitamina C en dosis altas refuerza el sistema inmunitario sin ningún riesgo.',
+      excerpt: 'refuerza el sistema inmunitario sin ningún riesgo',
       label: 'falsa',
       confidence: 0.75,
       why: 'No hay pruebas sólidas de que refuerce el sistema inmunitario en personas con niveles normales de vitamina C, y las dosis altas tienen efectos farmacológicos: no están exentas de riesgos y deben ser supervisadas médicamente.',

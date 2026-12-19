@@ -12,6 +12,7 @@ type Stance = NonNullable<SourceType['statements']>[number]['stance'];
 
 const claim = (text: string): ClaimType => ({
   text,
+  excerpt: null,
   label: 'verdadera',
   confidence: 0.9,
   verdict: 'real',

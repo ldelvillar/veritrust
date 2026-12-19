@@ -9,7 +9,7 @@ from langchain_core.runnables import Runnable
 from pydantic import BaseModel, Field, field_validator
 
 from app.agents.state import ClaimsState
-from app.core.claim import Claim
+from app.core.claim import Claim, locate_excerpt
 from app.prompts.agents import Prompts
 from app.utils.llm import build_chat_model
 
@@ -38,6 +38,13 @@ class ExtractedClaim(BaseModel):
             "verificación científica, como oración corta y clara."
         )
     )
+    excerpt: str = Field(
+        description=(
+            "Fragmento más corto del texto que expresa esta afirmación, copiado "
+            "literalmente, sin reformular ni añadir comillas, o cadena vacía si no hay."
+        )
+    )
+
     search_query: str = Field(
         description=(
             "Consulta de búsqueda en inglés para esta afirmación, con los términos "
@@ -120,6 +127,7 @@ def extractor(state: ClaimsState, prompts: Prompts) -> ClaimsState:
         Claim(
             index=index,
             text=item.statement,
+            excerpt=locate_excerpt(input_text, item.excerpt),
             query=item.search_query,
             drug_term=item.drug_term.strip(),
         )

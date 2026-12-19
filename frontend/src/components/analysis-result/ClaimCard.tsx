@@ -1,7 +1,9 @@
 import BookIcon from '@/assets/Book';
+import DocumentIcon from '@/assets/Document';
 import { stanceForClaim, type NumberedSource } from '@/lib/evidence';
 import Bar from './Bar';
 import Cite from './Cite';
+import JumpLink, { claimCardId, claimTextId } from './JumpLink';
 import SourceRow from './SourceRow';
 import { VERDICT_META } from './format';
 import type { ClaimType } from './types';
@@ -11,18 +13,25 @@ export default function ClaimCard({
   claimIndex,
   sources,
   showEvidence,
+  inText,
 }: {
   claim: ClaimType;
   claimIndex: number;
   sources: NumberedSource[];
   showEvidence: boolean;
+  // Whether the claim's excerpt is marked in «Texto analizado», so the card can link back to it.
+  inText: boolean;
 }) {
   const meta = VERDICT_META[claim.verdict];
   const confidencePct = Math.round(claim.confidence * 100);
   const hasBody = Boolean(claim.why) || showEvidence;
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+    <article
+      id={claimCardId(claimIndex)}
+      tabIndex={-1}
+      className="scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-white shadow-sm focus:outline-none"
+    >
       <header
         className={`flex gap-4 bg-surface-subtle px-6 py-5 ${hasBody ? 'border-b border-line' : ''}`}
       >
@@ -30,8 +39,8 @@ export default function ClaimCard({
           {claimIndex + 1}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-2xl leading-snug text-ink">
-            “{claim.text}”
+          <p className="text-lg leading-snug font-semibold text-ink">
+            {claim.text}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <span
@@ -51,6 +60,15 @@ export default function ClaimCard({
               />
               {confidencePct}% de confianza
             </span>
+            {inText && (
+              <JumpLink
+                to={claimTextId(claimIndex)}
+                className="ml-auto inline-flex items-center gap-1 rounded-sm text-xs font-bold text-primary underline-offset-2 hover:underline focus:ring-2 focus:ring-primary/30 focus:outline-none print:hidden"
+              >
+                <DocumentIcon className="size-3.5" aria-hidden />
+                Ver en el texto
+              </JumpLink>
+            )}
           </div>
         </div>
       </header>

@@ -496,7 +496,14 @@ def _completion(
         confidence=confidence,
         falsehood=0.9,
         evidence_coverage=evidence_coverage,
-        claims=(ClaimVerdict(text="La lejía cura", kind="fake", confidence=0.9),),
+        claims=(
+            ClaimVerdict(
+                text="La lejía cura",
+                excerpt="la lejía cura el COVID",
+                kind="fake",
+                confidence=0.9,
+            ),
+        ),
     )
     return Completion(
         verdict=verdict,
@@ -579,6 +586,7 @@ async def test_run_completes_the_analysis_and_notifies_the_submitter(
     assert row["claims"] == [
         {
             "text": "La lejía cura",
+            "excerpt": "la lejía cura el COVID",
             "label": "falsa",
             "confidence": 0.9,
             "why": "Sin evidencia.",

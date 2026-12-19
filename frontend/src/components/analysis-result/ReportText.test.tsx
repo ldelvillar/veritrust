@@ -41,6 +41,7 @@ describe('model text in the report', () => {
       <ClaimCard
         claim={{
           text: 'La vitamina C previene el resfriado.',
+          excerpt: null,
           label: 'falsa',
           confidence: 0.8,
           verdict: 'fake',
@@ -49,6 +50,7 @@ describe('model text in the report', () => {
         claimIndex={0}
         sources={[]}
         showEvidence={false}
+        inText={false}
       />
     );
 

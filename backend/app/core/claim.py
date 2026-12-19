@@ -1,5 +1,6 @@
 """Claims of an Analysis, the record the pipeline builds once and carries to the Verdict."""
 
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
@@ -27,6 +28,10 @@ ClaimOutcome = Literal[
 ]
 
 _SEARCHED: tuple[ClaimOutcome, ...] = ("unavailable", "unjudged", "judged")
+
+# An excerpt's words and punctuation marks, matched one by one against the text.
+_EXCERPT_TOKEN = re.compile(r"\w+|[^\w\s]")
+_WORD_START = re.compile(r"\w")
 
 
 @dataclass(frozen=True)
@@ -80,6 +85,8 @@ class Claim:
     index: int
     # As extracted, in the content's language.
     text: str
+    # Verbatim fragment of the text the Extractor read, after delimiter neutralizing, or None if not found there.
+    excerpt: str | None = None
     # Clinical English translation, empty if the translator dropped it.
     text_en: str = ""
     # Boolean query from the extractor, empty if it gave none.
@@ -103,6 +110,20 @@ class Claim:
         if _usable(self.query):
             return self.query
         return self.text_en if self.text_en.strip() else ""
+
+
+def locate_excerpt(text: str, excerpt: str) -> str | None:
+    """Return the text's own spelling of the excerpt, whatever its whitespace, or ``None`` if it is not there."""
+    tokens = _EXCERPT_TOKEN.findall(excerpt)
+    if not tokens:
+        return None
+    pattern = re.escape(tokens[0])
+    for previous, token in zip(tokens, tokens[1:]):
+        # Words need whitespace between them, while scraped pages often break the line before a punctuation mark.
+        words = _WORD_START.match(previous) and _WORD_START.match(token)
+        pattern += (r"\s+" if words else r"\s*") + re.escape(token)
+    match = re.search(pattern, text)
+    return match.group(0) if match else None
 
 
 def with_hits(claim: Claim, hits: Sequence[dict] | None) -> Claim:

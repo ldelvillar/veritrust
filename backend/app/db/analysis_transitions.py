@@ -222,7 +222,7 @@ async def set_stage(*, analysis_id: str, stage: str) -> bool:
 
 
 async def set_input_text(*, analysis_id: str, input_text: str) -> None:
-    """Store the text extracted from a file while the Analysis is still ``pending``."""
+    """Store the text extracted from a URL or file while the Analysis is still ``pending``."""
     query = (
         "UPDATE public.analysis_history SET input_text = %s "
         "WHERE id = %s AND status = 'pending'"
@@ -250,6 +250,7 @@ async def complete(
     claims = [
         {
             "text": claim.text,
+            "excerpt": claim.excerpt,
             "label": claim.label,
             "confidence": claim.confidence,
             "why": reason,
