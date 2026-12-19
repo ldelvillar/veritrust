@@ -215,6 +215,11 @@ export default function AnalyzedContent({
             )}
             {(url || filename) && ' · texto extraído'}
           </p>
+          {url && (
+            <p className="mt-0.5 hidden text-xs break-all text-muted print:block">
+              {url}
+            </p>
+          )}
         </div>
         {originalFileId && (
           <div className="flex flex-wrap items-center gap-2 print:hidden">

@@ -243,6 +243,37 @@ def test_extractor_titles_a_null_headline_with_its_first_usable_claim(
     assert update["title"] == "La lejía cura la COVID"
 
 
+def test_extractor_leaves_a_claim_with_a_null_excerpt_unmarked(
+    monkeypatch, extractor_module, dummy_prompts
+):
+
+    class _FakeChain:
+        def invoke(self, payload):
+            return extractor_module.MedicalStatements.model_validate(
+                {
+                    "title": "Lejía",
+                    "claims": [
+                        {
+                            "statement": "La lejía cura la COVID",
+                            "excerpt": None,
+                            "search_query": "q",
+                            "drug_term": "",
+                        }
+                    ],
+                }
+            )
+
+    monkeypatch.setattr(
+        extractor_module, "get_extractor_chain", lambda prompt_text: _FakeChain()
+    )
+
+    update = extractor_module.extractor(
+        {"input_text": "La lejía cura la COVID"}, dummy_prompts
+    )
+
+    assert [claim.excerpt for claim in update["claims"]] == [None]
+
+
 def test_translator_returns_only_expected_field_and_preserves_state(
     monkeypatch, translator_module, dummy_prompts
 ):

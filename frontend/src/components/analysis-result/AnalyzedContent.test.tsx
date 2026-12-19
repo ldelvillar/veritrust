@@ -119,6 +119,10 @@ describe('AnalyzedContent', () => {
       'https://www.example.org/salud/nota'
     );
     expect(screen.getByText(/texto extraído/)).toBeInTheDocument();
+    // The printed report names the whole page, not only its site.
+    expect(
+      screen.getByText('https://www.example.org/salud/nota')
+    ).toBeInTheDocument();
   });
 
   it('fetches the original PDF once, on first opening its viewer', () => {

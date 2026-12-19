@@ -45,6 +45,12 @@ class ExtractedClaim(BaseModel):
         )
     )
 
+    @field_validator("excerpt", mode="before")
+    @classmethod
+    def _null_excerpt_is_blank(cls, value: Any) -> Any:
+        """Read a null excerpt as blank, so the Claim goes unmarked instead of failing the Run."""
+        return "" if value is None else value
+
     search_query: str = Field(
         description=(
             "Consulta de búsqueda en inglés para esta afirmación, con los términos "

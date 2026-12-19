@@ -34,10 +34,12 @@ export default function PdfDocument({ file, className }: PdfDocumentProps) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const measure = () => setWidth(containerRef.current?.clientWidth);
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    const container = containerRef.current;
+    if (!container) return;
+    // Remeasures on any size change, a hidden panel opening included, which a window resize would miss.
+    const observer = new ResizeObserver(() => setWidth(container.clientWidth));
+    observer.observe(container);
+    return () => observer.disconnect();
   }, []);
 
   // Reset the state when the document changes (derived state pattern).

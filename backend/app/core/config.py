@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     ollama_request_timeout_seconds: int = 240
     # Context window (num_ctx) and generation cap (num_predict) per agent.
     ollama_extractor_num_ctx: int = 8192
-    ollama_extractor_num_predict: int = 1024
+    ollama_extractor_num_predict: int = 2048
     ollama_translator_num_ctx: int = 4096
     ollama_translator_num_predict: int = 2048
     ollama_health_expert_num_ctx: int = 8192
