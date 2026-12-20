@@ -161,16 +161,25 @@ export function isPdfFilename(name?: string | null): boolean {
 }
 
 // Stance of a Source on the claim it is linked to.
-export function getStanceInfo(
-  stance: string | null | undefined
-): { text: string; className: string; Icon: typeof Check } | null {
+export function getStanceInfo(stance: string | null | undefined): {
+  text: string;
+  className: string;
+  dot: string;
+  Icon: typeof Check;
+} | null {
   if (stance === 'supports') {
-    return { text: 'Respalda', className: VERDICT_META.real.pill, Icon: Check };
+    return {
+      text: 'Respalda',
+      className: VERDICT_META.real.pill,
+      dot: VERDICT_META.real.solid,
+      Icon: Check,
+    };
   }
   if (stance === 'contradicts') {
     return {
       text: 'Contradice',
       className: VERDICT_META.fake.pill,
+      dot: VERDICT_META.fake.solid,
       Icon: Cross,
     };
   }
@@ -178,6 +187,7 @@ export function getStanceInfo(
     return {
       text: 'No concluyente',
       className: VERDICT_META.uncertain.pill,
+      dot: VERDICT_META.uncertain.solid,
       Icon: WarningIcon,
     };
   }

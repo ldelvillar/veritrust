@@ -1,30 +1,33 @@
-import BookIcon from '@/assets/Book';
 import DocumentIcon from '@/assets/Document';
+import QuestionIcon from '@/assets/Question';
 import { stanceForClaim, type NumberedSource } from '@/lib/evidence';
-import Bar from './Bar';
 import Cite from './Cite';
+import CopyClaimButton from './CopyClaimButton';
 import JumpLink, { claimCardId, claimTextId } from './JumpLink';
 import SourceRow from './SourceRow';
-import { VERDICT_META } from './format';
+import { claimCopyText, summarizeClaim } from './claimEvidence';
+import { VERDICT_META, getStanceInfo } from './format';
 import type { ClaimType } from './types';
 
 export default function ClaimCard({
   claim,
   claimIndex,
   sources,
-  showEvidence,
+  sourcesKnown,
   inText,
 }: {
   claim: ClaimType;
   claimIndex: number;
   sources: NumberedSource[];
-  showEvidence: boolean;
+  // Whether the report comes from a search for Sources, so a claim without them can say so.
+  sourcesKnown: boolean;
   // Whether the claim's excerpt is marked in «Texto analizado», so the card can link back to it.
   inText: boolean;
 }) {
   const meta = VERDICT_META[claim.verdict];
-  const confidencePct = Math.round(claim.confidence * 100);
-  const hasBody = Boolean(claim.why) || showEvidence;
+  const summary = summarizeClaim(claim, claimIndex, sources, sourcesKnown);
+  const { countItems, doubt } = summary;
+  const hasBody = Boolean(doubt) || Boolean(claim.why) || sources.length > 0;
 
   return (
     <article
@@ -42,7 +45,7 @@ export default function ClaimCard({
           <p className="text-lg leading-snug font-semibold text-ink">
             {claim.text}
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2.5">
             <span
               className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-2xs font-bold tracking-wide uppercase ${meta.pill}`}
             >
@@ -52,35 +55,69 @@ export default function ClaimCard({
               />
               {meta.label}
             </span>
-            <span className="flex items-center gap-2 text-xs font-semibold text-muted">
-              <Bar
-                percent={confidencePct}
-                track="h-1.5 w-20 bg-line"
-                fill="bg-ink"
-              />
-              {confidencePct}% de confianza
-            </span>
-            {inText && (
-              <JumpLink
-                to={claimTextId(claimIndex)}
-                className="ml-auto inline-flex items-center gap-1 rounded-sm text-xs font-bold text-primary underline-offset-2 hover:underline focus:ring-2 focus:ring-primary/30 focus:outline-none print:hidden"
-              >
-                <DocumentIcon className="size-3.5" aria-hidden />
-                Ver en el texto
-              </JumpLink>
+            {countItems.length > 0 ? (
+              <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-body">
+                {countItems.map((item, i) => (
+                  <span
+                    key={item.key}
+                    className="inline-flex items-center gap-1.5"
+                  >
+                    <span
+                      className={`size-2 rounded-full ${getStanceInfo(item.key)?.dot ?? 'bg-line-strong'}`}
+                      aria-hidden
+                    />
+                    {i > 0 && <span className="sr-only">, </span>}
+                    {item.label}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              sourcesKnown && (
+                <span className="text-xs font-semibold text-muted">
+                  Sin fuentes
+                </span>
+              )
             )}
+            <span className="flex flex-wrap items-center gap-3 sm:ml-auto">
+              {inText && (
+                <JumpLink
+                  to={claimTextId(claimIndex)}
+                  className="inline-flex items-center gap-1 rounded-sm text-xs font-bold text-primary underline-offset-2 hover:underline focus:ring-2 focus:ring-primary/30 focus:outline-none print:hidden"
+                >
+                  <DocumentIcon className="size-3.5" aria-hidden />
+                  Ver en el texto
+                </JumpLink>
+              )}
+              <CopyClaimButton
+                claimNumber={claimIndex + 1}
+                getText={() =>
+                  claimCopyText(claim, sources, summary, sourcesKnown)
+                }
+              />
+            </span>
           </div>
         </div>
       </header>
 
       {hasBody && (
-        <div className="px-6 py-5">
+        <div className="flex flex-col gap-5 px-6 py-5">
+          {doubt && (
+            <p className="flex items-start gap-2.5 rounded-lg bg-verdict-uncertain-soft px-3.5 py-2.5 text-sm leading-relaxed text-body">
+              <QuestionIcon
+                className="mt-0.5 size-4.5 shrink-0 text-ink"
+                aria-hidden
+              />
+              <span>
+                <b className="font-bold text-ink">{doubt.lead}</b> {doubt.rest}
+              </span>
+            </p>
+          )}
           {claim.why && (
-            <>
-              <h3 className="text-2xs font-bold tracking-[.12em] text-faint uppercase">
+            <div>
+              <h3 className="text-2xs font-bold tracking-[.12em] text-muted uppercase">
                 Por qué
               </h3>
-              <p className="mt-1.5 mb-5 text-base leading-relaxed text-body">
+              <p className="mt-1.5 text-base leading-relaxed text-body">
                 {claim.why}
                 {sources.map(reference => (
                   <Cite
@@ -90,35 +127,27 @@ export default function ClaimCard({
                   />
                 ))}
               </p>
-            </>
+            </div>
           )}
-          {showEvidence && (
-            <>
-              <h3 className="text-2xs font-bold tracking-[.12em] text-faint uppercase">
+          {sources.length > 0 && (
+            <div>
+              <h3 className="text-2xs font-bold tracking-[.12em] text-muted uppercase">
                 Evidencia
               </h3>
-              {sources.length > 0 ? (
-                <ul
-                  aria-label="Fuentes sobre esta afirmación"
-                  className="mt-2 divide-y divide-line"
-                >
-                  {sources.map(({ source, number }) => (
-                    <SourceRow
-                      key={number}
-                      source={source}
-                      number={number}
-                      stance={stanceForClaim(source, claimIndex)}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 flex items-center gap-2 text-xs font-medium text-faint">
-                  <BookIcon className="size-3.5 shrink-0" />
-                  Sin evidencia directa en nuestras fuentes para esta
-                  afirmación.
-                </p>
-              )}
-            </>
+              <ul
+                aria-label="Fuentes sobre esta afirmación"
+                className="divide-y divide-line"
+              >
+                {sources.map(({ source, number }) => (
+                  <SourceRow
+                    key={number}
+                    source={source}
+                    number={number}
+                    stance={stanceForClaim(source, claimIndex)}
+                  />
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}
