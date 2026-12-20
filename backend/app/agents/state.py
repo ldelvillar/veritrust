@@ -2,7 +2,7 @@
 
 from typing import List, Optional, TypedDict
 
-from app.core.claim import Claim, EvidenceSearch
+from app.core.claim import Claim, Database, EvidenceSearch
 from app.core.report import Report
 from app.core.verdict import Verdict
 
@@ -21,6 +21,8 @@ class AgentState(ClaimsState, total=False):
     # Claims trimmed to the Sources the report shows, the only ones the Verdict counts.
     shown_claims: List[Claim]
     sources: List[dict]
+    # Literature sources that answered any claim's search, with or without results.
+    searched_databases: List[Database]
     evidence_search: EvidenceSearch
     judge_failures: int
     verdict: Optional[Verdict]

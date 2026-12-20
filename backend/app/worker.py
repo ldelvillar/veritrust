@@ -122,6 +122,7 @@ async def analyse(ctx: dict, run: AnalysisRun) -> Completion:
         title=title,
         report=report,
         sources=result.get("sources") or [],
+        searched_databases=result.get("searched_databases") or [],
         pipeline=ctx["pipeline"],
     )
 

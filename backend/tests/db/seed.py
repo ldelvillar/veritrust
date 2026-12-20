@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+from app.core.claim import Database
 from app.core.plans import PRO
 from app.core.report import Report, SummaryPoint
 from app.core.verdict import ClaimVerdict, Verdict, kind_of
@@ -47,6 +48,7 @@ async def seed_done(
     evidence_coverage: float = 1.0,
     pipeline: dict | None = None,
     title: str = "Titular de prueba",
+    searched_databases: list[Database] | None = None,
 ) -> None:
     """Close a ``pending`` Analysis as ``done`` with the given Verdict."""
     verdict = Verdict(
@@ -80,6 +82,7 @@ async def seed_done(
             else None
         ),
         sources=sources or [],
+        searched_databases=searched_databases or [],
         pipeline=pipeline or {},
     )
 

@@ -169,7 +169,10 @@ export default function AnalysisResult({
           segments={segments}
         />
         <ClaimsEvidence evidence={evidence} anchored={anchored} />
-        <References references={evidence.references} />
+        <References
+          references={evidence.references}
+          searchedDatabases={result.searched_databases ?? []}
+        />
         {/* Only the owner rates their report, so the public view and the sample do not show it. */}
         {!isPublic && result.analysis_id && (
           <FeedbackCard

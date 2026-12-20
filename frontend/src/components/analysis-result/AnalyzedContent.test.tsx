@@ -33,6 +33,7 @@ const report: ReportView = {
   input_url: null,
   title: 'Vitamina C y zinc',
   headline: null,
+  searched_databases: null,
   label: 'falsa',
   confidence: 0.8,
   evidence_coverage: 1,

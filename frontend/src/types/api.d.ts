@@ -579,6 +579,8 @@ export interface components {
             claims?: components["schemas"]["ClaimItem"][] | null;
             /** Sources */
             sources?: components["schemas"]["SourceItem"][] | null;
+            /** Searched Databases */
+            searched_databases: ("pubmed" | "europepmc" | "cima" | "openfda")[] | null;
             feedback?: components["schemas"]["AnalysisFeedback"] | null;
             /**
              * Verdict
@@ -1123,6 +1125,8 @@ export interface components {
             claims?: components["schemas"]["ClaimItem"][] | null;
             /** Sources */
             sources?: components["schemas"]["SourceItem"][] | null;
+            /** Searched Databases */
+            searched_databases: ("pubmed" | "europepmc" | "cima" | "openfda")[] | null;
             /**
              * Verdict
              * @description Bucket del veredicto (`real`/`fake`/`mixed`/`uncertain`) derivado de la etiqueta.

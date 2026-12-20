@@ -88,6 +88,7 @@ def test_returns_empty_without_claims():
         "claims": [],
         "shown_claims": [],
         "sources": [],
+        "searched_databases": [],
         "evidence_search": _NOTHING_SEARCHED,
         "judge_failures": 0,
     }
@@ -112,6 +113,7 @@ def test_collects_sources_and_full_coverage(monkeypatch):
         "claims",
         "shown_claims",
         "sources",
+        "searched_databases",
         "evidence_search",
         "judge_failures",
     }
@@ -258,6 +260,31 @@ def test_one_source_down_still_uses_the_other(monkeypatch):
     # One down source does not invalidate the claim, since the others do bring Evidence.
     assert update["evidence_search"] == EvidenceSearch(total=1, covered=1)
     assert [source["url"] for source in update["sources"]] == ["https://pubmed/1"]
+
+
+def test_searched_databases_list_those_that_answered_even_without_results(
+    monkeypatch,
+):
+    def fake_europepmc(query, *, max_results):
+        raise EvidenceRetrievalError("pmc down")
+
+    def fake_pubmed(query, *, max_results):
+        return [{"database": "pubmed", "title": "pubmed", "url": "https://pubmed/1"}]
+
+    def fake_empty(query, *, max_results):
+        return []
+
+    literature = LiteratureSources(
+        europepmc=fake_europepmc,
+        pubmed=fake_pubmed,
+        openfda=fake_empty,
+        cima=fake_empty,
+    )
+
+    update = _investigate(monkeypatch, literature, _claims(["A"]))
+
+    # openFDA answered with nothing and is listed; Europe PMC never answered and CIMA, without a drug term, was never asked.
+    assert update["searched_databases"] == ["pubmed", "openfda"]
 
 
 def test_blank_translations_skip_lookups():

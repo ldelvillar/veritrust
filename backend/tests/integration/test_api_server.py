@@ -214,6 +214,7 @@ def test_analisis_detail_returns_analysis_for_authenticated_user(monkeypatch):
         analysis_id="11111111-1111-1111-1111-111111111111",
         user_id="test-user",
         headline=None,
+        searched_databases=["pubmed", "openfda"],
         source_type="text",
         origin="mcp",
         input_text="Texto ejemplo",
@@ -278,6 +279,7 @@ def test_analisis_detail_returns_analysis_for_authenticated_user(monkeypatch):
     assert body["evidence_coverage"] == 0.6
     assert body["completed_at"] == "2026-04-10T12:03:20+00:00"
     assert body["summary"] == [{"text": "Sin respaldo.", "sources": [0]}]
+    assert body["searched_databases"] == ["pubmed", "openfda"]
     assert body["claims"] == [
         {
             "text": "Afirmación",
@@ -299,6 +301,7 @@ def test_analisis_detail_returns_pending_status(monkeypatch):
         analysis_id="11111111-1111-1111-1111-111111111111",
         user_id="test-user",
         headline=None,
+        searched_databases=None,
         source_type="text",
         origin="web",
         input_text="Texto ejemplo",
@@ -344,6 +347,7 @@ def test_analisis_detail_returns_failed_status_with_error_code(monkeypatch):
         analysis_id="11111111-1111-1111-1111-111111111111",
         user_id="test-user",
         headline=None,
+        searched_databases=None,
         source_type="text",
         origin="web",
         input_text="Texto sin claim",
@@ -685,6 +689,7 @@ def _failed_record(
         analysis_id=_RETRY_ID,
         user_id="test-user",
         headline=None,
+        searched_databases=None,
         source_type=source_type,
         input_text=input_text,
         input_url=input_url,
@@ -705,6 +710,7 @@ def _done_record(
         analysis_id=_RETRY_ID,
         user_id="test-user",
         headline=None,
+        searched_databases=None,
         source_type=source_type,
         input_text=input_text,
         input_url=input_url,
@@ -1821,6 +1827,7 @@ _SHARED_REPORT = PublicAnalysisReport(
     input_text="Bleach cures COVID",
     title="Lejía y COVID",
     headline=None,
+    searched_databases=None,
     label="falsa",
     confidence=0.9,
     explanation="Sin respaldo científico.",

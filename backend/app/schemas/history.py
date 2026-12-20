@@ -140,6 +140,8 @@ class AnalysisHistoryItem(HistoryListItem):
     completed_at: Optional[str] = None
     claims: Optional[List[ClaimItem]] = None
     sources: Optional[List[SourceItem]] = None
+    # Literature sources that answered the Run's searches, with or without results; None until it is done.
+    searched_databases: Optional[List[Database]]
     feedback: Optional[AnalysisFeedback] = None
 
 
@@ -166,6 +168,8 @@ class PublicAnalysisReport(BaseModel):
     file_filename: Optional[str] = None
     claims: Optional[List[ClaimItem]] = None
     sources: Optional[List[SourceItem]] = None
+    # Literature sources that answered the Run's searches, with or without results; None until it is done.
+    searched_databases: Optional[List[Database]]
 
     @computed_field  # type: ignore[prop-decorator]
     @property
