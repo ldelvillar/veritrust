@@ -49,7 +49,7 @@ describe('model text in the report', () => {
         }}
         claimIndex={0}
         sources={[]}
-        showEvidence={false}
+        sourcesKnown={false}
         inText={false}
       />
     );

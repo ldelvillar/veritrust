@@ -39,7 +39,7 @@ export const CATEGORIES = [
   {
     slug: 'leer-informe',
     title: 'Cómo leer un informe',
-    desc: 'Puntuación, afirmaciones, veredictos y confianza.',
+    desc: 'Puntuación, afirmaciones, veredictos y fuentes.',
     icon: 'report',
   },
   {
@@ -103,7 +103,7 @@ export const FAQ = [
   {
     cat: 'Informe',
     q: '¿Cómo se calcula la puntuación de credibilidad?',
-    a: 'Cada afirmación se contrasta con la literatura biomédica: las fuentes que la respaldan o la contradicen deciden su veredicto. La puntuación de 0 a 100 sale del veredicto del análisis y de su confianza (cerca de 100, verdadero; cerca de 0, falso) y se modera cuando la evidencia es escasa. Los análisis dudosos o parcialmente falsos no tienen puntuación.',
+    a: 'Cada afirmación se contrasta con la literatura biomédica: las fuentes que la respaldan o la contradicen deciden su veredicto. La puntuación de 0 a 100 sale del veredicto del análisis y de su confianza (cerca de 100, verdadero; cerca de 0, falso) y se modera cuando la evidencia es escasa. Los análisis dudosos o parcialmente falsos no tienen puntuación: en su lugar, el informe cuenta cuántas afirmaciones son falsas o no se han podido confirmar.',
   },
   {
     cat: 'Uso',
@@ -117,8 +117,8 @@ export const FAQ = [
   },
   {
     cat: 'Informe',
-    q: '¿Qué significa la confianza de cada afirmación?',
-    a: 'Cada afirmación muestra un porcentaje de confianza: cuánta evidencia concordante respalda su veredicto. Una confianza baja sugiere revisar sus fuentes antes de tomar una decisión.',
+    q: '¿Qué significa el recuento de fuentes de cada afirmación?',
+    a: 'Cada afirmación muestra cuántas de sus fuentes están en contra, a favor o no son concluyentes; las que no se han podido valorar aparecen como «sin valorar». Las fuentes a favor y en contra deciden su veredicto; las demás no cuentan. Si una afirmación queda dudosa porque no tenemos fuentes sobre ella, sus fuentes no son concluyentes o se contradicen, el informe lo indica.',
   },
 ] satisfies HelpFaqItem[];
 
@@ -182,7 +182,7 @@ export const ARTICLES = [
     category: 'Cómo leer un informe',
     title: 'Leer la puntuación',
     summary:
-      'La puntuación resume la credibilidad del contenido en una escala de 0 a 100 y debe leerse junto con las afirmaciones y la confianza de cada una.',
+      'La puntuación resume la credibilidad del contenido en una escala de 0 a 100 y debe leerse junto con el veredicto de cada afirmación y sus fuentes. Los informes dudosos o parcialmente falsos no tienen puntuación: muestran cuántas afirmaciones son falsas o están sin confirmar.',
     tags: ['Puntuación', 'Credibilidad', 'Informe'],
   },
   {
@@ -196,10 +196,10 @@ export const ARTICLES = [
   {
     id: 'nivel-de-confianza',
     category: 'Cómo leer un informe',
-    title: 'Confianza de cada afirmación',
+    title: 'Fuentes de cada afirmación',
     summary:
-      'Cada afirmación muestra su confianza, que refleja cuántas fuentes coinciden en el mismo sentido; la cobertura de evidencia del informe dice cuántas afirmaciones tienen fuentes. Ninguna mide la calidad de cada estudio ni la gravedad médica.',
-    tags: ['Confianza', 'Fuentes', 'Riesgo'],
+      'Cada afirmación muestra cuántas de sus fuentes están en contra, a favor, no son concluyentes o están sin valorar, y cada fuente indica su tipo de estudio; la cobertura de evidencia del informe dice cuántas afirmaciones tienen fuentes. Ni el recuento ni la cobertura miden la calidad de cada estudio ni la gravedad médica.',
+    tags: ['Fuentes', 'Tipo de estudio', 'Riesgo'],
   },
   {
     id: 'afirmaciones-detectadas',
@@ -372,10 +372,10 @@ export const ARTICLES = [
   {
     id: 'baja-confianza',
     category: 'Solución de problemas',
-    title: 'Resultados con baja confianza',
+    title: 'Afirmaciones dudosas',
     summary:
-      'Una confianza baja en las afirmaciones suele aparecer con afirmaciones vagas, evidencia insuficiente o temas muy recientes; añade contexto y repite el análisis.',
-    tags: ['Confianza', 'Evidencia', 'Contexto'],
+      'Una afirmación queda dudosa cuando no tenemos fuentes sobre ella o sus fuentes no son concluyentes o se contradicen; suele pasar con afirmaciones vagas o temas muy recientes. Añade contexto y repite el análisis.',
+    tags: ['Dudoso', 'Evidencia', 'Contexto'],
   },
   {
     id: 'falsos-positivos',

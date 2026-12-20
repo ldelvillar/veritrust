@@ -168,7 +168,11 @@ export default function AnalysisResult({
           isPublic={isPublic}
           segments={segments}
         />
-        <ClaimsEvidence evidence={evidence} anchored={anchored} />
+        <ClaimsEvidence
+          evidence={evidence}
+          anchored={anchored}
+          searched={result.searched_databases != null}
+        />
         <References
           references={evidence.references}
           searchedDatabases={result.searched_databases ?? []}

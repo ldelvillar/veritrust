@@ -8,13 +8,18 @@ const FLAT_SOURCES_CAPTION =
 export default function ClaimsEvidence({
   evidence,
   anchored,
+  searched,
 }: {
   evidence: NumberedEvidence;
+  // Whether the Analysis records which databases it searched, which older analyses do not.
+  searched: boolean;
   // Claims marked in «Texto analizado», whose cards link back to the text.
   anchored: Set<number>;
 }) {
   const { groups, unmatched, references } = evidence;
   const hasEvidence = references.length > 0;
+  // Analyses from before the investigator have no Sources, so do not claim "no Sources" for a search that never ran.
+  const sourcesKnown = hasEvidence || searched;
 
   // Defensive case where Sources without claims become a flat list, losing nothing.
   if (groups.length === 0) {
@@ -49,8 +54,7 @@ export default function ClaimsEvidence({
           claim={group.claim}
           claimIndex={index}
           sources={group.sources}
-          // Analyses from before the investigator have no Sources, so do not claim "no Evidence" for a search that never ran.
-          showEvidence={hasEvidence}
+          sourcesKnown={sourcesKnown}
           inText={anchored.has(index)}
         />
       ))}

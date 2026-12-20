@@ -5,6 +5,7 @@ type ResultType =
 type ClaimType = NonNullable<ResultType['claims']>[number];
 type SourceType = NonNullable<ResultType['sources']>[number];
 type Database = SourceType['database'];
+export type Stance = NonNullable<SourceType['statements']>[number]['stance'];
 
 export interface ClaimEvidence {
   claim: ClaimType;
@@ -17,10 +18,7 @@ export interface GroupedEvidence {
 }
 
 /** Stance of a Source on a specific claim, resolved by the `claim_index` the investigator attaches to each `statement`. */
-export function stanceForClaim(
-  source: SourceType,
-  claimIndex: number
-): string | null | undefined {
+export function stanceForClaim(source: SourceType, claimIndex: number): Stance {
   return source.statements?.find(
     statement => statement.claim_index === claimIndex
   )?.stance;

@@ -1,6 +1,6 @@
 import DatabaseMark from './DatabaseMark';
 import StanceChip from './StanceChip';
-import { DATABASE_LABEL } from './format';
+import { DATABASE_LABEL, STUDY_TYPE_LABEL } from './format';
 import type { SourceType } from './types';
 
 export default function SourceRow({
@@ -12,30 +12,42 @@ export default function SourceRow({
   number: number;
   stance?: string | null;
 }) {
-  const database = DATABASE_LABEL[source.database];
-  const journal = source.source || database;
-  const meta = [source.year, `vía ${database}`].filter(Boolean).join(' · ');
+  const studyType = source.study_type && STUDY_TYPE_LABEL[source.study_type];
+  const meta = [
+    source.source,
+    source.year,
+    `vía ${DATABASE_LABEL[source.database]}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <li className="flex gap-3.5 py-4 first:pt-0.5 last:pb-0.5 print:break-inside-avoid">
+    <li className="flex gap-3.5 py-5 first:pt-3 last:pb-1 print:break-inside-avoid">
       <DatabaseMark database={source.database} />
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <a
             href={source.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`[${number}] ${journal} (se abre en una pestaña nueva)`}
-            className="text-xs font-bold text-ink underline-offset-2 hover:text-primary hover:underline focus:rounded focus:ring-2 focus:ring-primary/30 focus:outline-none"
+            aria-label={`[${number}] ${source.title} (se abre en una pestaña nueva)`}
+            className="min-w-0 flex-[1_1_16rem] text-sm leading-snug font-bold text-ink underline-offset-2 hover:text-primary hover:underline focus:rounded focus:ring-2 focus:ring-primary/30 focus:outline-none"
           >
-            [{number}] {journal}
+            [{number}] {source.title}
           </a>
-          <span className="text-xs text-faint">{meta}</span>
-          <StanceChip stance={stance} className="ml-auto" />
+          <StanceChip stance={stance} className="shrink-0" />
         </div>
-        {source.quote ? (
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          <span
+            className={`rounded-md border px-1.5 py-0.5 font-semibold ${studyType ? 'border-line-strong bg-surface-subtle text-ink' : 'border-dashed border-line-strong text-muted'}`}
+          >
+            {studyType || 'Tipo de estudio no indicado'}
+          </span>
+          <span>{meta}</span>
+        </p>
+        {source.quote && (
           // A whole sentence of the Source's abstract, with its translation when the pipeline made one.
-          <blockquote className="mt-2 border-l-2 border-line-strong pl-3">
+          <blockquote className="mt-2.5 border-l-2 border-line-strong pl-3">
             {source.quote_es && (
               <p className="text-sm leading-relaxed text-body">
                 «{source.quote_es}»
@@ -54,11 +66,6 @@ export default function SourceRow({
               </p>
             )}
           </blockquote>
-        ) : (
-          // Drug labels and unquoted studies have no quote, so their title says what they are.
-          <p className="mt-1.5 text-sm leading-relaxed text-body">
-            {source.title}
-          </p>
         )}
       </div>
     </li>

@@ -74,7 +74,7 @@ test("a report's tab title gives way to the next page's", async ({ page }) => {
   await expect(page).toHaveTitle(/^Dashboard/);
 });
 
-test("a claim's sources say where each comes from, and its cite what kind of study", async ({
+test('a claim counts its sources by stance, and each says its title, study type and where it comes from', async ({
   page,
 }) => {
   await page.goto('/app/analisis/done-fake');
@@ -82,12 +82,17 @@ test("a claim's sources say where each comes from, and its cite what kind of stu
   const sources = page.getByRole('list', {
     name: 'Fuentes sobre esta afirmación',
   });
+  await expect(
+    sources.getByRole('link', {
+      name: '[1] Vitamin C for preventing and treating the common cold (se abre en una pestaña nueva)',
+    })
+  ).toBeVisible();
   await expect(sources).toContainText(
-    '[1] Cochrane Database of Systematic Reviews'
+    'Revisión sistemáticaCochrane Database of Systematic Reviews · 2013 · vía Europe PMC'
   );
-  await expect(sources).toContainText('2013 · vía Europe PMC');
 
   const claim = page.getByRole('article');
+  await expect(claim.getByText('1 fuente en contra')).toBeVisible();
   await claim.getByRole('link', { name: /^Fuente 1:/ }).hover();
   await expect(claim.getByRole('tooltip')).toContainText(
     'Revisión sistemática · 2013'
