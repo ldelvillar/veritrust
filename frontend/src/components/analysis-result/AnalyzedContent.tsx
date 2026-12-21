@@ -225,9 +225,9 @@ export default function AnalyzedContent({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-2xl border border-line bg-white shadow-sm"
+      className="rounded-2xl border border-line bg-white shadow-sm print:break-inside-avoid print:[box-decoration-break:clone] print:shadow-none"
     >
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-6 py-4 md:px-8">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-6 py-4 md:px-8 print:break-inside-avoid print:break-after-avoid">
         <div className="min-w-0">
           <h2
             id={headingId}

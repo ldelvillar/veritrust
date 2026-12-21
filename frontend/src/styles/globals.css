@@ -110,12 +110,31 @@
   --color-verdict-fake-on-dark: #f3899b;
 }
 
-/* margin:0 leaves Chromium no room for its print headers and footers, so the real margin is recreated with padding when printing to PDF. */
+/* The margin belongs to the page, so every printed page has it, not only the first and the last. */
 @page {
-  margin: 0;
+  size: A4;
+  margin: 12mm;
 }
 
 @media print {
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  img,
+  svg {
+    break-inside: avoid;
+  }
+
   html,
   body {
     background: #fff !important;

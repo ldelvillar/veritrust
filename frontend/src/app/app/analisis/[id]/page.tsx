@@ -51,7 +51,7 @@ export default async function AnalisisPage({ params }: PageProps) {
   }
 
   return (
-    <div className="flex flex-1 flex-col px-4 py-8 md:py-10 print:p-[12mm]">
+    <div className="flex flex-1 flex-col px-4 py-8 md:py-10 print:p-0">
       <AnalisisClient id={id} initialData={initialData} />
     </div>
   );
