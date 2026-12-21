@@ -9,7 +9,7 @@ describe('AnalyzedDate', () => {
     const time = screen.getByText('21 oct 2026', { exact: false });
     expect(time.closest('time')).toHaveAttribute(
       'title',
-      'Analizado el 21 de octubre de 2026, 16:19'
+      'Analizado el 21 de octubre de 2026, 16:19 (hora de Madrid)'
     );
     expect(time.closest('time')).toHaveAttribute(
       'datetime',
@@ -31,12 +31,18 @@ describe('AnalyzedDate', () => {
     expect(screen.getByRole('time')).toHaveTextContent('21 oct 2026');
     expect(screen.getByRole('time')).toHaveAttribute(
       'title',
-      'Analizado el 21 de octubre de 2026, 23:30'
+      'Analizado el 21 de octubre de 2026, 23:30 (hora de Madrid)'
     );
   });
 
   it('uses the Madrid day even where UTC is still the day before', () => {
     render(<AnalyzedDate at="2026-12-21T23:30:00Z" />);
+
+    expect(screen.getByRole('time')).toHaveTextContent('22 dic 2026');
+  });
+
+  it('reads the API timestamp, which has a space instead of the T', () => {
+    render(<AnalyzedDate at="2026-12-21 23:30:00.123456+00:00" />);
 
     expect(screen.getByRole('time')).toHaveTextContent('22 dic 2026');
   });

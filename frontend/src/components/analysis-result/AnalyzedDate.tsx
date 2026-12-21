@@ -24,7 +24,8 @@ const timeFormat = new Intl.DateTimeFormat('es-ES', {
 // When the analysis finished: a reanalysis renews it, so it always matches the result on screen.
 export default function AnalyzedDate({ at }: { at?: string | null }) {
   if (!at) return null;
-  const date = new Date(at);
+  // The API sends «2026-10-21 14:19:00+00:00», which not every browser parses without the T.
+  const date = new Date(at.replace(' ', 'T'));
   if (Number.isNaN(date.getTime())) return null;
 
   // Joined by hand, since newer ICU versions write «a las» between the date and the time.
@@ -35,7 +36,10 @@ export default function AnalyzedDate({ at }: { at?: string | null }) {
       <span aria-hidden className="hidden sm:inline">
         ·{' '}
       </span>
-      <time dateTime={date.toISOString()} title={`Analizado el ${full}`}>
+      <time
+        dateTime={date.toISOString()}
+        title={`Analizado el ${full} (hora de Madrid)`}
+      >
         <span className="sr-only">Analizado el </span>
         {shortFormat.format(date).replace('.', '')}
       </time>
