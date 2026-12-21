@@ -34,7 +34,7 @@ export default function ClaimsEvidence({
 
   return (
     <section aria-labelledby="claims-heading" className="flex flex-col gap-5">
-      <div>
+      <div className="print:break-after-avoid">
         <h2
           id="claims-heading"
           className="text-xl font-bold tracking-tight text-ink"

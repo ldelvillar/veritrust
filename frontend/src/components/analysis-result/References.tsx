@@ -34,7 +34,7 @@ export default function References({
       ref={details}
       className="group rounded-2xl border border-line bg-white"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-6 py-4 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-6 py-4 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none print:break-after-avoid [&::-webkit-details-marker]:hidden">
         <span className="text-sm font-bold text-ink">
           Referencias{' '}
           <span className="font-semibold text-muted">
@@ -55,7 +55,10 @@ export default function References({
         {references.length > 0 && (
           <ol className="space-y-2.5">
             {references.map(({ source, number }) => (
-              <li key={number} className="flex gap-3 text-xs leading-relaxed">
+              <li
+                key={number}
+                className="flex gap-3 text-xs leading-relaxed print:break-inside-avoid"
+              >
                 <span className="w-5 shrink-0 font-bold text-faint">
                   {number}.
                 </span>
