@@ -5,40 +5,47 @@ import { useSyncExternalStore } from 'react';
 // The server cannot know the viewer's zone, so it and the hydration render use this one and the browser then switches to its own.
 const SERVER_TIME_ZONE = 'Europe/Madrid';
 
-const shortText = (date: Date, timeZone?: string) =>
-  new Intl.DateTimeFormat('es-ES', {
+const dayFormats = (timeZone?: string) => ({
+  short: new Intl.DateTimeFormat('es-ES', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
     timeZone,
-  })
-    .format(date)
-    .replace('.', '');
-
-// Joined by hand, since newer ICU versions write «a las» between the date and the time.
-const fullText = (date: Date, timeZone?: string) =>
-  `${new Intl.DateTimeFormat('es-ES', {
+  }),
+  long: new Intl.DateTimeFormat('es-ES', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
     timeZone,
-  }).format(date)}, ${new Intl.DateTimeFormat('es-ES', {
+  }),
+  time: new Intl.DateTimeFormat('es-ES', {
     hour: '2-digit',
     minute: '2-digit',
     timeZone,
-  }).format(date)}`;
+  }),
+});
+
+const viewerFormats = dayFormats();
+const serverFormats = dayFormats(SERVER_TIME_ZONE);
+
+const shortText = (date: Date, f: typeof viewerFormats) =>
+  f.short.format(date).replace('.', '');
+
+// Joined by hand, since newer ICU versions write «a las» between the date and the time.
+const fullText = (date: Date, f: typeof viewerFormats) =>
+  `${f.long.format(date)}, ${f.time.format(date)}`;
 
 const subscribe = () => () => {};
 
 // Text in the viewer's zone in the browser, and in the server's during SSR and hydration, which React then swaps without a mismatch.
 function useZonedText(
   date: Date | null,
-  format: (date: Date, timeZone?: string) => string
+  format: (date: Date, f: typeof viewerFormats) => string
 ) {
   return useSyncExternalStore(
     subscribe,
-    () => (date ? format(date) : ''),
-    () => (date ? format(date, SERVER_TIME_ZONE) : '')
+    () => (date ? format(date, viewerFormats) : ''),
+    () => (date ? format(date, serverFormats) : '')
   );
 }
 

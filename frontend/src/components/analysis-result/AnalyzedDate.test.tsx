@@ -49,14 +49,19 @@ describe('AnalyzedDate', () => {
     const at = '2026-10-21T22:30:00Z';
     const html = renderToString(<AnalyzedDate at={at} />);
     expect(html).toContain('22 oct 2026');
+    expect(html).toContain('Analizado el 22 de octubre de 2026, 00:30');
 
+    const recoverable = vi.fn();
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const container = document.createElement('div');
     container.innerHTML = html;
     await act(async () => {
-      hydrateRoot(container, <AnalyzedDate at={at} />);
+      hydrateRoot(container, <AnalyzedDate at={at} />, {
+        onRecoverableError: recoverable,
+      });
     });
 
+    expect(recoverable).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
     expect(container.querySelector('time')).toHaveTextContent('21 oct 2026');
   });
