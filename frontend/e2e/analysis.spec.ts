@@ -210,3 +210,14 @@ test("a report's menu deletes it after confirming", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/app\/historial$/);
 });
+
+test("a report's title bar says when the analysis finished", async ({
+  page,
+}) => {
+  await page.goto('/app/analisis/done-fake');
+
+  await expect(page.getByRole('time')).toHaveAttribute(
+    'title',
+    /^Analizado el \d{1,2} de \w+ de \d{4}, \d{2}:\d{2}$/
+  );
+});

@@ -30,6 +30,7 @@ test('a shared report opens for a visitor without an account', async ({
     })
   ).toBeVisible();
   await expect(band.getByText('Falso', { exact: true })).toBeVisible();
+  await expect(visitorPage.getByRole('time')).toBeVisible();
   // The public view does not link to /app/*, which requires an account, nor offers the owner's sharing.
   await expect(
     visitorPage.getByRole('link', { name: 'Cómo leer este informe →' })
