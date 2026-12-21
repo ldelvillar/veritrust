@@ -1,5 +1,6 @@
 import UploadIcon from '@/assets/Upload';
 import ActionsMenu, { type MenuAction } from './ActionsMenu';
+import AnalyzedDate from './AnalyzedDate';
 
 // Pulls a bar out to the edges of the app page's padding (px-4 py-8 md:py-10), shared with the loading skeleton.
 export const PAGE_BLEED = '-mx-4 -mt-8 px-4 md:-mt-10 md:px-6';
@@ -10,11 +11,13 @@ export default function ReportTitleBar({
   actions,
   onShare,
   bleed = false,
+  completedAt,
 }: {
   title: string;
   actions: MenuAction[];
   onShare?: () => void;
   bleed?: boolean;
+  completedAt?: string | null;
 }) {
   return (
     <header
@@ -26,12 +29,16 @@ export default function ReportTitleBar({
       }`}
     >
       <ActionsMenu actions={actions}>
-        <h1
-          className="truncate text-base font-semibold tracking-tight text-ink"
-          title={title}
-        >
-          {title}
-        </h1>
+        {/* Below sm the date drops to its own line, so the title keeps its room. */}
+        <div className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
+          <h1
+            className="truncate text-base font-semibold tracking-tight text-ink"
+            title={title}
+          >
+            {title}
+          </h1>
+          <AnalyzedDate at={completedAt} />
+        </div>
       </ActionsMenu>
       {onShare && (
         <button
