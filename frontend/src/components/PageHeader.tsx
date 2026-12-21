@@ -18,7 +18,7 @@ export default function PageHeader({
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-60 flex-1">
         {eyebrow && (
-          <p className="mb-2 text-2xs font-bold tracking-[0.13em] text-accent uppercase">
+          <p className="mb-2 text-xs font-bold tracking-[0.13em] text-accent uppercase">
             {eyebrow}
           </p>
         )}

@@ -28,7 +28,7 @@ export default function HelpFaq({ items }: { items: FaqItem[] }) {
               <span className="flex-1 text-base leading-snug font-semibold text-ink">
                 {f.q}
               </span>
-              <span className="shrink-0 rounded-lg border border-line bg-surface px-2.5 py-1 text-2xs font-bold tracking-[0.04em] text-muted uppercase">
+              <span className="shrink-0 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-bold tracking-[0.04em] text-muted uppercase">
                 {f.cat}
               </span>
               <span

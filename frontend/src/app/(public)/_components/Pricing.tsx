@@ -156,12 +156,12 @@ export default function Pricing() {
                 }`}
               >
                 {plan.featured && (
-                  <span className="absolute -top-3.25 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3.5 py-1.5 text-2xs font-extrabold tracking-wider text-white uppercase">
+                  <span className="absolute -top-3.25 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3.5 py-1.5 text-xs font-extrabold tracking-wider text-white uppercase">
                     Más popular
                   </span>
                 )}
                 {plan.badge && (
-                  <span className="absolute top-5 right-5 rounded-full bg-primary-soft px-2.75 py-1 text-2xs font-bold text-primary">
+                  <span className="absolute top-5 right-5 rounded-full bg-primary-soft px-2.75 py-1 text-xs font-bold text-primary">
                     {plan.badge}
                   </span>
                 )}

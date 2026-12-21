@@ -7,10 +7,6 @@
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-instrument), ui-serif, Georgia, serif;
 
-  /* Micro step for labels and badges, below Tailwind's text-xs */
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1.35;
-
   /* Instrument Serif headline scale, separate from the UI scale */
   --text-display-sm: 2.125rem;
   --text-display-sm--line-height: 1.12;
@@ -33,7 +29,7 @@
   --color-ink: #12211f;
   --color-body: #2e403d;
   --color-muted: #556866;
-  --color-faint: #7d8f8c;
+  --color-faint: #62706e;
 
   /* Lines and surfaces, cream */
   --color-line: #e4e6e0;
@@ -47,16 +43,16 @@
   /* Verdict: green (true), amber (uncertain), coral (partly false), red (false), each solid, soft background and ink */
   --color-verdict-real: #13b877;
   --color-verdict-real-soft: #def4ea;
-  --color-verdict-real-ink: #0e8e5b;
+  --color-verdict-real-ink: #0c7b4f;
   --color-verdict-uncertain: #e0a13b;
   --color-verdict-uncertain-soft: #fbefda;
-  --color-verdict-uncertain-ink: #b07a16;
+  --color-verdict-uncertain-ink: #8e6211;
   --color-verdict-mixed: #ea7d3c;
   --color-verdict-mixed-soft: #fdeadd;
   --color-verdict-mixed-ink: #a8501a;
   --color-verdict-fake: #e0556b;
   --color-verdict-fake-soft: #fbe4e8;
-  --color-verdict-fake-ink: #c23552;
+  --color-verdict-fake-ink: #bc334f;
 
   /* Danger: system failure states (not Verdicts), an orange red distinct from the "false" rose */
   --color-danger: #dc4433;

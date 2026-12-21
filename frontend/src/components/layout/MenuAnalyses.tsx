@@ -289,7 +289,7 @@ export default function MenuAnalyses({
   const labelId = useId();
   return (
     <section aria-labelledby={labelId}>
-      <div className="flex items-center justify-between px-3 pt-6 pb-2 text-2xs font-bold tracking-[0.13em] text-faint uppercase">
+      <div className="flex items-center justify-between px-3 pt-6 pb-2 text-xs font-bold tracking-[0.13em] text-faint uppercase">
         <span id={labelId}>{label}</span>
         {headerAction}
       </div>

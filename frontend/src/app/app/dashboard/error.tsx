@@ -44,7 +44,7 @@ export default function DashboardError({ error, reset }: ErrorProps) {
             <Warning className="size-9.5" />
           </div>
 
-          <p className="mb-3.5 text-2xs font-extrabold tracking-[0.14em] text-danger-ink uppercase">
+          <p className="mb-3.5 text-xs font-extrabold tracking-[0.14em] text-danger-ink uppercase">
             Error al cargar las métricas
           </p>
           <h2 className="mb-3 text-[clamp(22px,2.6vw,27px)] leading-tight font-bold tracking-[-0.025em] text-balance text-ink">

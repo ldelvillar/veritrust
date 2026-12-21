@@ -62,7 +62,7 @@ function ClaimsBar({ claims }: { claims: ClaimType[] }) {
         ))}
       </div>
       <span
-        className="flex flex-wrap gap-x-3 gap-y-1 text-2xs font-semibold text-white/65"
+        className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-white/65"
         aria-hidden
       >
         {items.map(item => (

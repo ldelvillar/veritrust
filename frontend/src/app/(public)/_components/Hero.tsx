@@ -55,14 +55,14 @@ export default function Hero() {
               <i className="size-2.75 rounded-full bg-verdict-fake-soft" />
               <i className="size-2.75 rounded-full bg-verdict-uncertain-soft" />
               <i className="size-2.75 rounded-full bg-verdict-real-soft" />
-              <span className="ml-2.5 font-mono text-2xs text-faint">
+              <span className="ml-2.5 font-mono text-xs text-faint">
                 https://veritrust.es/analizar
               </span>
             </div>
             <div className="px-7 pt-7.5 pb-6.5">
               <div className="flex items-start justify-between gap-5">
                 <div>
-                  <span className="text-2xs font-extrabold tracking-[0.08em] text-verdict-fake-ink uppercase">
+                  <span className="text-xs font-extrabold tracking-[0.08em] text-verdict-fake-ink uppercase">
                     Veredicto · Falso
                   </span>
                   <h4 className="mt-1.5 font-display text-display-sm font-normal tracking-[-0.01em] text-ink">
@@ -73,7 +73,7 @@ export default function Hero() {
                   <b className="block font-display text-display-lg leading-[0.85] font-normal text-verdict-fake-ink">
                     29
                   </b>
-                  <small className="font-mono text-2xs tracking-[0.08em] text-faint">
+                  <small className="font-mono text-xs tracking-[0.08em] text-faint">
                     / 100
                   </small>
                 </div>
@@ -88,19 +88,19 @@ export default function Hero() {
                     key={claim.n}
                     className="grid grid-cols-[26px_1fr] gap-3 border-t border-line py-3.25 first:border-t-0"
                   >
-                    <span className="pt-0.5 font-mono text-2xs text-faint">
+                    <span className="pt-0.5 font-mono text-xs text-faint">
                       {claim.n}
                     </span>
                     <div>
                       <p className="text-sm leading-[1.4] font-medium text-ink">
                         {claim.text}
                       </p>
-                      <p className="mt-1.5 flex items-center gap-2 font-mono text-2xs tracking-[0.06em] uppercase">
+                      <p className="mt-1.5 flex items-center gap-2 font-mono text-xs tracking-[0.06em] uppercase">
                         <span
                           aria-hidden
                           className="size-1.5 rounded-full bg-verdict-fake"
                         />
-                        <span className="mt-1 inline-block text-2xs font-extrabold tracking-[0.04em] text-verdict-fake-ink">
+                        <span className="mt-1 inline-block text-xs font-extrabold tracking-[0.04em] text-verdict-fake-ink">
                           Falso
                         </span>
                         <span className="text-faint">{claim.source}</span>

@@ -47,7 +47,7 @@ export default function ClaimCard({
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2.5">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-2xs font-bold tracking-wide uppercase ${meta.pill}`}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold tracking-wide uppercase ${meta.pill}`}
             >
               <span
                 className={`size-1.5 rounded-full ${meta.solid}`}
@@ -114,7 +114,7 @@ export default function ClaimCard({
           )}
           {claim.why && (
             <div>
-              <h3 className="text-2xs font-bold tracking-[.12em] text-muted uppercase">
+              <h3 className="text-xs font-bold tracking-[.12em] text-muted uppercase">
                 Por qué
               </h3>
               <p className="mt-1.5 text-base leading-relaxed text-body">
@@ -131,7 +131,7 @@ export default function ClaimCard({
           )}
           {sources.length > 0 && (
             <div>
-              <h3 className="text-2xs font-bold tracking-[.12em] text-muted uppercase">
+              <h3 className="text-xs font-bold tracking-[.12em] text-muted uppercase">
                 Evidencia
               </h3>
               <ul

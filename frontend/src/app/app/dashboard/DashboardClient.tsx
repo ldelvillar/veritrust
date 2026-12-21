@@ -94,7 +94,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2.25">
-          <p className="pl-0.5 text-2xs font-extrabold tracking-[.11em] text-faint uppercase">
+          <p className="pl-0.5 text-xs font-extrabold tracking-[.11em] text-faint uppercase">
             Volumen y riesgo
           </p>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -122,7 +122,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
         </div>
 
         <div className="flex flex-col gap-2.25">
-          <p className="pl-0.5 text-2xs font-extrabold tracking-[.11em] text-faint uppercase">
+          <p className="pl-0.5 text-xs font-extrabold tracking-[.11em] text-faint uppercase">
             Calidad de la evidencia
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

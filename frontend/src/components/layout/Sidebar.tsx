@@ -162,7 +162,7 @@ function SidebarContent({
       />
 
       {!collapsed && (
-        <div className="px-3 pt-4.5 pb-2 text-2xs font-bold tracking-[0.13em] text-faint uppercase">
+        <div className="px-3 pt-4.5 pb-2 text-xs font-bold tracking-[0.13em] text-faint uppercase">
           Menú
         </div>
       )}

@@ -19,7 +19,7 @@ export default function HelpCategories({
   return (
     <>
       <div className="mt-8 mb-2">
-        <div className="mb-1 text-2xs font-bold tracking-[0.13em] text-primary uppercase">
+        <div className="mb-1 text-xs font-bold tracking-[0.13em] text-primary uppercase">
           Explora
         </div>
         <h2 className="text-xl font-bold tracking-[-0.02em] text-ink">

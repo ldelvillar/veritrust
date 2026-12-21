@@ -10,7 +10,7 @@ export default function HelpFaqSection({ faq }: HelpFaqSectionProps) {
   return (
     <>
       <div className="mt-10 mb-2" id="faq">
-        <div className="mb-1 text-2xs font-bold tracking-[0.13em] text-primary uppercase">
+        <div className="mb-1 text-xs font-bold tracking-[0.13em] text-primary uppercase">
           Dudas
         </div>
         <h2 className="text-xl font-bold tracking-[-0.02em] text-ink">

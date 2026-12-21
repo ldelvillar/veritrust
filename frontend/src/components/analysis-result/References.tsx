@@ -87,7 +87,7 @@ export default function References({
             references.length > 0 ? 'mt-5 border-t border-line pt-4' : ''
           }
         >
-          <h3 className="text-2xs font-bold tracking-[.12em] text-faint uppercase">
+          <h3 className="text-xs font-bold tracking-[.12em] text-faint uppercase">
             Bases consultadas
           </h3>
           <ul className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-3">
@@ -107,7 +107,7 @@ export default function References({
                 >
                   {DATABASE_LABEL[database]}
                 </span>
-                <span className="text-2xs font-semibold text-muted">
+                <span className="text-xs font-semibold text-muted">
                   {count
                     ? pluralize(count, 'fuente', 'fuentes')
                     : 'Consultada, sin fuentes en el informe'}

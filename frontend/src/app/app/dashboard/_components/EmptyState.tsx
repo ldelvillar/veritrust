@@ -41,7 +41,7 @@ export default function EmptyState() {
             <div className="pointer-events-none absolute -inset-3.5 -z-1 rounded-4xl bg-[radial-gradient(circle,rgba(12,79,82,.22),transparent_68%)]" />
           </div>
 
-          <p className="mb-3.5 text-2xs font-extrabold tracking-[0.14em] text-accent uppercase">
+          <p className="mb-3.5 text-xs font-extrabold tracking-[0.14em] text-accent uppercase">
             Sin datos todavía
           </p>
           <h2 className="mb-3 text-[clamp(22px,2.6vw,27px)] leading-tight font-bold tracking-[-0.025em] text-balance text-ink">

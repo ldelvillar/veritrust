@@ -19,7 +19,7 @@ export default function DatabaseMark({
   return (
     <span
       aria-hidden
-      className={`inline-grid shrink-0 place-items-center text-2xs font-extrabold tracking-tight ${SIZE[size]} ${mark.className}`}
+      className={`inline-grid shrink-0 place-items-center text-xs font-extrabold tracking-tight ${SIZE[size]} ${mark.className}`}
     >
       {mark.abbr}
     </span>

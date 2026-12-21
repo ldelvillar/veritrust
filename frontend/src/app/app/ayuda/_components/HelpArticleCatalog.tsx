@@ -17,7 +17,7 @@ export default function HelpArticleCatalog({
   return (
     <>
       <div className="mt-10 mb-2" id="articulos">
-        <div className="mb-1 text-2xs font-bold tracking-[0.13em] text-primary uppercase">
+        <div className="mb-1 text-xs font-bold tracking-[0.13em] text-primary uppercase">
           Artículos
         </div>
         <h2 className="text-xl font-bold tracking-[-0.02em] text-ink">
@@ -72,7 +72,7 @@ export default function HelpArticleCatalog({
                       {article.tags.map(tag => (
                         <span
                           key={tag}
-                          className="rounded-lg border border-line bg-white px-2.5 py-1 text-2xs font-bold text-muted"
+                          className="rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-bold text-muted"
                         >
                           {tag}
                         </span>

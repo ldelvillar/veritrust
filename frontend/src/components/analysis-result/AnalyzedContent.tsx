@@ -138,7 +138,7 @@ function ClaimMark({
       <span className="whitespace-nowrap">
         {tail}
         <sup
-          className="ml-1 inline-grid h-4 min-w-4 place-items-center rounded-sm bg-ink-deep px-1 align-super text-2xs leading-none font-bold text-white"
+          className="ml-1 inline-grid h-4 min-w-4 place-items-center rounded-sm bg-ink-deep px-1 align-super text-xs leading-none font-bold text-white"
           aria-hidden
         >
           {index + 1}
@@ -262,7 +262,7 @@ export default function AnalyzedContent({
           )}
         </p>
         {legend.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-2xs font-semibold text-muted">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-xs font-semibold text-muted">
             {legend.map(verdict => (
               <span key={verdict} className="inline-flex items-center gap-1.5">
                 <span

@@ -16,14 +16,14 @@ const rv = (on: boolean, delay = '') =>
   `transition duration-700 ${EASE} ${delay} ${on ? '' : 'translate-y-6.5 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100'}`;
 
 /** Section heading inside the console. */
-const DH = 'font-mono text-2xs tracking-[0.12em] text-console-dim uppercase';
+const DH = 'font-mono text-xs tracking-[0.12em] text-console-dim uppercase';
 
 /** Monospaced metadata under each console row. */
-const META = 'font-mono text-2xs tracking-[0.04em] text-console-meta';
+const META = 'font-mono text-xs tracking-[0.04em] text-console-meta';
 
 /** Verdict pill on a dark background. */
 const PILL =
-  'rounded-full px-2.25 py-1 text-center font-mono text-2xs font-bold tracking-[0.06em] uppercase';
+  'rounded-full px-2.25 py-1 text-center font-mono text-xs font-bold tracking-[0.06em] uppercase';
 
 /** Appearance of a console row, sliding in from below. */
 const enter = (on: boolean) =>
@@ -170,7 +170,7 @@ function Console({
       ref={panelRef}
       className="overflow-hidden rounded-2xl border border-console-line bg-ink-deep shadow-[0_1px_2px_rgba(18,33,31,0.05),0_10px_30px_rgba(18,33,31,0.06)]"
     >
-      <div className="flex items-center gap-2.25 border-b border-console-line bg-console-panel px-4 py-3.25 text-2xs font-bold tracking-[0.06em] text-console-label uppercase">
+      <div className="flex items-center gap-2.25 border-b border-console-line bg-console-panel px-4 py-3.25 text-xs font-bold tracking-[0.06em] text-console-label uppercase">
         <span
           aria-hidden="true"
           className="grid size-3.75 shrink-0 place-items-center text-verdict-real"
@@ -178,7 +178,7 @@ function Console({
           {icon}
         </span>
         {agent}
-        <span className="ml-auto rounded-full bg-white/8 px-2.5 py-1 text-2xs tracking-[0.04em] text-console-tag tabular-nums">
+        <span className="ml-auto rounded-full bg-white/8 px-2.5 py-1 text-xs tracking-[0.04em] text-console-tag tabular-nums">
           {tag}
         </span>
       </div>
@@ -317,7 +317,7 @@ function ExtractorArt() {
               key={claim.id}
               className={`rounded-xl border border-console-edge bg-console-panel px-3.25 py-2.75 transition-[opacity,transform] duration-450 ${POP} ${found > i ? '' : 'translate-x-6.5 opacity-0'}`}
             >
-              <div className="font-mono text-2xs font-bold tracking-[0.08em] text-verdict-real">
+              <div className="font-mono text-xs font-bold tracking-[0.08em] text-verdict-real">
                 {claim.id}
               </div>
               <div className="mt-1.5 text-xs leading-[1.45] font-medium text-console-bright">
@@ -411,7 +411,7 @@ function TranslatorArt() {
           />
         ))}
         <div
-          className={`mt-4 font-mono text-2xs tracking-[0.06em] text-console-meta transition-opacity duration-500 ${done === translations.length ? 'opacity-100' : 'opacity-0'}`}
+          className={`mt-4 font-mono text-xs tracking-[0.06em] text-console-meta transition-opacity duration-500 ${done === translations.length ? 'opacity-100' : 'opacity-0'}`}
         >
           el juez compara cada fuente con la versión en inglés
         </div>
@@ -487,7 +487,7 @@ function QueryLine({
 
   return (
     <div className="flex items-start gap-2.75">
-      <span className="pt-px font-mono text-2xs font-bold tracking-[0.06em] text-verdict-real">
+      <span className="pt-px font-mono text-xs font-bold tracking-[0.06em] text-verdict-real">
         {id}
       </span>
       <span className="min-h-4.5 font-mono text-xs text-console-bright">
@@ -541,7 +541,7 @@ function InvestigatorArt() {
           {databases.map((db, i) => (
             <span
               key={db.name}
-              className={`rounded-full border px-2.75 py-1.25 font-mono text-2xs tracking-[0.04em] transition duration-350 ${hits > i ? 'border-verdict-real/50 bg-verdict-real/12 text-console-mint' : 'border-console-edge text-console-dim'}`}
+              className={`rounded-full border px-2.75 py-1.25 font-mono text-xs tracking-[0.04em] transition duration-350 ${hits > i ? 'border-verdict-real/50 bg-verdict-real/12 text-console-mint' : 'border-console-edge text-console-dim'}`}
             >
               {db.name}
               <em
@@ -582,7 +582,7 @@ function InvestigatorArt() {
         <div
           className={`mt-4.5 transition-opacity duration-500 ${found === investigateSources.length ? 'opacity-100' : 'opacity-0'}`}
         >
-          <small className="font-mono text-2xs tracking-[0.07em] text-console-meta uppercase">
+          <small className="font-mono text-xs tracking-[0.07em] text-console-meta uppercase">
             cobertura de evidencia · 2/2 afirmaciones con evidencia científica
           </small>
         </div>
@@ -655,7 +655,7 @@ function HealthExpertArt() {
             key={row.id}
             className={`grid grid-cols-[52px_1fr] items-center gap-x-3 gap-y-2 border-t border-console-line py-3 ${enter(judged > i)} lg:grid-cols-[52px_1fr_92px_82px] lg:gap-y-0`}
           >
-            <span className="col-start-1 row-start-1 font-mono text-2xs font-bold tracking-[0.06em] text-verdict-real">
+            <span className="col-start-1 row-start-1 font-mono text-xs font-bold tracking-[0.06em] text-verdict-real">
               {row.id}
             </span>
             <span className="col-start-2 row-start-1 text-xs leading-[1.4] text-console-bright">
@@ -667,7 +667,7 @@ function HealthExpertArt() {
             >
               {row.verdict}
             </span>
-            <span className="col-start-2 row-start-2 justify-self-end text-right font-mono text-2xs text-console-mint tabular-nums lg:col-start-4 lg:row-start-1">
+            <span className="col-start-2 row-start-2 justify-self-end text-right font-mono text-xs text-console-mint tabular-nums lg:col-start-4 lg:row-start-1">
               {row.weight}
             </span>
           </div>
@@ -676,7 +676,7 @@ function HealthExpertArt() {
         <div
           className={`grid items-center gap-3.5 border-t border-console-line pt-4.5 transition-opacity duration-500 lg:grid-cols-[1fr_auto] lg:gap-4.5 ${calc > 0 ? 'opacity-100' : 'opacity-0'}`}
         >
-          <div className="font-mono text-2xs leading-[1.8] text-console-meta">
+          <div className="font-mono text-xs leading-[1.8] text-console-meta">
             media (67 + 75) / 2 ={' '}
             <b className="font-medium text-console-text">71 % falsa</b>
             <br />
@@ -690,7 +690,7 @@ function HealthExpertArt() {
                 /100
               </small>
             </div>
-            <span className="mt-2 inline-block rounded-full bg-verdict-fake/16 px-2.5 py-1 font-mono text-2xs font-bold tracking-[0.08em] text-verdict-fake-on-dark uppercase">
+            <span className="mt-2 inline-block rounded-full bg-verdict-fake/16 px-2.5 py-1 font-mono text-xs font-bold tracking-[0.08em] text-verdict-fake-on-dark uppercase">
               falso · credibilidad baja
             </span>
           </div>
@@ -795,7 +795,7 @@ export default function HowItWorks() {
                 className={`relative flex items-center gap-3.5 py-2 pl-5.5 before:absolute before:top-1.5 before:bottom-1.5 before:-left-0.5 before:w-0.5 before:origin-top before:rounded-sm before:bg-primary before:transition before:duration-350 before:content-[''] ${active === i ? '' : 'before:scale-y-30 before:opacity-0'}`}
               >
                 <span
-                  className={`grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] text-2xs font-bold transition duration-300 ${active === i ? 'border-primary bg-primary text-white' : 'border-line-strong bg-white text-faint'}`}
+                  className={`grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] text-xs font-bold transition duration-300 ${active === i ? 'border-primary bg-primary text-white' : 'border-line-strong bg-white text-faint'}`}
                 >
                   {step.n}
                 </span>

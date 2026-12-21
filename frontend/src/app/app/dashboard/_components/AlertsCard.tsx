@@ -53,7 +53,7 @@ export default function AlertsCard({
           </p>
         </div>
         {total > 0 && (
-          <span className="shrink-0 rounded-full border border-primary-soft-strong bg-surface px-2.75 py-1.5 text-2xs font-bold text-accent">
+          <span className="shrink-0 rounded-full border border-primary-soft-strong bg-surface px-2.75 py-1.5 text-xs font-bold text-accent">
             {total} {total === 1 ? 'alerta' : 'alertas'}
           </span>
         )}
@@ -92,7 +92,7 @@ export default function AlertsCard({
                       {item.credibility ?? '—'}
                     </span>
                     {item.credibility !== null && (
-                      <span className="mt-0.5 text-2xs font-semibold opacity-85">
+                      <span className="mt-0.5 text-xs font-semibold opacity-85">
                         /100
                       </span>
                     )}
@@ -104,7 +104,7 @@ export default function AlertsCard({
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-2.5">
                       <span
-                        className="rounded-md px-2.25 py-0.75 text-2xs font-bold tracking-[.05em] uppercase"
+                        className="rounded-md px-2.25 py-0.75 text-xs font-bold tracking-[.05em] uppercase"
                         style={style.verdict}
                       >
                         {style.label}

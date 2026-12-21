@@ -61,7 +61,7 @@ export default function SourceRow({
             </p>
             {/* Labelled as automatic, since a model wrote the translation, unlike the quote. */}
             {source.quote_es && (
-              <p className="mt-1.5 text-2xs text-faint not-italic">
+              <p className="mt-1.5 text-xs text-faint not-italic">
                 Traducción automática
               </p>
             )}

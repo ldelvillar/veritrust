@@ -216,7 +216,7 @@ function GaugePlaceholder({
         ) : (
           <span
             className={
-              cfg ? 'text-2xs font-bold' : 'text-2xs font-bold text-faint'
+              cfg ? 'text-xs font-bold' : 'text-xs font-bold text-faint'
             }
             style={cfg ? { color: cfg.textColor } : undefined}
           >
@@ -469,7 +469,7 @@ export default function HistoryResultsTable({
                     </span>
                     {item.origin === 'mcp' && (
                       <span
-                        className="rounded-full bg-surface-subtle px-2 py-0.5 text-2xs font-bold tracking-[.03em] text-muted uppercase"
+                        className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-bold tracking-[.03em] text-muted uppercase"
                         title="Análisis lanzado desde un asistente de IA conectado por MCP"
                       >
                         MCP
@@ -497,7 +497,7 @@ export default function HistoryResultsTable({
                       )}
                     {item.share_token && (
                       <span
-                        className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-2xs font-bold tracking-[.03em] text-primary uppercase"
+                        className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold tracking-[.03em] text-primary uppercase"
                         title="Este informe tiene un enlace público activo"
                       >
                         <GlobeIcon className="size-3" />
@@ -522,7 +522,7 @@ export default function HistoryResultsTable({
 
                 <div className="flex flex-[1_1_100%] items-center justify-between gap-2.5 border-t border-line pt-3.5 sm:flex-none sm:gap-4.5 sm:border-0 sm:pt-0">
                   <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-2xs font-bold tracking-[.04em] whitespace-nowrap uppercase"
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold tracking-[.04em] whitespace-nowrap uppercase"
                     style={{ color: badgeTextColor, background: badgeBgColor }}
                   >
                     <span

@@ -8,7 +8,7 @@ export default function HelpSteps({ steps }: HelpStepsProps) {
   return (
     <>
       <div className="mt-10 mb-2">
-        <div className="mb-1 text-2xs font-bold tracking-[0.13em] text-primary uppercase">
+        <div className="mb-1 text-xs font-bold tracking-[0.13em] text-primary uppercase">
           Empezar
         </div>
         <h2 className="text-xl font-bold tracking-[-0.02em] text-ink">
@@ -34,7 +34,7 @@ export default function HelpSteps({ steps }: HelpStepsProps) {
               {step.tags.map(tag => (
                 <span
                   key={tag}
-                  className="rounded-lg border border-line bg-surface px-2.5 py-1 text-2xs font-bold text-body"
+                  className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-bold text-body"
                 >
                   {tag}
                 </span>

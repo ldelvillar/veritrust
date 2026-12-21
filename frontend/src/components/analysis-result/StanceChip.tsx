@@ -12,7 +12,7 @@ export default function StanceChip({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-2xs font-bold tracking-wide uppercase ${info.className} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold tracking-wide uppercase ${info.className} ${className}`}
     >
       <info.Icon className="size-3" aria-hidden />
       {info.text}
