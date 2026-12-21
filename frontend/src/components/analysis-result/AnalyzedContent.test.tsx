@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchBlobWithAuth } from '@/lib/apiClient';
 import { annotate } from '@/lib/claimSpans';
 import AnalyzedContent from './AnalyzedContent';
+import JumpLink from './JumpLink';
 import type { ClaimType, ReportView } from './types';
 
 // Clerk's getToken keeps its identity across renders, so the stub does too.
@@ -50,14 +51,36 @@ function renderContent(
   overrides: Partial<ReportView> = {},
   isPublic = false
 ) {
-  const result = { ...report, ...overrides };
+  const result = { ...report, claims, ...overrides };
   const { segments } = annotate(result.input_text ?? '', claims);
   return render(
     <AnalyzedContent result={result} isPublic={isPublic} segments={segments} />
   );
 }
 
-afterEach(() => vi.clearAllMocks());
+// jsdom has no layout, so the text's height is stubbed and the observer never fires on its own.
+function stubTextHeight(height: number) {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  );
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(
+    height
+  );
+}
+
+beforeEach(() => {
+  stubTextHeight(0);
+});
+
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe('AnalyzedContent', () => {
   it('links each located claim to its card, numbered and named by its verdict', () => {
@@ -169,5 +192,87 @@ describe('AnalyzedContent', () => {
     );
 
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('shows a text of up to eight lines whole, with no toggle', () => {
+    renderContent([claim('previene el resfriado', 'fake')]);
+
+    expect(screen.queryByRole('button', { name: /texto completo/ })).toBeNull();
+    expect(screen.getByText(/La vitamina C/).parentElement).toHaveAttribute(
+      'data-clamped',
+      'false'
+    );
+  });
+
+  it('clips a long text and toggles it open and closed', () => {
+    stubTextHeight(600);
+    renderContent([
+      claim('previene el resfriado', 'fake'),
+      claim('el zinc lo cura', 'uncertain'),
+    ]);
+
+    const toggle = screen.getByRole('button', {
+      name: 'Ver texto completo · 2 afirmaciones marcadas',
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const paragraph = document.getElementById(
+      toggle.getAttribute('aria-controls') ?? ''
+    );
+    expect(paragraph?.parentElement).toHaveAttribute('data-clamped', 'true');
+
+    fireEvent.click(toggle);
+
+    const close = screen.getByRole('button', { name: 'Mostrar menos' });
+    expect(close).toHaveAttribute('aria-expanded', 'true');
+    expect(paragraph?.parentElement).toHaveAttribute('data-clamped', 'false');
+  });
+
+  it('opens the clipped text when a link jumps to one of its marks, and on print', () => {
+    stubTextHeight(600);
+    renderContent([claim('previene el resfriado', 'fake')]);
+    const section = screen.getByRole('region', { name: 'Texto analizado' });
+    const toggle = within(section).getByRole('button', {
+      name: /Ver texto completo/,
+    });
+    const mark = within(section).getByRole('link');
+    mark.scrollIntoView = vi.fn();
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: false }))
+    );
+    render(<JumpLink to="claim-0-text">Ver en el texto</JumpLink>);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Ver en el texto' }));
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(mark.scrollIntoView).toHaveBeenCalled();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'));
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('counts the claims located in the text and says the rest are still evaluated', () => {
+    renderContent([
+      claim('previene el resfriado', 'fake'),
+      claim('una frase que el texto no tiene', 'real'),
+      claim(null, 'uncertain'),
+    ]);
+
+    expect(
+      screen.getByText(/1 de 3 afirmaciones localizadas en el texto/)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Las demás se evalúan igualmente/)
+    ).toBeInTheDocument();
+  });
+
+  it('hides the located count when every claim is marked', () => {
+    renderContent([claim('previene el resfriado', 'fake')]);
+
+    expect(screen.queryByText(/localizadas en el texto/)).toBeNull();
   });
 });

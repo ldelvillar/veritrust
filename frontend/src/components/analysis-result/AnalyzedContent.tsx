@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useAuth } from '@clerk/nextjs';
 import Chevron from '@/assets/Chevron';
 import DocumentIcon from '@/assets/Document';
@@ -10,6 +11,7 @@ import Spinner from '@/assets/Spinner';
 import WarningIcon from '@/assets/Warning';
 import PdfViewer from '@/components/PdfViewer';
 import { fetchBlobWithAuth } from '@/lib/apiClient';
+import { EXPAND_TEXT_EVENT } from '@/lib/jumpTo';
 import type { Segment } from '@/lib/claimSpans';
 import { VERDICT_META, displayHostname, isPdfFilename } from './format';
 import JumpLink, { claimCardId, claimTextId } from './JumpLink';
@@ -17,6 +19,11 @@ import type { ReportView, Verdict } from './types';
 
 // Legend order, from the most to the least worrying verdict a claim can take.
 const LEGEND_ORDER: Verdict[] = ['fake', 'uncertain', 'real'];
+
+// Height the text is clipped to when it runs past about eight lines.
+const CLAMP_PX = 236;
+// Overflow under this much is not worth a toggle, so a text barely past the clip stays whole.
+const CLAMP_SLACK_PX = 36;
 
 const GHOST_BUTTON =
   'inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10 focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';
@@ -163,6 +170,30 @@ export default function AnalyzedContent({
   const [pdfOpen, setPdfOpen] = useState(false);
   // The PDF is fetched on the first open and kept afterwards, so closing it does not download it again.
   const [pdfRequested, setPdfRequested] = useState(false);
+  const textId = useId();
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  const hasText = Boolean(result.input_text);
+
+  useEffect(() => {
+    const element = textRef.current;
+    if (!element) return;
+    const measure = () =>
+      setOverflows(element.scrollHeight > CLAMP_PX + CLAMP_SLACK_PX);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    // Opens synchronously, so the mark being jumped to or the page being printed is laid out in full first.
+    const open = () => flushSync(() => setExpanded(true));
+    window.addEventListener(EXPAND_TEXT_EVENT, open);
+    window.addEventListener('beforeprint', open);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener(EXPAND_TEXT_EVENT, open);
+      window.removeEventListener('beforeprint', open);
+    };
+  }, [hasText]);
 
   if (!result.input_text) return null;
 
@@ -173,6 +204,13 @@ export default function AnalyzedContent({
   const originalFileId = isFile && !isPublic ? result.analysis_id : undefined;
   const isPdf = isPdfFilename(result.file_filename);
   const SourceIcon = url ? GlobeIcon : DocumentIcon;
+  const clamped = overflows && !expanded;
+  const located = new Set(
+    segments.flatMap(segment =>
+      segment.claim === undefined ? [] : [segment.claim]
+    )
+  ).size;
+  const claimCount = result.claims?.length ?? 0;
   const legend = LEGEND_ORDER.filter(verdict =>
     segments.some(
       segment => segment.claim !== undefined && segment.verdict === verdict
@@ -247,20 +285,52 @@ export default function AnalyzedContent({
       </header>
 
       <div className="px-6 py-5 md:px-8">
-        <p className="text-base leading-loose whitespace-pre-wrap text-body">
-          {segments.map((segment, position) =>
-            segment.claim === undefined ? (
-              segment.text
-            ) : (
-              <ClaimMark
-                key={position}
-                text={segment.text}
-                index={segment.claim}
-                verdict={segment.verdict}
-              />
-            )
+        <div
+          data-clamped={clamped}
+          className={`relative ${clamped ? 'max-h-59 overflow-hidden print:max-h-none print:overflow-visible' : ''}`}
+        >
+          <p
+            id={textId}
+            ref={textRef}
+            className="max-w-[72ch] text-base leading-loose whitespace-pre-wrap text-body"
+          >
+            {segments.map((segment, position) =>
+              segment.claim === undefined ? (
+                segment.text
+              ) : (
+                <ClaimMark
+                  key={position}
+                  text={segment.text}
+                  index={segment.claim}
+                  verdict={segment.verdict}
+                />
+              )
+            )}
+          </p>
+          {clamped && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white to-transparent print:hidden"
+            />
           )}
-        </p>
+        </div>
+        {overflows && (
+          <button
+            type="button"
+            onClick={() => setExpanded(open => !open)}
+            aria-expanded={expanded}
+            aria-controls={textId}
+            className={`mt-3 ${GHOST_BUTTON} print:hidden`}
+          >
+            {expanded
+              ? 'Mostrar menos'
+              : `Ver texto completo${located > 0 ? ` · ${located} ${located === 1 ? 'afirmación marcada' : 'afirmaciones marcadas'}` : ''}`}
+            <Chevron
+              className={`size-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`}
+              aria-hidden
+            />
+          </button>
+        )}
         {legend.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-3 text-xs font-semibold text-muted">
             {legend.map(verdict => (
@@ -276,6 +346,14 @@ export default function AnalyzedContent({
               Pulsa una afirmación para ver su evidencia
             </span>
           </div>
+        )}
+        {located < claimCount && (
+          <p className="mt-3 text-xs text-muted">
+            {located} de {claimCount} afirmaciones localizadas en el texto.{' '}
+            {claimCount - located === 1
+              ? 'La otra se evalúa igualmente, pero no se puede señalar con exactitud.'
+              : 'Las demás se evalúan igualmente, pero no se pueden señalar con exactitud.'}
+          </p>
         )}
       </div>
 
