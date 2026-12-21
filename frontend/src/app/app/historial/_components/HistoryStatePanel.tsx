@@ -55,7 +55,7 @@ export default function HistoryStatePanel({
           {icon}
         </div>
         <p
-          className={`mt-6 text-2xs font-extrabold tracking-[0.14em] uppercase ${EYEBROW_STYLES[variant]}`}
+          className={`mt-6 text-xs font-extrabold tracking-[0.14em] uppercase ${EYEBROW_STYLES[variant]}`}
         >
           {eyebrow}
         </p>

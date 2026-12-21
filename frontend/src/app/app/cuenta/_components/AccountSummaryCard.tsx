@@ -112,7 +112,7 @@ export default function AccountSummaryCard({
                 <CalendarIcon className="size-4.5" aria-hidden />
               </span>
               <div className="min-w-0">
-                <dt className="text-2xs font-extrabold tracking-[0.08em] text-faint uppercase">
+                <dt className="text-xs font-extrabold tracking-[0.08em] text-faint uppercase">
                   Miembro desde
                 </dt>
                 <dd className="mt-0.5 text-base font-bold text-body capitalize">
@@ -125,7 +125,7 @@ export default function AccountSummaryCard({
                 <ListIcon className="size-4.5" aria-hidden />
               </span>
               <div className="min-w-0">
-                <dt className="text-2xs font-extrabold tracking-[0.08em] text-faint uppercase">
+                <dt className="text-xs font-extrabold tracking-[0.08em] text-faint uppercase">
                   {historyDays === null
                     ? 'Análisis totales'
                     : `Análisis (últimos ${historyDays} días)`}

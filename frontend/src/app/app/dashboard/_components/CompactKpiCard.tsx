@@ -28,7 +28,7 @@ export default function CompactKpiCard({
         >
           {icon}
         </div>
-        <p className="text-2xs leading-tight font-bold tracking-[.09em] text-faint uppercase">
+        <p className="text-xs leading-tight font-bold tracking-[.09em] text-faint uppercase">
           {label}
         </p>
         <div className="ml-auto">
@@ -38,7 +38,7 @@ export default function CompactKpiCard({
       <p className="text-3xl leading-none font-bold tracking-[-0.03em] text-ink">
         {value}
       </p>
-      <p className="text-2xs font-semibold text-faint">{sub}</p>
+      <p className="text-xs font-semibold text-faint">{sub}</p>
     </article>
   );
 }

@@ -7,10 +7,6 @@
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-instrument), ui-serif, Georgia, serif;
 
-  /* Micro step for labels and badges, below Tailwind's text-xs */
-  --text-2xs: 0.75rem;
-  --text-2xs--line-height: 1.35;
-
   /* Instrument Serif headline scale, separate from the UI scale */
   --text-display-sm: 2.125rem;
   --text-display-sm--line-height: 1.12;

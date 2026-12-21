@@ -30,7 +30,7 @@ export default function SourcesCard({
             Reparto por tipo de entrada.
           </p>
         </div>
-        <span className="shrink-0 rounded-full border border-primary-soft-strong bg-surface px-2.75 py-1.5 text-2xs font-bold text-accent">
+        <span className="shrink-0 rounded-full border border-primary-soft-strong bg-surface px-2.75 py-1.5 text-xs font-bold text-accent">
           {total} análisis
         </span>
       </div>

@@ -383,13 +383,13 @@ export default function AnalysisForm({
                       .map(t => (
                         <span
                           key={t}
-                          className="rounded-lg border border-line bg-white px-2.5 py-1 text-2xs font-bold tracking-wide text-muted"
+                          className="rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-bold tracking-wide text-muted"
                         >
                           {t}
                         </span>
                       ))}
                     {limits && (
-                      <span className="text-2xs font-bold text-faint">
+                      <span className="text-xs font-bold text-faint">
                         máx. {megabytes(limits.max_file_bytes)}
                       </span>
                     )}

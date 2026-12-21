@@ -119,7 +119,7 @@ function CheckoutNotice({
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="rounded-xl border border-line bg-surface-subtle px-4 py-3.5">
-      <dt className="text-2xs font-extrabold tracking-[0.08em] text-faint uppercase">
+      <dt className="text-xs font-extrabold tracking-[0.08em] text-faint uppercase">
         {label}
       </dt>
       <dd className="mt-0.5 text-base font-bold text-body">{children}</dd>

@@ -37,7 +37,7 @@ export default function FeaturedKpiCard({
 
       <div className="min-w-0 flex-1">
         <div className="mb-1.5 flex items-center gap-2.5">
-          <span className="text-2xs leading-tight font-bold tracking-[.09em] text-faint uppercase">
+          <span className="text-xs leading-tight font-bold tracking-[.09em] text-faint uppercase">
             {label}
           </span>
           {delta && (
@@ -68,7 +68,7 @@ export default function FeaturedKpiCard({
         <p className="text-4xl leading-none font-bold tracking-[-0.03em] text-ink">
           {value}
         </p>
-        <p className="mt-1.75 text-2xs font-semibold text-faint">{sub}</p>
+        <p className="mt-1.75 text-xs font-semibold text-faint">{sub}</p>
       </div>
 
       {spark && <Sparkline data={spark} color={color} />}

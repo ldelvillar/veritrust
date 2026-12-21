@@ -47,7 +47,7 @@ export default function AppNotFound() {
               </div>
             </div>
             <div className="text-center">
-              <div className="text-2xs font-extrabold tracking-[0.12em] text-faint uppercase">
+              <div className="text-xs font-extrabold tracking-[0.12em] text-faint uppercase">
                 Credibilidad
               </div>
               <div className="mt-0.75 text-sm font-bold text-body">
@@ -73,7 +73,7 @@ export default function AppNotFound() {
             </div>
           </div>
         </div>
-        <p className="mt-8.5 text-2xs font-bold tracking-[0.11em] text-faint uppercase">
+        <p className="mt-8.5 text-xs font-bold tracking-[0.11em] text-faint uppercase">
           Error 404 · Recurso no encontrado
         </p>
       </div>

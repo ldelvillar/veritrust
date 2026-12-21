@@ -61,7 +61,7 @@ export default function NotFoundPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-white/16 pt-6.5">
-                <b className="text-2xs font-extrabold tracking-[0.11em] text-white/50 uppercase">
+                <b className="text-xs font-extrabold tracking-[0.11em] text-white/50 uppercase">
                   O ve directamente a
                 </b>
                 {shortcuts.map(shortcut => (

@@ -103,10 +103,10 @@ export default function SampleReport() {
             <div className="mb-5 flex items-center gap-4.5">
               <div className="flex size-30 shrink-0 flex-col items-center justify-center rounded-2xl bg-[linear-gradient(150deg,var(--color-verdict-fake-g1),var(--color-verdict-fake-g2))] text-white shadow-[0_12px_26px_rgba(210,60,93,0.3)]">
                 <b className="text-4xl leading-none font-bold">29</b>
-                <small className="text-2xs opacity-85">/ 100</small>
+                <small className="text-xs opacity-85">/ 100</small>
               </div>
               <div>
-                <span className="text-2xs font-extrabold tracking-[0.06em] text-verdict-fake-ink uppercase">
+                <span className="text-xs font-extrabold tracking-[0.06em] text-verdict-fake-ink uppercase">
                   Falso
                 </span>
                 <h4 className="my-1.5 text-2xl font-semibold text-ink">
@@ -132,7 +132,7 @@ export default function SampleReport() {
                   <div className="text-sm leading-snug font-semibold text-body">
                     {claim}
                   </div>
-                  <span className="mt-1 inline-block text-2xs font-extrabold tracking-[0.04em] text-verdict-fake-ink uppercase">
+                  <span className="mt-1 inline-block text-xs font-extrabold tracking-[0.04em] text-verdict-fake-ink uppercase">
                     Falso
                   </span>
                 </div>

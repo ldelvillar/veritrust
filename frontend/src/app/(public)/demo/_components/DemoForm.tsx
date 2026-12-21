@@ -57,7 +57,7 @@ const labelClass = 'flex items-center gap-1.5 text-sm font-bold text-body';
 const errClass = 'text-xs font-semibold text-danger-ink';
 const reqMark = <span className="text-primary">*</span>;
 const optMark = (
-  <span className="text-2xs font-semibold text-faint">(opcional)</span>
+  <span className="text-xs font-semibold text-faint">(opcional)</span>
 );
 
 // The Equipo plan's «Acceso anticipado» button arrives with ?plan=equipo.

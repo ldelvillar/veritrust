@@ -8,7 +8,7 @@ const base =
   'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xs uppercase tracking-[0.09em] cursor-pointer font-bold no-underline transition-colors duration-150 [&_svg]:size-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50';
 
 const sizes: Record<PublicButtonSize, string> = {
-  md: 'px-5 py-2 text-2xs',
+  md: 'px-5 py-2 text-xs',
   lg: 'px-[22px] py-[9px] text-xs',
 };
 

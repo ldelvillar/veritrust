@@ -172,10 +172,10 @@ export default function HelpSearch({
                   className="block border-t border-line px-4 py-3.5 text-left transition first:border-t-0 hover:bg-surface-subtle"
                 >
                   <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <span className="rounded-lg bg-primary-soft px-2 py-0.5 text-2xs font-bold tracking-[0.04em] text-accent uppercase">
+                    <span className="rounded-lg bg-primary-soft px-2 py-0.5 text-xs font-bold tracking-[0.04em] text-accent uppercase">
                       {result.kind}
                     </span>
-                    <span className="text-2xs font-bold text-muted">
+                    <span className="text-xs font-bold text-muted">
                       {result.category}
                     </span>
                   </div>

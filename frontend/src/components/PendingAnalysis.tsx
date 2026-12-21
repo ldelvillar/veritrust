@@ -224,7 +224,7 @@ function SubmittedContent({
       <div
         className={`${bubble} flex w-105 max-w-full items-center gap-3.5 px-4 py-3.5`}
       >
-        <span className="grid h-12 w-10 shrink-0 place-items-center rounded-lg bg-danger-soft text-2xs font-extrabold tracking-wide text-danger-ink">
+        <span className="grid h-12 w-10 shrink-0 place-items-center rounded-lg bg-danger-soft text-xs font-extrabold tracking-wide text-danger-ink">
           {extension}
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">

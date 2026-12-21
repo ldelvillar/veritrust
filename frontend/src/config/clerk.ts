@@ -33,7 +33,7 @@ export const clerkAppearance: ClerkAppearance = {
     socialButtonsBlockButton:
       'h-10.5 rounded-xs border border-line-strong shadow-none hover:border-primary hover:bg-surface-subtle',
     dividerLine: 'bg-line',
-    dividerText: 'text-2xs font-bold tracking-[0.12em] text-faint uppercase',
+    dividerText: 'text-xs font-bold tracking-[0.12em] text-faint uppercase',
     formFieldLabel: 'text-sm font-semibold text-ink',
     formFieldInput:
       'h-10.5 rounded-xs border border-line-strong bg-surface-subtle shadow-none focus:border-primary focus:bg-white focus:ring-3 focus:ring-primary-soft-strong',
