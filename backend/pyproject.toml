@@ -44,6 +44,8 @@ dependencies = [
     "stripe>=17.1.0",
     "svix>=2.11.2",
     "langfuse>=5.3.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.2",
+    "opentelemetry-sdk>=1.45.2",
 ]
 
 [project.optional-dependencies]

@@ -52,7 +52,7 @@ export default function PoliticaDePrivacidadPage() {
           (LOPDGDD).
         </p>
         <p className="mt-2 text-sm text-muted">
-          Última actualización: 29 de octubre de 2026
+          Última actualización: 22 de diciembre de 2026
         </p>
 
         <div className="mt-10 space-y-10">
@@ -185,6 +185,12 @@ export default function PoliticaDePrivacidadPage() {
                 periodo limitado, según sus condiciones, para vigilar abusos.
               </li>
               <li>
+                Langfuse, un servicio de ClickHouse (región de la Unión
+                Europea): registros técnicos de cada análisis (su identificador,
+                tiempos, modelos, consumo y si hubo errores), sin el contenido
+                que envías.
+              </li>
+              <li>
                 Clerk, Inc. (Estados Unidos): registro, inicio de sesión,
                 gestión de la cuenta, claves de API y conexiones de asistentes
                 de IA.
@@ -226,10 +232,12 @@ export default function PoliticaDePrivacidadPage() {
               Clerk, Resend y Stripe pueden tratar datos en Estados Unidos. Esas
               transferencias se amparan en el Marco de Privacidad de Datos
               UE-EE. UU. cuando el proveedor está adherido o, si no, en las
-              cláusulas contractuales tipo de la Comisión Europea. El Reino
-              Unido cuenta con una decisión de adecuación de la Comisión. Google
-              aplica sus propias garantías a las transferencias de los mensajes
-              de Gmail fuera de la Unión Europea.
+              cláusulas contractuales tipo de la Comisión Europea. Langfuse
+              guarda sus registros en la Unión Europea, y los accesos de
+              ClickHouse desde fuera de ella se amparan en esas mismas
+              cláusulas. El Reino Unido cuenta con una decisión de adecuación de
+              la Comisión. Google aplica sus propias garantías a las
+              transferencias de los mensajes de Gmail fuera de la Unión Europea.
             </p>
           </section>
 
@@ -246,10 +254,11 @@ export default function PoliticaDePrivacidadPage() {
               <li>
                 Al eliminar tu cuenta borramos tus análisis, archivos,
                 valoraciones, tu registro de uso y los datos de tu suscripción,
-                y cancelamos la suscripción en Stripe. Solo guardamos el
-                identificador interno de la cuenta durante 35 días, para que no
-                se registren datos nuevos a su nombre y para volver a aplicar la
-                supresión si restauramos una copia de seguridad.
+                y cancelamos la suscripción en Stripe. Fuera de los registros
+                técnicos de Langfuse, solo guardamos el identificador interno de
+                la cuenta durante 35 días, para que no se registren datos nuevos
+                a su nombre y para volver a aplicar la supresión si restauramos
+                una copia de seguridad.
               </li>
               <li>
                 Las facturas, con los datos de facturación que deben figurar en
@@ -261,12 +270,18 @@ export default function PoliticaDePrivacidadPage() {
                 para atender tu solicitud y la relación que surja de ella.
               </li>
               <li>
-                Los registros técnicos se sobrescriben automáticamente al rotar.
-                Las copias de seguridad se renuevan en un ciclo de
-                aproximadamente un mes y solo se usan para recuperar el servicio
-                tras un incidente; si alguna vez restauramos una, volvemos a
-                aplicar las supresiones que hayas hecho después de que se
-                tomara.
+                Los registros técnicos de Langfuse no se borran al eliminar un
+                análisis o tu cuenta: conservan el identificador del análisis,
+                sin su contenido, mientras usemos ese servicio para vigilar su
+                funcionamiento.
+              </li>
+              <li>
+                Los registros técnicos del servidor se sobrescriben
+                automáticamente al rotar. Las copias de seguridad se renuevan en
+                un ciclo de aproximadamente un mes y solo se usan para recuperar
+                el servicio tras un incidente; si alguna vez restauramos una,
+                volvemos a aplicar las supresiones que hayas hecho después de
+                que se tomara.
               </li>
             </ul>
           </section>
