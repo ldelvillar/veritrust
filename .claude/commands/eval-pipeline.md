@@ -1,6 +1,6 @@
 ---
-description: Evaluate the full multi-agent pipeline (Extractor→Translator→Investigator→Health Expert) against labeled HealthVer data or the hand-written gold set and report accuracy
-argument-hint: "[--partition gold|validation|test|train] [--limit N] [--seed N] [--replay-evidence CKPT]"
+description: Evaluate the full multi-agent pipeline (Extractor→Translator→Investigator→Health Expert) against the hand-written gold set or another labeled one and report accuracy
+argument-hint: "[--partition gold|negations] [--data JSONL] [--limit N] [--seed N] [--replay-evidence CKPT]"
 ---
 
 Measure how accurately the VeriTrust multi-agent pipeline labels medical claims,
@@ -23,8 +23,7 @@ STEPS:
 1. From the repo root, run the harness in the background (a run outlasts the
    shell timeout), forwarding any `$ARGUMENTS`:
    `uv run --directory backend --extra evaluation python -m evaluation.evaluate_pipeline $ARGUMENTS`
-   When `$ARGUMENTS` names no `--partition`, add `--partition gold`; every other
-   flag keeps the harness default. If it fails on a missing
+   The harness defaults to `--partition gold`. If it fails on a missing
    prerequisite, report exactly which one and stop.
    - It resumes from its checkpoint (`backend/results/eval_pipeline_<partition>.jsonl`,
      or `eval_pipeline_<partition>_<run>.jsonl` with `--langfuse-run`, unless
@@ -70,8 +69,8 @@ STEPS:
    retry" and "Next steps" sections so you don't
    re-propose a refuted idea. Then propose concrete next steps tied to the
    evidence (e.g. a prompt tweak in `prompts.yaml` for the responsible agent). To
-   measure a change, rerun on gold or validation (keep test for a final check)
-   with a new `--checkpoint` and `--replay-evidence <baseline checkpoint>`, so
+   measure a change, rerun on gold (keep a held-out set, passed with `--data`,
+   for a final check) with a new `--checkpoint` and `--replay-evidence <baseline checkpoint>`, so
    both arms see the same literature. Make NO code changes unless asked.
 
 Report metrics faithfully. If a run was small or many samples were excluded, say

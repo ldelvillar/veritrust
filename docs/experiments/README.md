@@ -8,11 +8,12 @@ earlier months stay in Spanish. Label strings the harness prints and stores (`ve
 `falsa`, `incierta`, `parcialmente falsa`, «sin afirmaciones», «juez caído») are kept
 as-is.
 
-Since August 2026 the dataset is HealthVer, the clean measure is the gold set
-`data/gold_es.jsonl` via `evaluation/evaluate_pipeline.py --partition gold`, and **the
-BERT classifier is no longer part of the pipeline** (see «Retirada del clasificador BERT»
-in [2026-08.md](2026-08.md)). Since 2026-10-12 the harness lives in `evaluation/`;
-earlier entries cite `ml/`, its path at the time.
+Since August 2026 the clean measure is the gold set `data/gold_es.jsonl` via
+`evaluation/evaluate_pipeline.py --partition gold`. HealthVer, the public dataset of that
+month, was removed in December 2026 (see «HealthVer removed» in
+[2026-12.md](2026-12.md)), and **the BERT classifier is no longer part of the pipeline**
+(see «Retirada del clasificador BERT» in [2026-08.md](2026-08.md)). Since 2026-10-12 the
+harness lives in `evaluation/`; earlier entries cite `ml/`, its path at the time.
 
 ## How to measure
 
@@ -222,3 +223,4 @@ closed era:
 - 2026-12-03 A separate quoting step for the shown Sources — superseded
 - 2026-12-03 Quoting by numbered sentence (`source_quotes` v3) — adopted, its finding superseded by a translation
 - 2026-12-11 Translating the quoted sentence (`source_quotes` v4, v5) — adopted
+- 2026-12-22 HealthVer removed

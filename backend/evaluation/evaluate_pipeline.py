@@ -1,4 +1,4 @@
-"""Evaluate the full multi-agent pipeline against a labelled HealthVer set and report classification metrics."""
+"""Evaluate the full multi-agent pipeline against a labelled claim set and report classification metrics."""
 
 import argparse
 import asyncio
@@ -35,14 +35,13 @@ from evaluation.load_data import load_dataset, load_jsonl
 
 logger = logging.getLogger(__name__)
 
-# Map HealthVer to the system's binary labels, leaving NEI (2) out of the metric.
+# Map the sets' label codes to the system's binary labels, leaving any other code out of the metric.
 LABEL_BY_CODE = {0: "verdadera", 1: "falsa"}
 
 # Langfuse dataset of each repo partition, which evaluation.upload_datasets creates.
 LANGFUSE_DATASETS = {
     "gold": "gold-es",
     "negations": "negations-es",
-    "test": "healthver-test",
 }
 
 
@@ -220,7 +219,7 @@ def binary_claims(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def load_samples(
-    partition: str = "test",
+    partition: str = "gold",
     limit: int = 30,
     seed: int = 42,
     data: Path | None = None,
@@ -752,9 +751,9 @@ def main() -> dict[str, float]:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--partition",
-        default="test",
-        choices=["train", "test", "validation", "gold", "negations"],
-        help="Partición de HealthVer a muestrear.",
+        default="gold",
+        choices=["gold", "negations"],
+        help="Conjunto etiquetado del repo a muestrear.",
     )
     parser.add_argument(
         "--data",
@@ -804,10 +803,10 @@ def main() -> dict[str, float]:
         os.environ["HEALTH_EXPERT_EXPLANATION_ENABLED"] = "false"
 
     if args.langfuse_run:
-        if args.data or args.partition not in LANGFUSE_DATASETS:
+        if args.data:
             raise SystemExit(
-                "--langfuse-run solo admite las particiones "
-                f"{', '.join(LANGFUSE_DATASETS)}, que tienen dataset en Langfuse."
+                "--langfuse-run no admite --data; solo las particiones "
+                f"{', '.join(LANGFUSE_DATASETS)} tienen dataset en Langfuse."
             )
         if not get_settings().langfuse_enabled():
             raise SystemExit(
