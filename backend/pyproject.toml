@@ -49,10 +49,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Data deps of the eval harness (pyarrow reads the HealthVer parquet splits). Install with: uv sync --extra evaluation
+# Data deps of the eval harness. Install with: uv sync --extra evaluation
 evaluation = [
     "pandas>=3.1.2",
-    "pyarrow>=26.0.1",
 ]
 
 [dependency-groups]

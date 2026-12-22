@@ -67,10 +67,6 @@ DATASETS: dict[str, tuple[str, Callable[[], list[DatasetItem]]]] = {
         "Pares de afirmación y su negación sobre la misma literatura.",
         lambda: claim_items(load_dataset("negations")),
     ),
-    LANGFUSE_DATASETS["test"]: (
-        "Partición de test de HealthVer, sin las afirmaciones NEI.",
-        lambda: claim_items(load_dataset("test")),
-    ),
     "judge-stances-es": (
         "Posturas etiquetadas a mano de una fuente frente a una afirmación.",
         lambda: stance_items(load_jsonl(STANCES_PATH)),

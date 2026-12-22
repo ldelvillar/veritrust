@@ -228,18 +228,18 @@ def test_load_samples_balances_classes_and_maps_labels(monkeypatch) -> None:
     df = pd.DataFrame(
         {
             "claim": [f"c{i}" for i in range(8)],
-            # 0 is verdadera, 1 is falsa and NEI (2) is dropped.
+            # 0 is verdadera, 1 is falsa and any other code (2) is dropped.
             "label": [0, 0, 0, 1, 1, 1, 2, 2],
         }
     )
     monkeypatch.setattr(ep, "load_dataset", lambda partition: df.copy())
 
-    samples = ep.load_samples(partition="validation", limit=4, seed=1)
+    samples = ep.load_samples(partition="gold", limit=4, seed=1)
 
     assert len(samples) == 4
     labels = {s["expected"] for s in samples}
     assert labels <= {"verdadera", "falsa"}
-    # The 'NEI' class (2) must never appear.
+    # The claims without a binary label must never appear.
     assert all(s["text"] not in {"c6", "c7"} for s in samples)
 
 
@@ -912,12 +912,12 @@ def test_a_langfuse_run_refuses_samples_its_dataset_lacks() -> None:
         ep.LangfuseExperiment(_FakeLangfuse(["otra"]), "gold-es", samples, "r", {})
 
 
-def test_a_langfuse_run_needs_a_partition_with_a_dataset(monkeypatch) -> None:
+def test_a_langfuse_run_refuses_a_set_outside_the_repo(monkeypatch) -> None:
     monkeypatch.setattr(
-        "sys.argv", ["evaluate_pipeline", "--partition", "train", "--langfuse-run", "r"]
+        "sys.argv", ["evaluate_pipeline", "--data", "x.jsonl", "--langfuse-run", "r"]
     )
 
-    with pytest.raises(SystemExit, match="--langfuse-run"):
+    with pytest.raises(SystemExit, match="no admite --data"):
         ep.main()
 
 
