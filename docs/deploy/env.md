@@ -26,8 +26,8 @@ ACME_EMAIL=<address for Let's Encrypt notices>
 
 `backend/.env`, starting from an empty file rather than `backend/.env.example` (which
 sets `LLM_PROVIDER=ollama`). The compose files already set the database and Redis URLs,
-CORS, `APP_BASE_URL`, `MCP_RESOURCE_URL` and `LOG_FORMAT`; every other setting keeps its
-default:
+CORS, `APP_BASE_URL`, `MCP_RESOURCE_URL`, `LOG_FORMAT` and `ENVIRONMENT=production` (which
+overrides this file); every other setting keeps its default:
 
 ```dotenv
 LLM_PROVIDER=mistral
@@ -48,6 +48,8 @@ PUBMED_API_KEY=<NCBI API key>
 ```
 
 The three email values are required in production (the worker only needs the two `RESEND_*` ones): without them the backend refuses to start, its container keeps restarting and its logs name the missing variables, rather than a contact form failing when a visitor uses it. `RESEND_FROM_EMAIL` must be on a domain verified in Resend, and `CONTACT_TO_EMAIL` is the inbox the privacy policy names (the Gmail address in `SITE_CONFIG.email`).
+
+Langfuse tracing stays off without its keys. To turn it on, add `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL=https://cloud.langfuse.com` from a project in the EU region, which the privacy policy promises.
 
 `PUBMED_API_KEY` is free, from the API Key Management section of the NCBI account settings. It raises PubMed's limit from 3 to 10 requests per second. Without it the worker paces PubMed under 3 per second, so a text with 8 Claims (16 requests) spends about 6 s waiting on PubMed instead of about 2 s. NCBI counts the limit per key, so local development and evaluation runs use a key of their own, never this one.
 

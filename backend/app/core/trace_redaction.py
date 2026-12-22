@@ -2,7 +2,9 @@
 
 import base64
 from collections.abc import Sequence
+from importlib.metadata import version
 
+from opentelemetry.exporter.otlp.proto.http import Compression
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
@@ -78,6 +80,11 @@ def redacting_exporter(
                 "Authorization": f"Basic {token}",
                 "x-langfuse-public-key": public_key,
                 "x-langfuse-ingestion-version": "4",
+                "x-langfuse-sdk-name": "python",
+                "x-langfuse-sdk-version": version("langfuse"),
             },
+            # The SDK gives a custom exporter none of its own defaults.
+            timeout=5,
+            compression=Compression.Gzip,
         )
     )
