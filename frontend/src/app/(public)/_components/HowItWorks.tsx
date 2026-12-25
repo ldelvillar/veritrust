@@ -225,12 +225,12 @@ const extractClaims = [
   {
     id: 'C-01',
     text: 'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común.',
-    query: 'vitamin C AND (common cold OR cold prevention) AND high dose',
+    query: '(vitamin C OR ascorbic acid) AND (common cold) AND (high dose)',
   },
   {
     id: 'C-02',
     text: 'El consumo diario de vitamina C en dosis altas refuerza el sistema inmunitario sin ningún riesgo.',
-    query: 'vitamin C AND immune system AND high dose AND safety',
+    query: '(vitamin C OR ascorbic acid) AND (immune system) AND (high dose)',
   },
 ];
 

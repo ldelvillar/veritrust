@@ -99,3 +99,30 @@ def test_search_evidence_raises_on_invalid_json(monkeypatch):
 
     with pytest.raises(EvidenceRetrievalError):
         search_evidence("query", max_results=3)
+
+
+@pytest.mark.parametrize(
+    ("query", "sent"),
+    [
+        (
+            "(myocardial infarction OR heart attack) AND statins",
+            "((myocardial infarction) OR (heart attack)) AND statins",
+        ),
+        ("face mask AND CO2", "(face mask) AND CO2"),
+        ('"heart attack" OR stroke', '"heart attack" OR stroke'),
+        ("(garlic) AND (common cold)", "(garlic) AND ((common cold))"),
+        ("Vitamin C cures the common cold.", "Vitamin C cures the common cold."),
+    ],
+)
+def test_search_evidence_groups_the_words_of_each_term(monkeypatch, query, sent):
+    captured = {}
+
+    def fake_get(url, **kwargs):
+        captured.update(kwargs["params"])
+        return _FakeResponse({})
+
+    monkeypatch.setattr(europepmc.requests, "get", fake_get)
+
+    search_evidence(query, max_results=3)
+
+    assert captured["query"] == sent

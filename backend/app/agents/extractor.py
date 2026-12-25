@@ -55,9 +55,10 @@ class ExtractedClaim(BaseModel):
 
     search_query: str = Field(
         description=(
-            "Consulta de búsqueda en inglés para esta afirmación, con los términos "
-            "clínicos clave unidos por operadores booleanos, sin comillas de ningún "
-            "tipo. Ej.: (vitamin C OR ascorbic acid) AND (common cold)."
+            "Consulta de búsqueda en inglés para esta afirmación: sus conceptos "
+            "centrales unidos por AND, cada uno entre paréntesis con sus sinónimos "
+            "unidos por OR, sin comillas de ningún tipo. "
+            "Ej.: (vitamin C OR ascorbic acid) AND (common cold)."
         )
     )
     drug_term: str = Field(
