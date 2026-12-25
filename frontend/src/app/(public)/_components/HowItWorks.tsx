@@ -423,24 +423,23 @@ function TranslatorArt() {
 const INVESTIGATE_TOTAL = 14000;
 const INVESTIGATE_TYPE = 1000;
 const INVESTIGATE_STARTS = [300, 1500];
-const INVESTIGATE_DBS = [2900, 3200, 3500];
+const INVESTIGATE_DBS = [2900, 3200];
 const INVESTIGATE_LOGS = [3900, 4900];
 const INVESTIGATE_SRCS = [5500, 6200, 6900, 7600];
 
-// CIMA is only queried when the claim names a drug, and these do not.
+// openFDA and CIMA are only queried when the claim names a drug, and these do not.
 const databases = [
   { name: 'europepmc', hits: 6 },
   { name: 'pubmed', hits: 6 },
-  { name: 'openfda', hits: 4 },
 ];
 
 const investigateLog = [
   <>
-    2 consultas · 3 bases →{' '}
-    <b className="font-medium text-console-text">16 resultados</b>
+    2 consultas · 2 bases →{' '}
+    <b className="font-medium text-console-text">12 resultados</b>
   </>,
   <>
-    el juez descarta 12 de otro tema →{' '}
+    el juez descarta 8 de otro tema →{' '}
     <b className="font-medium text-console-text">4 fuentes</b>
   </>,
 ];
@@ -512,12 +511,12 @@ function InvestigatorArt() {
       panelRef={ref}
       icon={<Magnifier className="size-3.75" />}
       agent="Investigador"
-      tag={found === 0 ? 'query…' : `${found} / 4 fuentes · 16 resultados`}
+      tag={found === 0 ? 'query…' : `${found} / 4 fuentes · 12 resultados`}
       total={INVESTIGATE_TOTAL}
       cycle={cycle}
     >
       <div className="p-6">
-        <div className={`${DH} mb-3.5`}>Consultas del extractor · 3 bases</div>
+        <div className={`${DH} mb-3.5`}>Consultas del extractor · 2 bases</div>
 
         <div className="flex items-start gap-2.75 rounded-xl border border-console-edge bg-console-panel px-3.5 py-2.75">
           <span
@@ -728,7 +727,7 @@ const steps = [
   {
     n: '03',
     title: 'Investigador',
-    body: 'Busca cada afirmación en PubMed, Europe PMC y openFDA (y en CIMA si nombra un fármaco). Un juez descarta los resultados que tratan de otro tema y anota si cada fuente respalda o contradice la afirmación.',
+    body: 'Busca cada afirmación en PubMed y Europe PMC (y en openFDA y CIMA si nombra un fármaco). Un juez descarta los resultados que tratan de otro tema y anota si cada fuente respalda o contradice la afirmación.',
     Art: InvestigatorArt,
   },
   {

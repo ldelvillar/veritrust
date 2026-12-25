@@ -281,10 +281,12 @@ def test_searched_databases_list_those_that_answered_even_without_results(
         cima=fake_empty,
     )
 
-    update = _investigate(monkeypatch, literature, _claims(["A"]))
+    update = _investigate(
+        monkeypatch, literature, _claims(["A"], drug_terms=["ibuprofeno"])
+    )
 
-    # openFDA answered with nothing and is listed; Europe PMC never answered and CIMA, without a drug term, was never asked.
-    assert update["searched_databases"] == ["pubmed", "openfda"]
+    # openFDA answered with nothing and is listed, while Europe PMC never answered.
+    assert update["searched_databases"] == ["pubmed", "cima", "openfda"]
 
 
 def test_blank_translations_skip_lookups():
@@ -305,8 +307,8 @@ def test_blank_translations_skip_lookups():
 
 
 def test_runs_lookups_concurrently(monkeypatch):
-    # The barrier only releases if all 9 searches (3 claims by 3 literature sources, no CIMA without a drug) overlap, so a sequential run would time out.
-    barrier = threading.Barrier(9, timeout=5)
+    # The barrier only releases if all 6 searches (3 claims by 2 literature indexes, no drug labels without a drug) overlap, so a sequential run would time out.
+    barrier = threading.Barrier(6, timeout=5)
 
     def fake_search(query, *, max_results):
         barrier.wait()
@@ -319,69 +321,65 @@ def test_runs_lookups_concurrently(monkeypatch):
     assert len(update["sources"]) == 3
 
 
-def test_cima_queried_with_drug_term_not_english_query():
-    topic_queried: list[str] = []
-    cima_queried: list[str] = []
+def _recording(name: str, calls: list[tuple[str, str]]):
+    """Search that notes its source's name and the query it received, and finds nothing."""
 
-    def fake_topic(query, *, max_results):
-        topic_queried.append(query)
+    def search(query, *, max_results):
+        calls.append((name, query))
         return []
 
-    def fake_cima(query, *, max_results):
-        cima_queried.append(query)
-        return [{"database": "cima", "title": "ficha", "url": "https://cima/1"}]
+    return search
 
-    literature = LiteratureSources(
-        europepmc=fake_topic, pubmed=fake_topic, openfda=fake_topic, cima=fake_cima
+
+def _recording_sources(calls: list[tuple[str, str]]) -> LiteratureSources:
+    """The four Literature sources, each noting its searches in ``calls``."""
+    return LiteratureSources(
+        **{
+            name: _recording(name, calls)
+            for name in ("europepmc", "pubmed", "openfda", "cima")
+        }
     )
 
-    update = investigator(
-        {
-            "claims": _claims(
-                ["ibuprofen cures cancer"],
-                originals=["el ibuprofeno cura el cáncer"],
-                queries=['"ibuprofen" AND "cancer"'],
-                drug_terms=["ibuprofeno"],
-            )
-        },
-        literature,
+
+def test_a_drug_claim_also_searches_the_label_sources():
+    calls: list[tuple[str, str]] = []
+    claims = _claims(
+        ["ibuprofen cures cancer"],
+        queries=['"ibuprofen" AND "cancer"'],
+        drug_terms=["ibuprofeno"],
     )
 
-    # CIMA uses the Spanish term and the literature the focused English query.
-    assert cima_queried == ["ibuprofeno"]
-    assert set(topic_queried) == {'"ibuprofen" AND "cancer"'}
-    assert [source["url"] for source in update["sources"]] == ["https://cima/1"]
+    gather_evidence(claims, _recording_sources(calls))
+
+    # CIMA takes the Spanish drug term and the others the focused English query.
+    assert sorted(calls) == [
+        ("cima", "ibuprofeno"),
+        ("europepmc", '"ibuprofen" AND "cancer"'),
+        ("openfda", '"ibuprofen" AND "cancer"'),
+        ("pubmed", '"ibuprofen" AND "cancer"'),
+    ]
 
 
-def test_cima_skipped_when_no_drug_term():
-    cima_called = False
+def test_a_claim_without_a_drug_skips_the_label_sources():
+    calls: list[tuple[str, str]] = []
 
-    def fake_topic(query, *, max_results):
-        return []
-
-    def fake_cima(query, *, max_results):
-        nonlocal cima_called
-        cima_called = True
-        return []
-
-    literature = LiteratureSources(
-        europepmc=fake_topic, pubmed=fake_topic, openfda=fake_topic, cima=fake_cima
+    gather_evidence(
+        _claims(["a diet claim"], queries=['"diet"']), _recording_sources(calls)
     )
 
-    investigator(
-        {
-            "claims": _claims(
-                ["a diet claim"],
-                originals=["una dieta sana"],
-                queries=['"diet"'],
-                drug_terms=[""],
-            )
-        },
-        literature,
-    )
+    assert sorted(calls) == [("europepmc", '"diet"'), ("pubmed", '"diet"')]
 
-    # Without a named drug, CIMA is not queried.
-    assert cima_called is False
+
+def test_a_claim_without_a_drug_is_unavailable_when_both_literature_indexes_fail():
+    def down(query, *, max_results):
+        raise EvidenceRetrievalError("down")
+
+    literature = replace(_recording_sources([]), europepmc=down, pubmed=down)
+
+    claims = gather_evidence(_claims(["a diet claim"]), literature)
+
+    # openFDA was never asked, so its silence cannot pass for an answer.
+    assert [claim.outcome for claim in claims] == ["unavailable"]
 
 
 def test_judge_receives_the_english_claim_or_its_query(monkeypatch):

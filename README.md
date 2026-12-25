@@ -56,7 +56,7 @@ flowchart TB
 | --- | --- | --- |
 | **Extractor** | `llama3` | Extracts the verifiable medical claims from the input text, plus an English boolean search query and the drug name (if any) for each claim. Structured output. |
 | **Translator** | `translategemma` | Translates all claims to clinical English in a single batched call — the literature sources work in English. |
-| **Investigator** | `ministral-3:14b`¹ | Queries Europe PMC, PubMed, and openFDA for every claim in parallel — plus AEMPS CIMA when the claim names a drug. An LLM judge filters the hits for relevance and tags each source's stance (*supports* / *contradicts*). Computes **evidence coverage**: the share of claims with relevant literature. |
+| **Investigator** | `ministral-3:14b`¹ | Queries Europe PMC and PubMed for every claim in parallel — plus openFDA and AEMPS CIMA when the claim names a drug. An LLM judge filters the hits for relevance and tags each source's stance (*supports* / *contradicts*). Computes **evidence coverage**: the share of claims with relevant literature. |
 | **Health Expert** | `llama3.2` | Derives each claim's fake probability from the stance of the retrieved literature (Laplace-smoothed, so thin evidence never reaches certainty), and bands each claim into true, false or *uncertain* — a band around the decision threshold maps to *uncertain*, and a claim no source speaks to is *uncertain* by construction, never *false*. The overall verdict follows from the claims' verdicts: true and false claims together make it *partly false*. Then it writes the medical report with `llama3.2`, grounded in the retrieved sources. |
 
 ¹ The `ministral-3:14b` judge needs ~11 GB loaded, ideally on a 16 GB GPU.

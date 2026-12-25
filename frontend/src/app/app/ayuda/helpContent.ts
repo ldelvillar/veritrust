@@ -222,7 +222,7 @@ export const ARTICLES = [
     category: 'Fuentes y metodología',
     title: 'Fuentes médicas',
     summary:
-      'Cada afirmación se busca en PubMed, Europe PMC y openFDA, y en CIMA (AEMPS) cuando nombra un medicamento. El informe enlaza cada fuente para que puedas leerla.',
+      'Cada afirmación se busca en PubMed y Europe PMC, y también en openFDA y CIMA (AEMPS) cuando nombra un medicamento. El informe enlaza cada fuente para que puedas leerla.',
     tags: ['PubMed', 'Europe PMC', 'openFDA', 'CIMA'],
   },
   {

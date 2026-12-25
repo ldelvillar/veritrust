@@ -51,23 +51,22 @@ def _search_source(
 
 def _search_all(claims: Sequence[Claim], literature: LiteratureSources) -> list[Claim]:
     """Search every claim in all its Literature sources at once and record what they returned."""
-    # Europe PMC, PubMed and openFDA take the focused English query, while CIMA takes the Spanish drug_term when the claim names a drug.
-    topic_sources: tuple[tuple[Database, Search], ...] = (
-        ("europepmc", literature.europepmc),
-        ("pubmed", literature.pubmed),
-        ("openfda", literature.openfda),
-    )
-
     # Each claim and source pair is independent network I/O, so they all run in parallel.
     tasks: list[tuple[int, str, Database, Search]] = []
     per_claim_attempts = [0] * len(claims)
     for position, claim in enumerate(claims):
-        for database, search in topic_sources:
-            tasks.append((position, claim.search_query, database, search))
-            per_claim_attempts[position] += 1
+        searches: list[tuple[str, Database, Search]] = [
+            (claim.search_query, "europepmc", literature.europepmc),
+            (claim.search_query, "pubmed", literature.pubmed),
+        ]
+        # openFDA and CIMA only hold drug labels, noise for a claim that names no drug, and CIMA takes the Spanish drug_term.
         if claim.drug_term:
-            tasks.append((position, claim.drug_term, "cima", literature.cima))
-            per_claim_attempts[position] += 1
+            searches += [
+                (claim.search_query, "openfda", literature.openfda),
+                (claim.drug_term, "cima", literature.cima),
+            ]
+        tasks.extend((position, *search) for search in searches)
+        per_claim_attempts[position] = len(searches)
 
     with ContextThreadPoolExecutor(max_workers=len(tasks)) as pool:
         outcomes = list(pool.map(lambda task: _search_source(*task), tasks))

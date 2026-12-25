@@ -24,14 +24,14 @@ export const faqEntries = [
         Varios agentes trabajan en cadena: un <strong>extractor</strong> aísla
         las afirmaciones, un <strong>traductor</strong> normaliza el idioma y la
         terminología clínica, y un <strong>investigador</strong> busca evidencia
-        en PubMed, Europe PMC y openFDA (y en CIMA, de la AEMPS, si se nombra un
-        medicamento) y valora si cada fuente respalda o contradice la
+        en PubMed y Europe PMC (y en openFDA y CIMA, de la AEMPS, si se nombra
+        un medicamento) y valora si cada fuente respalda o contradice la
         afirmación. Una regla fija decide el veredicto a partir de esas posturas
         y un <strong>experto en salud</strong> lo explica.
       </>
     ),
     plain:
-      'Varios agentes de IA trabajan en cadena: un extractor aísla las afirmaciones, un traductor normaliza el idioma y la terminología clínica, y un investigador busca evidencia en PubMed, Europe PMC y openFDA (y en CIMA, de la AEMPS, si se nombra un medicamento) y valora si cada fuente respalda o contradice la afirmación. Una regla fija decide el veredicto y un experto en salud lo explica.',
+      'Varios agentes de IA trabajan en cadena: un extractor aísla las afirmaciones, un traductor normaliza el idioma y la terminología clínica, y un investigador busca evidencia en PubMed y Europe PMC (y en openFDA y CIMA, de la AEMPS, si se nombra un medicamento) y valora si cada fuente respalda o contradice la afirmación. Una regla fija decide el veredicto y un experto en salud lo explica.',
     open: false,
   },
   {
