@@ -111,7 +111,11 @@ def test_search_evidence_raises_on_invalid_json(monkeypatch):
         ("face mask AND CO2", "(face mask) AND CO2"),
         ('"heart attack" OR stroke', '"heart attack" OR stroke'),
         ("(garlic) AND (common cold)", "(garlic) AND ((common cold))"),
-        ("Vitamin C cures the common cold.", "Vitamin C cures the common cold."),
+        ('"salt AND blood pressure" OR stroke', '"salt AND blood pressure" OR stroke'),
+        (
+            "Ibuprofen (Advil) or paracetamol reduces fever",
+            "Ibuprofen (Advil) or paracetamol reduces fever",
+        ),
     ],
 )
 def test_search_evidence_groups_the_words_of_each_term(monkeypatch, query, sent):

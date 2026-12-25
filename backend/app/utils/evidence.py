@@ -1,5 +1,6 @@
 """Contract shared by the biomedical evidence source clients."""
 
+import re
 from collections.abc import Iterable
 from typing import NoReturn
 
@@ -7,6 +8,12 @@ from app.core.claim import StudyType
 
 # Cap on each section of a drug label, so none crowds out the following ones.
 LABEL_SECTION_MAX_CHARS = 500
+
+
+_OPERATOR = re.compile(r"\b(?:AND|OR|NOT)\b")
+# Two or more words in a row, none of them an operator.
+_WORD = r"(?!(?:AND|OR|NOT)\b)[^\s()]+"
+_MULTI_WORD_TERM = re.compile(rf"(?<![^\s(]){_WORD}(?:\s+{_WORD})+")
 
 
 class EvidenceRetrievalError(Exception):
@@ -25,6 +32,14 @@ def _failure_cause(exc: Exception) -> str:
     """Name a failed request by its exception type and HTTP status."""
     status = getattr(getattr(exc, "response", None), "status_code", None)
     return type(exc).__name__ if status is None else f"{type(exc).__name__} {status}"
+
+
+def wrap_terms(query: str, opening: str, closing: str) -> str:
+    """Wrap a boolean query's multi-word terms, for a source that would split their words."""
+    # Quotes already group their words, and one phrase may hold an operator.
+    if '"' in query or not _OPERATOR.search(query):
+        return query
+    return _MULTI_WORD_TERM.sub(lambda term: f"{opening}{term[0]}{closing}", query)
 
 
 def join_label_sections(sections: Iterable[str]) -> str | None:

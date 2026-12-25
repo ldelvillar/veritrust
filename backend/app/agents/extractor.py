@@ -64,8 +64,9 @@ class ExtractedClaim(BaseModel):
     drug_term: str = Field(
         description=(
             "Nombre del medicamento o principio activo que menciona esta afirmación "
-            "(en español), o cadena vacía si no trata de un fármaco concreto. "
-            "Ej.: 'ibuprofeno', ''."
+            "(en español), también una familia de fármacos o una vitamina en dosis, "
+            "o cadena vacía si no trata de ninguno. "
+            "Ej.: 'ibuprofeno', 'antibióticos', ''."
         )
     )
 
