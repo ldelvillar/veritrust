@@ -681,7 +681,7 @@ def _stub_outcome_scenario(
         monkeypatch,
         statements=[f"Afirmación {i}" for i in range(11)],
         queries=_CLAIM_QUERIES,
-        drug_terms=["", "", "", "", "", "ibuprofeno", "", "", "", "", ""],
+        drug_terms=["", "", "", "", "", "ibuprofeno", "paracetamol", "", "", "", ""],
     )
     _stub_translator(monkeypatch, _CLAIM_TRANSLATIONS)
     _stub_health(monkeypatch)

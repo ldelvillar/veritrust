@@ -224,3 +224,4 @@ closed era:
 - 2026-12-03 Quoting by numbered sentence (`source_quotes` v3) — adopted, its finding superseded by a translation
 - 2026-12-11 Translating the quoted sentence (`source_quotes` v4, v5) — adopted
 - 2026-12-22 HealthVer removed
+- 2026-12-25 openFDA only for Claims that name a drug — adopted
