@@ -223,6 +223,8 @@ def test_search_evidence_fills_up_from_the_full_text_without_repeats(monkeypatch
         {"title": "RETRACTED CHAPTER: Garlic cures colds"},
         {"title": "(Retracted) Garlic cures colds"},
         {"title": "WITHDRAWN: Garlic cures colds"},
+        {"title": "[Withdrawn] Garlic cures colds"},
+        {"title": "Retraction note : Garlic cures colds"},
         {"title": "REMOVED: Garlic cures colds"},
         {"pubTypeList": {"pubType": ["Retracted Publication"]}},
         {"pubTypeList": {"pubType": ["Retraction of Publication"]}},
@@ -237,6 +239,22 @@ def test_search_evidence_leaves_out_patents_and_retractions(monkeypatch, unfit):
     results = search_evidence("garlic", max_results=3)
 
     assert [item["title"] for item in results] == [kept["title"]]
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "Retracted avulsion of the distal semimembranosus tendon",
+        "Retraction pocket: surgery or watchful waiting",
+        "Removed shunt valves: reasons for failure",
+    ],
+)
+def test_search_evidence_keeps_papers_that_only_mention_retraction(monkeypatch, title):
+    _patch_search(monkeypatch, title_abstract=[_paper(title)])
+
+    results = search_evidence("garlic", max_results=1)
+
+    assert [item["title"] for item in results] == [title]
 
 
 def test_search_evidence_keeps_the_newest_published_version_of_a_study(monkeypatch):

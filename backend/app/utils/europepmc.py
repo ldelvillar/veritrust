@@ -24,8 +24,9 @@ _SEARCH_PATH = "/search"
 _CANDIDATES = 100
 # Some retracted papers, and the notices that retract them, only say so in their title.
 _RETRACTED_TITLE = re.compile(
-    r"\W*(?:retracted\b|(?:withdrawn|removed)\b[^:]{0,20}:"
-    r"|(?:notice|statement) of retraction\b|retraction(?: \w+)?(?::| to\b))",
+    r"\W*(?:retracted(?: \w+){0,2}\s*[:\])]|(?:withdrawn|removed)\s*[:\])]"
+    r"|(?:notice|statement) of retraction\b"
+    r"|retraction(?: note| notice| statement)?\s*(?::|to\b))",
     re.IGNORECASE,
 )
 # Reviews and trials go before other studies that match the query as well.
