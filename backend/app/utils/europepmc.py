@@ -1,6 +1,7 @@
 """Europe PMC REST API client that retrieves biomedical literature."""
 
 import logging
+import re
 
 import requests
 from langfuse import observe
@@ -11,6 +12,19 @@ from app.utils.evidence import raise_retrieval_error, study_type_of
 logger = logging.getLogger(__name__)
 
 _SEARCH_PATH = "/search"
+
+# A parenthesised list joined only by OR, without quotes or nested groups.
+_ALTERNATIVES = re.compile(r'\((?![^()]*\b(?:AND|NOT)\b)[^()"]*\bOR\b[^()"]*\)')
+# Two or more words in a row, none of them an operator.
+_WORD = r"(?!(?:AND|OR|NOT)\b)[^\s()]+"
+_MULTI_WORD_TERM = re.compile(rf"(?<![^\s(]){_WORD}(?:\s+{_WORD})+")
+
+
+def _group_alternatives(query: str) -> str:
+    """Parenthesise the multi-word terms of "(a b OR c d)", which Europe PMC reads as "a AND d"."""
+    return _ALTERNATIVES.sub(
+        lambda group: _MULTI_WORD_TERM.sub(r"(\g<0>)", group[0]), query
+    )
 
 
 def _build_article_url(result: dict) -> str:
@@ -54,7 +68,7 @@ def search_evidence(query: str, *, max_results: int) -> list[dict]:
 
     settings = get_settings()
     params: dict[str, str | int] = {
-        "query": cleaned,
+        "query": _group_alternatives(cleaned),
         "format": "json",
         "pageSize": max_results,
         # "core" includes the abstract, needed to judge relevance.

@@ -99,3 +99,49 @@ def test_search_evidence_raises_on_invalid_json(monkeypatch):
 
     with pytest.raises(EvidenceRetrievalError):
         search_evidence("query", max_results=3)
+
+
+@pytest.mark.parametrize(
+    ("query", "sent"),
+    [
+        (
+            "(myocardial infarction OR heart attack) AND statins",
+            "((myocardial infarction) OR (heart attack)) AND statins",
+        ),
+        (
+            "bone loss AND (oral corticosteroids OR prednisone)",
+            "bone loss AND ((oral corticosteroids) OR prednisone)",
+        ),
+    ],
+)
+def test_search_evidence_groups_the_words_of_each_alternative(monkeypatch, query, sent):
+    assert _sent_query(monkeypatch, query) == sent
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "hand hygiene AND hospital infections OR nosocomial infections",
+        "bleach AND (digestive burns OR chemical burns AND gastrointestinal tract)",
+        '("heart attack" OR stroke) AND statins',
+        "(garlic) AND (common cold)",
+        "Vaccines do NOT cause autism in children",
+        "Ibuprofen (Advil) or paracetamol reduces fever",
+    ],
+)
+def test_search_evidence_sends_any_other_query_as_it_is(monkeypatch, query):
+    assert _sent_query(monkeypatch, query) == query
+
+
+def _sent_query(monkeypatch, query):
+    captured = {}
+
+    def fake_get(url, **kwargs):
+        captured.update(kwargs["params"])
+        return _FakeResponse({})
+
+    monkeypatch.setattr(europepmc.requests, "get", fake_get)
+
+    search_evidence(query, max_results=3)
+
+    return captured["query"]
