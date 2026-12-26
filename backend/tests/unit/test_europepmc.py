@@ -108,21 +108,31 @@ def test_search_evidence_raises_on_invalid_json(monkeypatch):
             "(myocardial infarction OR heart attack) AND statins",
             "((myocardial infarction) OR (heart attack)) AND statins",
         ),
-        ("face mask AND CO2", "(face mask) AND CO2"),
-        ('"heart attack" OR stroke', '"heart attack" OR stroke'),
-        ("(garlic) AND (common cold)", "(garlic) AND ((common cold))"),
-        ('"salt AND blood pressure" OR stroke', '"salt AND blood pressure" OR stroke'),
         (
-            "Vaccines do NOT cause autism in children",
-            "Vaccines do NOT cause autism in children",
-        ),
-        (
-            "Ibuprofen (Advil) or paracetamol reduces fever",
-            "Ibuprofen (Advil) or paracetamol reduces fever",
+            "bone loss AND (oral corticosteroids OR prednisone)",
+            "bone loss AND ((oral corticosteroids) OR prednisone)",
         ),
     ],
 )
-def test_search_evidence_groups_the_words_of_each_term(monkeypatch, query, sent):
+def test_search_evidence_groups_the_words_of_each_alternative(monkeypatch, query, sent):
+    assert _sent_query(monkeypatch, query) == sent
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "hand hygiene AND hospital infections OR nosocomial infections",
+        '("heart attack" OR stroke) AND statins',
+        "(garlic) AND (common cold)",
+        "Vaccines do NOT cause autism in children",
+        "Ibuprofen (Advil) or paracetamol reduces fever",
+    ],
+)
+def test_search_evidence_sends_any_other_query_as_it_is(monkeypatch, query):
+    assert _sent_query(monkeypatch, query) == query
+
+
+def _sent_query(monkeypatch, query):
     captured = {}
 
     def fake_get(url, **kwargs):
@@ -133,4 +143,4 @@ def test_search_evidence_groups_the_words_of_each_term(monkeypatch, query, sent)
 
     search_evidence(query, max_results=3)
 
-    assert captured["query"] == sent
+    return captured["query"]
