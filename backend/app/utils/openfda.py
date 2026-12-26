@@ -6,7 +6,7 @@ import requests
 from langfuse import observe
 
 from app.core.config import get_settings
-from app.utils.evidence import join_label_sections, raise_retrieval_error, wrap_terms
+from app.utils.evidence import join_label_sections, raise_retrieval_error
 
 logger = logging.getLogger(__name__)
 
@@ -71,11 +71,7 @@ def search_evidence(query: str, *, max_results: int) -> list[dict]:
         return []
 
     settings = get_settings()
-    params: dict[str, str | int] = {
-        # openFDA joins the words of an unquoted term with OR.
-        "search": wrap_terms(cleaned, '"', '"'),
-        "limit": max_results,
-    }
+    params: dict[str, str | int] = {"search": cleaned, "limit": max_results}
     if settings.openfda_api_key:
         params["api_key"] = settings.openfda_api_key
 

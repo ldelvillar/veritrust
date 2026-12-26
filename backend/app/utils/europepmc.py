@@ -1,16 +1,29 @@
 """Europe PMC REST API client that retrieves biomedical literature."""
 
 import logging
+import re
 
 import requests
 from langfuse import observe
 
 from app.core.config import get_settings
-from app.utils.evidence import raise_retrieval_error, study_type_of, wrap_terms
+from app.utils.evidence import raise_retrieval_error, study_type_of
 
 logger = logging.getLogger(__name__)
 
 _SEARCH_PATH = "/search"
+
+# Two or more words in a row, none of them an operator.
+_WORD = r"(?!(?:AND|OR|NOT)\b)[^\s()]+"
+_MULTI_WORD_TERM = re.compile(rf"(?<![^\s(]){_WORD}(?:\s+{_WORD})+")
+
+
+def _group_terms(query: str) -> str:
+    """Parenthesise a boolean query's multi-word terms, since Europe PMC reads "a b OR c d" as "a AND d"."""
+    # Quotes already group their words, and a plain sentence may stress a NOT.
+    if '"' in query or not re.search(r"\b(?:AND|OR)\b", query):
+        return query
+    return _MULTI_WORD_TERM.sub(r"(\g<0>)", query)
 
 
 def _build_article_url(result: dict) -> str:
@@ -54,8 +67,7 @@ def search_evidence(query: str, *, max_results: int) -> list[dict]:
 
     settings = get_settings()
     params: dict[str, str | int] = {
-        # Europe PMC reads "a b OR c d" as "a AND (b OR c) AND d".
-        "query": wrap_terms(cleaned, "(", ")"),
+        "query": _group_terms(cleaned),
         "format": "json",
         "pageSize": max_results,
         # "core" includes the abstract, needed to judge relevance.

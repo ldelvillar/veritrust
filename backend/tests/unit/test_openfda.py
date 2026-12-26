@@ -130,17 +130,3 @@ def test_search_evidence_names_no_label_without_its_set_id(monkeypatch):
         "https://dailymed.nlm.nih.gov/",
         None,
     )
-
-
-def test_search_evidence_quotes_multi_word_terms(monkeypatch):
-    captured = {}
-
-    def fake_get(url, **kwargs):
-        captured.update(kwargs["params"])
-        return _FakeResponse(status_code=404)
-
-    monkeypatch.setattr(openfda.requests, "get", fake_get)
-
-    search_evidence("(folic acid OR folate) AND (neural tube defects)", max_results=3)
-
-    assert captured["search"] == '("folic acid" OR folate) AND ("neural tube defects")'

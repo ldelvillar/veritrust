@@ -113,6 +113,10 @@ def test_search_evidence_raises_on_invalid_json(monkeypatch):
         ("(garlic) AND (common cold)", "(garlic) AND ((common cold))"),
         ('"salt AND blood pressure" OR stroke', '"salt AND blood pressure" OR stroke'),
         (
+            "Vaccines do NOT cause autism in children",
+            "Vaccines do NOT cause autism in children",
+        ),
+        (
             "Ibuprofen (Advil) or paracetamol reduces fever",
             "Ibuprofen (Advil) or paracetamol reduces fever",
         ),
