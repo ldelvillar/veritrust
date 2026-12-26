@@ -6,12 +6,29 @@ import re
 import requests
 from langfuse import observe
 
+from app.core.claim import StudyType
 from app.core.config import get_settings
 from app.utils.evidence import raise_retrieval_error, study_type_of
 
 logger = logging.getLogger(__name__)
 
 _SEARCH_PATH = "/search"
+
+# Europe PMC returns the newest papers first, so the best ones are picked from this many.
+_CANDIDATES = 100
+# Reviews and trials go before other studies that match the query as well.
+_STUDY_RANK: dict[StudyType, int] = {
+    "meta_analysis": 3,
+    "systematic_review": 3,
+    "guideline": 3,
+    "rct": 2,
+    "clinical_trial": 2,
+    "review": 2,
+    "observational": 1,
+}
+_FILLER = frozenset(
+    "a an and are as at be by can for from in is it may not of on or the to with".split()
+)
 
 # A parenthesised list joined only by OR, without quotes or nested groups.
 _ALTERNATIVES = re.compile(r'\((?![^()]*\b(?:AND|NOT)\b)[^()"]*\bOR\b[^()"]*\)')
@@ -59,18 +76,48 @@ def _map_result(result: dict) -> dict:
     }
 
 
-@observe(name="europepmc", as_type="retriever", capture_output=False)
-def search_evidence(query: str, *, max_results: int) -> list[dict]:
-    """Search Europe PMC articles for ``query``, raising ``EvidenceRetrievalError`` on network failures or unparseable responses."""
-    cleaned = query.strip()
-    if not cleaned:
-        return []
+def _stems(text: str) -> set[str]:
+    """The words of ``text`` cut to a rough stem, so that plurals and word forms match."""
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return {word[:6].rstrip("s") for word in words if word not in _FILLER}
 
+
+def _concepts(query: str) -> list[list[set[str]]]:
+    """Split ``query`` at each ``AND`` into concepts, each a list of alternatives joined by ``OR``."""
+    parts = (re.split(r"\bOR\b", part) for part in re.split(r"\bAND\b", query))
+    concepts = [[stems for term in part if (stems := _stems(term))] for part in parts]
+    return [concept for concept in concepts if concept]
+
+
+def _match(text: str, concepts: list[list[set[str]]]) -> float:
+    """Add up how much of each concept ``text`` names, by its best alternative."""
+    words = _stems(text)
+    return sum(
+        max(len(stems & words) / len(stems) for stems in concept)
+        for concept in concepts
+    )
+
+
+def _rank(papers: list[dict], query: str) -> list[dict]:
+    """Order ``papers`` by whether they have an abstract, how well they match ``query`` and their study type."""
+    concepts = _concepts(query)
+
+    def key(paper: dict) -> tuple[bool, float, int]:
+        title, abstract = paper["title"], paper["abstract"] or ""
+        # The title counts twice, since a paper on the claim names its concepts there.
+        match = _match(title, concepts) + _match(f"{title} {abstract}", concepts)
+        return bool(abstract), match, _STUDY_RANK.get(paper["study_type"], 0)
+
+    return sorted(papers, key=key, reverse=True)
+
+
+def _fetch(query: str) -> list[dict]:
+    """Return the papers Europe PMC finds for ``query``, newest first."""
     settings = get_settings()
     params: dict[str, str | int] = {
-        "query": _group_alternatives(cleaned),
+        "query": query,
         "format": "json",
-        "pageSize": max_results,
+        "pageSize": _CANDIDATES,
         # "core" includes the abstract, needed to judge relevance.
         "resultType": "core",
     }
@@ -89,4 +136,21 @@ def search_evidence(query: str, *, max_results: int) -> list[dict]:
 
     results = (payload.get("resultList") or {}).get("result") or []
     mapped = [_map_result(item) for item in results]
-    return [item for item in mapped if item["title"]][:max_results]
+    return [item for item in mapped if item["title"]]
+
+
+@observe(name="europepmc", as_type="retriever", capture_output=False)
+def search_evidence(query: str, *, max_results: int) -> list[dict]:
+    """Search Europe PMC for the papers that best match ``query``, raising ``EvidenceRetrievalError`` on network failures or unparseable responses."""
+    cleaned = query.strip()
+    if not cleaned:
+        return []
+
+    grouped = _group_alternatives(cleaned)
+    # A search of the full text also returns papers that only mention the terms in passing.
+    papers = _rank(_fetch(f"TITLE_ABS:({grouped})"), cleaned)
+    if len(papers) < max_results:
+        known = {paper["url"] for paper in papers}
+        extra = [paper for paper in _fetch(grouped) if paper["url"] not in known]
+        papers += _rank(extra, cleaned)
+    return papers[:max_results]

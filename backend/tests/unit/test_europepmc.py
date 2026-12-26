@@ -133,15 +133,97 @@ def test_search_evidence_sends_any_other_query_as_it_is(monkeypatch, query):
     assert _sent_query(monkeypatch, query) == query
 
 
-def _sent_query(monkeypatch, query):
-    captured = {}
+def test_search_evidence_puts_the_best_match_before_the_newest(monkeypatch):
+    newest = _paper("Heart failure in Jordan", abstract="Some patients smoke.")
+    passing = _paper("Knee surgery", abstract="Smoking and heart attack were noted.")
+    on_point = _paper("Smoking and heart attack risk", abstract="Risk doubled.")
+    _patch_search(monkeypatch, title_abstract=[newest, passing, on_point])
+
+    results = search_evidence("smoking AND heart attack", max_results=2)
+
+    assert [item["title"] for item in results] == [on_point["title"], passing["title"]]
+
+
+def test_search_evidence_matches_any_alternative_and_plurals(monkeypatch):
+    other = _paper("Vaccine storage", abstract="Fridges.")
+    synonym = _paper("Vaccines and ASD", abstract="No link.")
+    _patch_search(monkeypatch, title_abstract=[other, synonym])
+
+    results = search_evidence("vaccine AND (autism OR ASD)", max_results=1)
+
+    assert results[0]["title"] == synonym["title"]
+
+
+def test_search_evidence_prefers_reviews_and_trials_among_equal_matches(monkeypatch):
+    papers = [
+        _paper("Garlic A", types=["Journal Article"]),
+        _paper("Garlic B", types=["Randomized Controlled Trial"]),
+        _paper("Garlic C", types=["Meta-Analysis"]),
+    ]
+    _patch_search(monkeypatch, title_abstract=papers)
+
+    results = search_evidence("garlic", max_results=3)
+
+    assert [item["title"] for item in results] == ["Garlic C", "Garlic B", "Garlic A"]
+
+
+def test_search_evidence_puts_papers_without_an_abstract_last(monkeypatch):
+    bare = _paper("Garlic and blood pressure", abstract=None)
+    judged = _paper("Garlic", abstract="Blood pressure fell.")
+    _patch_search(monkeypatch, title_abstract=[bare, judged])
+
+    results = search_evidence("garlic AND blood pressure", max_results=2)
+
+    assert [item["title"] for item in results] == [judged["title"], bare["title"]]
+
+
+def test_search_evidence_keeps_to_title_and_abstract_when_they_give_enough(monkeypatch):
+    papers = [_paper("Garlic A"), _paper("Garlic B")]
+    sent = _patch_search(monkeypatch, title_abstract=papers)
+
+    search_evidence("garlic", max_results=2)
+
+    assert sent == ["TITLE_ABS:(garlic)"]
+
+
+def test_search_evidence_fills_up_from_the_full_text_without_repeats(monkeypatch):
+    found = _paper("Garlic")
+    better = _paper("Garlic garlic trial", types=["Meta-Analysis"])
+    sent = _patch_search(monkeypatch, title_abstract=[found], full_text=[better, found])
+
+    results = search_evidence("garlic", max_results=3)
+
+    assert sent == ["TITLE_ABS:(garlic)", "garlic"]
+    assert [item["title"] for item in results] == ["Garlic", "Garlic garlic trial"]
+
+
+def _paper(title, *, abstract="Text.", types=()):
+    return {
+        "title": title,
+        "id": title,
+        "source": "MED",
+        "abstractText": abstract,
+        "pubTypeList": {"pubType": list(types)},
+    }
+
+
+def _patch_search(monkeypatch, *, title_abstract, full_text=()):
+    """Answer the title and abstract search and the full-text one, and record the queries sent."""
+    sent = []
 
     def fake_get(url, **kwargs):
-        captured.update(kwargs["params"])
-        return _FakeResponse({})
+        query = kwargs["params"]["query"]
+        sent.append(query)
+        found = title_abstract if query.startswith("TITLE_ABS:") else full_text
+        return _FakeResponse({"resultList": {"result": list(found)}})
 
     monkeypatch.setattr(europepmc.requests, "get", fake_get)
+    return sent
 
+
+def _sent_query(monkeypatch, query):
+    """Return the query of the full-text search, once the title and abstract one finds nothing."""
+    sent = _patch_search(monkeypatch, title_abstract=[])
     search_evidence(query, max_results=3)
-
-    return captured["query"]
+    assert sent[0] == f"TITLE_ABS:({sent[1]})"
+    return sent[1]
