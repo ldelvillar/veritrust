@@ -13,8 +13,8 @@ logger = logging.getLogger(__name__)
 
 _SEARCH_PATH = "/search"
 
-# A parenthesised list of alternatives, without quotes or nested groups.
-_ALTERNATIVES = re.compile(r'\([^()"]*\bOR\b[^()"]*\)')
+# A parenthesised list joined only by OR, without quotes or nested groups.
+_ALTERNATIVES = re.compile(r'\((?![^()]*\b(?:AND|NOT)\b)[^()"]*\bOR\b[^()"]*\)')
 # Two or more words in a row, none of them an operator.
 _WORD = r"(?!(?:AND|OR|NOT)\b)[^\s()]+"
 _MULTI_WORD_TERM = re.compile(rf"(?<![^\s(]){_WORD}(?:\s+{_WORD})+")

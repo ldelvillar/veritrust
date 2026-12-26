@@ -122,6 +122,7 @@ def test_search_evidence_groups_the_words_of_each_alternative(monkeypatch, query
     "query",
     [
         "hand hygiene AND hospital infections OR nosocomial infections",
+        "bleach AND (digestive burns OR chemical burns AND gastrointestinal tract)",
         '("heart attack" OR stroke) AND statins',
         "(garlic) AND (common cold)",
         "Vaccines do NOT cause autism in children",
