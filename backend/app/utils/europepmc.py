@@ -1,9 +1,7 @@
 """Europe PMC REST API client that retrieves biomedical literature."""
 
-import html
 import logging
 import re
-import unicodedata
 from functools import lru_cache
 
 import requests
@@ -26,8 +24,9 @@ _SEARCH_PATH = "/search"
 _CANDIDATES = 100
 # Some retracted papers, and the notices that retract them, only say so in their title.
 _RETRACTED_TITLE = re.compile(
-    r"\W*(?:REMOVED\s*:|(?i:(?:retracted|withdrawn)(?: article| paper| publication)?\s*[:\]]"
-    r"|(?:statement of )?retraction(?: note| notice)?\s*(?::|to\b)))"
+    r"\W*(?:retracted\b|(?:withdrawn|removed)\b[^:]{0,20}:"
+    r"|(?:notice|statement) of retraction\b|retraction(?: \w+)?(?::| to\b))",
+    re.IGNORECASE,
 )
 # Reviews and trials go before other studies that match the query as well.
 _STUDY_RANK: dict[StudyType, int] = {
@@ -39,19 +38,12 @@ _STUDY_RANK: dict[StudyType, int] = {
     "review": 2,
     "observational": 1,
 }
+# "a" is kept, since it names the vitamin in "vitamin A".
 _FILLER = frozenset(
-    "a an and are as at be by can for from in is it may not of on or the to with".split()
+    "an and are as at be by can for from in is it may not of on or s the to with".split()
 )
-# Tags that sit inside a word or formula, as in "CO<sub>2</sub>".
-_INLINE_TAG = re.compile(r"</?(?:sub|sup|i|b|em|strong|u)\b[^>]*>", re.IGNORECASE)
-_TAG = re.compile(r"</?[a-z][^>]*>", re.IGNORECASE)
-_POSSESSIVE = re.compile(r"['\u2019]s\b", re.IGNORECASE)
-# The A of "vitamin A" names the vitamin, unlike the article.
-_LETTER_A = re.compile(
-    r"\b(vitamins?|hepatitis|influenza|type|group)[ -]a\b", re.IGNORECASE
-)
-# What still differs between the stems of "cirrhosis" and "cirrhotic", or "asthma" and "asthmatic".
-_STEM_ENDING = re.compile(r"(?<=.{5})(?:si|at|ia|[aicst])$")
+# Tags inside a word or formula, as in "CO<sub>2</sub>".
+_INLINE_TAG = re.compile(r"</?(?:sub|sup|i|b)>", re.IGNORECASE)
 
 # A parenthesised list joined only by OR, without quotes or nested groups.
 _ALTERNATIVES = re.compile(r'\((?![^()]*\b(?:AND|NOT)\b)[^()"]*\bOR\b[^()"]*\)')
@@ -102,27 +94,21 @@ def _map_result(result: dict) -> dict:
     }
 
 
-def _plain(text: str, *, inline: str) -> str:
-    """``text`` without markup or possessives, with ``inline`` in place of the tags inside a word."""
-    without_tags = _TAG.sub(" ", _INLINE_TAG.sub(inline, html.unescape(text)))
-    return _POSSESSIVE.sub("", without_tags)
+def _words(text: str) -> list[str]:
+    """The words of ``text`` in lower case, in any alphabet."""
+    return re.findall(r"\w+", _INLINE_TAG.sub("", text).lower())
 
 
 @lru_cache(maxsize=20_000)
 def _stem(word: str) -> str:
     """The stem of ``word``, so that plurals and word forms match."""
     # A new stemmer each time, since one keeps its word as state and the searches run in threads.
-    return _STEM_ENDING.sub("", snowballstemmer.stemmer("english").stemWord(word))
+    return snowballstemmer.stemmer("english").stemWord(word)
 
 
 def _stems(text: str) -> set[str]:
-    """The stems of the words of ``text`` that carry meaning, a formula both whole and in parts."""
-    # NFKD makes a subscript digit a plain one, and both forms split accents from their letters.
-    whole = unicodedata.normalize("NFKD", _plain(text, inline=""))
-    parts = unicodedata.normalize("NFD", _plain(text, inline=" "))
-    letters = "".join(c for c in f"{whole} {parts}" if not unicodedata.combining(c))
-    words = re.findall(r"[a-z0-9]+", _LETTER_A.sub(r"\1 lettera", letters).lower())
-    return {_stem(word) for word in words if word not in _FILLER}
+    """The stems of the words of ``text`` that carry meaning."""
+    return {_stem(word) for word in _words(text) if word not in _FILLER}
 
 
 def _concepts(query: str) -> list[list[set[str]]]:
@@ -152,17 +138,24 @@ def _is_evidence(result: dict) -> bool:
 
 
 def _distinct(results: list[dict]) -> list[dict]:
-    """Keep the first result of each paper, which its versions share the title and first author of."""
+    """Keep the first result of each URL and title, since the versions of a study share the title."""
     seen: set[str] = set()
     distinct = []
     for result in results:
-        title = re.findall(r"\w+", _plain(result["title"], inline="").casefold())
-        author = re.findall(r"\w+", (result.get("authorString") or "").casefold())[:1]
-        names = {_build_article_url(result), " ".join([*title, "|", *author])}
+        names = {_build_article_url(result), " ".join(_words(result["title"]))}
         if not names & seen:
             distinct.append(result)
         seen |= names
     return distinct
+
+
+def _version_order(result: dict) -> tuple[bool, bool, bool]:
+    """Put first the version of a study to keep, one with an abstract, published and with a DOI."""
+    return (
+        not result.get("abstractText"),
+        result.get("source") == "PPR",
+        not result.get("doi"),
+    )
 
 
 def _rank(results: list[dict], query: str) -> list[dict]:
@@ -179,7 +172,7 @@ def _rank(results: list[dict], query: str) -> list[dict]:
 
 
 def _fetch(query: str) -> list[dict]:
-    """Return the results Europe PMC finds for ``query`` that can be Evidence, newest first and preprints last."""
+    """Return the results Europe PMC finds for ``query`` that can be Evidence, the version to keep of each study first and then the newest."""
     settings = get_settings()
     params: dict[str, str | int] = {
         "query": query,
@@ -202,10 +195,7 @@ def _fetch(query: str) -> list[dict]:
         raise_retrieval_error("Europe PMC", e)
 
     results = (payload.get("resultList") or {}).get("result") or []
-    # Preprints go last, so that the published paper is the version kept.
-    return sorted(
-        filter(_is_evidence, results), key=lambda result: result.get("source") == "PPR"
-    )
+    return sorted(filter(_is_evidence, results), key=_version_order)
 
 
 @observe(name="europepmc", as_type="retriever", capture_output=False)
