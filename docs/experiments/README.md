@@ -228,3 +228,4 @@ closed era:
 - 2026-12-22 HealthVer removed
 - 2026-12-25 openFDA only for Claims that name a drug — adopted
 - 2026-12-25 Extractor v8 (a query of central concepts) and Europe PMC term grouping — query rejected, grouping adopted
+- 2026-12-26 Europe PMC: picking the best of 100 papers — passes its bar narrowly, not adopted yet
