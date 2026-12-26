@@ -62,11 +62,12 @@ def test_search_evidence_maps_results_with_doi_url(monkeypatch):
     ]
 
 
-def test_search_evidence_builds_europepmc_url_without_doi(monkeypatch):
+def test_search_evidence_builds_the_url_without_doi(monkeypatch):
     payload = {
         "resultList": {
             "result": [
-                {"title": "A study", "source": "MED", "id": "123", "pubYear": "2020"}
+                {"title": "A study", "source": "PPR", "id": "PPR12", "pubYear": "2020"},
+                {"title": "B study", "source": "MED", "id": "123", "pubYear": "2020"},
             ]
         }
     }
@@ -74,7 +75,19 @@ def test_search_evidence_builds_europepmc_url_without_doi(monkeypatch):
 
     results = search_evidence("query", max_results=3)
 
-    assert results[0]["url"] == "https://europepmc.org/article/MED/123"
+    assert [item["url"] for item in results] == [
+        "https://europepmc.org/article/PPR/PPR12",
+        "https://pubmed.ncbi.nlm.nih.gov/123/",
+    ]
+
+
+def test_search_evidence_gives_the_doi_in_lower_case(monkeypatch):
+    payload = {"resultList": {"result": [{"title": "A", "doi": "10.2147/NDS.S74718"}]}}
+    _patch_get(monkeypatch, _FakeResponse(payload))
+
+    results = search_evidence("query", max_results=3)
+
+    assert results[0]["url"] == "https://doi.org/10.2147/nds.s74718"
 
 
 def test_search_evidence_drops_results_without_title(monkeypatch):
@@ -134,7 +147,7 @@ def test_search_evidence_sends_any_other_query_as_it_is(monkeypatch, query):
 
 
 def test_search_evidence_puts_the_best_match_before_the_newest(monkeypatch):
-    newest = _paper("Heart failure in Jordan", abstract="Some patients smoke.")
+    newest = _paper("Heart failure in Jordan", abstract="Some patients recovered.")
     passing = _paper("Knee surgery", abstract="Smoking and heart attack were noted.")
     on_point = _paper("Smoking and heart attack risk", abstract="Risk doubled.")
     _patch_search(monkeypatch, title_abstract=[newest, passing, on_point])
@@ -183,7 +196,7 @@ def test_search_evidence_keeps_to_title_and_abstract_when_they_give_enough(monke
 
     search_evidence("garlic", max_results=2)
 
-    assert sent == ["TITLE_ABS:(garlic)"]
+    assert sent == [_sent("TITLE_ABS:(garlic)")]
 
 
 def test_search_evidence_fills_up_from_the_full_text_without_repeats(monkeypatch):
@@ -193,8 +206,95 @@ def test_search_evidence_fills_up_from_the_full_text_without_repeats(monkeypatch
 
     results = search_evidence("garlic", max_results=3)
 
-    assert sent == ["TITLE_ABS:(garlic)", "garlic"]
+    assert sent == [_sent("TITLE_ABS:(garlic)"), _sent("(garlic)")]
     assert [item["title"] for item in results] == ["Garlic", "Garlic garlic trial"]
+
+
+def test_search_evidence_leaves_out_papers_retracted_in_their_title(monkeypatch):
+    papers = [
+        _paper("RETRACTED: Garlic cures colds"),
+        _paper("Retracted Article: Garlic cures flu"),
+        _paper("Garlic after a removed tooth: a trial"),
+    ]
+    _patch_search(monkeypatch, title_abstract=papers)
+
+    results = search_evidence("garlic", max_results=3)
+
+    assert [item["title"] for item in results] == [papers[2]["title"]]
+
+
+def test_search_evidence_keeps_one_version_of_each_study_in_its_place(monkeypatch):
+    papers = [
+        _paper("Garlic for colds.") | {"id": "published"},
+        _paper("Garlic for colds in adults"),
+        _paper("Garlic for <i>Colds</i>") | {"id": "preprint"},
+        _paper("Honey for colds"),
+    ]
+    _patch_search(monkeypatch, title_abstract=papers)
+
+    results = search_evidence("garlic AND colds", max_results=3)
+
+    assert [item["title"] for item in results] == [
+        "Garlic for colds.",
+        "Garlic for colds in adults",
+        "Honey for colds",
+    ]
+
+
+def test_search_evidence_tells_apart_titles_without_latin_letters(monkeypatch):
+    papers = [
+        _paper("\u0427\u0435\u0441\u043d\u043e\u043a"),
+        _paper("\u041c\u0435\u0434"),
+    ]
+    _patch_search(monkeypatch, title_abstract=papers)
+
+    assert len(search_evidence("garlic", max_results=2)) == 2
+
+
+def test_search_evidence_keeps_the_papers_found_when_the_second_search_fails(
+    monkeypatch,
+):
+    _patch_search(monkeypatch, title_abstract=[_paper("Garlic")], full_text=None)
+
+    results = search_evidence("garlic", max_results=3)
+
+    assert [item["title"] for item in results] == ["Garlic"]
+
+
+def test_search_evidence_raises_when_nothing_is_found_and_the_second_search_fails(
+    monkeypatch,
+):
+    _patch_search(monkeypatch, title_abstract=[], full_text=None)
+
+    with pytest.raises(EvidenceRetrievalError):
+        search_evidence("garlic", max_results=3)
+
+
+@pytest.mark.parametrize(
+    ("query", "on_point", "other"),
+    [
+        ("hypertension", "Hypertensive adults", "Hyperthyroidism in adults"),
+        ("hypothyroidism", "Hypothyroid adults", "We hypothesized"),
+        ("virus", "Viruses in adults", "Bacteria in adults"),
+        ("Alzheimer's disease", "Alzheimer disease", "Crohn\u2019s disease"),
+        ("CO2", "CO<sub>2</sub> in adults", "CO in adults"),
+        ("CO2", "CO\u2082 in adults", "CO in adults"),
+        ("vitamin A", "Vitamin A in adults", "Vitamin D: A trial in adults"),
+        ("hepatitis A", "Hepatitis A in adults", "Hepatitis B in adults"),
+        ("sjogren", "Sj\u00f6gren in adults", "Lupus in adults"),
+    ],
+)
+def test_search_evidence_matches_medical_terms(monkeypatch, query, on_point, other):
+    _patch_search(monkeypatch, title_abstract=[_paper(other), _paper(on_point)])
+
+    results = search_evidence(query, max_results=2)
+
+    assert [item["title"] for item in results] == [on_point, other]
+
+
+def _sent(search):
+    """The query sent for ``search``, which leaves out patents and retracted papers."""
+    return f'{search} NOT (SRC:PAT OR PUB_TYPE:"Retracted Publication")'
 
 
 def _paper(title, *, abstract="Text.", types=()):
@@ -208,13 +308,15 @@ def _paper(title, *, abstract="Text.", types=()):
 
 
 def _patch_search(monkeypatch, *, title_abstract, full_text=()):
-    """Answer the title and abstract search and the full-text one, and record the queries sent."""
+    """Answer the title and abstract search and the full-text one, and record the queries sent, where a ``full_text`` of ``None`` fails."""
     sent = []
 
     def fake_get(url, **kwargs):
         query = kwargs["params"]["query"]
         sent.append(query)
         found = title_abstract if query.startswith("TITLE_ABS:") else full_text
+        if found is None:
+            raise europepmc.requests.exceptions.ReadTimeout
         return _FakeResponse({"resultList": {"result": list(found)}})
 
     monkeypatch.setattr(europepmc.requests, "get", fake_get)
@@ -225,5 +327,6 @@ def _sent_query(monkeypatch, query):
     """Return the query of the full-text search, once the title and abstract one finds nothing."""
     sent = _patch_search(monkeypatch, title_abstract=[])
     search_evidence(query, max_results=3)
-    assert sent[0] == f"TITLE_ABS:({sent[1]})"
-    return sent[1]
+    asked = sent[1].removeprefix("(").removesuffix(_sent(")"))
+    assert sent == [_sent(f"TITLE_ABS:({asked})"), _sent(f"({asked})")]
+    return asked

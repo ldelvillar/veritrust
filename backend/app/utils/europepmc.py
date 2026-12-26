@@ -1,14 +1,22 @@
 """Europe PMC REST API client that retrieves biomedical literature."""
 
+import html
 import logging
 import re
+import unicodedata
+from functools import lru_cache
 
 import requests
+import snowballstemmer
 from langfuse import observe
 
 from app.core.claim import StudyType
 from app.core.config import get_settings
-from app.utils.evidence import raise_retrieval_error, study_type_of
+from app.utils.evidence import (
+    EvidenceRetrievalError,
+    raise_retrieval_error,
+    study_type_of,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +24,12 @@ _SEARCH_PATH = "/search"
 
 # Europe PMC returns the newest papers first, so the best ones are picked from this many.
 _CANDIDATES = 100
+# Patents and retracted papers are indexed beside the literature but are no Evidence.
+_EXCLUDED = 'SRC:PAT OR PUB_TYPE:"Retracted Publication"'
+# Some retracted papers only say so in their title.
+_RETRACTED_TITLE = re.compile(
+    r"\W*(?:RETRACTED|REMOVED|WITHDRAWN|Retracted|Withdrawn)\b[^:]{0,20}:"
+)
 # Reviews and trials go before other studies that match the query as well.
 _STUDY_RANK: dict[StudyType, int] = {
     "meta_analysis": 3,
@@ -29,6 +43,12 @@ _STUDY_RANK: dict[StudyType, int] = {
 _FILLER = frozenset(
     "a an and are as at be by can for from in is it may not of on or the to with".split()
 )
+# Tags that sit inside a word or formula, as in "CO<sub>2</sub>".
+_INLINE_TAG = re.compile(r"</?(?:sub|sup|i|b|em|strong|u)\b[^>]*>", re.IGNORECASE)
+_TAG = re.compile(r"</?[a-z][^>]*>", re.IGNORECASE)
+_POSSESSIVE = re.compile(r"['\u2019]s\b", re.IGNORECASE)
+# The A of "vitamin A" names the vitamin, unlike the article.
+_LETTER_A = re.compile(r"(?<=[A-Za-z][ -])A\b")
 
 # A parenthesised list joined only by OR, without quotes or nested groups.
 _ALTERNATIVES = re.compile(r'\((?![^()]*\b(?:AND|NOT)\b)[^()"]*\bOR\b[^()"]*\)')
@@ -48,10 +68,13 @@ def _build_article_url(result: dict) -> str:
     """Build a stable article URL, the DOI if any and otherwise Europe PMC."""
     doi = (result.get("doi") or "").strip()
     if doi:
-        return f"https://doi.org/{doi}"
+        return f"https://doi.org/{doi.lower()}"
 
     source = (result.get("source") or "").strip()
     article_id = (result.get("id") or "").strip()
+    # PubMed's own link, so that the same paper found there has the same URL.
+    if source == "MED" and article_id:
+        return f"https://pubmed.ncbi.nlm.nih.gov/{article_id}/"
     if source and article_id:
         return f"https://europepmc.org/article/{source}/{article_id}"
 
@@ -76,10 +99,25 @@ def _map_result(result: dict) -> dict:
     }
 
 
+def _words(text: str) -> list[str]:
+    """The words of ``text`` in lower case, without markup, accents or possessives."""
+    plain = _TAG.sub(" ", _INLINE_TAG.sub("", html.unescape(text)))
+    # NFKD turns a subscript digit into a plain one and splits accents from their letters.
+    letters = unicodedata.normalize("NFKD", _POSSESSIVE.sub("", plain))
+    plain = "".join(char for char in letters if not unicodedata.combining(char))
+    return re.findall(r"[a-z0-9]+", _LETTER_A.sub("lettera", plain).lower())
+
+
+@lru_cache(maxsize=20_000)
+def _stem(word: str) -> str:
+    """The stem of ``word``, so that plurals and word forms match."""
+    # A new stemmer each time, since one keeps its word as state and the searches run in threads.
+    return snowballstemmer.stemmer("english").stemWord(word)
+
+
 def _stems(text: str) -> set[str]:
-    """The words of ``text`` cut to a rough stem, so that plurals and word forms match."""
-    words = re.findall(r"[a-z0-9]+", text.lower())
-    return {word[:6].rstrip("s") for word in words if word not in _FILLER}
+    """The stems of the words of ``text`` that carry meaning."""
+    return {_stem(word) for word in _words(text) if word not in _FILLER}
 
 
 def _concepts(query: str) -> list[list[set[str]]]:
@@ -98,6 +136,16 @@ def _match(text: str, concepts: list[list[set[str]]]) -> float:
     )
 
 
+def _distinct(papers: list[dict]) -> list[dict]:
+    """Keep the first paper of each title, since a study's preprint and later versions share it."""
+    distinct: dict[str, dict] = {}
+    for paper in papers:
+        # A title without Latin letters leaves no words to compare.
+        same = " ".join(_words(paper["title"])) or paper["url"]
+        distinct.setdefault(same, paper)
+    return list(distinct.values())
+
+
 def _rank(papers: list[dict], query: str) -> list[dict]:
     """Order ``papers`` by whether they have an abstract, how well they match ``query`` and their study type."""
     concepts = _concepts(query)
@@ -112,10 +160,10 @@ def _rank(papers: list[dict], query: str) -> list[dict]:
 
 
 def _fetch(query: str) -> list[dict]:
-    """Return the papers Europe PMC finds for ``query``, newest first."""
+    """Return the papers Europe PMC finds for ``query``, newest first, without patents or retracted ones."""
     settings = get_settings()
     params: dict[str, str | int] = {
-        "query": query,
+        "query": f"{query} NOT ({_EXCLUDED})",
         "format": "json",
         "pageSize": _CANDIDATES,
         # "core" includes the abstract, needed to judge relevance.
@@ -136,7 +184,11 @@ def _fetch(query: str) -> list[dict]:
 
     results = (payload.get("resultList") or {}).get("result") or []
     mapped = [_map_result(item) for item in results]
-    return [item for item in mapped if item["title"]]
+    return [
+        item
+        for item in mapped
+        if item["title"] and not _RETRACTED_TITLE.match(item["title"])
+    ]
 
 
 @observe(name="europepmc", as_type="retriever", capture_output=False)
@@ -148,9 +200,12 @@ def search_evidence(query: str, *, max_results: int) -> list[dict]:
 
     grouped = _group_alternatives(cleaned)
     # A search of the full text also returns papers that only mention the terms in passing.
-    papers = _rank(_fetch(f"TITLE_ABS:({grouped})"), cleaned)
+    papers = _distinct(_rank(_fetch(f"TITLE_ABS:({grouped})"), cleaned))
     if len(papers) < max_results:
-        known = {paper["url"] for paper in papers}
-        extra = [paper for paper in _fetch(grouped) if paper["url"] not in known]
-        papers += _rank(extra, cleaned)
+        try:
+            papers = _distinct(papers + _rank(_fetch(f"({grouped})"), cleaned))
+        except EvidenceRetrievalError as exc:
+            if not papers:
+                raise
+            logger.warning("[Europe PMC] Sin ampliar al texto completo: %s", exc)
     return papers[:max_results]
