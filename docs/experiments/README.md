@@ -63,6 +63,8 @@ OLLAMA_JUDGE_MODEL=gemma4:12b uv run --directory backend --extra evaluation pyth
   (classifying truthfulness without Evidence learns style, not truth), not the
   architecture. Details in [2026-07-bert-pubhealth.md](2026-07-bert-pubhealth.md).
 - **Folding `mixture` into `falsa`**, or any relabelling that contaminates a class.
+- **Asking the extractor for a query of central concepts with synonyms** (v8): no accuracy
+  gain, and side effects on `drug_term` and on which Claims are extracted; see 2026-12-25 in [2026-12.md](2026-12.md).
 - **A new extractor field after `claims`**: Mistral nests it inside the `claims` array,
   failing the whole answer or dropping Claims. Put any new field before `claims`; see
   2026-12-02 in [2026-12.md](2026-12.md).
@@ -225,4 +227,4 @@ closed era:
 - 2026-12-11 Translating the quoted sentence (`source_quotes` v4, v5) — adopted
 - 2026-12-22 HealthVer removed
 - 2026-12-25 openFDA only for Claims that name a drug — adopted
-- 2026-12-25 Extractor v8 (a query of central concepts) and multi-word terms — bar missed, decision open
+- 2026-12-25 Extractor v8 (a query of central concepts) and multi-word terms in Europe PMC and openFDA — query rejected, terms adopted
