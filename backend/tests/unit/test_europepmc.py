@@ -66,7 +66,7 @@ def test_search_evidence_builds_the_url_without_doi(monkeypatch):
     payload = {
         "resultList": {
             "result": [
-                {"title": "A study", "source": "PPR", "id": "PPR12", "pubYear": "2020"},
+                {"title": "A study", "source": "PMC", "id": "PMC12", "pubYear": "2020"},
                 {"title": "B study", "source": "MED", "id": "123", "pubYear": "2020"},
             ]
         }
@@ -76,7 +76,7 @@ def test_search_evidence_builds_the_url_without_doi(monkeypatch):
     results = search_evidence("query", max_results=3)
 
     assert [item["url"] for item in results] == [
-        "https://europepmc.org/article/PPR/PPR12",
+        "https://europepmc.org/article/PMC/PMC12",
         "https://pubmed.ncbi.nlm.nih.gov/123/",
     ]
 
@@ -196,7 +196,7 @@ def test_search_evidence_keeps_to_title_and_abstract_when_they_give_enough(monke
 
     search_evidence("garlic", max_results=2)
 
-    assert sent == [_sent("TITLE_ABS:(garlic)")]
+    assert sent == ["TITLE_ABS:(garlic)"]
 
 
 def test_search_evidence_fills_up_from_the_full_text_without_repeats(monkeypatch):
@@ -206,49 +206,80 @@ def test_search_evidence_fills_up_from_the_full_text_without_repeats(monkeypatch
 
     results = search_evidence("garlic", max_results=3)
 
-    assert sent == [_sent("TITLE_ABS:(garlic)"), _sent("(garlic)")]
+    assert sent == ["TITLE_ABS:(garlic)", "garlic"]
     assert [item["title"] for item in results] == ["Garlic", "Garlic garlic trial"]
 
 
-def test_search_evidence_leaves_out_papers_retracted_in_their_title(monkeypatch):
-    papers = [
-        _paper("RETRACTED: Garlic cures colds"),
-        _paper("Retracted Article: Garlic cures flu"),
-        _paper("Garlic after a removed tooth: a trial"),
-    ]
+@pytest.mark.parametrize(
+    "unfit",
+    [
+        {"title": "RETRACTED: Garlic cures colds"},
+        {"title": "Retracted Article: Garlic cures colds"},
+        {"title": "[Retracted] Garlic cures colds"},
+        {"title": "Retraction: Garlic cures colds"},
+        {"title": 'Retraction notice to "Garlic cures colds"'},
+        {"title": "Statement of Retraction: Garlic cures colds"},
+        {"title": "REMOVED: Garlic cures colds"},
+        {"pubTypeList": {"pubType": ["Retracted Publication"]}},
+        {"pubTypeList": {"pubType": ["Retraction of Publication"]}},
+        {"source": "PAT"},
+    ],
+)
+def test_search_evidence_leaves_out_patents_and_retractions(monkeypatch, unfit):
+    kept = _paper("Garlic after a removed tooth: a trial")
+    papers = [_paper("Garlic cures colds") | unfit, kept]
     _patch_search(monkeypatch, title_abstract=papers)
 
     results = search_evidence("garlic", max_results=3)
 
-    assert [item["title"] for item in results] == [papers[2]["title"]]
+    assert [item["title"] for item in results] == [kept["title"]]
 
 
-def test_search_evidence_keeps_one_version_of_each_study_in_its_place(monkeypatch):
+def test_search_evidence_keeps_the_newest_published_version_of_a_study(monkeypatch):
     papers = [
-        _paper("Garlic for colds.") | {"id": "published"},
-        _paper("Garlic for colds in adults"),
-        _paper("Garlic for <i>Colds</i>") | {"id": "preprint"},
-        _paper("Honey for colds"),
+        _version("Garlic for <i>Colds</i>", "10.1/preprint", source="PPR"),
+        _version("Garlic for colds.", "10.1/second"),
+        _version("Garlic for colds", "10.1/first"),
     ]
     _patch_search(monkeypatch, title_abstract=papers)
 
     results = search_evidence("garlic AND colds", max_results=3)
 
-    assert [item["title"] for item in results] == [
-        "Garlic for colds.",
-        "Garlic for colds in adults",
-        "Honey for colds",
-    ]
+    assert [item["url"] for item in results] == ["https://doi.org/10.1/second"]
 
 
-def test_search_evidence_tells_apart_titles_without_latin_letters(monkeypatch):
-    papers = [
-        _paper("\u0427\u0435\u0441\u043d\u043e\u043a"),
-        _paper("\u041c\u0435\u0434"),
-    ]
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ({"title": "Common cold"}, {"title": "Common cold", "authorString": "Ruiz B."}),
+        ({"title": "\u03b1-tocopherol"}, {"title": "\u03b3-tocopherol"}),
+        (
+            {"title": "\u0427\u0435\u0441\u043d\u043e\u043a"},
+            {"title": "\u041c\u0435\u0434"},
+        ),
+    ],
+)
+def test_search_evidence_keeps_different_studies_apart(monkeypatch, first, second):
+    papers = [_version("", "10.1/a") | first, _version("", "10.1/b") | second]
     _patch_search(monkeypatch, title_abstract=papers)
 
     assert len(search_evidence("garlic", max_results=2)) == 2
+
+
+def test_search_evidence_drops_a_repeated_record_under_another_title(monkeypatch):
+    papers = [
+        _version("Garlic for colds. Reply.", "10.1/a"),
+        _version("Garlic for colds.", "10.1/A"),
+        _version("Garlic", "10.1/b"),
+    ]
+    _patch_search(monkeypatch, title_abstract=papers)
+
+    results = search_evidence("garlic AND colds", max_results=3)
+
+    assert [item["url"] for item in results] == [
+        "https://doi.org/10.1/a",
+        "https://doi.org/10.1/b",
+    ]
 
 
 def test_search_evidence_keeps_the_papers_found_when_the_second_search_fails(
@@ -279,7 +310,16 @@ def test_search_evidence_raises_when_nothing_is_found_and_the_second_search_fail
         ("Alzheimer's disease", "Alzheimer disease", "Crohn\u2019s disease"),
         ("CO2", "CO<sub>2</sub> in adults", "CO in adults"),
         ("CO2", "CO\u2082 in adults", "CO in adults"),
-        ("vitamin A", "Vitamin A in adults", "Vitamin D: A trial in adults"),
+        ("coenzyme Q", "Coenzyme Q<sub>10</sub>", "Coenzyme B"),
+        ("gardasil", "Gardasil\u2122 in adults", "Measles vaccine in adults"),
+        ("cirrhosis", "Cirrhotic adults", "Healthy adults"),
+        ("metastasis", "Metastases in adults", "Tumours in adults"),
+        ("asthma", "Asthmatic adults", "Healthy adults"),
+        ("epilepsy", "Epileptic adults", "Healthy adults"),
+        ("pregnancy", "Pregnant adults", "Healthy adults"),
+        ("bacteria", "Bacterial load in adults", "Viral load in adults"),
+        ("allergy", "Allergic adults", "Healthy adults"),
+        ("vitamin A", "Vitamin A in adults", "Vitamin D In A Cohort"),
         ("hepatitis A", "Hepatitis A in adults", "Hepatitis B in adults"),
         ("sjogren", "Sj\u00f6gren in adults", "Lupus in adults"),
     ],
@@ -292,11 +332,6 @@ def test_search_evidence_matches_medical_terms(monkeypatch, query, on_point, oth
     assert [item["title"] for item in results] == [on_point, other]
 
 
-def _sent(search):
-    """The query sent for ``search``, which leaves out patents and retracted papers."""
-    return f'{search} NOT (SRC:PAT OR PUB_TYPE:"Retracted Publication")'
-
-
 def _paper(title, *, abstract="Text.", types=()):
     return {
         "title": title,
@@ -304,6 +339,14 @@ def _paper(title, *, abstract="Text.", types=()):
         "source": "MED",
         "abstractText": abstract,
         "pubTypeList": {"pubType": list(types)},
+    }
+
+
+def _version(title, doi, *, source="MED"):
+    return _paper(title) | {
+        "doi": doi,
+        "source": source,
+        "authorString": "Diaz A, B C.",
     }
 
 
@@ -327,6 +370,5 @@ def _sent_query(monkeypatch, query):
     """Return the query of the full-text search, once the title and abstract one finds nothing."""
     sent = _patch_search(monkeypatch, title_abstract=[])
     search_evidence(query, max_results=3)
-    asked = sent[1].removeprefix("(").removesuffix(_sent(")"))
-    assert sent == [_sent(f"TITLE_ABS:({asked})"), _sent(f"({asked})")]
-    return asked
+    assert sent[0] == f"TITLE_ABS:({sent[1]})"
+    return sent[1]
