@@ -111,7 +111,8 @@ export default function AnalysisResult({
   // Export opens the browser's print dialog, where the user saves the report as a PDF.
   const handleExport = () => {
     const formattedDate = new Date(result.created_at).toLocaleDateString(
-      'es-ES'
+      'es-ES',
+      { timeZone: 'Europe/Madrid' }
     );
     const originalTitle = document.title;
     document.title = `Informe VeriTrust - ${formattedDate}`;
