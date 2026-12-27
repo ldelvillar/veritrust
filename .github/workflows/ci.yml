@@ -71,9 +71,6 @@ jobs:
               - 'backend/app/utils/europepmc.py'
               - 'backend/app/utils/openfda.py'
               - 'backend/app/utils/cima.py'
-              - 'backend/evaluation/evaluate_pipeline.py'
-              - 'backend/evaluation/eval_gate.py'
-              - 'backend/evaluation/load_data.py'
             gold_set:
               - 'backend/data/gold_es.jsonl'
             backend_image:
@@ -245,8 +242,8 @@ jobs:
   pipeline_eval:
     name: Pipeline eval gate (gold set vs main)
     needs: changes
-    # Disabled by the leading false; without it the gate runs on pull requests only, since it measures the PR against its base branch, and a gold-set-only PR has nothing to gate.
-    if: false && github.event_name == 'pull_request' && needs.changes.outputs.pipeline_code == 'true'
+    # Runs on pull requests only, since it measures the PR against its base branch, and a PR that changes only the gold set or the harness has nothing to gate.
+    if: github.event_name == 'pull_request' && needs.changes.outputs.pipeline_code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -293,6 +290,15 @@ jobs:
             echo "::error::Separa el cambio del gold set en su propia PR."
             exit 1
           fi
+
+      # The PR supplies only the code under test, so its own edits to the harness can't change the numbers it is judged on.
+      - name: Run main's harness on the PR's code
+        run: |
+          if ! diff -rq main/backend/evaluation pr/backend/evaluation; then
+            echo "::notice::Esta PR difiere de main en backend/evaluation y la puerta usa la copia de main. Si esa copia no puede ejecutar el código de la PR, la puerta falla y solo el propietario puede fusionarla, con el resto de checks en verde."
+          fi
+          rm -rf pr/backend/evaluation
+          cp -r main/backend/evaluation pr/backend/evaluation
 
       - name: Check the eval secret
         run: |
