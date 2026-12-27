@@ -66,23 +66,25 @@ MARKUP = re.compile(rf"</?[a-z][a-z0-9-]*{_ATTRIBUTES}>")
 _REFERENCES = re.compile(r"[\[(]?\d+(?:\s*[,;–-]\s*\d+)*[\])]?[,;]?")
 # A list or a signed number split over several superscripts, which reads as one.
 _SPLIT = re.compile(r"(?<=\d)</sup><sup>(?=[,;–-])|(?<=[,;–-])</sup><sup>(?=\d)")
-# References set apart by a plain comma or dash, as in "3" and "5" around "–", which read as one list.
-_SEPARATED = re.compile(r"(?<!\d)<sup>\d+</sup>(?:[,;–-]<sup>\d+</sup>)+(?![A-Za-z])")
+# References after a percentage or period set apart by a plain comma or dash, as in "3" and "5" around "–", which read as one list.
+_SEPARATED = re.compile(r"(?<=[%.])<sup>\d+</sup>(?:[,;–-]<sup>\d+</sup>)+")
 _AFTER_PUNCTUATION = re.compile(r"[.,;:!?\"”»]\Z")
-# Words that take a power or a number of their own: statistics, dimensions, elements and amino acids.
-_NUMBERED_WORD = (
-    r"(?:omega|delta|sigma|epsilon|theta|lambda"
-    r"|height|width|length|diameter|radius|inch(?:es)?|feet|[a-z]*met(?:er|re|ro)s?"
-    r"|iodine|carbon|lutetium|gallium|technetium|fluorine|radium|yttrium|cobalt"
-    r"|serine|threonine|tyrosine|lysine|cysteine|arginine|histidine)\Z"
+# A bracket that closes on a letter may be squared or cubed, as in "[height (m)]", unlike an interval or a count.
+_POWER_BRACKET = re.compile(r"[^\W\d_][)\]]+\Z")
+# A number that belongs to the word before it: a power of a dimension or statistic, or an element's mass or amino acid's position.
+_NUMBERED_WORD = re.compile(
+    r"(?<![^\W\d_])(?:(?:omega|delta|sigma|epsilon|theta|lambda"
+    r"|height|width|length|diameter|radius|inch(?:es)?|feet"
+    r"|(?:centi|deci|kilo|micro|milli|nano)?met(?:er|re|ro)s?) [23]"
+    r"|(?:iodine|carbon|lutetium|gallium|technetium|fluorine|radium|yttrium|cobalt"
+    r"|serine|threonine|tyrosine|lysine|cysteine|arginine|histidine) \d{2,3})\Z"
 )
 # Only a plain lowercase word, since a shorter or mixed token may be a symbol such as "chi", "Ser" or "MgSO".
-_AFTER_WORD = re.compile(
-    r"(?:%|(?<![\d.,])(?:1[89]|20)\d\d"
-    rf"|(?<![^\W\d_])(?!{_NUMBERED_WORD})[a-z]{{4,}})\Z"
+_AFTER_WORD = re.compile(r"(?:%|(?<![\d.,])(?:1[89]|20)\d\d|(?<![^\W\d_])[a-z]{4,})\Z")
+# A mass number with its element, since a reference may also stand before a sentence such as "C-reactive protein rose".
+_NUCLIDE = re.compile(
+    r"(?:1[134]C|18F|6[478]Ga|6[47]Cu|89Zr|99Tc|12[345]I|131I|177Lu)(?![A-Za-z])"
 )
-# An element right after its mass number, leaving out "In" and a lone "I", which also start sentences.
-_NUCLIDE = re.compile(r"(?:C|F|H|Cu|Ga|Lu|Tc|Zr|I(?=-))(?![A-Za-z])")
 _FRACTION = re.compile(r"\s*[/⁄]\s*\d")
 # How much text around a superscript decides how it reads.
 _CONTEXT_CHARS = 40
@@ -92,17 +94,19 @@ def _is_reference(tail: str, text: str, after: str) -> bool:
     """Whether a superscript plainly cites a reference, since dropping any other number changes what the paper says."""
     if not _REFERENCES.fullmatch(text):
         return False
-    if _NUCLIDE.match(after):
+    if _NUCLIDE.match(text + after):
         return False
     if _AFTER_PUNCTUATION.search(tail):
         return True
-    # A bracket may be raised to a power, as in "height (m)" or "(10)".
     if tail.endswith((")", "]")):
-        return text not in ("2", "3") and not tail.endswith("(10)")
+        power = text in ("2", "3") and _POWER_BRACKET.search(tail)
+        return not power and not (tail.endswith("(10)") and after.startswith("/"))
     # Before a letter it may be a mass number, as in "with<sup>18</sup>F-FDG", and before "/2" a fraction.
     if after[:1].isalpha() or _FRACTION.match(after):
         return False
-    return bool(_AFTER_WORD.search(tail))
+    return bool(
+        _AFTER_WORD.search(tail) and not _NUMBERED_WORD.search(f"{tail} {text}")
+    )
 
 
 def write_superscripts(text: str) -> str:

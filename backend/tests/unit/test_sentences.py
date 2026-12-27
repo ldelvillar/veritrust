@@ -155,7 +155,7 @@ def test_abstract_sentences_splits_only_at_real_sentence_ends(abstract, sentence
         ("45%<sup>3</sup><sup>,</sup><sup>4</sup> of", "45% of"),
         ("45%<sup>3</sup><sup>–</sup><sup>5</sup> of", "45% of"),
         ("45%<sup>3</sup>–<sup>5</sup> of adults", "45% of adults"),
-        ("aspirin<sup>3</sup>,<sup>4</sup> helped", "aspirin helped"),
+        ("aspirin<sup>3</sup>,<sup>4</sup> helped", "aspirin, helped"),
         ("Risk fell.<sup>3</sup>Harm rose.", "Risk fell.Harm rose."),
         # Spaces and commas set inside the tag.
         ("aspirin<sup>3 </sup>helped", "aspirin helped"),
@@ -200,6 +200,15 @@ def test_abstract_sentences_splits_only_at_real_sentence_ends(abstract, sentence
         ("Risk fell.<br/><sup>18</sup>F-FDG fell.", "Risk fell. 18F-FDG fell."),
         ("serine<sup>473</sup> was", "serine473 was"),
         ("carbon<sup>13</sup> urea", "carbon13 urea"),
+        ("height (m)<sup>2</sup>,<sup>3</sup> was", "height (m)2, was"),
+        ("kg/m<sup>2</sup>,<sup>3</sup> was", "kg/m2, was"),
+        # References where a power or mass number would not fit.
+        ("It fell.<sup>3</sup>C-reactive", "It fell.C-reactive"),
+        ("safety parameters<sup>3</sup> were", "safety parameters were"),
+        ("0.7 [0.5-0.9]<sup>3</sup> in", "0.7 [0.5-0.9] in"),
+        ("low carbon<sup>3–5</sup> diets", "low carbon diets"),
+        ("birth length<sup>12</sup> fell", "birth length fell"),
+        ("12 (10)<sup>4</sup> died", "12 (10) died"),
         # Unclear cases stay as written, since a lost figure is worse than a stray one.
         ("NSAIDs<sup>3</sup> helped", "NSAIDs3 helped"),
         ("COVID-19<sup>12</sup> cases", "COVID-19^12 cases"),
