@@ -83,6 +83,9 @@ def _is_reference(tail: str, text: str, after: str) -> bool:
         return False
     if _AFTER_PUNCTUATION.search(tail):
         return True
+    # A bracket may be squared or cubed, as in "height (m)".
+    if tail.endswith(")"):
+        return text not in ("2", "3")
     # Before a letter it may be a mass number, as in "with<sup>18</sup>F-FDG", and before "/2" a fraction.
     if after[:1].isalpha() or _FRACTION.match(after):
         return False

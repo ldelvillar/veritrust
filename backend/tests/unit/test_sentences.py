@@ -145,6 +145,7 @@ def test_abstract_sentences_splits_only_at_real_sentence_ends(abstract, sentence
         ("aspirin<sup>3</sup> helped", "aspirin helped"),
         ("aspirin<sup>3</sup>-treated", "aspirin-treated"),
         ("Risk fell.<sup>3</sup> Harm rose.", "Risk fell. Harm rose."),
+        ("(p < 0.05)<sup>12</sup> fell", "(p < 0.05) fell"),
         ("in 2019.<sup>12</sup> Then", "in 2019. Then"),
         ("rose by 45,<sup>3</sup> then", "rose by 45, then"),
         # Lists of them, also split over several superscripts.
