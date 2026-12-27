@@ -38,8 +38,6 @@ _TYPE_BY_SUBJECTS: dict[StudySubjects, StudyType] = {
     "animals": "animal",
     "laboratory": "in_vitro",
 }
-# Trials in people, as those in animals have publication types of their own.
-_HUMAN_TRIALS: tuple[StudyType, ...] = ("rct", "clinical_trial")
 
 # An excerpt's words and punctuation marks, matched one by one against the text.
 _EXCERPT_TOKEN = re.compile(r"\w+|[^\w\s]")
@@ -186,7 +184,7 @@ def with_subjects(
 
     def typed(item: Evidence) -> Evidence:
         study_type = _TYPE_BY_SUBJECTS.get(studied.get(item.url, "other"))
-        if study_type is None or item.study_type in _HUMAN_TRIALS:
+        if study_type is None:
             return item
         return replace(
             item,
@@ -195,6 +193,15 @@ def with_subjects(
         )
 
     return replace(claim, evidence=tuple(typed(item) for item in claim.evidence))
+
+
+def without_judgments(claim: Claim) -> Claim:
+    """Leave the claim's Evidence unjudged, for when its Stances cannot be trusted."""
+    return replace(
+        claim,
+        outcome="unjudged",
+        evidence=tuple(replace(item, stance=None) for item in claim.evidence),
+    )
 
 
 def evidence_search(claims: Sequence[Claim]) -> EvidenceSearch:

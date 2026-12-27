@@ -14,7 +14,13 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.agents.numbered_answers import NumberedAnswers
 from app.agents.relevance import format_candidates, next_judge_model
 from app.agents.sanitize import neutralize_delimiters
-from app.core.claim import Claim, Evidence, StudySubjects, with_subjects
+from app.core.claim import (
+    Claim,
+    Evidence,
+    StudySubjects,
+    with_subjects,
+    without_judgments,
+)
 from app.prompts.agents import StudySubjectsPrompt
 from app.utils.llm import build_chat_model
 
@@ -29,8 +35,10 @@ class _ClaimSubject(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    # Nearly every claim is about people, so an answer that leaves this out still counts.
     claim_about: Literal["people", "other"] = Field(
-        description="'people' si trata de la salud o el cuerpo de las personas, 'other' si trata de animales, microbios, alimentos u objetos."
+        default="people",
+        description="'people' si trata de la salud o el cuerpo de las personas, 'other' si trata de animales, microbios, alimentos u objetos.",
     )
 
 
@@ -54,34 +62,62 @@ def get_subjects_chain(
     return prompt | llm.with_structured_output(STUDY_SUBJECTS.schema(sources))
 
 
+# When two claims get different answers on a paper, the one that lets it settle the least holds.
+_CAUTION: tuple[StudySubjects, ...] = ("other", "people", "laboratory", "animals")
+
+
+class _UnusableAnswer(Exception):
+    """The model answered without saying what each paper studied, as opposed to a provider failure, which fails the Run."""
+
+
 def _ask(
-    prompt: StudySubjectsPrompt, claim: Claim, papers: Sequence[Evidence]
-) -> tuple[bool, dict[str, StudySubjects]] | None:
-    """Whether the claim is about people and what each paper studied, or ``None`` if the answer is unusable."""
-    # A provider failure is raised, as the judge's is, since this answer moves the Verdict.
+    prompt: StudySubjectsPrompt, claim: str, papers: Sequence[Evidence]
+) -> tuple[bool, tuple[StudySubjects, ...]]:
+    """Whether the claim is about people and what each paper studied, from one call."""
+    # Built outside the try, so a settings error is never taken for an answer.
     chain = get_subjects_chain(
         prompt.text, prompt.user_message, len(papers), next_judge_model()
     )
     try:
         answer = chain.invoke(
             {
-                "claim": neutralize_delimiters(claim.text_en or claim.search_query),
+                "claim": neutralize_delimiters(claim),
                 "sources": format_candidates(papers),
                 "count": len(papers),
             }
         )
-    except (ValidationError, OutputParserException):
-        answer = None
+    except (ValidationError, OutputParserException) as error:
+        raise _UnusableAnswer("Respuesta sin un sujeto válido por fuente") from error
     # Structured output gives None when the model answers in prose or its tool call is malformed.
     if answer is None:
+        raise _UnusableAnswer("El modelo no devolvió una llamada válida")
+    return (
+        answer.claim_about == "people",
+        STUDY_SUBJECTS.in_order(answer, len(papers)),
+    )
+
+
+def _ask_or_split(
+    prompt: StudySubjectsPrompt, claim: str, papers: Sequence[Evidence]
+) -> tuple[bool, tuple[StudySubjects, ...]] | None:
+    """Ask about the papers, in halves if the answer is unusable, or ``None`` if a half is too."""
+    try:
+        try:
+            return _ask(prompt, claim, papers)
+        except _UnusableAnswer:
+            if len(papers) < 2:
+                raise
+            half = len(papers) // 2
+            first, second = (
+                _ask(prompt, claim, part) for part in (papers[:half], papers[half:])
+            )
+            return first[0] or second[0], first[1] + second[1]
+    except _UnusableAnswer:
         logger.warning(
-            "[Sujetos] Respuesta inservible; las posturas quedan como las dio el juez"
+            "[Sujetos] Respuesta inservible; la afirmación queda sin juzgar",
+            exc_info=True,
         )
         return None
-    subjects = STUDY_SUBJECTS.in_order(answer, len(papers))
-    return answer.claim_about == "people", {
-        paper.url: subject for paper, subject in zip(papers, subjects, strict=True)
-    }
 
 
 def check_subjects(prompt: StudySubjectsPrompt, claims: Sequence[Claim]) -> list[Claim]:
@@ -96,21 +132,27 @@ def check_subjects(prompt: StudySubjectsPrompt, claims: Sequence[Claim]) -> list
     if not papers:
         return checked
     with ContextThreadPoolExecutor(max_workers=len(papers)) as pool:
-        answers = dict(
-            zip(
+        answers = list(
+            pool.map(
+                lambda p: _ask_or_split(
+                    prompt, claims[p].text_en or claims[p].search_query, papers[p]
+                ),
                 papers,
-                pool.map(lambda p: _ask(prompt, claims[p], papers[p]), papers),
             )
         )
-    # The first answer on a paper holds for every claim that cites it, since the report shows it once.
+    # The report shows a paper once, so what it studied cannot depend on the claim that cites it.
     studied: dict[str, StudySubjects] = {}
-    for answer in answers.values():
-        for url, subject in (answer[1] if answer else {}).items():
-            studied.setdefault(url, subject)
-    for position, answer in answers.items():
-        # A claim without an answer is taken to be about people, as nearly all are.
-        about_people = answer[0] if answer else True
-        checked[position] = with_subjects(
-            claims[position], studied, about_people=about_people
+    for found, answer in zip(papers.values(), answers):
+        for paper, subject in zip(found, answer[1] if answer else ()):
+            studied[paper.url] = max(
+                subject, studied.get(paper.url, subject), key=_CAUTION.index
+            )
+    for position, answer in zip(papers, answers):
+        claim = claims[position]
+        # Without an answer an animal study could pass for one on people, so no Stance counts.
+        checked[position] = (
+            with_subjects(claim, studied, about_people=answer[0])
+            if answer
+            else without_judgments(claim)
         )
     return checked

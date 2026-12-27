@@ -151,13 +151,14 @@ study_subjects:
 
     Después responde un campo por fuente de la lista, de la primera a la última:
     'source_1' para la fuente 1, 'source_2' para la 2, y así hasta la última:
-    - 'people': estudió a personas o datos de personas, o es una revisión, guía o
-      explicación sobre la salud de las personas, aunque también cite estudios en
+    - 'people': estudió a personas, datos de personas o muestras tomadas a pacientes
+      o voluntarios para estudiarlos (sangre, heces, biopsias, autopsias), o es una
+      revisión, guía o explicación sobre la salud de las personas, aunque también cite estudios en
       animales o de laboratorio.
     - 'animals': SOLO estudió animales, o es una revisión SOLO sobre animales,
       aunque diga que el resultado podría servir para las personas.
-    - 'laboratory': SOLO estudió células, tejidos, microbios o moléculas fuera de un
-      organismo vivo, aunque las células sean humanas.
+    - 'laboratory': SOLO hizo experimentos con células cultivadas, tejidos, microbios
+      o moléculas fuera de un organismo vivo, aunque las células sean humanas.
     - 'other': nada de lo anterior, o el texto no permite saberlo.
 
     Lo que cuenta es en quién se hizo el estudio, no qué palabras aparecen. Un

@@ -42,6 +42,12 @@ _STANCE_LABEL = {
     "inconclusive": "no es concluyente sobre",
 }
 
+# Tells the report why such a Source settles nothing, whatever result its abstract gives.
+_SUBJECTS_NOTE = {
+    "animal": "\n  Estudio: hecho solo en animales, no en personas",
+    "in_vitro": "\n  Estudio: hecho solo en laboratorio, no en personas",
+}
+
 # The design shows a short summary, so the schema has room for this many points.
 _SUMMARY_POINTS = 4
 
@@ -182,6 +188,7 @@ def _build_evidence_block(
             f"Fuente {numbers[url]}: {title}"
             + (f" ({meta})" if meta else "")
             + f"\n  Postura: {'; '.join(stances[url])}"
+            + _SUBJECTS_NOTE.get(item.study_type or "", "")
             + f"\n  Resumen: {abstract or 'no disponible'}"
         )
 

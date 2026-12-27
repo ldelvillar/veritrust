@@ -91,18 +91,26 @@ def test_an_animal_study_settles_a_claim_that_is_not_about_people(monkeypatch):
     assert _outcomes(claim) == [("animal", "supports")]
 
 
-def test_a_trial_in_people_keeps_its_type_and_stance(monkeypatch):
+def test_a_trial_in_animals_is_not_taken_for_one_in_people(monkeypatch):
     _answering(monkeypatch, {"Garlic": {"source_1": "animals"}})
 
     [claim] = check_subjects(PROMPT, [_claim(0, _paper("a", study_type="rct"))])
 
-    assert _outcomes(claim) == [("rct", "supports")]
+    assert _outcomes(claim) == [("animal", "inconclusive")]
 
 
-def test_a_paper_two_claims_cite_has_one_answer_for_both(monkeypatch):
+@pytest.mark.parametrize("first", ["people", "other"])
+@pytest.mark.parametrize("swap", [False, True])
+def test_a_paper_two_claims_cite_gets_the_most_cautious_answer(
+    monkeypatch, first, swap
+):
+    subjects = ["animals", first] if swap else [first, "animals"]
     _answering(
         monkeypatch,
-        {"First": {"source_1": "animals"}, "Second": {"source_1": "people"}},
+        {
+            text: {"source_1": subject}
+            for text, subject in zip(["First", "Second"], subjects)
+        },
     )
     paper = _paper("a")
 
@@ -138,11 +146,30 @@ def test_only_papers_of_judged_claims_are_asked_about(monkeypatch):
     [OutputParserException("prosa"), {}, {"source_1": "plants"}],
     ids=["prose", "missing", "not-a-subject"],
 )
-def test_an_unusable_answer_leaves_the_stances_as_judged(monkeypatch, answer):
+def test_an_unusable_answer_leaves_the_claim_unjudged(monkeypatch, answer):
     _answering(monkeypatch, {"Garlic": answer})
-    claim = _claim(0, _paper("a"))
 
-    assert check_subjects(PROMPT, [claim]) == [claim]
+    [claim] = check_subjects(PROMPT, [_claim(0, _paper("a"))])
+
+    # Its Stances could rest on animals alone, so none may reach the Verdict.
+    assert claim.outcome == "unjudged"
+    assert _outcomes(claim) == [(None, None)]
+
+
+def test_an_unusable_answer_is_asked_again_in_halves(monkeypatch):
+    calls = _answering(monkeypatch, {"Garlic": {"source_1": "animals"}})
+
+    # Only one answer comes back, so two papers fail together and pass apart.
+    [claim] = check_subjects(PROMPT, [_claim(0, _paper("a"), _paper("b"))])
+
+    assert [call["count"] for call in calls] == [2, 1, 1]
+    assert _outcomes(claim) == [("animal", "inconclusive")] * 2
+
+
+def test_a_claim_is_about_people_unless_the_answer_says_otherwise():
+    answer = STUDY_SUBJECTS.schema(1).model_validate({"source_1": "animals"})
+
+    assert answer.claim_about == "people"
 
 
 def test_a_provider_failure_is_raised(monkeypatch):
