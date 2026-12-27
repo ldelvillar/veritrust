@@ -41,11 +41,6 @@ def test_search_evidence_maps_results_with_doi_url(monkeypatch):
                     "pubYear": "2021",
                     "abstractText": "Vitamin C does not prevent the common cold.",
                     "pubTypeList": {"pubType": ["review-article", "Journal Article"]},
-                    "meshHeadingList": {
-                        "meshHeading": [
-                            {"majorTopic_YN": "N", "descriptorName": "Humans"}
-                        ]
-                    },
                 }
             ]
         }
@@ -63,7 +58,6 @@ def test_search_evidence_maps_results_with_doi_url(monkeypatch):
             "year": "2021",
             "study_type": "review",
             "abstract": "Vitamin C does not prevent the common cold.",
-            "mesh": ["Humans"],
         }
     ]
 

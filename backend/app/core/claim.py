@@ -22,7 +22,10 @@ StudyType = Literal[
     "review",
     "drug_label",
     "animal",
+    "in_vitro",
 ]
+# Whom or what a study was done on.
+StudySubjects = Literal["people", "animals", "laboratory", "other"]
 # How far a claim's Evidence search got.
 ClaimOutcome = Literal[
     "unsearchable", "unsearched", "unavailable", "unjudged", "judged"
@@ -30,44 +33,13 @@ ClaimOutcome = Literal[
 
 _SEARCHED: tuple[ClaimOutcome, ...] = ("unavailable", "unjudged", "judged")
 
-# Only databases of papers, since a drug label also describes the drug's animal tests.
-_PAPER_DATABASES: tuple[Database, ...] = ("europepmc", "pubmed")
+# Study types that people's claims cannot rest on alone, by whom they were done on.
+_TYPE_BY_SUBJECTS: dict[StudySubjects, StudyType] = {
+    "animals": "animal",
+    "laboratory": "in_vitro",
+}
 # Trials in people, as those in animals have publication types of their own.
 _HUMAN_TRIALS: tuple[StudyType, ...] = ("rct", "clinical_trial")
-_SPECIES = (
-    r"(?:mice|rats|rodents|rabbits|hamsters|guinea pigs|gerbils|ferrets|zebrafish"
-    r"|macaques|monkeys|non-?human primates|(?<!hot )dogs|cats|pets|pigs|piglets"
-    r"|sheep|cattle|cows|calves|horses|chickens)"
-)
-# Any animal word, enough for a paper MEDLINE already indexes as an animal study.
-_ANIMAL = re.compile(
-    rf"\b(?:{_SPECIES}|animals?|mouse|murine|rat|rodent|rabbit|hamster|guinea pig"
-    r"|gerbil|ferret|macaque|monkey|dog|canine|cat|feline|pig|porcine|bovine|horse"
-    r"|equine|chicken|drosophila)\b"
-)
-# Animals named as the ones studied, as in "in BALB/c mice" or "a mouse model", and not as a cause, as in "dog bites".
-_ANIMAL_SUBJECTS = re.compile(
-    rf"\b(?:in|among)\s+(?:\S+\s+){{0,3}}?{_SPECIES}\b"
-    rf"|\b{_SPECIES}\s+(?:were|received|fed|treated|given|showed|developed)\b"
-    r"|\b(?:mouse|murine|rat|rodent|rabbit|hamster|guinea pig|ferret|macaque|monkey"
-    r"|canine|feline|porcine)\s+models?\b"
-)
-_PEOPLE_WORDS = (
-    r"(?:(?:in|out)?patients?|people|persons?|participants?|volunteers?|individuals"
-    r"|m[ae]n|wom[ae]n|child|children|infants?|newborns?|neonates?|toddlers?"
-    r"|adolescents?|teenagers?|girls?|boys?|mothers?|adults|subjects|cases"
-    r"|students?|athletes?|(?:non-?)?smokers?|workers?)"
-)
-# Any mention of people or of a study design only people take part in.
-_PEOPLE = re.compile(
-    rf"(?<!non-)(?<!non )\bhumans?\b|\b{_PEOPLE_WORDS}\b"
-    r"|\b(?:cohort|case-control|pregnan\w+|clinical trials?|controlled trials?"
-    r"|epidemiolog\w+)\b"
-)
-# People counted as the ones studied, as in "120 older patients".
-_PEOPLE_COUNTED = re.compile(rf"\b\d[\d,.]*\s+(?:\S+\s+){{0,2}}?{_PEOPLE_WORDS}\b")
-# A claim about animals, which a study of animals can settle.
-_ANIMAL_CLAIM = re.compile(rf"\b(?:{_SPECIES}|animals)\b")
 
 # An excerpt's words and punctuation marks, matched one by one against the text.
 _EXCERPT_TOKEN = re.compile(r"\w+|[^\w\s]")
@@ -168,28 +140,6 @@ def locate_excerpt(text: str, excerpt: str) -> str | None:
     return match.group(0) if match else None
 
 
-def is_animal_only(title: str, abstract: str | None, mesh: Iterable[str] = ()) -> bool:
-    """Whether a paper studied animals and no people, by its MeSH headings if it has any and otherwise by its words."""
-    text = _lower_words(f"{title}. {abstract or ''}")
-    headings = set(mesh)
-    if headings:
-        # MEDLINE's automatic indexing leaves "Humans" off some trials in people, so the text has to agree.
-        return (
-            "Animals" in headings
-            and "Humans" not in headings
-            and bool(_ANIMAL.search(text))
-            and not _PEOPLE_COUNTED.search(text)
-        )
-    return bool(_ANIMAL_SUBJECTS.search(text)) and not _PEOPLE.search(text)
-
-
-def _lower_words(text: str) -> str:
-    """``text`` in lower case without its acronyms, since "RATs" are rapid antigen tests and "PET" is a scan."""
-    if not text.isupper():
-        text = re.sub(r"\b[A-Z]{3,}s?\b", "", text)
-    return text.lower()
-
-
 def with_hits(
     claim: Claim,
     hits: Sequence[dict] | None,
@@ -215,25 +165,36 @@ def searched_databases(claims: Sequence[Claim]) -> list[Database]:
 
 
 def with_judgments(claim: Claim, judgments: Sequence[Judgment] | None) -> Claim:
-    """Apply the judge's answer, one Judgment per Source, where an animal study never settles a claim about people, leaving the Evidence unjudged without an answer."""
+    """Apply the judge's answer, one Judgment per Source, leaving the Evidence unjudged without an answer."""
     if judgments is None:
         return claim
-    # Such a study cannot speak for people, whom any claim that names no animal is about.
-    about_animals = bool(_ANIMAL_CLAIM.search(_lower_words(claim.text_en)))
     return replace(
         claim,
         outcome="judged",
         evidence=tuple(
-            replace(
-                item,
-                stance="inconclusive"
-                if item.study_type == "animal" and not about_animals
-                else judgment.stance,
-            )
+            replace(item, stance=judgment.stance)
             for item, judgment in zip(claim.evidence, judgments, strict=True)
             if judgment.stance != "unrelated"
         ),
     )
+
+
+def with_subjects(
+    claim: Claim, studied: Mapping[str, StudySubjects], *, about_people: bool
+) -> Claim:
+    """Type each Source, by URL, that studied only animals or laboratory samples, which settles nothing ``about_people``."""
+
+    def typed(item: Evidence) -> Evidence:
+        study_type = _TYPE_BY_SUBJECTS.get(studied.get(item.url, "other"))
+        if study_type is None or item.study_type in _HUMAN_TRIALS:
+            return item
+        return replace(
+            item,
+            study_type=study_type,
+            stance="inconclusive" if about_people else item.stance,
+        )
+
+    return replace(claim, evidence=tuple(typed(item) for item in claim.evidence))
 
 
 def evidence_search(claims: Sequence[Claim]) -> EvidenceSearch:
@@ -342,10 +303,6 @@ def _hit(item: Evidence) -> dict:
 
 def _unique_evidence(hits: Sequence[dict]) -> tuple[Evidence, ...]:
     """Turn the source results into Evidence, keeping the first of each URL."""
-    # One database may have indexed a paper that the other has not yet.
-    mesh: dict[str, set[str]] = {}
-    for hit in hits:
-        mesh.setdefault(hit["url"], set()).update(hit.get("mesh") or ())
     seen: set[str] = set()
     unique: list[Evidence] = []
     for hit in hits:
@@ -360,23 +317,11 @@ def _unique_evidence(hits: Sequence[dict]) -> tuple[Evidence, ...]:
                 database=hit["database"],
                 source=hit.get("source"),
                 year=hit.get("year"),
-                study_type=_study_type(hit, mesh[url]),
+                study_type=hit.get("study_type"),
                 abstract=hit.get("abstract"),
             )
         )
     return tuple(unique)
-
-
-def _study_type(hit: dict, mesh: Iterable[str]) -> StudyType | None:
-    """The study type its database gave, or ``animal`` for a paper that studied no people."""
-    study_type = hit.get("study_type")
-    if (
-        hit["database"] in _PAPER_DATABASES
-        and study_type not in _HUMAN_TRIALS
-        and is_animal_only(hit["title"], hit.get("abstract"), mesh)
-    ):
-        return "animal"
-    return study_type
 
 
 def _usable(query: str) -> bool:

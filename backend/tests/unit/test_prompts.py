@@ -60,7 +60,12 @@ def test_agents_reading_user_derived_text_are_told_it_is_delimited_data():
     """Text that comes from the user arrives between markers and the prompt must name them."""
     prompts = prompts_module.load_prompts()
 
-    for item in (prompts.extractor, prompts.translator, prompts.judge):
+    for item in (
+        prompts.extractor,
+        prompts.translator,
+        prompts.judge,
+        prompts.study_subjects,
+    ):
         assert USER_INPUT_START in item.text
         assert USER_INPUT_END in item.text
 

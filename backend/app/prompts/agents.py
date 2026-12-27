@@ -24,6 +24,13 @@ class SourceQuotesPrompt(PromptItem):
 
 
 @dataclass
+class StudySubjectsPrompt(PromptItem):
+    """Prompt on whom a study was done on, the system one and the user message that fences the claim and its Sources."""
+
+    user_message: str
+
+
+@dataclass
 class HealthExpertPrompt(PromptItem):
     """Health expert prompt, the system one and the user-message templates."""
 
@@ -45,6 +52,7 @@ class Prompts:
     extractor: PromptItem
     translator: PromptItem
     judge: PromptItem
+    study_subjects: StudySubjectsPrompt
     source_quotes: SourceQuotesPrompt
     health_expert: HealthExpertPrompt
 
@@ -65,6 +73,7 @@ def load_prompts() -> Prompts:
         extractor=PromptItem(**data["extractor"]),
         translator=PromptItem(**data["translator"]),
         judge=PromptItem(**data["judge"]),
+        study_subjects=StudySubjectsPrompt(**data["study_subjects"]),
         source_quotes=SourceQuotesPrompt(**data["source_quotes"]),
         health_expert=HealthExpertPrompt(**data["health_expert"]),
     )

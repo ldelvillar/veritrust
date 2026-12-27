@@ -1175,9 +1175,9 @@ export interface components {
             year?: string | null;
             /**
              * Study Type
-             * @description Tipo de publicación según su base de datos, o 'animal' si solo estudió animales; null si no se sabe.
+             * @description Tipo de publicación según su base de datos, o 'animal' o 'in_vitro' si solo estudió animales o muestras de laboratorio; null si no se sabe.
              */
-            study_type?: ("meta_analysis" | "systematic_review" | "guideline" | "rct" | "clinical_trial" | "observational" | "case_report" | "review" | "drug_label" | "animal") | null;
+            study_type?: ("meta_analysis" | "systematic_review" | "guideline" | "rct" | "clinical_trial" | "observational" | "case_report" | "review" | "drug_label" | "animal" | "in_vitro") | null;
             /**
              * Quote
              * @description Frase del resumen de la fuente con su resultado principal, en su idioma; null si no hay.

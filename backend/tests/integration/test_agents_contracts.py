@@ -14,6 +14,7 @@ from app.prompts.agents import (
     PromptItem,
     Prompts,
     SourceQuotesPrompt,
+    StudySubjectsPrompt,
     load_prompts,
 )
 
@@ -24,6 +25,9 @@ def dummy_prompts():
         extractor=PromptItem(version="v1", text="extractor"),
         translator=PromptItem(version="v1", text="translator"),
         judge=PromptItem(version="v1", text="judge"),
+        study_subjects=StudySubjectsPrompt(
+            version="v1", text="study_subjects", user_message="{claim}{sources}"
+        ),
         source_quotes=SourceQuotesPrompt(
             version="v1", text="source_quotes", user_message="{sources}"
         ),

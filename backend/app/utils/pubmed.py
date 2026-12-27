@@ -107,10 +107,6 @@ def _map_article(article: ElementTree.Element) -> dict | None:
             for node in art.findall("PublicationTypeList/PublicationType")
         ),
         "abstract": abstract or None,
-        "mesh": [
-            _node_text(node)
-            for node in citation.findall("MeshHeadingList/MeshHeading/DescriptorName")
-        ],
     }
 
 

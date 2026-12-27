@@ -20,8 +20,17 @@ from app.utils.evidence import EvidenceRetrievalError
 
 _PROMPTS = SimpleNamespace(
     judge=SimpleNamespace(text="judge-prompt"),
+    study_subjects=SimpleNamespace(text="subjects-prompt", user_message=""),
 )
 _NOTHING_SEARCHED = EvidenceSearch(total=0, covered=0)
+
+
+@pytest.fixture(autouse=True)
+def _every_study_is_on_people(monkeypatch):
+    """No test here asks the provider whom a study was done on, which test_study_subjects covers."""
+    monkeypatch.setattr(
+        investigator_module, "check_subjects", lambda prompt, claims: list(claims)
+    )
 
 
 def _claims(

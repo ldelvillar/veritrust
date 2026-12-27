@@ -228,4 +228,5 @@ export const STUDY_TYPE_LABEL: Record<StudyType, string> = {
   review: 'Revisión',
   drug_label: 'Ficha técnica',
   animal: 'Estudio en animales',
+  in_vitro: 'Estudio de laboratorio',
 };
