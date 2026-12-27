@@ -146,14 +146,36 @@ def test_only_papers_of_judged_claims_are_asked_about(monkeypatch):
     [OutputParserException("prosa"), {}, {"source_1": "plants"}],
     ids=["prose", "missing", "not-a-subject"],
 )
-def test_an_unusable_answer_leaves_the_claim_unjudged(monkeypatch, answer):
+def test_an_unusable_answer_keeps_a_paper_from_settling_the_claim(monkeypatch, answer):
     _answering(monkeypatch, {"Garlic": answer})
+    label = _paper("label", database="openfda", study_type="drug_label")
 
-    [claim] = check_subjects(PROMPT, [_claim(0, _paper("a"))])
+    [claim] = check_subjects(PROMPT, [_claim(0, _paper("a", study_type="rct"), label)])
 
-    # Its Stances could rest on animals alone, so none may reach the Verdict.
-    assert claim.outcome == "unjudged"
-    assert _outcomes(claim) == [(None, None)]
+    # It could have studied only animals, while a drug label is about people whatever the answer.
+    assert claim.outcome == "judged"
+    assert _outcomes(claim) == [("rct", "inconclusive"), ("drug_label", "supports")]
+
+
+def test_a_paper_is_typed_alike_where_another_claim_got_no_answer(monkeypatch):
+    _answering(
+        monkeypatch,
+        {"First": OutputParserException("prosa"), "Second": {"source_1": "animals"}},
+    )
+    paper = _paper("a", study_type="rct")
+    claims = [
+        _claim(0, paper, text_en="First"),
+        _claim(1, paper, text_en="Second"),
+        _claim(2, _paper("a", stance=None), outcome="unjudged"),
+    ]
+
+    checked = check_subjects(PROMPT, claims)
+
+    assert [_outcomes(claim) for claim in checked] == [
+        [("animal", "inconclusive")],
+        [("animal", "inconclusive")],
+        [("animal", None)],
+    ]
 
 
 def test_an_unusable_answer_is_asked_again_in_halves(monkeypatch):
@@ -170,6 +192,7 @@ def test_a_claim_is_about_people_unless_the_answer_says_otherwise():
     answer = STUDY_SUBJECTS.schema(1).model_validate({"source_1": "animals"})
 
     assert answer.claim_about == "people"
+    assert "claim_about" in STUDY_SUBJECTS.schema(1).model_json_schema()["required"]
 
 
 def test_a_provider_failure_is_raised(monkeypatch):

@@ -9,7 +9,7 @@ from langchain_core.exceptions import OutputParserException
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable
 from langchain_core.runnables.config import ContextThreadPoolExecutor
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.agents.numbered_answers import NumberedAnswers
 from app.agents.relevance import format_candidates, next_judge_model
@@ -19,7 +19,6 @@ from app.core.claim import (
     Evidence,
     StudySubjects,
     with_subjects,
-    without_judgments,
 )
 from app.prompts.agents import StudySubjectsPrompt
 from app.utils.llm import build_chat_model
@@ -35,11 +34,15 @@ class _ClaimSubject(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    # Nearly every claim is about people, so an answer that leaves this out still counts.
     claim_about: Literal["people", "other"] = Field(
-        default="people",
-        description="'people' si trata de la salud o el cuerpo de las personas, 'other' si trata de animales, microbios, alimentos u objetos.",
+        description="'people' si trata de la salud o el cuerpo de las personas, 'other' si trata de animales, microbios, alimentos u objetos."
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_missing(cls, data: Any) -> Any:
+        """Take a claim to be about people, as nearly all are, when the answer leaves it out, though the schema requires it."""
+        return {"claim_about": "people", **data} if isinstance(data, dict) else data
 
 
 STUDY_SUBJECTS = NumberedAnswers(
@@ -63,7 +66,13 @@ def get_subjects_chain(
 
 
 # When two claims get different answers on a paper, the one that lets it settle the least holds.
-_CAUTION: tuple[StudySubjects, ...] = ("other", "people", "laboratory", "animals")
+_CAUTION: tuple[StudySubjects | None, ...] = (
+    None,
+    "other",
+    "people",
+    "laboratory",
+    "animals",
+)
 
 
 class _UnusableAnswer(Exception):
@@ -114,7 +123,7 @@ def _ask_or_split(
             return first[0] or second[0], first[1] + second[1]
     except _UnusableAnswer:
         logger.warning(
-            "[Sujetos] Respuesta inservible; la afirmación queda sin juzgar",
+            "[Sujetos] Respuesta inservible; sus estudios no deciden la afirmación",
             exc_info=True,
         )
         return None
@@ -128,31 +137,33 @@ def check_subjects(prompt: StudySubjectsPrompt, claims: Sequence[Claim]) -> list
         if claim.outcome == "judged"
         and (found := [item for item in claim.evidence if item.database in _PAPERS])
     }
-    checked = list(claims)
     if not papers:
-        return checked
+        return list(claims)
     with ContextThreadPoolExecutor(max_workers=len(papers)) as pool:
-        answers = list(
-            pool.map(
-                lambda p: _ask_or_split(
-                    prompt, claims[p].text_en or claims[p].search_query, papers[p]
-                ),
+        answers = dict(
+            zip(
                 papers,
+                pool.map(
+                    lambda p: _ask_or_split(
+                        prompt, claims[p].text_en or claims[p].search_query, papers[p]
+                    ),
+                    papers,
+                ),
             )
         )
     # The report shows a paper once, so what it studied cannot depend on the claim that cites it.
-    studied: dict[str, StudySubjects] = {}
-    for found, answer in zip(papers.values(), answers):
-        for paper, subject in zip(found, answer[1] if answer else ()):
+    studied: dict[str, StudySubjects | None] = {}
+    for position, found in papers.items():
+        answer = answers[position]
+        for paper, subject in zip(found, answer[1] if answer else [None] * len(found)):
             studied[paper.url] = max(
-                subject, studied.get(paper.url, subject), key=_CAUTION.index
+                subject, studied.get(paper.url), key=_CAUTION.index
             )
-    for position, answer in zip(papers, answers):
-        claim = claims[position]
-        # Without an answer an animal study could pass for one on people, so no Stance counts.
-        checked[position] = (
-            with_subjects(claim, studied, about_people=answer[0])
-            if answer
-            else without_judgments(claim)
+    return [
+        with_subjects(
+            claim,
+            studied,
+            about_people=answer[0] if (answer := answers.get(position)) else True,
         )
-    return checked
+        for position, claim in enumerate(claims)
+    ]

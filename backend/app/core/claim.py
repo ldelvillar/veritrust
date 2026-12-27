@@ -178,30 +178,26 @@ def with_judgments(claim: Claim, judgments: Sequence[Judgment] | None) -> Claim:
 
 
 def with_subjects(
-    claim: Claim, studied: Mapping[str, StudySubjects], *, about_people: bool
+    claim: Claim,
+    studied: Mapping[str, StudySubjects | None],
+    *,
+    about_people: bool,
 ) -> Claim:
-    """Type each Source, by URL, that studied only animals or laboratory samples, which settles nothing ``about_people``."""
+    """Type each Source, by URL, that studied only animals or laboratory samples, which settles nothing ``about_people``, nor does one whose subjects are unknown (``None``)."""
 
     def typed(item: Evidence) -> Evidence:
-        study_type = _TYPE_BY_SUBJECTS.get(studied.get(item.url, "other"))
-        if study_type is None:
-            return item
+        subjects = studied.get(item.url, "people")
+        settles = subjects is not None and subjects not in _TYPE_BY_SUBJECTS
         return replace(
             item,
-            study_type=study_type,
-            stance="inconclusive" if about_people else item.stance,
+            study_type=_TYPE_BY_SUBJECTS.get(subjects or "other", item.study_type),
+            # An unjudged Source has no Stance to weaken.
+            stance=item.stance
+            if settles or not about_people or item.stance is None
+            else "inconclusive",
         )
 
     return replace(claim, evidence=tuple(typed(item) for item in claim.evidence))
-
-
-def without_judgments(claim: Claim) -> Claim:
-    """Leave the claim's Evidence unjudged, for when its Stances cannot be trusted."""
-    return replace(
-        claim,
-        outcome="unjudged",
-        evidence=tuple(replace(item, stance=None) for item in claim.evidence),
-    )
 
 
 def evidence_search(claims: Sequence[Claim]) -> EvidenceSearch:
