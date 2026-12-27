@@ -133,6 +133,22 @@ def test_with_hits_keeps_the_first_result_of_each_url():
     )
 
 
+@pytest.mark.parametrize(
+    ("title", "stored"),
+    [
+        ("Zinc &amp; colds: p &lt; 0.05", "Zinc & colds: p < 0.05"),
+        ("CO<sub>2</sub> in <i>adults</i><sup>1</sup>.", "CO2 in adults."),
+        ("Grade <I and >III toxicity", "Grade <I and >III toxicity"),
+    ],
+)
+def test_source_titles_are_stored_as_plain_text(title, stored):
+    claim = with_hits(Claim(0, "Zinc", query="zinc"), [{**_hit("A"), "title": title}])
+
+    [record] = source_records([claim])
+
+    assert record["title"] == stored
+
+
 def test_a_claim_with_no_results_has_nothing_left_to_judge():
     assert _found(0).outcome == "judged"
 

@@ -5,6 +5,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal, get_args
 
+from app.utils.sentences import plain_text
+
 Stance = Literal["supports", "contradicts", "inconclusive"]
 # Judge answer per Source, a Stance or "unrelated" when it is about another topic.
 JudgeStance = Literal["supports", "contradicts", "inconclusive", "unrelated"]
@@ -272,7 +274,7 @@ def _hit(item: Evidence) -> dict:
 
 
 def _unique_evidence(hits: Sequence[dict]) -> tuple[Evidence, ...]:
-    """Turn the source results into Evidence, keeping the first of each URL."""
+    """Turn the source results into Evidence with plain-text titles, keeping the first of each URL."""
     seen: set[str] = set()
     unique: list[Evidence] = []
     for hit in hits:
@@ -282,7 +284,7 @@ def _unique_evidence(hits: Sequence[dict]) -> tuple[Evidence, ...]:
         seen.add(url)
         unique.append(
             Evidence(
-                title=hit["title"],
+                title=plain_text(hit["title"]),
                 url=url,
                 database=hit["database"],
                 source=hit.get("source"),
