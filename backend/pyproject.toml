@@ -65,10 +65,13 @@ dev = [
     "mypy>=2.4.1",
     "fakeredis[lua]>=2.41.0",
     "hypothesis>=6.171.0",
+    "pytest-xdist>=3.9.0",
 ]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+# Keeps the db tests on one worker whenever -n is passed, and does nothing without it.
+addopts = "--dist loadgroup"
 markers = [
     "db: pruebas contra un PostgreSQL real (requieren Docker o TEST_DATABASE_URL)",
 ]

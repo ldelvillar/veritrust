@@ -1,13 +1,10 @@
 """Integration tests of the public POST /contact endpoint."""
 
-import importlib
-import sys
-from pathlib import Path
-
 import fakeredis
 from fastapi.testclient import TestClient
 
 from app.utils.email import ContactEmailError, ContactEmailNotConfigured
+from tests.support.api import fresh_server_module
 
 
 class _LoopSafeFakeRedis:
@@ -22,12 +19,7 @@ class _LoopSafeFakeRedis:
 
 
 def _load_server_module():
-    project_root = Path(__file__).resolve().parents[3]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
-
-    sys.modules.pop("app.main", None)
-    server_module = importlib.import_module("app.main")
+    server_module = fresh_server_module()
 
     # TestClient(app) does not run the lifespan, so a fresh Redis is injected per test.
     server_module.app.state.redis = _LoopSafeFakeRedis()

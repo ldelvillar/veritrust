@@ -33,7 +33,7 @@ const CHECKS = [
   ['backend', [...BACKEND_APP, ...BACKEND_EVALUATION], 'uv run --directory backend ruff check app evaluation tests'],
   ['backend', [...BACKEND_APP, ...BACKEND_EVALUATION], 'uv run --directory backend ruff format --check app evaluation tests'],
   ['backend', [...BACKEND_APP, ...BACKEND_EVALUATION], 'uv run --directory backend mypy'],
-  ['backend', BACKEND_APP, 'uv run --directory backend pytest -q tests --cov=app --cov-fail-under=80'],
+  ['backend', BACKEND_APP, 'uv run --directory backend pytest -q tests -n 4 --cov=app --cov-fail-under=80'],
   ['backend', BACKEND_EVALUATION, 'uv run --directory backend --extra evaluation pytest -q evaluation/tests --cov=evaluation --cov-fail-under=80'],
   ['frontend', FRONTEND, 'pnpm --dir frontend lint --cache --cache-location node_modules/.cache/eslint/'],
   ['frontend', FRONTEND, 'pnpm --dir frontend typecheck'],
