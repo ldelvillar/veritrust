@@ -10,7 +10,7 @@ uv sync --directory backend --frozen --extra evaluation                         
 uv run --directory backend uvicorn app.main:app                                          # API server (http://localhost:8000)
 uv run --directory backend python -m app.worker                                          # Analysis worker (needs Redis + the LLM_PROVIDER)
 uv run --directory backend python -m app.db.migrate                                      # Apply pending schema migrations (DATABASE_URL)
-uv run --directory backend pytest tests --cov=app --cov-fail-under=80                    # App tests
+uv run --directory backend pytest tests -n 4 --cov=app --cov-fail-under=80               # App tests
 uv run --directory backend pytest evaluation/tests --cov=evaluation --cov-fail-under=80  # Evaluation tests
 uv run --directory backend pytest tests/test_foo.py -k "test_name"                       # Single test (prefer while iterating)
 uv run --directory backend ruff check app evaluation tests                               # Lint
