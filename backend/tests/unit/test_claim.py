@@ -11,6 +11,7 @@ from app.core.claim import (
     Judgment,
     evidence_report,
     evidence_search,
+    is_animal_only,
     keep_shown_sources,
     locate_excerpt,
     source_records,
@@ -131,6 +132,99 @@ def test_with_hits_keeps_the_first_result_of_each_url():
         study_type="review",
         abstract="Resumen A.",
     )
+
+
+@pytest.mark.parametrize(
+    ("title", "abstract", "mesh", "expected"),
+    [
+        # The paper's words name animals as the ones studied, and no people.
+        ("Garlic in aged mice", "Tumours shrank.", [], True),
+        ("Sunscreen use in pets", "Tumours in dogs and cats.", [], True),
+        ("Garlic and tumours", "We used a mouse model.", [], True),
+        ("Infection in non-human primates", None, [], True),
+        ("EFFECT OF GARLIC ON RATS", None, [], True),
+        # People are named too, so only the headings and the title together settle it.
+        ("Garlic in mice", "Cancer kills many patients.", ["Animals"], True),
+        ("Garlic in mice", "Cancer kills many patients.", [], False),
+        ("Garlic in mice", "Tumours shrank.", ["Animals", "Humans"], False),
+        (
+            "Metformin and ageing",
+            "It extends life in mice. We randomised 120 patients.",
+            ["Animals"],
+            False,
+        ),
+        # The headings alone are not enough, as automatic indexing leaves "Humans" off some trials.
+        ("Vitamin D and falls", "Adults over 65 fell less.", ["Animals"], False),
+        # The animal is a cause, a food, a tool or part of a name.
+        ("Antibiotics for dog bite wounds", "Four wounds were infected.", [], False),
+        ("Cat's claw for knee pain", "Pain fell by half.", [], False),
+        ("Colorectal cancer", "Risk rose with intake of hot dogs.", [], False),
+        ("Computer mouse use and wrist pain", "Pain rose with use.", [], False),
+        ("Maxillary canine retraction", "Aligners moved the teeth.", [], False),
+        ("Accuracy of RATs", "80% of RATs were positive.", [], False),
+    ],
+)
+def test_is_animal_only_needs_animals_as_the_ones_studied(
+    title, abstract, mesh, expected
+):
+    assert is_animal_only(title, abstract, mesh) is expected
+
+
+@pytest.mark.parametrize(
+    ("database", "given", "expected"),
+    [
+        ("europepmc", "review", "animal"),
+        ("pubmed", None, "animal"),
+        # A trial's type means people took part, since animal trials have one of their own.
+        ("pubmed", "rct", "rct"),
+        ("openfda", "drug_label", "drug_label"),
+        ("cima", None, None),
+    ],
+)
+def test_only_a_paper_open_to_animals_becomes_an_animal_study(
+    database, given, expected
+):
+    hit = {
+        **_hit("A"),
+        "title": "Toxicity in rats",
+        "database": database,
+        "study_type": given,
+    }
+
+    claim = with_hits(Claim(index=0, text="A", query='"a"'), [hit])
+
+    assert claim.evidence[0].study_type == expected
+
+
+@pytest.mark.parametrize("stance", ["supports", "contradicts", "inconclusive"])
+def test_an_animal_study_never_settles_a_claim_about_people(stance):
+    hits = [{**_hit("A"), "title": "Garlic in mice"}, _hit("B")]
+    claim = with_hits(Claim(index=0, text="A", query='"a"'), hits)
+
+    judged = with_judgments(claim, [Judgment(stance=stance)] * 2)
+
+    assert [item.stance for item in judged.evidence] == ["inconclusive", stance]
+
+
+def test_an_animal_study_settles_a_claim_about_animals():
+    claim = with_hits(
+        Claim(index=0, text="A", text_en="Cats can catch COVID-19", query='"a"'),
+        [{**_hit("A"), "title": "SARS-CoV-2 infection in cats"}],
+    )
+
+    judged = with_judgments(claim, [Judgment(stance="supports")])
+
+    assert judged.evidence[0].study_type == "animal"
+    assert judged.evidence[0].stance == "supports"
+
+
+def test_an_unrelated_animal_study_is_still_dropped():
+    claim = with_hits(
+        Claim(index=0, text="A", query='"a"'),
+        [{**_hit("A"), "title": "Garlic in mice"}],
+    )
+
+    assert with_judgments(claim, [Judgment(stance="unrelated")]).evidence == ()
 
 
 def test_a_claim_with_no_results_has_nothing_left_to_judge():

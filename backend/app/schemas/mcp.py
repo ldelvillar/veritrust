@@ -60,7 +60,7 @@ class EvidenceItem(BaseModel):
     year: Optional[str] = None
     study_type: Optional[StudyType] = Field(
         default=None,
-        description="Publication type as its database names it; null when it does not say.",
+        description="Publication type as its database names it, or 'animal' when it studied animals only; null when unknown.",
     )
     stance: Optional[Stance] = Field(
         default=None,

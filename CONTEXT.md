@@ -67,7 +67,7 @@ The Sources found for a Claim, each with its Stance.
 _Avoid_: hits, results
 
 **Stance**:
-Whether a Source supports a Claim, contradicts it, or does not settle it.
+Whether a Source supports a Claim, contradicts it, or does not settle it; a study of animals only never settles a Claim about people.
 _Avoid_: position, polarity
 
 **Verdict**:

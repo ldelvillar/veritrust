@@ -21,6 +21,7 @@ StudyType = Literal[
     "case_report",
     "review",
     "drug_label",
+    "animal",
 ]
 # How far a claim's Evidence search got.
 ClaimOutcome = Literal[
@@ -28,6 +29,42 @@ ClaimOutcome = Literal[
 ]
 
 _SEARCHED: tuple[ClaimOutcome, ...] = ("unavailable", "unjudged", "judged")
+
+# Only databases of papers, since a drug label also describes the drug's animal tests.
+_PAPER_DATABASES: tuple[Database, ...] = ("europepmc", "pubmed")
+# Types that say nothing about whether people were studied, as animal trials have publication types of their own.
+_TYPES_OPEN_TO_ANIMALS: tuple[StudyType | None, ...] = (
+    None,
+    "review",
+    "systematic_review",
+    "meta_analysis",
+)
+_SPECIES = (
+    r"(?:mice|rats|rodents|rabbits|hamsters|guinea pigs|gerbils|ferrets|zebrafish"
+    r"|macaques|monkeys|non-?human primates|(?<!hot )dogs|cats|pets)"
+)
+# Animals named as the ones studied, as in "in aged mice", "rats were" or "a mouse model", and not as a cause, as in "dog bites".
+_ANIMAL_SUBJECTS = re.compile(
+    rf"\b(?:in|of|among|on)\s+(?:[\w-]+\s+){{0,3}}?{_SPECIES}\b"
+    rf"|\b{_SPECIES}\s+(?:were|was|received|fed|treated|given|showed|developed)\b"
+    r"|\b(?:mouse|murine|rat|rodent|rabbit|hamster|guinea pig|ferret|zebrafish|macaque"
+    r"|monkey|canine|feline|animal)\s+models?\b",
+)
+# Any mention of people, who may be the ones studied.
+_PEOPLE = re.compile(
+    r"(?<!non-)(?<!non )\bhumans?\b"
+    r"|\b(?:(?:in|out)?patients?|people|persons?|participants?|volunteers?|individuals"
+    r"|m[ae]n|wom[ae]n|child|children|infants?|newborns?|neonates?|toddlers?"
+    r"|adolescents?|teenagers?|girls?|boys?|mothers?|older adults|adults (?:aged|over)"
+    r"|healthy (?:adults|subjects)|students?|athletes?|(?:non-?)?smokers?|workers?)\b",
+    re.IGNORECASE,
+)
+# A claim that names an animal, which a study of animals can settle.
+_ANIMAL_CLAIM = re.compile(
+    rf"\b(?:{_SPECIES}|animals?|mouse|rat|rodent|rabbit|hamster|guinea pig|ferret"
+    r"|monkey|dog|cat|pet)\b",
+    re.IGNORECASE,
+)
 
 # An excerpt's words and punctuation marks, matched one by one against the text.
 _EXCERPT_TOKEN = re.compile(r"\w+|[^\w\s]")
@@ -128,6 +165,24 @@ def locate_excerpt(text: str, excerpt: str) -> str | None:
     return match.group(0) if match else None
 
 
+def is_animal_only(title: str, abstract: str | None, mesh: Iterable[str] = ()) -> bool:
+    """Whether a paper studied animals and no people, by its own words and its MeSH headings."""
+    headings = set(mesh)
+    in_title = _names_animal_subjects(title)
+    if "Humans" in headings or not (in_title or _names_animal_subjects(abstract or "")):
+        return False
+    if not _PEOPLE.search(f"{title} {abstract or ''}"):
+        return True
+    # MEDLINE's automatic indexing leaves "Humans" off some trials in people, so the title has to agree.
+    return "Animals" in headings and in_title and not _PEOPLE.search(title)
+
+
+def _names_animal_subjects(text: str) -> bool:
+    """Whether ``text`` names animals as the ones studied, where "RATs" in capitals are rapid antigen tests."""
+    words = text.lower() if text.isupper() else re.sub(r"\b[A-Z]{3,}s?\b", "", text)
+    return bool(_ANIMAL_SUBJECTS.search(words.lower()))
+
+
 def with_hits(
     claim: Claim,
     hits: Sequence[dict] | None,
@@ -153,14 +208,21 @@ def searched_databases(claims: Sequence[Claim]) -> list[Database]:
 
 
 def with_judgments(claim: Claim, judgments: Sequence[Judgment] | None) -> Claim:
-    """Apply the judge's answer, one Judgment per Source, leaving the Evidence unjudged without an answer."""
+    """Apply the judge's answer, one Judgment per Source, where an animal study never settles a claim about people, leaving the Evidence unjudged without an answer."""
     if judgments is None:
         return claim
+    # Such a study cannot speak for people, whom any claim that names no animal is about.
+    about_animals = _ANIMAL_CLAIM.search(f"{claim.text_en} {claim.query}") is not None
     return replace(
         claim,
         outcome="judged",
         evidence=tuple(
-            replace(item, stance=judgment.stance)
+            replace(
+                item,
+                stance="inconclusive"
+                if item.study_type == "animal" and not about_animals
+                else judgment.stance,
+            )
             for item, judgment in zip(claim.evidence, judgments, strict=True)
             if judgment.stance != "unrelated"
         ),
@@ -287,11 +349,23 @@ def _unique_evidence(hits: Sequence[dict]) -> tuple[Evidence, ...]:
                 database=hit["database"],
                 source=hit.get("source"),
                 year=hit.get("year"),
-                study_type=hit.get("study_type"),
+                study_type=_study_type(hit),
                 abstract=hit.get("abstract"),
             )
         )
     return tuple(unique)
+
+
+def _study_type(hit: dict) -> StudyType | None:
+    """The study type its database gave, or ``animal`` for a paper that studied no people."""
+    study_type = hit.get("study_type")
+    if (
+        hit["database"] in _PAPER_DATABASES
+        and study_type in _TYPES_OPEN_TO_ANIMALS
+        and is_animal_only(hit["title"], hit.get("abstract"), hit.get("mesh") or ())
+    ):
+        return "animal"
+    return study_type
 
 
 def _usable(query: str) -> bool:

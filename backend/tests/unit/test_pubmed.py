@@ -118,8 +118,28 @@ def test_search_evidence_maps_article_with_doi_url(monkeypatch):
             "year": "2021",
             "study_type": "meta_analysis",
             "abstract": "Vitamin C does not prevent the common cold.",
+            "mesh": [],
         }
     ]
+
+
+def test_search_evidence_reads_the_mesh_headings(monkeypatch):
+    xml = _EFETCH_XML.replace(
+        b"</MedlineCitation>",
+        b"<MeshHeadingList><MeshHeading>"
+        b'<DescriptorName UI="D000818" MajorTopicYN="N">Animals</DescriptorName>'
+        b'<QualifierName UI="Q000453" MajorTopicYN="Y">epidemiology</QualifierName>'
+        b"</MeshHeading><MeshHeading>"
+        b'<DescriptorName UI="D051379" MajorTopicYN="N">Mice</DescriptorName>'
+        b"</MeshHeading></MeshHeadingList></MedlineCitation>",
+    )
+    _patch_get(
+        monkeypatch, esearch=_esearch(["123"]), efetch=_FakeResponse(content=xml)
+    )
+
+    [result] = search_evidence("vitamin c cold", max_results=3)
+
+    assert result["mesh"] == ["Animals", "Mice"]
 
 
 def test_search_evidence_keeps_inline_markup_readable_in_the_abstract(monkeypatch):

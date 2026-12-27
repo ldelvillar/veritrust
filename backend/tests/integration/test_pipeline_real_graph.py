@@ -369,6 +369,31 @@ def test_the_report_is_written_while_the_sources_are_quoted(monkeypatch, prompts
     assert result["report"].reasons == ("Motivo 1",)
 
 
+def test_an_animal_study_alone_leaves_the_claim_uncertain(monkeypatch, prompts):
+    _stub_extractor(
+        monkeypatch,
+        statements=["El protector solar previene el cáncer de piel"],
+        queries=['"sunscreen" AND "skin cancer"'],
+    )
+    _stub_translator(monkeypatch, ["Sunscreen prevents skin cancer"])
+    _stub_health(monkeypatch)
+    _stub_judge(monkeypatch, stance="supports")
+    study = {
+        "title": "Sunscreen and squamous cell carcinoma in cats",
+        "url": "https://e.org/cats",
+        "database": "europepmc",
+        "abstract": "Sunscreen lowered the number of tumours in cats.",
+    }
+    literature = _stub_sources(europepmc=lambda query, max_results=3: [study])
+
+    result = create_graph(prompts, literature).invoke(_initial_state("El protector"))
+
+    assert result["verdict"].kind == "uncertain"
+    [source] = result["sources"]
+    assert source["study_type"] == "animal"
+    assert source["statements"][0]["stance"] == "inconclusive"
+
+
 async def test_pipeline_with_no_claims_ends_as_no_medical_claims_row(
     monkeypatch, prompts
 ):

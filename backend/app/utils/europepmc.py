@@ -84,6 +84,7 @@ def _map_result(result: dict) -> dict:
     journal = str(journal_info.get("title") or result.get("journalTitle") or "").strip()
     year = str(result.get("pubYear")).strip() if result.get("pubYear") else None
     pub_types = (result.get("pubTypeList") or {}).get("pubType") or []
+    headings = (result.get("meshHeadingList") or {}).get("meshHeading") or []
     return {
         "title": (result.get("title") or "").strip(),
         "url": _build_article_url(result),
@@ -92,6 +93,7 @@ def _map_result(result: dict) -> dict:
         "year": year,
         "study_type": study_type_of(str(name) for name in pub_types),
         "abstract": (result.get("abstractText") or "").strip() or None,
+        "mesh": [str(heading.get("descriptorName")) for heading in headings],
     }
 
 
