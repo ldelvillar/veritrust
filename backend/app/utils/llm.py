@@ -78,6 +78,8 @@ class _RetryingChatMistralAI(ChatMistralAI):
     """ChatMistralAI that paces its sync requests under the organization's limit and also retries 429 and 5xx, since the library only retries network failures."""
 
     requests_per_second: float
+    # Takes the next free slot instead of queueing behind the requests already waiting.
+    urgent: bool = False
 
     @model_validator(mode="after")
     def pace_every_request(self) -> Self:
@@ -87,7 +89,7 @@ class _RetryingChatMistralAI(ChatMistralAI):
 
     def _wait_for_slot(self, request: httpx.Request) -> None:
         """Wait until the organization's per-second limit lets the request start."""
-        _mistral_pacer.wait(self.requests_per_second)
+        _mistral_pacer.wait(self.requests_per_second, urgent=self.urgent)
 
     def completion_with_retry(
         self, run_manager: CallbackManagerForLLMRun | None = None, **kwargs: Any
@@ -216,6 +218,8 @@ def build_chat_model(
             timeout=limit,
             max_retries=retries,
             requests_per_second=settings.mistral_requests_per_second,
+            # The report is one call that runs beside up to 12 quoting ones, so behind them it would end the Run later.
+            urgent=role == "health_expert",
         )
 
     if provider == "groq":

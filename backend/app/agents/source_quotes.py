@@ -19,9 +19,10 @@ from app.agents.errors import PROVIDER_UNREACHABLE
 from app.agents.numbered_answers import NumberedAnswers
 from app.agents.relevance import next_judge_model
 from app.agents.sanitize import neutralize_delimiters
-from app.core.claim import Claim, Evidence, Quote, with_quotes
+from app.agents.state import AgentState
+from app.core.claim import Claim, Evidence, Quote, source_records, with_quotes
 from app.core.config import get_settings
-from app.prompts.agents import SourceQuotesPrompt
+from app.prompts.agents import Prompts, SourceQuotesPrompt
 from app.utils.llm import build_chat_model
 from app.utils.sentences import MARKUP, abstract_sentences
 
@@ -277,3 +278,9 @@ def quote_sources(prompt: SourceQuotesPrompt, claims: Sequence[Claim]) -> list[C
         answers = list(pool.map(lambda source: _quote_one(prompt, *source), pending))
     quotes = {item.url: quote for (item, _), quote in zip(pending, answers) if quote}
     return [with_quotes(claim, quotes) for claim in claims]
+
+
+def source_quotes(state: AgentState, prompts: Prompts) -> AgentState:
+    """Quote the Sources the report shows, beside the Health Expert since it never reads the Quotes."""
+    shown = quote_sources(prompts.source_quotes, state.get("shown_claims", []))
+    return {"sources": source_records(shown)}

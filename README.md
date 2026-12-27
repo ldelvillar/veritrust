@@ -29,7 +29,9 @@ flowchart TB
             TR["2 · Translator<br/>clinical English, one batched call"]
             IN["3 · Investigator<br/>evidence retrieval + relevance judge"]
             HE["4 · Health Expert<br/>evidence verdict + medical report"]
+            SQ["Source quotes<br/>one translated sentence per study"]
             EX --> TR --> IN --> HE
+            IN --> SQ
         end
         PREP --> EX
     end
@@ -45,8 +47,10 @@ flowchart TB
     TR -.-> LLM
     IN -.-> LLM
     HE -.-> LLM
+    SQ -.-> LLM
     IN --> LIT
-    HE -- "verdict · claims · sources · report" --> PG
+    HE -- "verdict · claims · report" --> PG
+    SQ -- "sources" --> PG
     UI -- "poll every 2s" --> API
 ```
 

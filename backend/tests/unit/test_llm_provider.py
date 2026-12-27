@@ -1,5 +1,7 @@
 """Unit tests for the agents' chat model factory."""
 
+import threading
+
 import httpx
 import pytest
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -9,6 +11,7 @@ from langchain_nvidia_ai_endpoints import ChatNVIDIA
 from langchain_ollama import ChatOllama
 
 from app.utils import llm as llm_module
+from app.utils import pacing
 from tests.support.mistral import mistral_client, mistral_reply
 
 ROLES = ("extractor", "translator", "judge", "health_expert")
@@ -110,6 +113,8 @@ def test_build_chat_model_returns_mistral_for_every_role(monkeypatch, role) -> N
     assert model.max_tokens == 2048
     assert model.max_retries == 5
     assert model.requests_per_second == 1.25
+    # Only the report overtakes the quoting calls that run beside it.
+    assert model.urgent == (role == "health_expert")
 
 
 def test_build_chat_model_takes_a_tighter_timeout_and_retry_count(
@@ -385,6 +390,40 @@ def test_every_mistral_request_starts_below_the_configured_rate(
 
     assert len(starts) == 4
     assert min(later - earlier for earlier, later in zip(starts, starts[1:])) >= 1 / 2.0
+
+
+def test_an_urgent_request_takes_the_slot_a_waiting_one_expected(
+    monkeypatch, clock
+) -> None:
+    starts: list[tuple[str, float]] = []
+
+    def client(name: str, **kwargs):
+        def handler(request: httpx.Request) -> httpx.Response:
+            starts.append((name, clock.now))
+            return _mistral_response(200)
+
+        return mistral_client(handler, **kwargs)
+
+    urgent = threading.Thread(
+        target=client("report", urgent=True).invoke, args=("hola",)
+    )
+
+    def sleep(seconds: float) -> None:
+        # The report arrives while the second quote sleeps towards its slot.
+        if urgent.ident is None:
+            urgent.start()
+            urgent.join(timeout=5)
+        else:
+            clock.sleep(seconds)
+
+    monkeypatch.setattr(pacing, "sleep", sleep)
+    quotes = client("quote")
+    quotes.invoke("hola")
+    quotes.invoke("hola")
+
+    assert [name for name, _ in starts] == ["quote", "report", "quote"]
+    times = [at for _, at in starts]
+    assert min(later - earlier for earlier, later in zip(times, times[1:])) >= 1 / 2.0
 
 
 def test_mistral_retries_a_rate_limit_and_then_answers(monkeypatch) -> None:
