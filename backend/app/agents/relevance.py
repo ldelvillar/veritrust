@@ -79,7 +79,7 @@ def get_relevance_chain(
     return prompt | structured_llm
 
 
-def _format_candidates(evidence: Sequence[Evidence]) -> str:
+def format_candidates(evidence: Sequence[Evidence]) -> str:
     """Number each candidate's title and abstract for the prompt."""
     lines = []
     for index, item in enumerate(evidence, start=1):
@@ -104,7 +104,7 @@ def _ask_judge(
         answer = chain.invoke(
             {
                 "claim": neutralize_delimiters(claim),
-                "sources": _format_candidates(evidence),
+                "sources": format_candidates(evidence),
                 # Without knowing how many there are, the judge sometimes skips the last Source.
                 "count": len(evidence),
             }

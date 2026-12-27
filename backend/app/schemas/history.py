@@ -70,7 +70,7 @@ class SourceItem(BaseModel):
     year: Optional[str] = None
     study_type: Optional[StudyType] = Field(
         default=None,
-        description="Tipo de publicación según su base de datos; null si no lo indica.",
+        description="Tipo de publicación según su base de datos, o 'animal' o 'in_vitro' si solo estudió animales o muestras de laboratorio; null si no se sabe.",
     )
     quote: Optional[str] = Field(
         description="Frase del resumen de la fuente con su resultado principal, en su idioma; null si no hay."

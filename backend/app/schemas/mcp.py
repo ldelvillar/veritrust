@@ -60,7 +60,7 @@ class EvidenceItem(BaseModel):
     year: Optional[str] = None
     study_type: Optional[StudyType] = Field(
         default=None,
-        description="Publication type as its database names it; null when it does not say.",
+        description="Publication type as its database names it, or 'animal' or 'in_vitro' when it studied only animals or laboratory samples; null when unknown.",
     )
     stance: Optional[Stance] = Field(
         default=None,
@@ -82,7 +82,7 @@ class ClaimEvidence(BaseModel):
         description="True when every literature source failed for this claim."
     )
     judged: bool = Field(
-        description="False when the relevance judge failed and the evidence is unfiltered."
+        description="False when the evidence could not be assessed, so it has no stance and may be unfiltered."
     )
     evidence: List[EvidenceItem] = Field(default_factory=list)
 

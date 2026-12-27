@@ -23,13 +23,23 @@ StudyType = Literal[
     "case_report",
     "review",
     "drug_label",
+    "animal",
+    "in_vitro",
 ]
+# Whom or what a study was done on.
+StudySubjects = Literal["people", "animals", "laboratory", "other"]
 # How far a claim's Evidence search got.
 ClaimOutcome = Literal[
     "unsearchable", "unsearched", "unavailable", "unjudged", "judged"
 ]
 
 _SEARCHED: tuple[ClaimOutcome, ...] = ("unavailable", "unjudged", "judged")
+
+# Study types that people's claims cannot rest on alone, by whom they were done on.
+_TYPE_BY_SUBJECTS: dict[StudySubjects, StudyType] = {
+    "animals": "animal",
+    "laboratory": "in_vitro",
+}
 
 # An excerpt's words and punctuation marks, matched one by one against the text.
 _EXCERPT_TOKEN = re.compile(r"\w+|[^\w\s]")
@@ -167,6 +177,36 @@ def with_judgments(claim: Claim, judgments: Sequence[Judgment] | None) -> Claim:
             if judgment.stance != "unrelated"
         ),
     )
+
+
+def with_subjects(
+    claim: Claim,
+    studied: Mapping[str, StudySubjects | None],
+    *,
+    about_people: bool,
+) -> Claim:
+    """Type each Source, by URL, that studied only animals or laboratory samples, which settles nothing ``about_people``, and unjudge the claim if a firm one's subjects are unknown (``None``)."""
+
+    def firm(item: Evidence) -> bool:
+        return item.stance in ("supports", "contradicts")
+
+    def typed(item: Evidence) -> Evidence:
+        study_type = _TYPE_BY_SUBJECTS.get(studied.get(item.url) or "other")
+        if study_type is None:
+            return item
+        stance = "inconclusive" if about_people and firm(item) else item.stance
+        return replace(item, study_type=study_type, stance=stance)
+
+    evidence = tuple(typed(item) for item in claim.evidence)
+    unknown = {url for url, subjects in studied.items() if subjects is None}
+    if about_people and any(firm(item) and item.url in unknown for item in evidence):
+        # The Stances left could tip the Verdict without the missing one, so none counts (ADR-0006).
+        return replace(
+            claim,
+            outcome="unjudged",
+            evidence=tuple(replace(item, stance=None) for item in evidence),
+        )
+    return replace(claim, evidence=evidence)
 
 
 def evidence_search(claims: Sequence[Claim]) -> EvidenceSearch:
