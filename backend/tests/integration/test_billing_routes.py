@@ -1,9 +1,6 @@
 """Integration tests of the billing endpoints (/billing)."""
 
-import importlib
-import sys
 from datetime import UTC, datetime
-from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,6 +11,7 @@ from app.core.plans import MADRID
 from app.db.billing import Usage
 from app.db.deleted_users import UserDeleted
 from app.db.pool import DatabaseError
+from tests.support.api import fresh_server_module
 from tests.support.billing import PRICE_YEARLY, make_subscription
 
 USER = "test-user"
@@ -31,11 +29,7 @@ def _subscription(status: str = "active"):
 
 @pytest.fixture
 def client(stripe_settings):
-    project_root = Path(__file__).resolve().parents[3]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
-    sys.modules.pop("app.main", None)
-    server_module = importlib.import_module("app.main")
+    server_module = fresh_server_module()
     server_module.app.dependency_overrides[get_current_user] = lambda: {
         "sub": USER,
         "email": "test-user@example.com",

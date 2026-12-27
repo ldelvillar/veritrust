@@ -2,12 +2,9 @@
 
 import contextlib
 import csv
-import importlib
 import io
-import sys
 import types
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import fakeredis
 import pytest
@@ -38,6 +35,7 @@ from app.schemas.history import (
     PublicAnalysisReport,
 )
 from app.utils.extract_text_from_file import ALLOWED_FILE_SUFFIXES
+from tests.support.api import fresh_server_module
 from tests.support.billing import make_subscription
 from tests.support.lifecycle import ANALYSIS_ID, StubIntake
 
@@ -65,12 +63,7 @@ class _LoopSafeFakeRedis:
 
 
 def _load_server_module(monkeypatch):
-    project_root = Path(__file__).resolve().parents[3]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
-
-    sys.modules.pop("app.main", None)
-    server_module = importlib.import_module("app.main")
+    server_module = fresh_server_module()
 
     # TestClient(app) does not run the lifespan, so the pool and the intake are injected by hand.
     fake_pool = _FakeArqPool()

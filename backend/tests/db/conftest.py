@@ -18,6 +18,13 @@ def pytest_asyncio_loop_factories(config, item):
     return {"selector": asyncio.SelectorEventLoop}
 
 
+def pytest_collection_modifyitems(items):
+    """Send every db test to the same xdist worker, since they truncate the same tables."""
+    for item in items:
+        if item.get_closest_marker("db"):
+            item.add_marker(pytest.mark.xdist_group("db"))
+
+
 _IMAGE = "postgres:16-alpine"
 _SKIP_REASON = (
     "Pruebas 'db' omitidas: define TEST_DATABASE_URL o arranca Docker "
@@ -71,7 +78,16 @@ def postgres_dsn():
         "POSTGRES_DB=veritrust_test",
         "--publish",
         "127.0.0.1:0:5432",
+        # The data dies with the container, so it lives in memory and skips the durability writes.
+        "--tmpfs",
+        "/var/lib/postgresql/data",
         _IMAGE,
+        "-c",
+        "fsync=off",
+        "-c",
+        "synchronous_commit=off",
+        "-c",
+        "full_page_writes=off",
     )
     if started.returncode != 0:
         pytest.skip(f"No se pudo arrancar PostgreSQL: {started.stderr.strip()}")

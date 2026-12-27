@@ -171,7 +171,7 @@ jobs:
       - name: Run app tests with coverage
         run: |
           mkdir -p test-results
-          uv run pytest -q tests \
+          uv run pytest -q tests -n 4 \
             --junitxml=test-results/pytest.xml \
             --cov=app \
             --cov-fail-under=80 \

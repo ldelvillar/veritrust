@@ -167,7 +167,7 @@ All commands run from the repo root. CI enforces every gate below.
 
 ```bash
 # Backend
-uv run --directory backend pytest tests --cov=app --cov-fail-under=80                    # app tests
+uv run --directory backend pytest tests -n 4 --cov=app --cov-fail-under=80               # app tests
 uv run --directory backend pytest evaluation/tests --cov=evaluation --cov-fail-under=80  # evaluation tests (needs --extra evaluation)
 uv run --directory backend ruff check app evaluation tests                               # lint
 uv run --directory backend ruff format app evaluation tests                              # format
