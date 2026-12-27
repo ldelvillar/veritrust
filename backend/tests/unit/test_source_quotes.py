@@ -462,6 +462,30 @@ def test_quote_sources_sends_each_study_once_without_the_claim(monkeypatch):
     ] * 4
 
 
+def test_the_node_quotes_only_the_shown_sources_and_stores_their_quote(monkeypatch):
+    built: list = []
+    monkeypatch.setattr(source_quotes, "get_quote_chain", _answering(2, built))
+    shown, label, hidden = (
+        _evidence("shown"),
+        _evidence("label", database="cima"),
+        _evidence("hidden"),
+    )
+
+    update = source_quotes.source_quotes(
+        {
+            "claims": [_claim(shown, label, hidden)],
+            "shown_claims": [_claim(shown, label)],
+        },
+        load_prompts(),
+    )
+
+    assert len(built) == 1
+    assert [
+        (source["url"], source["quote"], source["quote_es"])
+        for source in update["sources"]
+    ] == [(shown.url, FELL, FELL_ES), (label.url, None, None)]
+
+
 def test_quote_sources_quotes_each_source_in_its_own_call(monkeypatch):
     built: list = []
     monkeypatch.setattr(source_quotes, "get_quote_chain", _answering(2, built))

@@ -25,12 +25,15 @@ def mistral_reply(message: dict | None = None) -> httpx.Response:
     )
 
 
-def mistral_client(handler, *, max_retries: int = 2) -> _RetryingChatMistralAI:
+def mistral_client(
+    handler, *, max_retries: int = 2, urgent: bool = False
+) -> _RetryingChatMistralAI:
     """A Mistral client paced at 2 requests per second whose API answers with ``handler``."""
     return _RetryingChatMistralAI(
         api_key="clave-de-prueba",
         max_retries=max_retries,
         requests_per_second=2.0,
+        urgent=urgent,
         client=httpx.Client(
             base_url="https://api.mistral.ai/v1",
             transport=httpx.MockTransport(handler),

@@ -1,5 +1,7 @@
 """Tests of the real four-agent graph with only the external services mocked."""
 
+import threading
+
 import httpx
 import pytest
 from langchain_core.exceptions import OutputParserException
@@ -322,6 +324,51 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
     assert "Estudio sobre" in captured["human"]
 
 
+def test_the_report_is_written_while_the_sources_are_quoted(monkeypatch, prompts):
+    """Neither the quotes nor the report wait for the other to finish, and both reach the result."""
+    _stub_extractor(monkeypatch, statements=["Afirmación"], queries=['"q"'])
+    _stub_translator(monkeypatch, ["Claim EN"])
+    _stub_health(monkeypatch)
+    _stub_judge(monkeypatch, stance="supports")
+    # Each side goes on only once the other has started too.
+    both_started = threading.Barrier(2, timeout=5)
+
+    def _meeting(build):
+        class _Chain:
+            def __init__(self, *args):
+                self._chain = build(*args)
+
+            def invoke(self, payload):
+                both_started.wait()
+                return self._chain.invoke(payload)
+
+        return _Chain
+
+    monkeypatch.setattr(
+        health_module, "get_report_chain", _meeting(health_module.get_report_chain)
+    )
+    monkeypatch.setattr(
+        source_quotes_module,
+        "get_quote_chain",
+        _meeting(source_quotes_module.get_quote_chain),
+    )
+    literature = _stub_sources(
+        europepmc=lambda query, max_results=3: [
+            {
+                "title": "Estudio",
+                "url": "https://e.org/x",
+                "database": "europepmc",
+                "abstract": QUOTED,
+            }
+        ]
+    )
+
+    result = create_graph(prompts, literature).invoke(_initial_state("Texto"))
+
+    assert [s["quote_es"] for s in result["sources"]] == [QUOTED_ES]
+    assert result["report"].reasons == ("Motivo 1",)
+
+
 async def test_pipeline_with_no_claims_ends_as_no_medical_claims_row(
     monkeypatch, prompts
 ):
@@ -577,7 +624,9 @@ async def test_midgraph_transport_failure_surfaces_with_partial_stages(
         await ainvoke_graph(graph, _initial_state("Texto"), on_stage=on_stage)
 
     # The expert never finished, so the stages reflect the real partial progress.
-    assert stages == ["extractor", "translator", "investigator"]
+    assert stages[:3] == ["extractor", "translator", "investigator"]
+    # The quoting beside it may finish or not before the Run fails.
+    assert "health_expert" not in stages
 
 
 async def test_worker_maps_real_graph_transport_failure_to_connection_row(

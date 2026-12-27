@@ -13,6 +13,7 @@ from app.agents.extractor import extractor
 from app.agents.health_expert import health_expert
 from app.agents.investigator import gather_evidence, investigator
 from app.agents.literature_sources import LiteratureSources
+from app.agents.source_quotes import source_quotes
 from app.agents.state import AgentState, ClaimsState
 from app.agents.translator import translator
 from app.core.config import get_settings
@@ -45,7 +46,7 @@ def _timed_node(
     return run
 
 
-# Canonical order of the graph's nodes, which the worker uses to report the active stage.
+# Nodes the worker reports as the active stage, in order, without the quoting that runs beside the last one.
 PIPELINE_STAGES: tuple[str, ...] = (
     "extractor",
     "translator",
@@ -77,12 +78,17 @@ def create_graph(prompts: Prompts, literature: LiteratureSources) -> CompiledSta
     workflow.add_node(
         "health_expert", _timed_node("health_expert", health_expert, prompts)
     )
+    workflow.add_node(
+        "source_quotes", _timed_node("source_quotes", source_quotes, prompts)
+    )
 
     workflow.add_edge(START, "extractor")
     workflow.add_edge("extractor", "translator")
     workflow.add_edge("translator", "investigator")
     workflow.add_edge("investigator", "health_expert")
+    workflow.add_edge("investigator", "source_quotes")
     workflow.add_edge("health_expert", END)
+    workflow.add_edge("source_quotes", END)
 
     app = workflow.compile()
 
