@@ -16,23 +16,16 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --frozen --no-install-project --no-dev
 
-COPY pyproject.toml uv.lock ./
-COPY app ./app
-COPY db ./db
-
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev
-
-RUN groupadd --gid 1000 app && useradd --uid 1000 --gid app --create-home app \
-    && chown -R app:app /app
-
 FROM python:3.11-slim AS runtime
 
 RUN groupadd --gid 1000 app && useradd --uid 1000 --gid app --create-home app
 
 WORKDIR /app
 
-COPY --from=builder /app /app
+# Dependencies get their own layer, so a code-only deploy does not export them again.
+COPY --from=builder --chown=app:app /app/.venv ./.venv
+COPY --chown=app:app app ./app
+COPY --chown=app:app db ./db
 
 USER app
 
