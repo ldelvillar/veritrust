@@ -143,6 +143,11 @@ def _map_history_export_record(row: dict[str, Any]) -> HistoryExportItem:
     )
 
 
+def _escape_like(text: str) -> str:
+    """Escape the LIKE wildcards so the text only matches itself."""
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def _where(
     user_id: str, query: HistoryQuery, now: datetime, visible_since: datetime | None
 ) -> tuple[str, list[Any]]:
@@ -163,13 +168,13 @@ def _where(
         # Only what the row shows as a title: the headline, the text, the URL or the file name.
         clauses.append(
             "("
-            "COALESCE(title, '') ILIKE %s OR "
-            "COALESCE(input_text, '') ILIKE %s OR "
-            "COALESCE(input_url, '') ILIKE %s OR "
-            "COALESCE(file_filename, '') ILIKE %s"
+            "COALESCE(title, '') ILIKE %s ESCAPE '\\' OR "
+            "COALESCE(input_text, '') ILIKE %s ESCAPE '\\' OR "
+            "COALESCE(input_url, '') ILIKE %s ESCAPE '\\' OR "
+            "COALESCE(file_filename, '') ILIKE %s ESCAPE '\\'"
             ")"
         )
-        params.extend([f"%{query.search}%"] * 4)
+        params.extend([f"%{_escape_like(query.search)}%"] * 4)
 
     if query.source_type != "all":
         clauses.append("source_type = %s")
