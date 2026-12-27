@@ -183,21 +183,28 @@ def with_subjects(
     *,
     about_people: bool,
 ) -> Claim:
-    """Type each Source, by URL, that studied only animals or laboratory samples, which settles nothing ``about_people``, nor does one whose subjects are unknown (``None``)."""
+    """Type each Source, by URL, that studied only animals or laboratory samples, which settles nothing ``about_people``, and unjudge the claim if a firm one's subjects are unknown (``None``)."""
+
+    def firm(item: Evidence) -> bool:
+        return item.stance in ("supports", "contradicts")
 
     def typed(item: Evidence) -> Evidence:
-        subjects = studied.get(item.url, "people")
-        settles = subjects is not None and subjects not in _TYPE_BY_SUBJECTS
-        return replace(
-            item,
-            study_type=_TYPE_BY_SUBJECTS.get(subjects or "other", item.study_type),
-            # An unjudged Source has no Stance to weaken.
-            stance=item.stance
-            if settles or not about_people or item.stance is None
-            else "inconclusive",
-        )
+        study_type = _TYPE_BY_SUBJECTS.get(studied.get(item.url) or "other")
+        if study_type is None:
+            return item
+        stance = "inconclusive" if about_people and firm(item) else item.stance
+        return replace(item, study_type=study_type, stance=stance)
 
-    return replace(claim, evidence=tuple(typed(item) for item in claim.evidence))
+    evidence = tuple(typed(item) for item in claim.evidence)
+    unknown = {url for url, subjects in studied.items() if subjects is None}
+    if about_people and any(firm(item) and item.url in unknown for item in evidence):
+        # The Stances left could tip the Verdict without the missing one, so none counts (ADR-0006).
+        return replace(
+            claim,
+            outcome="unjudged",
+            evidence=tuple(replace(item, stance=None) for item in evidence),
+        )
+    return replace(claim, evidence=evidence)
 
 
 def evidence_search(claims: Sequence[Claim]) -> EvidenceSearch:

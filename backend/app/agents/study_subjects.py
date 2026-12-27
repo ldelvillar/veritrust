@@ -108,25 +108,27 @@ def _ask(
 
 def _ask_or_split(
     prompt: StudySubjectsPrompt, claim: str, papers: Sequence[Evidence]
-) -> tuple[bool, tuple[StudySubjects, ...]] | None:
-    """Ask about the papers, in halves if the answer is unusable, or ``None`` if a half is too."""
+) -> tuple[bool, tuple[StudySubjects | None, ...]]:
+    """Ask about the papers, in halves if the answer is unusable, with ``None`` for each paper of a half that is too."""
     try:
-        try:
-            return _ask(prompt, claim, papers)
-        except _UnusableAnswer:
-            if len(papers) < 2:
-                raise
-            half = len(papers) // 2
-            first, second = (
-                _ask(prompt, claim, part) for part in (papers[:half], papers[half:])
-            )
-            return first[0] or second[0], first[1] + second[1]
+        return _ask(prompt, claim, papers)
     except _UnusableAnswer:
-        logger.warning(
-            "[Sujetos] Respuesta inservible; sus estudios no deciden la afirmación",
-            exc_info=True,
-        )
-        return None
+        half = len(papers) // 2
+        parts = [papers[:half], papers[half:]] if half else []
+    # Without any answer the claim is taken to be about people, as nearly all are.
+    about: list[bool] = []
+    subjects: list[StudySubjects | None] = []
+    for part in parts:
+        try:
+            about_people, answered = _ask(prompt, claim, part)
+        except _UnusableAnswer:
+            subjects += [None] * len(part)
+        else:
+            about.append(about_people)
+            subjects += answered
+    if not about or None in subjects:
+        logger.warning("[Sujetos] Respuesta inservible; quedan estudios sin clasificar")
+    return any(about) or not about, tuple(subjects) or (None,) * len(papers)
 
 
 def check_subjects(prompt: StudySubjectsPrompt, claims: Sequence[Claim]) -> list[Claim]:
@@ -154,16 +156,11 @@ def check_subjects(prompt: StudySubjectsPrompt, claims: Sequence[Claim]) -> list
     # The report shows a paper once, so what it studied cannot depend on the claim that cites it.
     studied: dict[str, StudySubjects | None] = {}
     for position, found in papers.items():
-        answer = answers[position]
-        for paper, subject in zip(found, answer[1] if answer else [None] * len(found)):
+        for paper, subject in zip(found, answers[position][1], strict=True):
             studied[paper.url] = max(
                 subject, studied.get(paper.url), key=_CAUTION.index
             )
     return [
-        with_subjects(
-            claim,
-            studied,
-            about_people=answer[0] if (answer := answers.get(position)) else True,
-        )
+        with_subjects(claim, studied, about_people=answers.get(position, (True, ()))[0])
         for position, claim in enumerate(claims)
     ]

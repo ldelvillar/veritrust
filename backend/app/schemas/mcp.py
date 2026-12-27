@@ -82,7 +82,7 @@ class ClaimEvidence(BaseModel):
         description="True when every literature source failed for this claim."
     )
     judged: bool = Field(
-        description="False when the relevance judge failed and the evidence is unfiltered."
+        description="False when the evidence could not be assessed, so it has no stance and may be unfiltered."
     )
     evidence: List[EvidenceItem] = Field(default_factory=list)
 

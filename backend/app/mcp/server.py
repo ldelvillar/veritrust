@@ -92,7 +92,7 @@ _SEARCH_DESCRIPTION = (
     "verdict. Each claim comes with the sources found, each source's abstract "
     "(verbatim third-party text) and VeriTrust's stance assessment (supports, "
     "contradicts, inconclusive). Sources judged unrelated are removed; when judged is "
-    "false the judge failed and the sources are unfiltered with no stance. The search "
+    "false the assessment failed and the sources, maybe unfiltered, have no stance. The search "
     "takes minutes; if status is 'pending', call get_evidence with the job_id."
 )
 

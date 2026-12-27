@@ -146,15 +146,35 @@ def test_only_papers_of_judged_claims_are_asked_about(monkeypatch):
     [OutputParserException("prosa"), {}, {"source_1": "plants"}],
     ids=["prose", "missing", "not-a-subject"],
 )
-def test_an_unusable_answer_keeps_a_paper_from_settling_the_claim(monkeypatch, answer):
+def test_an_unusable_answer_leaves_the_claim_unjudged(monkeypatch, answer):
     _answering(monkeypatch, {"Garlic": answer})
     label = _paper("label", database="openfda", study_type="drug_label")
+    against = _paper("a", stance="contradicts")
 
-    [claim] = check_subjects(PROMPT, [_claim(0, _paper("a", study_type="rct"), label)])
+    [claim] = check_subjects(PROMPT, [_claim(0, against, label)])
 
-    # It could have studied only animals, while a drug label is about people whatever the answer.
-    assert claim.outcome == "judged"
-    assert _outcomes(claim) == [("rct", "inconclusive"), ("drug_label", "supports")]
+    # The label alone would call true a claim the paper contradicts.
+    assert claim.outcome == "unjudged"
+    assert [item.stance for item in claim.evidence] == [None, None]
+
+
+def test_an_unusable_answer_on_inconclusive_papers_changes_nothing(monkeypatch):
+    _answering(monkeypatch, {"Garlic": OutputParserException("prosa")})
+    claim = _claim(0, _paper("a", stance="inconclusive"))
+
+    assert check_subjects(PROMPT, [claim]) == [claim]
+
+
+def test_a_half_that_answers_is_kept_when_the_other_fails(monkeypatch):
+    calls = _answering(monkeypatch, {"Garlic": {"source_1": "animals"}})
+    papers = [_paper("a"), _paper("b", stance="inconclusive"), _paper("c")]
+
+    [claim] = check_subjects(PROMPT, [_claim(0, *papers)])
+
+    # The second half asks for two answers and gets one, so "c" stays unknown.
+    assert [call["count"] for call in calls] == [3, 1, 2]
+    assert claim.outcome == "unjudged"
+    assert _outcomes(claim) == [("animal", None), (None, None), (None, None)]
 
 
 def test_a_paper_is_typed_alike_where_another_claim_got_no_answer(monkeypatch):
