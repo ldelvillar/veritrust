@@ -137,34 +137,34 @@ def test_with_hits_keeps_the_first_result_of_each_url():
 @pytest.mark.parametrize(
     ("title", "abstract", "mesh", "expected"),
     [
-        # The paper's words name animals as the ones studied, and no people.
-        ("Garlic in aged mice", "Tumours shrank.", [], True),
+        # Indexed, where the headings decide unless the text disagrees.
+        ("Garlic shrinks tumours", "It may help patients.", ["Animals"], False),
+        ("Garlic shrinks tumours", "In mice. It may help patients.", ["Animals"], True),
+        ("Zika virus in newborn mice", None, ["Animals", "Mice"], True),
+        ("Garlic and tumours in the rat", None, ["Animals", "Rats"], True),
+        ("Garlic in mice", None, ["Animals", "Humans"], False),
+        ("Curcumin and pain", "Studies in rats agree.", ["Curcumin"], False),
+        ("Garlic in mice", "We then treated 120 older patients.", ["Animals"], False),
+        ("Vitamin D and falls", "Older adults fell less.", ["Animals"], False),
+        # Not indexed, where the words must name animals as the ones studied and no people.
+        ("Garlic in C57BL/6 mice", "Tumours shrank.", [], True),
         ("Sunscreen use in pets", "Tumours in dogs and cats.", [], True),
         ("Garlic and tumours", "We used a mouse model.", [], True),
         ("Infection in non-human primates", None, [], True),
-        ("EFFECT OF GARLIC ON RATS", None, [], True),
-        # People are named too, so only the headings and the title together settle it.
-        ("Garlic in mice", "Cancer kills many patients.", ["Animals"], True),
+        ("EFFECT OF GARLIC IN RATS", None, [], True),
         ("Garlic in mice", "Cancer kills many patients.", [], False),
-        ("Garlic in mice", "Tumours shrank.", ["Animals", "Humans"], False),
-        (
-            "Metformin and ageing",
-            "It extends life in mice. We randomised 120 patients.",
-            ["Animals"],
-            False,
-        ),
-        # The headings alone are not enough, as automatic indexing leaves "Humans" off some trials.
-        ("Vitamin D and falls", "Adults over 65 fell less.", ["Animals"], False),
+        ("Vitamin D", "Protective in mice. We gave it to 2,000 adults.", [], False),
         # The animal is a cause, a food, a tool or part of a name.
+        ("Infection after bites of dogs", "Four wounds were infected.", [], False),
         ("Antibiotics for dog bite wounds", "Four wounds were infected.", [], False),
         ("Cat's claw for knee pain", "Pain fell by half.", [], False),
-        ("Colorectal cancer", "Risk rose with intake of hot dogs.", [], False),
+        ("Colorectal cancer", "Risk rose with nitrite in hot dogs.", [], False),
         ("Computer mouse use and wrist pain", "Pain rose with use.", [], False),
         ("Maxillary canine retraction", "Aligners moved the teeth.", [], False),
-        ("Accuracy of RATs", "80% of RATs were positive.", [], False),
+        ("Gaps in RATs", "80% of RATs were positive.", [], False),
     ],
 )
-def test_is_animal_only_needs_animals_as_the_ones_studied(
+def test_is_animal_only_reads_the_headings_or_the_words(
     title, abstract, mesh, expected
 ):
     assert is_animal_only(title, abstract, mesh) is expected
@@ -206,16 +206,34 @@ def test_an_animal_study_never_settles_a_claim_about_people(stance):
     assert [item.stance for item in judged.evidence] == ["inconclusive", stance]
 
 
-def test_an_animal_study_settles_a_claim_about_animals():
+@pytest.mark.parametrize(
+    ("text_en", "stance"),
+    [
+        ("Cats can catch COVID-19", "supports"),
+        ("Animal protein causes cancer", "inconclusive"),
+        ("PET scans cause cancer", "inconclusive"),
+    ],
+)
+def test_an_animal_study_settles_only_a_claim_about_animals(text_en, stance):
     claim = with_hits(
-        Claim(index=0, text="A", text_en="Cats can catch COVID-19", query='"a"'),
-        [{**_hit("A"), "title": "SARS-CoV-2 infection in cats"}],
+        Claim(index=0, text="A", text_en=text_en, query='"a"'),
+        [{**_hit("A"), "title": "Effects in cats"}],
     )
 
     judged = with_judgments(claim, [Judgment(stance="supports")])
 
-    assert judged.evidence[0].study_type == "animal"
-    assert judged.evidence[0].stance == "supports"
+    assert judged.evidence[0].stance == stance
+
+
+def test_with_hits_joins_the_headings_of_every_hit_of_a_paper():
+    hits = [
+        {**_hit("A"), "title": "Caffeine in mice", "mesh": []},
+        {**_hit("A"), "title": "Caffeine in mice", "mesh": ["Animals", "Humans"]},
+    ]
+
+    claim = with_hits(Claim(index=0, text="A", query='"a"'), hits)
+
+    assert claim.evidence[0].study_type == "review"
 
 
 def test_an_unrelated_animal_study_is_still_dropped():
