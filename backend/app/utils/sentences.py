@@ -62,105 +62,54 @@ _BLOCK_TAG = re.compile(
 # Any well-formed lowercase tag, for checking that none is left in text shown as plain.
 MARKUP = re.compile(rf"</?[a-z][a-z0-9-]*{_ATTRIBUTES}>")
 
-# Reference numbers alone or listed, as in "3", "3,4", "5–7", "[3]" or the ",4" of a split list.
-_REFERENCES = re.compile(r"[\[(,;\s]*\d+(?:\s*[,;–-]\s*\d+)*[\]),;\s]*")
-# A minus split from its power of ten, or the sign split from a charge, reads as one superscript with it.
-_SPLIT_SIGN = re.compile(r"(?<=10<sup>[-−–])</sup><sup>|(?<=\d)</sup><sup>(?=[-+−])")
-# What a superscript follows, always read from the end of the text before it.
-_TEN = re.compile(r"(?<![\d.,])10$")
-_TIMES_TEN = re.compile(r"[xX×*·⋅∙]\s*10$")
-_YEAR = re.compile(r"(?<![\d.,])(?:1[89]|20)\d\d$")
-_WRITTEN_POWER = re.compile(r"\^[-+−–]?[\d.,–-]+$")
-_METRES = re.compile(r"(?<![^\W\d_])[cdkmnµμ]?m[)\]]?$")
-# Names that end in a digit, as in "COVID-19", "IL-6" or "B12", but not "x10", "mid-10" or "LOG10".
-_NUMBERED_NAME = re.compile(
-    r"(?<![^\W_])(?!(?i:x|log-?)10$)(?:[A-Z][A-Za-z]+-|[A-Z]+)\d+$"
-)
-# Words that may be raised to a power or carry a mass number, so a superscript after them stays.
-_QUANTITY = (
-    r"(?i:chi|eta|tau|rho|phi|psi|log|min|sec|sigma|omega|delta|epsilon"
-    r"|height|met(?:er|re)s?|inch|iodine)$"
-)
-# Words, acronyms and closing punctuation, which carry a reference; other tokens may be a symbol such as "Ca", "Ser" or "MgSO".
-_REFERENCED = re.compile(
-    r"(?:[%.,;:!?\]\"'”’»]|(?<!\(OH)\)"
-    rf"|(?<![^\W\d_])(?!{_QUANTITY})(?:[a-z]{{3,}}|[A-Z][a-z]{{4,}}|[A-Z]{{3,}}(?<!CO)|[A-Z]{{2,}}-[α-ω])"
-    r"|[^\W\d_]{2,}-[a-z]{2,}|\bet al|[Vv]itamin [ACE]|[Hh]epatitis [A-E])$"
-)
-# What follows a superscript that is no reference: a mass number's element, a fraction's other half, a value or a charge sign.
-_NUCLIDE = re.compile(
-    r"(?:Ac|Bi|Cr|Cu|Ga|In|Lu|Ra|Rb|Re|Sm|Sr|Tc|Tl|Xe|Zr|[CFHINOPY])(?![A-Za-z])"
+# Reference numbers alone or listed, as in "3", "3,4", "5–7" or "[3]".
+_REFERENCES = re.compile(r"[\[(]?\d+(?:\s*[,;–-]\s*\d+)*[\])]?[,;]?")
+# A list or a signed number split over several superscripts, which reads as one.
+_SPLIT = re.compile(r"(?<=\d)</sup><sup>(?=[,;–-])|(?<=[,;–-])</sup><sup>(?=\d)")
+_AFTER_PUNCTUATION = re.compile(r"[.,;:!?\]\"”»]$")
+# Only a plain lowercase word, since a shorter or mixed token may be a symbol such as "chi", "Ser" or "MgSO".
+_AFTER_WORD = re.compile(
+    r"(?:%|(?<![\d.,])(?:1[89]|20)\d\d|(?<![^\W\d_])"
+    r"(?!(?:omega|delta|sigma|epsilon|iodine|height|inch|met(?:er|re)s?)$)[a-z]{4,})$"
 )
 _FRACTION = re.compile(r"\s*[/⁄]\s*\d")
-_VALUE = re.compile(r"\s*(?:[=>≤≥]|<(?!sup))")
-_CHARGE = re.compile(r"[-+−](?!\w)")
 # How much text around a superscript decides how it reads.
 _CONTEXT_CHARS = 40
 
 
-def _with_superscript(before: str, text: str, after: str) -> str:
-    """``before`` with the superscript that follows it: "10^9", "m2" or "CD4+", and nothing for a reference number."""
-    base = before.rstrip(" \t")
-    tail = base[-_CONTEXT_CHARS:]
-    spaced = base != before
-    figure = re.match(r"[-+−–]?\d", text)
-    if figure and _TEN.search(tail) and not _NUMBERED_NAME.search(tail):
-        # A spaced "10 <sup>9</sup>" is a power beside "x" or "/L", and otherwise may be a count.
-        if not spaced or _TIMES_TEN.search(tail) or after.startswith("/"):
-            return f"{base}^{text}"
-        return before + text
-    if _REFERENCES.fullmatch(text):
-        if _METRES.search(tail) and re.match(r"[23](?!\d)", text):
-            # Anything after the power, as in "m<sup>2,3</sup>", is a reference.
-            return base + text[0]
-        if _is_reference(tail, text, after, spaced):
-            # A comma set inside the superscript belongs to the sentence unless the list goes on.
-            comma = text[-1] in ",;" and not after.startswith("<sup")
-            return before + text[-1] if comma else before
-    # A figure and its superscript would otherwise read as one longer number.
-    return f"{before}^{text}" if figure and before[-1:].isdigit() else before + text
-
-
-def _is_reference(tail: str, text: str, after: str, spaced: bool) -> bool:
-    """Whether a superscript number after ``tail`` cites a reference, which takes positive evidence, since dropping any other number changes what the paper says."""
-    # Set in front of a word it belongs to that word, as in "<sup>131</sup>iodine".
-    leads = spaced or not tail or tail[-1] in "\n([/-–"
-    if leads and (
-        after[:1].isalpha() or (len(text) > 1 and _NUCLIDE.match(after.lstrip(" -")))
-    ):
+def _is_reference(tail: str, text: str, after: str) -> bool:
+    """Whether a superscript plainly cites a reference, since dropping any other number changes what the paper says."""
+    if not _REFERENCES.fullmatch(text):
         return False
-    if tail[-1:].isalnum() and _NUCLIDE.match(after):
-        return False
-    if _FRACTION.match(after) or _CHARGE.match(after):
-        return False
-    if text in ("2", "3") and _VALUE.match(after):
-        return False
-    if any(
-        kind.search(tail)
-        for kind in (_NUMBERED_NAME, _WRITTEN_POWER, _YEAR, _REFERENCED)
-    ):
+    if _AFTER_PUNCTUATION.search(tail):
         return True
-    # No power is set apart from its figure or listed, though a list after "Δ" gives the positions of a double bond.
-    return (spaced and tail[-1:].isdigit()) or (
-        not text.isdigit() and tail[-1:] not in ("Δ", "")
-    )
+    # Before a letter it may be a mass number, as in "with<sup>18</sup>F-FDG", and before "/2" a fraction.
+    if after[:1].isalpha() or _FRACTION.match(after):
+        return False
+    return bool(_AFTER_WORD.search(tail))
 
 
 def write_superscripts(text: str) -> str:
-    """Text with each <sup> written out as an exponent, run in, or dropped when it is a reference number."""
-    text = _SPLIT_SIGN.sub("", text)
+    """Text with each <sup> run in as "CD4+", after a ^ when it would join a figure as in "10^9", or dropped when it cites a reference."""
+    text = _SPLIT.sub("", text)
     plain, start = "", 0
     for match in _SUPERSCRIPT.finditer(text):
-        end = match.end()
+        plain += text[start : match.start()]
+        start = match.end()
         inner = match.group(1)
-        plain = _with_superscript(
-            plain + text[start : match.start()],
-            inner.strip(),
-            text[end : end + _CONTEXT_CHARS],
-        )
+        number = inner.strip()
         # A space set inside the tag still separates the words around it.
-        plain += " " if inner[-1:].isspace() else ""
-        start = end
+        space = " " if inner[-1:].isspace() else ""
+        after = space + text[start : start + _CONTEXT_CHARS]
+        if _is_reference(plain[-_CONTEXT_CHARS:], number, after):
+            # A comma set inside the tag belongs to the sentence.
+            if number[-1] in ",;" and not _AFTER_PUNCTUATION.search(plain[-1:]):
+                plain += number[-1]
+            plain += space
+        elif plain[-1:].isdigit() and re.match(r"[-+−–]?\d", number):
+            plain += "^" + inner.lstrip()
+        else:
+            plain += inner
     return plain + text[start:]
 
 
