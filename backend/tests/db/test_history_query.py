@@ -199,6 +199,26 @@ async def test_search_matches_the_file_name(db_pool):
     assert page.items[0].analysis_id == file_id
 
 
+@pytest.mark.parametrize(
+    ("search", "literal", "lookalike"),
+    [
+        ("100%", "Cura el 100% de los casos", "Cura a 100 pacientes"),
+        ("a_b", "El gen a_b causa cáncer", "El gen axb causa cáncer"),
+        ("a\\b", "La ruta a\\b del informe", "La ruta ab del informe"),
+    ],
+)
+async def test_search_takes_like_wildcards_literally(
+    db_pool, search, literal, lookalike
+):
+    """A percent sign, an underscore or a backslash matches only itself."""
+    literal_id = await _pending(literal)
+    await _pending(lookalike)
+
+    page = await _search(search=search)
+
+    assert [item.analysis_id for item in page.items] == [literal_id]
+
+
 async def test_a_blank_search_matches_everything(db_pool):
     await _pending("Primera afirmación médica")
     await _pending("Segunda afirmación médica")
