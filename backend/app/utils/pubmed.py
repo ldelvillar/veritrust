@@ -50,7 +50,8 @@ def _extract_pmids(payload: dict, max_results: int) -> list[str]:
 def _article_url(pmid: str, doi: str) -> str:
     """Build a stable URL, the DOI if any and otherwise the PubMed record."""
     if doi:
-        return f"https://doi.org/{doi}"
+        # In lower case as Europe PMC gives it, so that the same paper has the same URL.
+        return f"https://doi.org/{doi.lower()}"
     if pmid:
         return f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
     return "https://pubmed.ncbi.nlm.nih.gov/"

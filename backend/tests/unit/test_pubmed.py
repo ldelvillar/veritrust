@@ -88,6 +88,18 @@ def clock(pacing_clock):
     return pacing_clock
 
 
+def test_search_evidence_gives_the_doi_in_lower_case(monkeypatch):
+    xml = _EFETCH_XML.replace(b"10.1000/abc", b"10.1000/ABC")
+    assert xml != _EFETCH_XML
+    _patch_get(
+        monkeypatch, esearch=_esearch(["123"]), efetch=_FakeResponse(content=xml)
+    )
+
+    results = search_evidence("vitamin c cold", max_results=3)
+
+    assert results[0]["url"] == "https://doi.org/10.1000/abc"
+
+
 def test_search_evidence_maps_article_with_doi_url(monkeypatch):
     _patch_get(
         monkeypatch,
