@@ -231,6 +231,24 @@ def test_abstract_sentences_splits_only_at_real_sentence_ends(abstract, sentence
         ("the WHO<sup>3</sup> said", "the WHO said"),
         ("at follow-up<sup>3</sup> it", "at follow-up it"),
         ("hepatitis B<sup>12</sup> fell", "hepatitis B fell"),
+        # Rarer spellings of isotopes, statistics, ions and names.
+        ("H<sub>2</sub><sup>15</sup>O PET", "H2^15O PET"),
+        ("the <sup>18</sup> F-FDG PET", "the 18 F-FDG PET"),
+        ("R <sup>2</sup> was 0.45", "R 2 was 0.45"),
+        ("kg/height<sup>2</sup> was", "kg/height2 was"),
+        ("MgSO<sup>4</sup> given", "MgSO4 given"),
+        ("1,25(OH)<sup>2</sup>D<sup>3</sup>", "1,25(OH)2D3"),
+        ("omega-<sup>3</sup> acids", "omega-3 acids"),
+        ("100 mg/m<sup>2/day</sup> of", "100 mg/m2/day of"),
+        ("SO<sub>4</sub><sup>2</sup>- ion", "SO4^2- ion"),
+        ("CD4<sup>+</sup><sup>3</sup> T cells", "CD4+3 T cells"),
+        ("mid-10<sup>5</sup> copies", "mid-10^5 copies"),
+        ("LOG10<sup>3</sup> CFU", "LOG10^3 CFU"),
+        ("at 10 <sup>12</sup> weeks", "at 10 12 weeks"),
+        # Spaces and commas set inside the tag.
+        ("aspirin<sup>3 </sup>helped", "aspirin helped"),
+        ("CD4<sup>+ </sup>T cells", "CD4+ T cells"),
+        ("aspirin<sup>3,</sup> ibuprofen<sup>4</sup> and", "aspirin, ibuprofen and"),
     ],
 )
 def test_superscripts_never_turn_a_citation_into_a_figure(markup, text):
@@ -243,10 +261,18 @@ def test_superscripts_never_turn_a_citation_into_a_figure(markup, text):
         ("It fell (p &lt; 0.05).", "It fell (p < 0.05)."),
         ("Doses &gt;20&#xa0;mg &amp; more.", "Doses >20 mg & more."),
         ("It fell &#177;2 in 45%&lt;sup&gt;3&lt;/sup&gt;.", "It fell ±2 in 45%."),
+        ("It did not fall&#10;in adults.", "It did not fall in adults."),
         ("Ibuprofen&paracetamol fell.", "Ibuprofen&paracetamol fell."),
         ("Grade <I and >III fell.", "Grade <I and >III fell."),
     ],
-    ids=["comparison", "space-and-ampersand", "escaped-markup", "incomplete", "signs"],
+    ids=[
+        "comparison",
+        "space-and-ampersand",
+        "escaped-markup",
+        "encoded-line-feed",
+        "incomplete",
+        "signs",
+    ],
 )
 def test_quotes_decode_complete_entities_as_plain_text_does(markup, text):
     assert plain_text(markup) == text
