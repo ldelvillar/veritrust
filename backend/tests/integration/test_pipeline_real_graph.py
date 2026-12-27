@@ -10,6 +10,7 @@ import app.agents.extractor as extractor_module
 import app.agents.health_expert as health_module
 import app.agents.relevance as relevance_module
 import app.agents.source_quotes as source_quotes_module
+import app.agents.study_subjects as study_subjects_module
 import app.agents.translator as translator_module
 import app.worker as worker_module
 from app.agents.errors import OllamaConnectionError, ainvoke_graph
@@ -22,6 +23,7 @@ from app.prompts.agents import (
     PromptItem,
     Prompts,
     SourceQuotesPrompt,
+    StudySubjectsPrompt,
     load_prompts,
 )
 from app.schemas.errors import ErrorCode
@@ -61,12 +63,40 @@ def _quoting_never_reaches_the_provider(monkeypatch):
     )
 
 
+def _stub_subjects(monkeypatch, subjects="people"):
+    """Mock only the LLM that says whom each study was done on, for claims about people."""
+
+    class _Chain:
+        def __init__(self, sources):
+            self._sources = sources
+
+        def invoke(self, payload):
+            schema = study_subjects_module.STUDY_SUBJECTS.schema(self._sources)
+            answers = {f"source_{n}": subjects for n in range(1, self._sources + 1)}
+            return schema.model_validate({"claim_about": "people", **answers})
+
+    monkeypatch.setattr(
+        study_subjects_module,
+        "get_subjects_chain",
+        lambda system, user, sources, model=None: _Chain(sources),
+    )
+
+
+@pytest.fixture(autouse=True)
+def _every_study_is_on_people(monkeypatch):
+    """Studies are on people unless a test says otherwise."""
+    _stub_subjects(monkeypatch)
+
+
 @pytest.fixture
 def prompts():
     return Prompts(
         extractor=PromptItem(version="v1", text="extractor"),
         translator=PromptItem(version="v1", text="translator"),
         judge=PromptItem(version="v1", text="judge"),
+        study_subjects=StudySubjectsPrompt(
+            version="v1", text="study_subjects", user_message="{claim}{sources}{count}"
+        ),
         source_quotes=SourceQuotesPrompt(
             version="v3", text="source_quotes", user_message="{sources}{count}"
         ),
@@ -367,6 +397,42 @@ def test_the_report_is_written_while_the_sources_are_quoted(monkeypatch, prompts
 
     assert [s["quote_es"] for s in result["sources"]] == [QUOTED_ES]
     assert result["report"].reasons == ("Motivo 1",)
+
+
+@pytest.mark.parametrize(
+    ("subjects", "study_type", "stance", "kind"),
+    [
+        ("people", None, "supports", "real"),
+        ("animals", "animal", "inconclusive", "uncertain"),
+        ("laboratory", "in_vitro", "inconclusive", "uncertain"),
+    ],
+)
+def test_only_a_study_on_people_settles_a_claim_about_them(
+    monkeypatch, prompts, subjects, study_type, stance, kind
+):
+    _stub_extractor(
+        monkeypatch,
+        statements=["El protector solar previene el cáncer de piel"],
+        queries=['"sunscreen" AND "skin cancer"'],
+    )
+    _stub_translator(monkeypatch, ["Sunscreen prevents skin cancer"])
+    _stub_health(monkeypatch)
+    _stub_judge(monkeypatch, stance="supports")
+    _stub_subjects(monkeypatch, subjects)
+    study = {
+        "title": "Sunscreen and squamous cell carcinoma",
+        "url": "https://e.org/sunscreen",
+        "database": "europepmc",
+        "abstract": "Sunscreen lowered the number of tumours.",
+    }
+    literature = _stub_sources(europepmc=lambda query, max_results=3: [study])
+
+    result = create_graph(prompts, literature).invoke(_initial_state("El protector"))
+
+    assert result["verdict"].kind == kind
+    [source] = result["sources"]
+    assert source["study_type"] == study_type
+    assert source["statements"][0]["stance"] == stance
 
 
 async def test_pipeline_with_no_claims_ends_as_no_medical_claims_row(

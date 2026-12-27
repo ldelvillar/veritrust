@@ -10,6 +10,7 @@ from app.agents.errors import EvidenceUnavailable
 from app.agents.literature_sources import LiteratureSources, Search
 from app.agents.relevance import judge_evidence
 from app.agents.state import AgentState
+from app.agents.study_subjects import check_subjects
 from app.core.claim import (
     Claim,
     Database,
@@ -145,7 +146,10 @@ def gather_evidence(
         return list(claims)
 
     found = _search_all([claims[p] for p in positions], literature)
-    investigated = _judge_all(found, prompts.judge.text) if prompts else found
+    investigated = found
+    if prompts:
+        judged = _judge_all(found, prompts.judge.text)
+        investigated = check_subjects(prompts.study_subjects, judged)
 
     for before, after in zip(found, investigated):
         # Raw to relevant per claim, keeping a search failure apart from the judge's filtering.

@@ -8,7 +8,7 @@ import pytest
 from app.agents import relevance
 from app.agents.relevance import (
     EVIDENCE_JUDGMENTS,
-    _format_candidates,
+    format_candidates,
     get_relevance_chain,
     judge_evidence,
 )
@@ -190,7 +190,7 @@ def test_the_real_judge_chain_raises_what_mistral_rejects(monkeypatch, pacing_cl
 
 
 def test_format_candidates_includes_abstract_and_title_only():
-    formatted = _format_candidates(
+    formatted = format_candidates(
         (
             Evidence(
                 database="pubmed", title="Con resumen", url="u1", abstract="detalle"

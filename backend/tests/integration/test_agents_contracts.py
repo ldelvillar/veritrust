@@ -14,6 +14,7 @@ from app.prompts.agents import (
     PromptItem,
     Prompts,
     SourceQuotesPrompt,
+    StudySubjectsPrompt,
     load_prompts,
 )
 
@@ -24,6 +25,9 @@ def dummy_prompts():
         extractor=PromptItem(version="v1", text="extractor"),
         translator=PromptItem(version="v1", text="translator"),
         judge=PromptItem(version="v1", text="judge"),
+        study_subjects=StudySubjectsPrompt(
+            version="v1", text="study_subjects", user_message="{claim}{sources}"
+        ),
         source_quotes=SourceQuotesPrompt(
             version="v1", text="source_quotes", user_message="{sources}"
         ),
@@ -898,6 +902,31 @@ def test_health_expert_lists_a_source_shared_by_two_claims_once(
     human = captured["human"]
     assert human.count("Revisión común") == 1
     assert "Postura: contradice la afirmación 1; respalda la afirmación 2" in human
+
+
+@pytest.mark.parametrize(
+    ("study_type", "noted"), [("animal", True), ("in_vitro", True), ("rct", False)]
+)
+def test_health_expert_is_told_when_a_source_studied_no_people(
+    monkeypatch, health_module, dummy_prompts, study_type, noted
+):
+    captured = {}
+    _stub_health_llm(monkeypatch, health_module, captured)
+    source = Evidence(
+        database="pubmed",
+        title="Estudio",
+        url="https://doi.org/10.1/a",
+        study_type=study_type,
+        stance="inconclusive",
+    )
+    claim = Claim(index=0, text="S1", query='"q"', outcome="judged", evidence=(source,))
+
+    health_module.health_expert(
+        {"shown_claims": [claim], "evidence_search": EvidenceSearch(1, 1)},
+        dummy_prompts,
+    )
+
+    assert ("no en personas" in captured["human"]) is noted
 
 
 def test_health_expert_uncertain_prompt_does_not_assert_a_verdict(

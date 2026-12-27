@@ -526,6 +526,7 @@ def test_describe_run_records_every_prompt_version(monkeypatch) -> None:
         "extractor": prompts.extractor.version,
         "translator": prompts.translator.version,
         "judge": prompts.judge.version,
+        "study_subjects": prompts.study_subjects.version,
         "source_quotes": prompts.source_quotes.version,
         "health_expert": prompts.health_expert.version,
     }
