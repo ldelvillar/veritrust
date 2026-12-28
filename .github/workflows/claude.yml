@@ -38,5 +38,8 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Anyone can comment on a public repo, so Claude is given only these authors' comments.
           include_comments_by_actor: 'ldelvillar,claude-bot-ldelvillar,claude[bot]'
+          # The filter covers only what the action gathers, so Claude is also denied the gh commands that read comments.
+          claude_args: |
+            --disallowedTools "Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh issue:*),Bash(gh search:*),Bash(gh api:*)"
           additional_permissions: |
             actions: read
