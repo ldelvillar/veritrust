@@ -77,8 +77,9 @@ class Settings(BaseSettings):
     # These two answers grow with the Claims, about 30 in a dense 10,000-character text.
     mistral_extractor_max_tokens: int = 4096
     mistral_health_expert_max_tokens: int = 4096
-    # A 4096-token answer takes about 75 s at the slowest speed measured, 56 tokens per second.
-    mistral_request_timeout_seconds: int = 120
+    mistral_request_timeout_seconds: int = 60
+    # For those two, since 4096 tokens take about 75 s at the slowest speed measured, 56 tokens per second.
+    mistral_long_answer_timeout_seconds: int = 120
     # Retries on 429 and 5xx, since the workspace request limit cuts bursts.
     mistral_max_retries: int = 5
     # Below the model's requests per second on the Admin Panel's Limits page, which every key of the organization shares.

@@ -49,6 +49,7 @@ class _FakeSettings:
     mistral_extractor_max_tokens = 4096
     mistral_health_expert_max_tokens = 4096
     mistral_request_timeout_seconds = 60
+    mistral_long_answer_timeout_seconds = 120
     mistral_max_retries = 5
     mistral_requests_per_second = 1.25
     groq_extractor_model = "llama-3.3-70b-versatile"
@@ -113,8 +114,8 @@ def test_build_chat_model_returns_mistral_for_every_role(monkeypatch, role) -> N
     assert model.name == role
     assert model.model == "mistral-small-latest"
     # The list of Claims and the report grow with the length of the text.
-    assert model.max_tokens == (
-        4096 if role in ("extractor", "health_expert") else 2048
+    assert (model.max_tokens, model.timeout) == (
+        (4096, 120) if role in ("extractor", "health_expert") else (2048, 60)
     )
     assert model.max_retries == 5
     assert model.requests_per_second == 1.25
