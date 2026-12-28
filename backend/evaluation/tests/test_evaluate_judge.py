@@ -705,38 +705,29 @@ def test_main_refuses_to_resume_a_langfuse_run_after_its_labels_change(
     assert checkpoint.read_text() == before
 
 
-def test_a_langfuse_run_keeps_one_labelled_case_per_claim():
-    client = _FakeLangfuse(_uploaded(*_LABELS))
-    experiment = ej.JudgeExperiment(client, _LABELS, "v8", {})
-    unlabelled = _case("A", "verdadera", "9")
-    labelled = _case("A", "verdadera", "1")
-    # Another sample from which the extractor drew the same claim.
-    same_claim = ej.JudgeCase(text="A bis", expected="verdadera", claim=labelled.claim)
-    # Another recording of the same sample, whose claim came out differently.
-    same_sample = ej.JudgeCase(
-        text="A", expected="verdadera", claim=_case("A2", "verdadera", "1").claim
-    )
-    other = _case("B", "falsa", "3")
+@pytest.mark.parametrize(
+    ("text", "claim"),
+    [("A", "Otra afirmación"), ("Otra muestra", "A (extraída)")],
+    ids=["same-sample", "same-claim"],
+)
+def test_main_refuses_a_langfuse_run_that_repeats_a_sample_or_a_claim(
+    tmp_path, monkeypatch, text, claim
+):
+    _langfuse_main(tmp_path, monkeypatch)
+    row = _row(text, "verdadera", ["A EN"], [_call("europepmc", "E1")])
+    second = _write(tmp_path / "second.jsonl", {**row, "extracted": [claim]})
+    # A second --cases checkpoint, right after the first one.
+    monkeypatch.setattr(sys, "argv", [*sys.argv[:3], str(second), *sys.argv[3:]])
+    label = _label("A (extraída)", "E1", "verdadera", "supports", "on_point")
+    labels = _write(tmp_path / "labels.jsonl", asdict(label))
+    monkeypatch.setattr(ej, "STANCES_PATH", str(labels))
+    client = _FakeLangfuse(_uploaded(label))
+    monkeypatch.setattr(ej, "get_langfuse", lambda: client)
 
-    kept = experiment.one_case_per_claim(
-        [unlabelled, labelled, same_claim, same_sample, other], judged=()
-    )
+    with pytest.raises(SystemExit, match="se repiten: A"):
+        ej.main()
 
-    assert kept == [labelled, other]
-
-
-def test_a_repeated_claim_keeps_the_judged_case_or_the_best_labelled_one():
-    experiment = ej.JudgeExperiment(
-        _FakeLangfuse(_uploaded(*_LABELS)), _LABELS, "v8", {}
-    )
-    fewer = _case("A", "verdadera", "1", "9")
-    more = ej.JudgeCase(
-        text="A bis", expected="verdadera", claim=_case("A", "", "1", "2").claim
-    )
-
-    assert experiment.one_case_per_claim([fewer, more], judged=()) == [more]
-    # A resume never judges a second case for an item it already scored.
-    assert experiment.one_case_per_claim([fewer, more], judged={"A"}) == [fewer]
+    assert client.experiments == []
 
 
 def test_main_refuses_a_langfuse_run_with_no_labelled_case(tmp_path, monkeypatch):

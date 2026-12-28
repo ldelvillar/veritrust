@@ -4,7 +4,7 @@ import argparse
 import json
 import logging
 from collections import Counter, defaultdict
-from collections.abc import Callable, Container
+from collections.abc import Callable
 from dataclasses import astuple, dataclass
 from functools import partial
 from hashlib import sha256
@@ -224,6 +224,11 @@ def load_stance_labels(path: Path) -> list[StanceLabel]:
     ]
 
 
+def repeats(values: list[str]) -> set[str]:
+    """Values that appear more than once."""
+    return {value for value, n in Counter(values).items() if n > 1}
+
+
 def labels_version(labels: list[StanceLabel]) -> str:
     """Short hash of the labelled Stances, whatever their order."""
     stances = sorted(astuple(label) for label in labels)
@@ -368,33 +373,14 @@ class JudgeExperiment:
         # Fixed by the dataset and run name, so every case and a resume share one experiment.
         self.experiment_id = client.create_trace_id(seed=f"{JUDGE_DATASET}/{run_name}")
 
-    def labelled_sources(self, case: JudgeCase) -> int:
-        """Candidate Sources of the case with a labelled Stance, where a case without any is left out of the experiment."""
+    def covers(self, case: JudgeCase) -> bool:
+        """Whether some candidate Source of the case has a labelled Stance."""
         stances = self._labelled.get(case.claim.text, {})
-        return sum(item.url in stances for item in case.claim.evidence)
-
-    def one_case_per_claim(
-        self, cases: list[JudgeCase], judged: Container[str]
-    ) -> list[JudgeCase]:
-        """Drop the cases that repeat a sample or a claim, since each claim has a single dataset item."""
-        texts: set[str] = set()
-        claims: set[str] = set()
-        kept: list[JudgeCase] = []
-
-        def priority(case: JudgeCase) -> tuple[bool, int]:
-            # A resume keeps the repeat it already judged, and a new run the one with most labelled Sources.
-            return case.text in judged, self.labelled_sources(case)
-
-        for case in sorted(cases, key=priority, reverse=True):
-            if case.text not in texts and case.claim.text not in claims:
-                texts.add(case.text)
-                claims.add(case.claim.text)
-                kept.append(case)
-        return kept
+        return any(item.url in stances for item in case.claim.evidence)
 
     def __call__(self, case: JudgeCase, judge: JudgeOne) -> JudgeRow | None:
         """Judge a case under its dataset item, or directly when no label scores it."""
-        if not self.labelled_sources(case):
+        if not self.covers(case):
             return judge(case)
         rows: list[JudgeRow] = []
         unexpected: list[Exception] = []
@@ -574,15 +560,19 @@ def main() -> dict:
             experiment = JudgeExperiment(get_langfuse(), labels, args.langfuse_run, run)
         except MissingDatasetItemsError as exc:
             raise SystemExit(str(exc)) from exc
-        repeated = len(cases)
-        cases = experiment.one_case_per_claim(cases, load_checkpoint(checkpoint_path))
-        repeated -= len(cases)
+        covered = [case for case in cases if experiment.covers(case)]
+        # A second case for an item would score it twice in one experiment, and rows are saved by sample.
+        repeated = repeats([case.text for case in cases]) | repeats(
+            [case.claim.text for case in covered]
+        )
         if repeated:
-            logger.info("%d casos repetidos se dejan fuera", repeated)
-        covered = sum(experiment.labelled_sources(case) > 0 for case in cases)
+            raise SystemExit(
+                "--langfuse-run exige una sola grabación de cada muestra y afirmación; "
+                f"se repiten: {'; '.join(sorted(repeated))}"
+            )
         if not covered:
             raise SystemExit("Ningún caso de --cases tiene posturas etiquetadas.")
-        logger.info("%d de %d casos van al experimento", covered, len(cases))
+        logger.info("%d de %d casos van al experimento", len(covered), len(cases))
 
     rows = judge_cases(
         cases,
