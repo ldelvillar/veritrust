@@ -26,10 +26,10 @@ COMMITS:
 DIFF CONTENT:
 
 ```
-!`git diff --merge-base origin/main`
+!`git diff origin/main...HEAD`
 ```
 
-Review the complete diff above. This contains all code changes in the PR.
+Review the complete diff above. This contains all code changes in the PR. In CI, the root `.claude/`, `.mcp.json`, `CLAUDE.md` and `AGENTS.md` on disk are main's copies, not the PR's, so read the PR's version of those with `git show HEAD:<path>`.
 
 
 OBJECTIVE:
@@ -155,6 +155,7 @@ FALSE POSITIVE FILTERING:
 > 15. Regex injection. Injecting untrusted content into a regex is not a vulnerability.
 > 16. Regex DOS concerns.
 > 16. Insecure documentation. Do not report any findings in documentation files such as markdown files.
+>    VeriTrust exception to exclusion 16: the files that instruct or configure Claude (`.claude/**`, `CLAUDE.md`, `AGENTS.md`, `REVIEW.md`) count as code, not documentation. Keep findings where this PR makes them run untrusted code, expose credentials, or remove or weaken a guard.
 > 17. A lack of audit logs is not a vulnerability.
 > 
 > PRECEDENTS -
