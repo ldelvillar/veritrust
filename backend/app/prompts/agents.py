@@ -43,6 +43,7 @@ class HealthExpertPrompt(PromptItem):
     closing_mixed: str
     evidence_sources: str
     evidence_missing: str
+    unsearched_claims: str
 
 
 @dataclass
