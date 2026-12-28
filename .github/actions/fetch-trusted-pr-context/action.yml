@@ -11,7 +11,7 @@ inputs:
 
 outputs:
   file:
-    description: Path of the JSON file with the title, description and trusted comments.
+    description: Path of the JSON file with the state, title, description and trusted comments.
     value: ${{ steps.fetch.outputs.file }}
 
 runs:
@@ -39,6 +39,8 @@ runs:
             def eval_report: .user.login == "github-actions[bot]" and ((.body // "") | startswith("<!-- eval-gate -->"));
             def lines: (. // "") | gsub("\r"; "") | split("\n");
             {
+              state: $pr[0].state,
+              draft: $pr[0].draft,
               title: $pr[0].title,
               description: ($pr[0].body | lines),
               conversation_comments: [$conversation[] | select(trusted or eval_report) | {author: .user.login, body: (.body | lines)}],

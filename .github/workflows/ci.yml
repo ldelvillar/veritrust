@@ -270,12 +270,15 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: pr
+          # Keeps this job's token, which can comment on the PR, away from the code being evaluated.
+          persist-credentials: false
 
       - name: Checkout main
         uses: actions/checkout@v7
         with:
           ref: ${{ env.BASE_SHA }}
           path: main
+          persist-credentials: false
 
       # Arms sampled from different gold sets are not comparable, so a gold-set change must land in its own PR.
       - name: Require the gold set to change in its own PR
@@ -375,9 +378,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat "$RESULTS/report.md" >> "$GITHUB_STEP_SUMMARY"
-          # The gate edits its own earlier comment, found by its marker, instead of adding one per push.
+          # The gate edits its own earlier comment, found by its author and marker, instead of adding one per push.
           id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
-            --jq '.[] | select(.body | startswith("<!-- eval-gate -->")) | .id' | tail -n1)
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- eval-gate -->"))) | .id' | tail -n1)
           if [ -n "$id" ]; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RESULTS/report.md" >/dev/null
           else
