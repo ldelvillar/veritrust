@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from app.agents import sanitize
 from app.core.claim import Claim, Evidence, EvidenceSearch, source_records
+from app.core.config import Settings
 from app.core.report import Report, SummaryPoint
 from app.core.verdict import decide
 from app.prompts.agents import (
@@ -748,11 +749,10 @@ def _write_with(
             raise given
         return given
 
-    from app.core.config import get_settings
-
     _stub_health_llm(monkeypatch, health_module, answer=answer)
-    monkeypatch.setenv("LLM_PROVIDER", provider)
-    get_settings.cache_clear()
+    monkeypatch.setattr(
+        health_module, "get_settings", lambda: Settings(llm_provider=provider)
+    )
     update = health_module.health_expert(
         {"shown_claims": claims, "evidence_search": _ONE_COVERED}, dummy_prompts
     )

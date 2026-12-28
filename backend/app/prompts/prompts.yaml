@@ -248,4 +248,4 @@ health_expert:
     No se hallaron fuentes en la literatura biomédica para estas afirmaciones. No cites ni inventes referencias concretas.
   unsearched_claims: |2-
 
-    Además, el texto contiene {count} afirmaciones que no se buscaron en la literatura. Quedan como inciertas solo por eso, y eso puede bastar para que el veredicto global sea INCIERTO: si todas las numeradas están respaldadas, di que falta comprobar el resto del texto, no que su evidencia sea débil. No escribas un porqué para ellas.
+    Además, el texto contiene {count} afirmaciones que no se buscaron en la literatura. Quedan como inciertas solo por eso, y eso puede bastar para que el veredicto global sea INCIERTO: si todas las numeradas están respaldadas, di que falta comprobar el resto del texto, no que su evidencia sea débil. Escribe el porqué de todas las afirmaciones numeradas y de ninguna de las no buscadas.

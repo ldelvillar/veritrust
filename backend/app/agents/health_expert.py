@@ -198,7 +198,7 @@ def _build_evidence_block(
     return prompt.evidence_sources.format(listing="\n".join(lines))
 
 
-# The second try only completes the report of a decided Verdict, so a slow provider gets little time and few retries.
+# The second try only completes the report of a decided Verdict, so it gets few retries and 30 s, three times what Mistral took for 8 Claims.
 _SECOND_TRY_TIMEOUT_SECONDS = 30
 _SECOND_TRY_MAX_RETRIES = 1
 
