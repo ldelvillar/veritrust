@@ -69,7 +69,8 @@ uv run --directory backend --extra evaluation python -m evaluation.evaluate_pipe
 - Checkpoints from before 2026-12-28 store no `claims` and have to be recorded again.
 
 A `--data` set labels each `claim` with `0` (true), `1` (false) or a Verdict's own name:
-`verdadera`, `incierta`, `parcialmente falsa` or `falsa`. With more than true and false:
+`verdadera`, `incierta`, `parcialmente falsa` or `falsa`. Any other label stops the run
+before its first call. With more than true and false:
 
 - The report adds a table of expected against obtained labels and the count of exact ones.
 - Accuracy, precision and recall ask whether a text with something false (`falsa` or

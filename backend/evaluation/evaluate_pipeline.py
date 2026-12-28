@@ -40,12 +40,8 @@ logger = logging.getLogger(__name__)
 # Every label a sample can expect, in the order the report shows them.
 LABELS = ("verdadera", "incierta", "parcialmente falsa", "falsa")
 
-# Labels a set may use, the claim sets' codes or a Verdict's own name, leaving any other row out.
-EXPECTED_BY_LABEL: dict[object, str] = {
-    0: "verdadera",
-    1: "falsa",
-    **{label: label for label in LABELS},
-}
+# Codes the claim sets use for a true and a false claim.
+_LABEL_BY_CODE = {0: "verdadera", 1: "falsa"}
 
 # Langfuse dataset of each repo partition, which evaluation.upload_datasets creates.
 LANGFUSE_DATASETS = {
@@ -244,14 +240,26 @@ def _stance_histogram(sources: list[dict]) -> dict[str, int]:
     return counts
 
 
+class UnknownLabelError(ValueError):
+    """A row's label is neither a known code nor the name of a Verdict."""
+
+
+def _expected_label(label: object) -> str:
+    """Return the Verdict a row's label expects, refusing any other value rather than guessing it."""
+    if isinstance(label, str) and label in LABELS:
+        return label
+    # By exact type, since a boolean equals 0 or 1 in Python.
+    if type(label) is int and label in _LABEL_BY_CODE:
+        return _LABEL_BY_CODE[label]
+    raise UnknownLabelError(
+        f"Etiqueta desconocida: {label!r}. Usa 0, 1 o {', '.join(LABELS)}."
+    )
+
+
 def labelled_claims(df: pd.DataFrame) -> pd.DataFrame:
-    """Keep the claims with a known label and a text, adding the cleaned text and expected label the eval and its datasets share."""
-    # A boolean equals 0 or 1 in Python, where true would read as "falsa".
-    known = df["label"].isin(EXPECTED_BY_LABEL) & ~df["label"].map(pd.api.types.is_bool)
-    if not known.all():
-        logger.warning("%d filas sin una etiqueta conocida, omitidas", (~known).sum())
-    df = df[known].copy()
-    df["expected"] = df["label"].map(EXPECTED_BY_LABEL)
+    """Keep the claims with a text, adding the cleaned text and expected label the eval and its datasets share."""
+    df = df.copy()
+    df["expected"] = [_expected_label(label) for label in df["label"].tolist()]
     df["text"] = df["claim"].astype(str).str.replace("\xa0", " ").str.strip()
     return df[df["text"] != ""]
 
@@ -1013,12 +1021,17 @@ def main() -> dict[str, float]:
         replay_claims=str(claims_path) if claims_path else None,
         langfuse_run=args.langfuse_run,
     )
+    # Both checks come before --fresh, so a refused recording or set deletes nothing.
     if claims_path is not None:
-        # Before --fresh, so a refused replay deletes nothing.
         try:
             check_claims_replay(claims_path, run)
         except ClaimsReplayError as exc:
             raise SystemExit(str(exc)) from exc
+
+    try:
+        samples = load_samples(args.partition, args.limit, args.seed, data)
+    except UnknownLabelError as exc:
+        raise SystemExit(str(exc)) from exc
 
     if args.fresh:
         checkpoint_path.unlink(missing_ok=True)
@@ -1030,7 +1043,6 @@ def main() -> dict[str, float]:
     except CheckpointMismatchError as exc:
         raise SystemExit(str(exc)) from exc
 
-    samples = load_samples(args.partition, args.limit, args.seed, data)
     logger.info("Evaluando %d muestras de '%s'", len(samples), source)
 
     experiment: LangfuseExperiment | None = None

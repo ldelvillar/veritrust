@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import re
 import subprocess
 import sys
 import threading
@@ -22,7 +23,6 @@ from app.core.report import Report, SummaryPoint
 from app.core.verdict import Verdict
 from app.utils.evidence import EvidenceRetrievalError
 from evaluation import evaluate_pipeline as ep
-from evaluation.load_data import load_jsonl
 
 # Report the expert leaves for a Verdict without claims, citing the first Source.
 REPORT = Report(
@@ -229,59 +229,70 @@ def test_load_samples_balances_classes_and_maps_labels(monkeypatch) -> None:
     df = pd.DataFrame(
         {
             "claim": [f"c{i}" for i in range(8)],
-            # 0 is verdadera, 1 is falsa and any other code (2) is dropped.
-            "label": [0, 0, 0, 1, 1, 1, 2, 2],
+            "label": [0, 0, 0, 0, 0, 1, 1, 1],
         }
     )
     monkeypatch.setattr(ep, "load_dataset", lambda partition: df.copy())
 
     samples = ep.load_samples(partition="gold", limit=4, seed=1)
 
-    assert len(samples) == 4
-    labels = {s["expected"] for s in samples}
-    assert labels <= {"verdadera", "falsa"}
-    # The claims without a binary label must never appear.
-    assert all(s["text"] not in {"c6", "c7"} for s in samples)
+    # Two of each class although the set is uneven, with 0 as verdadera and 1 as falsa.
+    assert sorted(s["expected"] for s in samples) == ["falsa"] * 2 + ["verdadera"] * 2
+    assert all((s["expected"] == "falsa") == (s["text"] > "c4") for s in samples)
 
 
-def test_load_samples_takes_the_four_verdict_names_as_labels(tmp_path, caplog) -> None:
-    data = tmp_path / "articulos.jsonl"
-    labels = [*ep.LABELS, *ep.LABELS, "dudosa"]
-    data.write_text(
-        "".join(
-            json.dumps({"claim": f"{label} {i}", "label": label}) + "\n"
-            for i, label in enumerate(labels)
-        ),
-        encoding="utf-8",
-    )
+def _labelled_set(path: Path, labels: list[object]) -> Path:
+    """Write a JSONL set with one claim per label, named after its position."""
+    rows = [{"claim": f"c{i}", "label": label} for i, label in enumerate(labels)]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    return path
+
+
+def test_load_samples_takes_the_four_verdict_names_as_labels(tmp_path) -> None:
+    labels = [*ep.LABELS, *ep.LABELS]
+    data = _labelled_set(tmp_path / "articulos.jsonl", labels)
 
     samples = ep.load_samples(limit=4, seed=1, data=data)
 
     # One of each label, each still paired with its own text.
     assert sorted(s["expected"] for s in samples) == sorted(ep.LABELS)
-    assert all(s["text"].startswith(s["expected"]) for s in samples)
-    assert "1 filas sin una etiqueta conocida" in caplog.text
+    assert all(labels[int(s["text"][1:])] == s["expected"] for s in samples)
 
 
-@pytest.mark.parametrize(
-    ("labels", "expected"),
-    [
-        ([True, False], []),
-        ([True, None, False], []),
-        ([True, 0, 1], ["verdadera", "falsa"]),
-        ([True, "verdadera"], ["verdadera"]),
-    ],
-)
-def test_boolean_labels_are_left_out_rather_than_read_as_codes(
-    tmp_path, labels, expected
+@pytest.mark.parametrize("label", [2, "1", True, None, 1.5, "Falsa", ["falsa"]])
+def test_load_samples_refuses_an_unknown_label_among_known_ones(
+    tmp_path, label
 ) -> None:
-    data = tmp_path / "set.jsonl"
-    data.write_text(
-        "".join(json.dumps({"claim": "c", "label": v}) + "\n" for v in labels),
-        encoding="utf-8",
+    data = _labelled_set(tmp_path / "set.jsonl", [0, 1, label])
+
+    with pytest.raises(ep.UnknownLabelError, match=re.escape(repr(label))):
+        ep.load_samples(data=data)
+
+
+def test_an_unknown_label_stops_a_fresh_run_before_it_deletes_anything(
+    monkeypatch, tmp_path
+) -> None:
+    output = tmp_path / "salida.jsonl"
+    output.write_text("resultados\n", encoding="utf-8")
+    data = _labelled_set(tmp_path / "set.jsonl", [0, "dudosa"])
+    monkeypatch.setattr(ep, "get_langfuse", lambda: None)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "evaluate_pipeline",
+            "--fresh",
+            "--with-explanation",
+            "--data",
+            str(data),
+            "--checkpoint",
+            str(output),
+        ],
     )
 
-    assert list(ep.labelled_claims(load_jsonl(str(data)))["expected"]) == expected
+    with pytest.raises(SystemExit, match="dudosa"):
+        ep.main()
+
+    assert output.read_text(encoding="utf-8") == "resultados\n"
 
 
 def test_load_samples_reads_a_jsonl_outside_the_repo(monkeypatch, tmp_path) -> None:
