@@ -56,6 +56,17 @@ OLLAMA_JUDGE_MODEL=gemma4:12b uv run --directory backend --extra evaluation pyth
 
 `--minutes N` stops starting new cases after that time; the run resumes later.
 
+To compare judge prompts or models in Langfuse, add `--langfuse-run <name>`. Each
+labelled Claim is one item of the `judge-stances-by-claim-es` dataset and one judge call
+with all its recorded candidates. Only the hand-labelled Sources are scored, always with
+`data/judge_stances_es.jsonl`, and cases without a labelled Source stay out of the
+experiment. Upload the dataset first, and again whenever the labels change:
+
+```bash
+uv run --directory backend --extra evaluation python -m evaluation.upload_datasets judge-stances-by-claim-es
+uv run --directory backend --extra evaluation python -m evaluation.evaluate_judge --cases results/base.jsonl --checkpoint results/judge_v8.jsonl --langfuse-run judge-v8
+```
+
 ## Do not retry
 
 - **Tuning the claim-only classifier** (another base model, more epochs, more margin
