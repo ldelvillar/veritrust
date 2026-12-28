@@ -74,8 +74,9 @@ class Settings(BaseSettings):
     mistral_judge_model: str = "mistral-small-latest"
     # The server fixes the context window, so only generation is capped.
     mistral_max_tokens: int = 2048
-    # A 10,000-character text can hold 30 Claims, about 2,600 tokens, and 4096 still generates within the request timeout.
+    # These two answers grow with the Claims, 32 in a dense 10,000-character text, and 4096 tokens take about 40 s of the request timeout.
     mistral_extractor_max_tokens: int = 4096
+    mistral_health_expert_max_tokens: int = 4096
     mistral_request_timeout_seconds: int = 60
     # Retries on 429 and 5xx, since the workspace request limit cuts bursts.
     mistral_max_retries: int = 5

@@ -45,6 +45,13 @@ MISTRAL_MODEL_ATTR_BY_ROLE = {
     "judge": "mistral_judge_model",
 }
 
+MISTRAL_MAX_TOKENS_ATTR_BY_ROLE = {
+    "extractor": "mistral_extractor_max_tokens",
+    "translator": "mistral_max_tokens",
+    "health_expert": "mistral_health_expert_max_tokens",
+    "judge": "mistral_max_tokens",
+}
+
 GROQ_MODEL_ATTR_BY_ROLE = {
     "extractor": "groq_extractor_model",
     "translator": "groq_translator_model",
@@ -214,11 +221,7 @@ def build_chat_model(
             name=role,
             temperature=0,
             api_key=SecretStr(_mistral_api_key()),
-            max_tokens=(
-                settings.mistral_extractor_max_tokens
-                if role == "extractor"
-                else settings.mistral_max_tokens
-            ),
+            max_tokens=getattr(settings, MISTRAL_MAX_TOKENS_ATTR_BY_ROLE[role]),
             timeout=limit,
             max_retries=retries,
             requests_per_second=settings.mistral_requests_per_second,
