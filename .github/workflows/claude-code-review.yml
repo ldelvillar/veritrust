@@ -8,6 +8,10 @@ concurrency:
   group: claude-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+env:
+  # claude-code-action stops at Claude's first answer, which would cut off subagents still running in the background, their default.
+  CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
+
 jobs:
   claude-review:
     name: Claude bug review
@@ -201,6 +205,7 @@ jobs:
           conclusion: ${{ steps.security-review.outputs.conclusion }}
           execution_file: ${{ steps.security-review.outputs.execution_file }}
           job: Claude security review
+          needs_subagent: true
 
   history-check:
     name: Claude undone-fix check

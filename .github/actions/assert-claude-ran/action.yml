@@ -1,5 +1,5 @@
 name: Assert Claude ran
-description: Fails the job when a claude-code-action step skipped itself or ran zero turns, so a missing review never shows as a green check.
+description: Fails the job when a claude-code-action step skipped itself, ran zero turns or skipped a subagent it needs, so a missing review never shows as a green check, and names the tools Claude was refused.
 
 inputs:
   conclusion:
@@ -13,6 +13,10 @@ inputs:
   job:
     description: Name of the review, for the error message.
     required: true
+  needs_subagent:
+    description: Set to "true" when the review only counts if a subagent finished.
+    required: false
+    default: "false"
 
 runs:
   using: composite
@@ -23,6 +27,7 @@ runs:
         CONCLUSION: ${{ inputs.conclusion }}
         EXECUTION_FILE: ${{ inputs.execution_file }}
         JOB: ${{ inputs.job }}
+        NEEDS_SUBAGENT: ${{ inputs.needs_subagent }}
       run: |
         if [ "$CONCLUSION" != "success" ] || [ ! -s "$EXECUTION_FILE" ]; then
           echo "::error::$JOB did not run (conclusion '${CONCLUSION:-none}'): workflow file differs from the base branch, or auth, quota or an outage stopped it. This PR got no review from it; review by hand or re-run the job."
@@ -34,3 +39,22 @@ runs:
           exit 1
         fi
         echo "$JOB ran $turns turns."
+        # Logs are public, so a refused command shows only its program and subcommand names.
+        refused=$(jq -r '
+          def words: [splits("\\|\\|?|&&?|;|\n") | [scan("[^\\s]+")] | .[:2] | map(select(test("^[a-z][a-z-]{0,20}$"))) | join(" ") | select(. != "")] | .[:6] | join(" | ");
+          [.[] | select(.type == "result")] | last | .permission_denials // []
+          | map((.tool_name | gsub("[^A-Za-z0-9_-]"; "")) + (if .tool_name == "Bash" then " (" + ((.tool_input.command // "") | words | if . == "" then "other" else . end) + ")" else "" end))
+          | group_by(.) | map("\(length)x \(.[0])") | join(", ")' "$EXECUTION_FILE") || refused=""
+        if [ -n "$refused" ]; then
+          echo "::notice::$JOB was refused these tools: $refused"
+        fi
+        if [ "$NEEDS_SUBAGENT" = true ]; then
+          subagents=$(jq '
+            [.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and (.name == "Task" or .name == "Agent")) | .id] as $launched
+            | [.[] | select(.type == "user") | .message.content | arrays | .[] | select(.type == "tool_result" and .is_error != true and (.tool_use_id | IN($launched[])))] | length' "$EXECUTION_FILE")
+          if [ "$subagents" -eq 0 ]; then
+            echo "::error::$JOB answered without its subagent finishing, so it skipped the search for problems. This PR got no review from it; re-run the job."
+            exit 1
+          fi
+          echo "$JOB had $subagents subagent(s) finish."
+        fi
