@@ -29,18 +29,19 @@ runs:
         gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq '.[]' > "$dir/conversation.json"
         gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews?per_page=100" --jq '.[]' > "$dir/reviews.json"
         gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/comments?per_page=100" --jq '.[]' > "$dir/inline.json"
-        # Claude's comments and the eval gate's report have the association NONE, so their exact logins are trusted by name.
+        # Claude and the eval gate comment with the association NONE, so their exact logins are trusted by name, the gate's only for its report.
         jq -n \
           --slurpfile pr "$dir/pr.json" \
           --slurpfile conversation "$dir/conversation.json" \
           --slurpfile reviews "$dir/reviews.json" \
           --slurpfile inline "$dir/inline.json" '
-            def trusted: (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")) or (.user.login | IN("claude[bot]", "github-actions[bot]"));
+            def trusted: (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")) or .user.login == "claude[bot]";
+            def eval_report: .user.login == "github-actions[bot]" and ((.body // "") | startswith("<!-- eval-gate -->"));
             def lines: (. // "") | gsub("\r"; "") | split("\n");
             {
               title: $pr[0].title,
               description: ($pr[0].body | lines),
-              conversation_comments: [$conversation[] | select(trusted) | {author: .user.login, body: (.body | lines)}],
+              conversation_comments: [$conversation[] | select(trusted or eval_report) | {author: .user.login, body: (.body | lines)}],
               reviews: [$reviews[] | select(trusted and (.body // "") != "") | {author: .user.login, state, body: (.body | lines)}],
               inline_comments: [$inline[] | select(trusted) | {id, in_reply_to_id, author: .user.login, path, side, start_line, line, original_start_line, original_line, diff_hunk: (.diff_hunk | lines), body: (.body | lines)}]
             }' > "$dir/context.json"
