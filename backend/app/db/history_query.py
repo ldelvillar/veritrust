@@ -175,7 +175,8 @@ def _where(
             "COALESCE(file_filename, '') ILIKE %s ESCAPE '\\'"
             ")"
         )
-        params.extend([f"%{_escape_like(query.search)}%"] * 4)
+        pattern = f"%{_escape_like(query.search)}%"
+        params.extend([pattern] * 4)
 
     if query.source_type != "all":
         clauses.append("source_type = %s")
