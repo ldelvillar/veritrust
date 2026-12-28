@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -145,7 +146,7 @@ def _map_history_export_record(row: dict[str, Any]) -> HistoryExportItem:
 
 def _escape_like(text: str) -> str:
     """Escape the LIKE wildcards so the text only matches itself."""
-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return re.sub(r"([\\%_])", r"\\\1", text)
 
 
 def _where(
