@@ -3,12 +3,14 @@
 import argparse
 import logging
 from collections.abc import Callable
+from hashlib import sha256
 from typing import Any, TypedDict
 
 import pandas as pd
 
 from app.core.config import get_settings
 from app.core.tracing import get_langfuse
+from evaluation.evaluate_judge import JUDGE_DATASET
 from evaluation.evaluate_pipeline import LANGFUSE_DATASETS, binary_claims
 from evaluation.load_data import STANCES_PATH, load_dataset, load_jsonl
 
@@ -42,20 +44,30 @@ def claim_items(df: pd.DataFrame) -> list[DatasetItem]:
 
 
 def stance_items(df: pd.DataFrame) -> list[DatasetItem]:
-    """Turn the hand-labelled Stances into items of a claim and a Source to judge."""
-    return [
-        {
-            "key": row["pair_id"],
-            "input": {"claim": row["claim"], "url": row["url"], "title": row["title"]},
-            "expected_output": {"stance": row["stance"]},
-            "metadata": {
-                k: v
-                for k, v in row.items()
-                if k not in ("claim", "url", "title", "stance")
-            },
-        }
-        for row in df.to_dict("records")
-    ]
+    """Turn the hand-labelled Stances into items of a claim with all its labelled Sources, as the judge sees them in one call."""
+    items: list[DatasetItem] = []
+    for claim, pairs in df.groupby("claim", sort=False):
+        rows = pairs.to_dict("records")
+        items.append(
+            {
+                # Hashed from the claim, since only its pairs have an id.
+                "key": sha256(str(claim).encode()).hexdigest()[:16],
+                "input": {
+                    "claim": claim,
+                    "sources": [{"url": r["url"], "title": r["title"]} for r in rows],
+                },
+                "expected_output": {"stances": {r["url"]: r["stance"] for r in rows}},
+                "metadata": {
+                    "set": rows[0]["set"],
+                    "label": rows[0]["label"],
+                    "sources": {
+                        r["url"]: {k: r[k] for k in ("pair_id", "reason", "note")}
+                        for r in rows
+                    },
+                },
+            }
+        )
+    return items
 
 
 DATASETS: dict[str, tuple[str, Callable[[], list[DatasetItem]]]] = {
@@ -67,8 +79,8 @@ DATASETS: dict[str, tuple[str, Callable[[], list[DatasetItem]]]] = {
         "Pares de afirmación y su negación sobre la misma literatura.",
         lambda: claim_items(load_dataset("negations")),
     ),
-    "judge-stances-es": (
-        "Posturas etiquetadas a mano de una fuente frente a una afirmación.",
+    JUDGE_DATASET: (
+        "Afirmaciones con las posturas etiquetadas a mano de sus fuentes.",
         lambda: stance_items(load_jsonl(STANCES_PATH)),
     ),
 }

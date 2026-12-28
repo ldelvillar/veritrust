@@ -47,38 +47,71 @@ def test_claim_items_keep_only_binary_labels_with_the_pipeline_eval_labels() -> 
     assert items[0]["metadata"] == {"claim_id": 7, "topic": "a"}
 
 
-def test_stance_items_ask_for_the_labelled_stance_of_a_source() -> None:
+def _pair(pair_id: int, claim: str, key: str, stance: str) -> dict[str, Any]:
+    return {
+        "pair_id": pair_id,
+        "set": "gold",
+        "claim": claim,
+        "label": "falsa",
+        "url": f"https://doi.org/{key}",
+        "title": f"Título {key}",
+        "stance": stance,
+        "reason": "on_point",
+        "note": f"Nota {key}",
+    }
+
+
+def test_stance_items_group_every_labelled_source_under_its_claim() -> None:
     df = pd.DataFrame(
         [
-            {
-                "pair_id": 3,
-                "set": "gold",
-                "claim": "Afirmación",
-                "label": "falsa",
-                "url": "https://doi.org/x",
-                "title": "Título",
-                "stance": "refutes",
-                "reason": "direct",
-                "note": "Nota",
-            }
+            _pair(1, "Bulo", "x", "contradicts"),
+            _pair(2, "Otra", "y", "supports"),
+            _pair(3, "Bulo", "z", "unrelated"),
         ]
     )
 
-    [item] = stance_items(df)
+    bulo, otra = stance_items(df)
 
-    assert item["input"] == {
-        "claim": "Afirmación",
-        "url": "https://doi.org/x",
-        "title": "Título",
+    assert bulo["input"] == {
+        "claim": "Bulo",
+        "sources": [
+            {"url": "https://doi.org/x", "title": "Título x"},
+            {"url": "https://doi.org/z", "title": "Título z"},
+        ],
     }
-    assert item["expected_output"] == {"stance": "refutes"}
-    assert item["metadata"] == {
-        "pair_id": 3,
+    assert bulo["expected_output"] == {
+        "stances": {
+            "https://doi.org/x": "contradicts",
+            "https://doi.org/z": "unrelated",
+        }
+    }
+    assert bulo["metadata"] == {
         "set": "gold",
         "label": "falsa",
-        "reason": "direct",
-        "note": "Nota",
+        "sources": {
+            "https://doi.org/x": {
+                "pair_id": 1,
+                "reason": "on_point",
+                "note": "Nota x",
+            },
+            "https://doi.org/z": {
+                "pair_id": 3,
+                "reason": "on_point",
+                "note": "Nota z",
+            },
+        },
     }
+    assert otra["input"]["claim"] == "Otra"
+
+
+def test_a_newly_labelled_source_updates_its_claims_item() -> None:
+    first = _pair(5, "Bulo", "x", "contradicts")
+    added = _pair(2, "Bulo", "z", "unrelated")
+
+    [before] = stance_items(pd.DataFrame([first]))
+    [after] = stance_items(pd.DataFrame([added, first]))
+
+    assert before["key"] == after["key"]
 
 
 def test_uploading_again_updates_the_same_items_without_clashing_across_sets() -> None:

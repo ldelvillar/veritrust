@@ -2,15 +2,19 @@
 
 import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
+import pandas as pd
 import pytest
+from langfuse.api import NotFoundError
 
 from app.core.claim import Claim, Judgment, with_hits
 from evaluation import evaluate_judge as ej
-from evaluation import load_data
+from evaluation import load_data, upload_datasets
+from evaluation.evaluate_pipeline import MissingDatasetItemsError
 
 
 def _hit(key: str) -> dict:
@@ -346,6 +350,7 @@ def test_score_stances_separates_loose_strict_and_inverted_stances():
     scores = ej.score_stances([row], labels)
 
     assert (scores["labels"], scores["scored"], scores["judge_firm"]) == (5, 4, 3)
+    assert scores["agreed"] == 0
     assert (scores["loose"], scores["loose_wrong_way"]) == (2, 1)
     assert scores["loose_reasons"] == {"off_point": 1, "indirect": 1}
     assert (scores["gold_firm"], scores["strict"], scores["polarity"]) == (2, 1, 1)
@@ -416,6 +421,7 @@ def test_main_judges_several_checkpoints_and_scores_the_stance_labels(
     assert "gold.jsonl, negations.jsonl" in out
     assert "Firmes sin base     : 1/3 (33.3%) · 0 hacia el veredicto equivocado" in out
     assert "Descartes de más    : 0/2 (0.0%)" in out
+    assert "Acuerdo             : 2/3 (66.7%)" in out
 
 
 def test_stance_labels_give_an_on_point_reason_only_to_firm_stances():
@@ -427,3 +433,322 @@ def test_stance_labels_give_an_on_point_reason_only_to_firm_stances():
         assert label.stance in ("supports", "contradicts", "inconclusive", "unrelated")
         firm = label.stance in ("supports", "contradicts")
         assert firm == (label.reason in ("on_point", "background")), label
+
+
+class _FakeLangfuse:
+    """Serve the stance dataset and run experiments, logging task errors as Langfuse does."""
+
+    def __init__(self, items: list | None) -> None:
+        self._items = items
+        self.experiments: list[dict] = []
+        self.scores: dict[str, dict] = {}
+        self.flushed = False
+
+    def get_dataset(self, name: str) -> SimpleNamespace:
+        if self._items is None:
+            raise NotFoundError(body=None)
+        return SimpleNamespace(items=self._items)
+
+    @staticmethod
+    def create_trace_id(*, seed: str) -> str:
+        return f"id:{seed}"
+
+    def run_experiment(self, *, data: list, task, evaluators: list, **kwargs) -> None:
+        [item] = data
+        scores: list = []
+        try:
+            output = task(item=item)
+        except Exception as exc:
+            output = f"Error: {exc}"
+        else:
+            scores = [
+                (e.name, e.value)
+                for evaluator in evaluators
+                for e in evaluator(
+                    input=item.input,
+                    output=output,
+                    expected_output=item.expected_output,
+                    metadata=item.metadata,
+                )
+            ]
+        self.experiments.append(
+            {"claim": item.input["claim"], "output": output, "scores": scores, **kwargs}
+        )
+
+    def create_score(self, *, score_id: str, **fields) -> None:
+        self.scores[score_id] = fields
+
+    def flush(self) -> None:
+        self.flushed = True
+
+
+def _uploaded(*labels: ej.StanceLabel) -> list[SimpleNamespace]:
+    """Dataset items as the uploader builds them from the labels."""
+    rows = [
+        {
+            "pair_id": i,
+            "set": "gold",
+            "claim": label.claim,
+            "label": label.label,
+            "url": label.url,
+            "title": "T",
+            "stance": label.stance,
+            "reason": label.reason,
+            "note": "",
+        }
+        for i, label in enumerate(labels)
+    ]
+    return [
+        SimpleNamespace(**item)
+        for item in upload_datasets.stance_items(pd.DataFrame(rows))
+    ]
+
+
+_LABELS = [
+    _label("A", "1", "verdadera", "supports", "on_point"),
+    _label("A", "2", "verdadera", "inconclusive", "indirect"),
+    _label("B", "3", "falsa", "contradicts", "on_point"),
+]
+
+
+def test_a_langfuse_run_judges_each_claim_once_under_its_dataset_item(
+    tmp_path, monkeypatch
+):
+    calls: list[str] = []
+    monkeypatch.setattr(
+        ej,
+        "judge_evidence",
+        _fake_judge(
+            {
+                "A EN": ("supports", "supports", "unrelated"),
+                "B EN": None,
+                "C EN": ("supports",),
+            },
+            calls,
+        ),
+    )
+    client = _FakeLangfuse(_uploaded(*_LABELS))
+    experiment = ej.JudgeExperiment(
+        client, _LABELS, "v8", {"provider": "mistral", "models": {"judge": "m"}}
+    )
+    cases = [
+        # The third candidate has no label, but the judge still sees it, as in production.
+        _case("A", "verdadera", "1", "2", "9"),
+        _case("B", "falsa", "3"),
+        _case("C", "verdadera", "4"),
+    ]
+    checkpoint = tmp_path / "judge.jsonl"
+
+    rows = ej.judge_cases(cases, "prompt", checkpoint, run_case=experiment)
+
+    assert calls == ["A EN", "B EN", "C EN"]
+    # The case without labels is judged for the report but has no item to record.
+    judged, unanswered = client.experiments
+    assert (judged["claim"], unanswered["claim"]) == ("A", "B")
+    assert judged["output"] == {
+        "stances": {
+            "https://e.org/1": "supports",
+            "https://e.org/2": "supports",
+            "https://e.org/9": "unrelated",
+        },
+        "label": "verdadera",
+    }
+    assert judged["scores"] == [("stance_agreement", 0.5)]
+    # An unanswered case shows as an error item and is left for the resume.
+    assert unanswered["output"].startswith("Error:")
+    assert [row["text"] for row in rows] == ["A", "C"]
+    assert judged["run_name"] == "v8"
+    assert judged["metadata"] == {"provider": "mistral", "models": '{"judge": "m"}'}
+    assert judged["experiment_id"] == unanswered["experiment_id"]
+
+
+def test_a_resumed_langfuse_run_updates_its_scores_in_the_same_experiment(
+    tmp_path, monkeypatch
+):
+    client = _FakeLangfuse(_uploaded(*_LABELS))
+    cases = [_case("A", "verdadera", "1", "2"), _case("B", "falsa", "3")]
+    checkpoint = tmp_path / "judge.jsonl"
+
+    def run(answers: dict) -> None:
+        monkeypatch.setattr(ej, "judge_evidence", _fake_judge(answers, []))
+        experiment = ej.JudgeExperiment(client, _LABELS, "v8", {})
+        rows = ej.judge_cases(cases, "prompt", checkpoint, run_case=experiment)
+        experiment.record_scores(ej.score_stances(rows, _LABELS))
+
+    run({"A EN": ("supports", "supports"), "B EN": None})
+    first = {score["name"]: score["value"] for score in client.scores.values()}
+    run({"B EN": ("contradicts",)})
+    resumed = {score["name"]: score["value"] for score in client.scores.values()}
+
+    assert [e["claim"] for e in client.experiments] == ["A", "B", "B"]
+    assert len({e["experiment_id"] for e in client.experiments}) == 1
+    assert first["stance_agreement"] == 0.5
+    assert resumed == {
+        "stance_agreement": pytest.approx(2 / 3),
+        "loose_rate": pytest.approx(1 / 3),
+        "strict_rate": 0.0,
+        "scored_sources": 3,
+        "loose_wrong_way": 0,
+        "polarity_inverted": 0,
+    }
+    assert client.flushed
+
+
+def test_run_scores_leave_out_a_rate_with_nothing_to_divide_by():
+    row = _judged("falsa", "incierta", "unrelated")
+    label = _label(row["claim"], "0", "falsa", "unrelated", "off_point")
+
+    scores = ej.stance_run_scores(ej.score_stances([row], [label]))
+
+    assert scores["stance_agreement"] == 1.0
+    assert "loose_rate" not in scores
+    assert "strict_rate" not in scores
+
+
+def test_a_case_score_names_the_sources_the_judge_got_wrong():
+    [score] = ej.score_case(
+        output={"stances": {"u1": "supports", "u2": "unrelated"}},
+        expected_output={
+            "stances": {"u1": "contradicts", "u2": "unrelated", "unseen": "supports"}
+        },
+    )
+
+    assert score.value == 0.5
+    assert score.comment == "u1: supports (etiqueta contradicts)"
+
+
+def test_a_langfuse_run_raises_a_bug_langfuse_would_only_log():
+    client = _FakeLangfuse(_uploaded(*_LABELS))
+    experiment = ej.JudgeExperiment(client, _LABELS, "v8", {})
+
+    def broken(case: ej.JudgeCase) -> ej.JudgeRow | None:
+        raise KeyError("stance")
+
+    with pytest.raises(KeyError, match="stance"):
+        experiment(_case("B", "falsa", "3"), broken)
+
+
+@pytest.mark.parametrize(
+    ("items", "count"),
+    [
+        (None, 2),
+        (_uploaded(_LABELS[0], _LABELS[1]), 1),
+        (_uploaded(_LABELS[0], _LABELS[2]), 1),
+    ],
+    ids=["no-dataset", "missing-claim", "missing-source"],
+)
+def test_a_langfuse_run_refuses_a_dataset_out_of_step_with_the_labels(items, count):
+    with pytest.raises(MissingDatasetItemsError, match=f"^{count} afirmaciones"):
+        ej.JudgeExperiment(_FakeLangfuse(items), _LABELS, "v8", {})
+
+
+def _langfuse_main(tmp_path, monkeypatch, *extra: str, enabled: bool = True) -> Path:
+    """Set main up for a Langfuse run over one recorded case of claim ``A (extraída)``."""
+    recorded = _write(
+        tmp_path / "pipeline.jsonl",
+        _row("A", "verdadera", ["A EN"], [_call("europepmc", "E1")]),
+    )
+    checkpoint = tmp_path / "judge.jsonl"
+    argv = ["evaluate_judge", "--cases", str(recorded), "--checkpoint", str(checkpoint)]
+    monkeypatch.setattr(sys, "argv", [*argv, "--langfuse-run", "v8", *extra])
+    _offline(monkeypatch)
+    monkeypatch.setattr(
+        ej,
+        "get_settings",
+        lambda: SimpleNamespace(
+            llm_provider_name=lambda: "ollama", langfuse_enabled=lambda: enabled
+        ),
+    )
+    return checkpoint
+
+
+def test_main_records_a_langfuse_run_scored_with_the_repo_labels(tmp_path, monkeypatch):
+    checkpoint = _langfuse_main(tmp_path, monkeypatch)
+    label = _label("A (extraída)", "E1", "verdadera", "supports", "on_point")
+    labels = _write(tmp_path / "labels.jsonl", asdict(label))
+    monkeypatch.setattr(ej, "STANCES_PATH", str(labels))
+    client = _FakeLangfuse(_uploaded(label))
+    monkeypatch.setattr(ej, "get_langfuse", lambda: client)
+    monkeypatch.setattr(ej, "judge_evidence", _fake_judge({"A EN": ("supports",)}, []))
+
+    ej.main()
+
+    header = json.loads(checkpoint.read_text().splitlines()[0])["run"]
+    assert header["langfuse_run"] == "v8"
+    assert [e["claim"] for e in client.experiments] == ["A (extraída)"]
+    run_id = f"id:{ej.JUDGE_DATASET}/v8"
+    assert client.scores[f"{run_id}-stance_agreement"]["value"] == 1.0
+
+
+def test_main_refuses_to_resume_a_langfuse_run_after_its_labels_change(
+    tmp_path, monkeypatch
+):
+    checkpoint = _langfuse_main(tmp_path, monkeypatch)
+    monkeypatch.setattr(ej, "judge_evidence", _fake_judge({"A EN": ("supports",)}, []))
+
+    def run(stance: str) -> _FakeLangfuse:
+        label = _label("A (extraída)", "E1", "verdadera", stance, "on_point")
+        labels = _write(tmp_path / "labels.jsonl", asdict(label))
+        monkeypatch.setattr(ej, "STANCES_PATH", str(labels))
+        client = _FakeLangfuse(_uploaded(label))
+        monkeypatch.setattr(ej, "get_langfuse", lambda: client)
+        ej.main()
+        return client
+
+    run("supports")
+    before = checkpoint.read_text()
+    # The same labels resume, and only their run scores are sent again.
+    assert run("supports").experiments == []
+    with pytest.raises(SystemExit, match="etiquetadas cambiaron"):
+        run("contradicts")
+
+    assert checkpoint.read_text() == before
+
+
+@pytest.mark.parametrize(
+    ("text", "claim"),
+    [("A", "Otra afirmación"), ("Otra muestra", "A (extraída)")],
+    ids=["same-sample", "same-claim"],
+)
+def test_main_refuses_a_langfuse_run_that_repeats_a_sample_or_a_claim(
+    tmp_path, monkeypatch, text, claim
+):
+    _langfuse_main(tmp_path, monkeypatch)
+    row = _row(text, "verdadera", ["A EN"], [_call("europepmc", "E1")])
+    second = _write(tmp_path / "second.jsonl", {**row, "extracted": [claim]})
+    # A second --cases checkpoint, right after the first one.
+    monkeypatch.setattr(sys, "argv", [*sys.argv[:3], str(second), *sys.argv[3:]])
+    label = _label("A (extraída)", "E1", "verdadera", "supports", "on_point")
+    labels = _write(tmp_path / "labels.jsonl", asdict(label))
+    monkeypatch.setattr(ej, "STANCES_PATH", str(labels))
+    client = _FakeLangfuse(_uploaded(label))
+    monkeypatch.setattr(ej, "get_langfuse", lambda: client)
+
+    with pytest.raises(SystemExit, match="se repiten: A"):
+        ej.main()
+
+    assert client.experiments == []
+
+
+def test_main_refuses_a_langfuse_run_with_no_labelled_case(tmp_path, monkeypatch):
+    _langfuse_main(tmp_path, monkeypatch)
+    labels = ej.load_stance_labels(Path(load_data.STANCES_PATH))
+    client = _FakeLangfuse(_uploaded(*labels))
+    monkeypatch.setattr(ej, "get_langfuse", lambda: client)
+
+    with pytest.raises(SystemExit, match="Ningún caso"):
+        ej.main()
+
+
+def test_main_refuses_a_langfuse_run_scored_with_other_labels(tmp_path, monkeypatch):
+    _langfuse_main(tmp_path, monkeypatch, "--stance-labels", str(tmp_path / "x.jsonl"))
+
+    with pytest.raises(SystemExit, match="judge_stances_es.jsonl"):
+        ej.main()
+
+
+def test_main_refuses_a_langfuse_run_without_keys(tmp_path, monkeypatch):
+    _langfuse_main(tmp_path, monkeypatch, enabled=False)
+
+    with pytest.raises(SystemExit, match="LANGFUSE_PUBLIC_KEY"):
+        ej.main()
