@@ -143,14 +143,14 @@ _ReportAnswer = create_model(
         _Sentence,
         Field(
             ...,
-            description="Titular del informe, de 60 a 70 caracteres y sin punto final.",
+            description="Titular del informe, de 60 a 70 caracteres, unas 10 palabras como mucho, y sin punto final.",
         ),
     ),
     **_summary_fields(),
 )
 
 
-# One reason per claim, which Ollama enforces; a reason Mistral leaves out drops every reason, and is logged.
+# One reason per claim, which Ollama enforces; one that Mistral leaves out or writes for another claim is dropped and logged.
 REPORT = NumberedAnswers(
     name="HealthExpertReport",
     field="reason",
@@ -158,7 +158,7 @@ REPORT = NumberedAnswers(
     description="Por qué la afirmación copiada en claim_{n} recibe su veredicto, según las fuentes, sin repetir la afirmación ni su veredicto.",
     base=_ReportAnswer,
     # By number alone, Mistral often wrote reasons under other claims.
-    copied=("claim", "Texto de la afirmación {n}, copiado tal cual."),
+    copied=("claim", "Texto de la afirmación {n}, copiado tal cual y sin traducir."),
 )
 
 
@@ -221,8 +221,11 @@ def get_health_expert_llm(second_try: bool = False) -> BaseChatModel:
 @lru_cache(maxsize=16)
 def get_report_chain(claims: int, second_try: bool = False) -> Runnable[Any, Any]:
     """Return the report chain for ``claims`` claims, cached by count and try."""
+    # As a tool call, its default, Mistral often split the report into several calls or added fields.
+    mistral = get_settings().llm_provider_name() == "mistral"
+    options: dict[str, Any] = {"method": "json_schema"} if mistral else {}
     return get_health_expert_llm(second_try).with_structured_output(
-        REPORT.schema(claims)
+        REPORT.schema(claims), **options
     )
 
 
@@ -242,20 +245,28 @@ def _headline(raw: str) -> str | None:
 
 
 def _names_claim(copy: str, position: int, claims: Sequence[str]) -> bool:
-    """Whether the copy is closer in words to the claim at ``position`` than to any other; a lone claim has none to be confused with."""
+    """Whether the copy, shortened or not, fits the claim at ``position`` better than any other; a lone claim has none to be confused with."""
     if len(claims) == 1:
         return True
-    words = _words(copy)
-    scores = [
-        SequenceMatcher(None, words, _words(claim), autojunk=False).ratio()
-        for claim in claims
-    ]
-    return 0 < scores[position] == max(scores)
+    fits = [_fit(copy, claim) for claim in claims]
+    own = fits[position]
+    return own > (0, 0) and all(
+        own > fit or claim == claims[position]
+        for fit, claim in zip(fits, claims, strict=True)
+    )
+
+
+def _fit(copy: str, claim: str) -> tuple[float, float]:
+    """How much of the copy is in the claim and, to break ties, how alike the two are."""
+    written, words = _words(copy), _words(claim)
+    matcher = SequenceMatcher(None, written, words, autojunk=False)
+    matched = sum(block.size for block in matcher.get_matching_blocks())
+    return matched / max(len(written), 1), matcher.ratio()
 
 
 def _words(text: str) -> list[str]:
-    """The words of a text in lowercase, so punctuation or case never tells two copies apart."""
-    return re.findall(r"\w+", text.casefold())
+    """The words and comparison signs of a text in lowercase, so other punctuation never tells two copies apart."""
+    return re.findall(r"\w+|[<>≤≥=+]", text.casefold())
 
 
 def _report(
@@ -275,6 +286,7 @@ def _report(
         )
         summary.append(SummaryPoint(text=text, sources=tuple(s - 1 for s in cited)))
     size = len(claims)
+    # The model may order the reasons its own way, so each one counts only under the claim copied before it.
     pairs = zip(REPORT.copies(answer, size), REPORT.in_order(answer, size), strict=True)
     reasons = tuple(
         (_clean(reason) or None) if _names_claim(copy, position, claims) else None
@@ -282,12 +294,7 @@ def _report(
     )
     missing = [n for n, reason in enumerate(reasons, start=1) if reason is None]
     if missing:
-        # A reason left out or under another claim may sit merged into the others, so none can be trusted to match its claim.
-        logger.warning(
-            "[Experto] Falta el porqué de las afirmaciones %s; se descartan todos",
-            missing,
-        )
-        reasons = (None,) * size
+        logger.warning("[Experto] Falta el porqué de las afirmaciones %s", missing)
     if not summary and not any(reasons):
         return None
     return Report(
@@ -327,16 +334,19 @@ def _second_try(
     return Report(
         headline=first.headline or second.headline,
         summary=first.summary or second.summary,
-        reasons=second.reasons,
+        reasons=tuple(
+            kept or added
+            for kept, added in zip(first.reasons, second.reasons, strict=True)
+        ),
     )
 
 
 def _write_report(
     messages: list, claims: Sequence[str], numbers: Sequence[int]
 ) -> Report | None:
-    """Ask for the report, and once more if it comes back unusable or without its reasons."""
+    """Ask for the report, and once more if it comes back unusable or without any of its reasons."""
     report = _ask(get_report_chain(len(claims)), messages, claims, numbers)
-    incomplete = report is None or not any(report.reasons)
+    incomplete = report is None or not all(report.reasons)
     # Self-hosted Ollama enforces the schema and queues calls behind other analyses, so it gets no second try.
     if incomplete and get_settings().llm_provider_name() != "ollama":
         report = _second_try(report, messages, claims, numbers)

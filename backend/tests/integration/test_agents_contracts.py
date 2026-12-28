@@ -1,5 +1,6 @@
 """Contract tests for individual agents with mocked LLMs."""
 
+import json
 import re
 from dataclasses import replace
 
@@ -19,6 +20,7 @@ from app.prompts.agents import (
     StudySubjectsPrompt,
     load_prompts,
 )
+from tests.support.mistral import mistral_client, mistral_reply
 
 
 @pytest.fixture(scope="module")
@@ -711,31 +713,6 @@ def test_health_expert_reads_points_and_sources_the_way_mistral_writes_them(
     assert "Falta el porqué de las afirmaciones [1]" in caplog.text
 
 
-def test_health_expert_drops_every_reason_when_one_is_missing(
-    monkeypatch, health_module, dummy_prompts
-):
-    """A reason Mistral left out may sit merged into another claim's, so no reason is shown under the wrong claim."""
-    _stub_health_llm(
-        monkeypatch,
-        health_module,
-        answer={**_points(("Ambas son falsas.", [1])), "reason_1": "Una y otra."},
-    )
-    claims = [
-        Claim(index=index, text=text, text_en=text, query='"q"', outcome="judged")
-        for index, text in enumerate(["S1", "S2"])
-    ]
-
-    update = health_module.health_expert(
-        {"shown_claims": claims, "evidence_search": EvidenceSearch(total=2, covered=0)},
-        dummy_prompts,
-    )
-
-    assert update["report"].reasons == (None, None)
-    assert update["report"].summary == (
-        SummaryPoint(text="Ambas son falsas.", sources=()),
-    )
-
-
 def _full_answer(health_module, claims: int, **fields):
     """A report with a reason for each claim, unless ``fields`` says otherwise."""
     reasons = {f"reason_{n}": f"Motivo {n}" for n in range(1, claims + 1)}
@@ -829,36 +806,114 @@ def test_health_expert_second_try_only_adds_what_the_first_report_lacks(
 
 _CURRY = "La cúrcuma da su color al curry."
 _ONLY = "La curcumina se encuentra solo en la cúrcuma."
+_LONG = "La cúrcuma en dosis altas alivia el dolor de rodilla en adultos con artrosis"
 
 
 @pytest.mark.parametrize(
-    ("copies", "matched"),
+    ("claims", "copies", "matched"),
     [
-        ((_CURRY, _ONLY), True),
-        (("«la cúrcuma da su color al curry»", "La curcumina solo está en..."), True),
-        ((_ONLY, _CURRY), False),
-        ((_CURRY, _CURRY), False),
-        ((_CURRY, ""), False),
-        (("Afirmación 1", "Afirmación 2"), False),
+        ((_CURRY, _ONLY), (_CURRY, _ONLY), (True, True)),
+        ((_CURRY, _ONLY), ("«LA CÚRCUMA da su color»", _ONLY), (True, True)),
+        (
+            (_LONG, "La cúrcuma en dosis altas es segura"),
+            (_LONG[:43], ""),
+            (True, False),
+        ),
+        ((_CURRY, _ONLY), (_ONLY, _CURRY), (False, False)),
+        ((_CURRY, _ONLY), (_CURRY, _CURRY), (True, False)),
+        ((_CURRY, _ONLY), ("Afirmación 1", "Afirmación 2"), (False, False)),
+        (("IMC >30", "IMC <30"), ("IMC <30", "IMC >30"), (False, False)),
+        (
+            ("Reduce la fiebre", "Reduce el dolor"),
+            ("Reduce", "Reduce el dolor"),
+            (False, True),
+        ),
+        ((_CURRY, _CURRY), (_CURRY, _CURRY), (True, True)),
     ],
-    ids=["exact", "loose", "swapped", "repeated", "left-out", "number-only"],
+    ids=[
+        "exact",
+        "shortened",
+        "shortened-like-a-shorter-claim",
+        "swapped",
+        "repeated",
+        "number-only",
+        "swapped-signs",
+        "fits-both",
+        "same-claim-twice",
+    ],
 )
-def test_health_expert_shows_reasons_only_when_written_for_their_own_claims(
-    monkeypatch, health_module, dummy_prompts, copies, matched
+def test_health_expert_shows_a_reason_only_under_the_claim_copied_before_it(
+    monkeypatch, health_module, dummy_prompts, claims, copies, matched
 ):
-    """Mistral swapped the reasons of these two claims, so a report whose copies do not match is asked for again."""
+    """Mistral wrote the reasons of two claims in the other order, so the number alone does not place them."""
+    answer = _full_answer(health_module, 2, claim_1=copies[0], claim_2=copies[1])
+
+    update, calls = _write_with(
+        monkeypatch,
+        health_module,
+        dummy_prompts,
+        [
+            Claim(index=index, text=text, query="q", outcome="judged")
+            for index, text in enumerate(claims)
+        ],
+        [answer, answer],
+    )
+
+    shown = tuple(f"Motivo {n}" if ok else None for n, ok in enumerate(matched, 1))
+    assert update["report"].reasons == shown
+    assert calls == (1 if all(matched) else 2)
+
+
+def test_health_expert_second_try_fills_only_the_missing_reasons(
+    monkeypatch, health_module, dummy_prompts
+):
     claims = [
         Claim(index=index, text=text, query="q", outcome="judged")
         for index, text in enumerate([_CURRY, _ONLY])
     ]
-    answer = _full_answer(health_module, 2, claim_1=copies[0], claim_2=copies[1])
+    copies = {"claim_1": _CURRY, "claim_2": _ONLY}
 
-    update, calls = _write_with(
-        monkeypatch, health_module, dummy_prompts, claims, [answer, answer]
+    update, _ = _write_with(
+        monkeypatch,
+        health_module,
+        dummy_prompts,
+        claims,
+        [
+            _full_answer(health_module, 2, **copies, reason_2=""),
+            _full_answer(health_module, 2, **copies, reason_1="Otro", reason_2="Otro"),
+        ],
     )
 
-    shown = ("Motivo 1", "Motivo 2") if matched else (None, None)
-    assert (update["report"].reasons, calls) == (shown, 1 if matched else 2)
+    assert update["report"].reasons == ("Motivo 1", "Otro")
+
+
+def test_health_expert_makes_mistral_answer_in_the_report_schema(
+    monkeypatch, health_module
+):
+    """As a tool call, Mistral split the report into several calls or added fields to it."""
+    sent: list[dict] = []
+    answer = {"headline": "Titular", **_points(("Resumen", [1])), "reason_1": "Motivo"}
+
+    def api(request):
+        sent.append(json.loads(request.content))
+        return mistral_reply({"role": "assistant", "content": json.dumps(answer)})
+
+    monkeypatch.setattr(
+        health_module, "get_settings", lambda: Settings(llm_provider="mistral")
+    )
+    monkeypatch.setattr(
+        health_module, "get_health_expert_llm", lambda second_try: mistral_client(api)
+    )
+    health_module.get_report_chain.cache_clear()
+    try:
+        report = health_module.get_report_chain(1).invoke("Escribe el informe")
+    finally:
+        health_module.get_report_chain.cache_clear()
+
+    schema = sent[0]["response_format"]["json_schema"]["schema"]
+    assert "tools" not in sent[0]
+    assert {"claim_1", "reason_1", "point_4"} <= set(schema["required"])
+    assert (report.reason_1, report.claim_1) == ("Motivo", "")
 
 
 def test_health_expert_gives_ollama_no_second_try(

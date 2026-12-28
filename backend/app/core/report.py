@@ -29,7 +29,7 @@ class Report:
     # None when the model gave no usable headline, so the page shows the Verdict's generic one.
     headline: str | None
     summary: tuple[SummaryPoint, ...]
-    # One per claim, in the order of the Verdict's claims; None for a claim never searched, and all None when the model left any out.
+    # One per claim, in the order of the Verdict's claims; None for a claim never searched or whose reason the model left out or misplaced.
     reasons: tuple[str | None, ...]
 
     def markdown(self, claims: Sequence[str]) -> str:
