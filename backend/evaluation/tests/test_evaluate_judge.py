@@ -719,10 +719,24 @@ def test_a_langfuse_run_keeps_one_labelled_case_per_claim():
     other = _case("B", "falsa", "3")
 
     kept = experiment.one_case_per_claim(
-        [unlabelled, labelled, same_claim, same_sample, other]
+        [unlabelled, labelled, same_claim, same_sample, other], judged=()
     )
 
     assert kept == [labelled, other]
+
+
+def test_a_repeated_claim_keeps_the_judged_case_or_the_best_labelled_one():
+    experiment = ej.JudgeExperiment(
+        _FakeLangfuse(_uploaded(*_LABELS)), _LABELS, "v8", {}
+    )
+    fewer = _case("A", "verdadera", "1", "9")
+    more = ej.JudgeCase(
+        text="A bis", expected="verdadera", claim=_case("A", "", "1", "2").claim
+    )
+
+    assert experiment.one_case_per_claim([fewer, more], judged=()) == [more]
+    # A resume never judges a second case for an item it already scored.
+    assert experiment.one_case_per_claim([fewer, more], judged={"A"}) == [fewer]
 
 
 def test_main_refuses_a_langfuse_run_with_no_labelled_case(tmp_path, monkeypatch):
