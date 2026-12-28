@@ -1,0 +1,51 @@
+name: Fetch trusted PR context
+description: Saves the PR title, description and the comments from trusted authors to a file, since anyone can comment on a public repo and Claude must not read those.
+
+inputs:
+  pr:
+    description: The pull request number.
+    required: true
+  token:
+    description: A token that can read the pull request.
+    required: true
+
+outputs:
+  file:
+    description: Path of the JSON file with the title, description and trusted comments.
+    value: ${{ steps.fetch.outputs.file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Fetch the PR and keep only trusted comments
+      id: fetch
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PR: ${{ inputs.pr }}
+      run: |
+        dir=$(mktemp -d "$RUNNER_TEMP/pr-context.XXXXXX")
+        gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$dir/pr.json"
+        gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq '.[]' > "$dir/conversation.json"
+        gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/reviews?per_page=100" --jq '.[]' > "$dir/reviews.json"
+        gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/comments?per_page=100" --jq '.[]' > "$dir/inline.json"
+        # Claude's own comments have the association NONE, so its exact login is trusted by name.
+        jq -n \
+          --slurpfile pr "$dir/pr.json" \
+          --slurpfile conversation "$dir/conversation.json" \
+          --slurpfile reviews "$dir/reviews.json" \
+          --slurpfile inline "$dir/inline.json" '
+            def trusted: (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR")) or .user.login == "claude[bot]";
+            def lines: (. // "") | gsub("\r"; "") | split("\n");
+            {
+              title: $pr[0].title,
+              description: ($pr[0].body | lines),
+              conversation_comments: [$conversation[] | select(trusted) | {author: .user.login, body: (.body | lines)}],
+              reviews: [$reviews[] | select(trusted and (.body // "") != "") | {author: .user.login, state, body: (.body | lines)}],
+              inline_comments: [$inline[] | select(trusted) | {id, in_reply_to_id, author: .user.login, path, side, start_line, line, original_start_line, original_line, diff_hunk: (.diff_hunk | lines), body: (.body | lines)}]
+            }' > "$dir/context.json"
+        total=$(cat "$dir/conversation.json" "$dir/inline.json" | jq -s 'length')
+        kept=$(jq '(.conversation_comments + .inline_comments) | length' "$dir/context.json")
+        rm "$dir/pr.json" "$dir/conversation.json" "$dir/reviews.json" "$dir/inline.json"
+        echo "Kept $kept of $total comments; the rest are from untrusted authors."
+        echo "file=$dir/context.json" >> "$GITHUB_OUTPUT"
