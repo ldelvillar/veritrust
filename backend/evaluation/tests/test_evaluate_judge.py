@@ -680,6 +680,51 @@ def test_main_records_a_langfuse_run_scored_with_the_repo_labels(tmp_path, monke
     assert client.scores[f"{run_id}-stance_agreement"]["value"] == 1.0
 
 
+def test_main_refuses_to_resume_a_langfuse_run_after_its_labels_change(
+    tmp_path, monkeypatch
+):
+    checkpoint = _langfuse_main(tmp_path, monkeypatch)
+    monkeypatch.setattr(ej, "judge_evidence", _fake_judge({"A EN": ("supports",)}, []))
+
+    def run(stance: str) -> _FakeLangfuse:
+        label = _label("A (extraída)", "E1", "verdadera", stance, "on_point")
+        labels = _write(tmp_path / "labels.jsonl", asdict(label))
+        monkeypatch.setattr(ej, "STANCES_PATH", str(labels))
+        client = _FakeLangfuse(_uploaded(label))
+        monkeypatch.setattr(ej, "get_langfuse", lambda: client)
+        ej.main()
+        return client
+
+    run("supports")
+    before = checkpoint.read_text()
+    # The same labels resume, and only their run scores are sent again.
+    assert run("supports").experiments == []
+    with pytest.raises(SystemExit, match="etiquetadas cambiaron"):
+        run("contradicts")
+
+    assert checkpoint.read_text() == before
+
+
+def test_a_langfuse_run_keeps_one_labelled_case_per_claim():
+    client = _FakeLangfuse(_uploaded(*_LABELS))
+    experiment = ej.JudgeExperiment(client, _LABELS, "v8", {})
+    unlabelled = _case("A", "verdadera", "9")
+    labelled = _case("A", "verdadera", "1")
+    # Another sample from which the extractor drew the same claim.
+    same_claim = ej.JudgeCase(text="A bis", expected="verdadera", claim=labelled.claim)
+    # Another recording of the same sample, whose claim came out differently.
+    same_sample = ej.JudgeCase(
+        text="A", expected="verdadera", claim=_case("A2", "verdadera", "1").claim
+    )
+    other = _case("B", "falsa", "3")
+
+    kept = experiment.one_case_per_claim(
+        [unlabelled, labelled, same_claim, same_sample, other]
+    )
+
+    assert kept == [labelled, other]
+
+
 def test_main_refuses_a_langfuse_run_with_no_labelled_case(tmp_path, monkeypatch):
     _langfuse_main(tmp_path, monkeypatch)
     labels = ej.load_stance_labels(Path(load_data.STANCES_PATH))

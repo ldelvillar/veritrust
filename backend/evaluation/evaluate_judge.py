@@ -5,8 +5,9 @@ import json
 import logging
 from collections import Counter, defaultdict
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import astuple, dataclass
 from functools import partial
+from hashlib import sha256
 from pathlib import Path
 from time import time
 from typing import Any, TypedDict, cast
@@ -223,6 +224,12 @@ def load_stance_labels(path: Path) -> list[StanceLabel]:
     ]
 
 
+def labels_version(labels: list[StanceLabel]) -> str:
+    """Short hash of the labelled Stances, whatever their order."""
+    stances = sorted(astuple(label) for label in labels)
+    return sha256(json.dumps(stances).encode()).hexdigest()[:16]
+
+
 def score_stances(rows: list[JudgeRow], labels: list[StanceLabel]) -> dict:
     """Compare the judge's Stances with the labelled ones: unfounded firm ones, extra discards and inverted polarity."""
     judged = {
@@ -365,6 +372,19 @@ class JudgeExperiment:
         """Whether some candidate Source of the case has a labelled Stance."""
         stances = self._labelled.get(case.claim.text, {})
         return any(item.url in stances for item in case.claim.evidence)
+
+    def one_case_per_claim(self, cases: list[JudgeCase]) -> list[JudgeCase]:
+        """Drop the cases that repeat a sample or a claim, since each claim has a single dataset item."""
+        texts: set[str] = set()
+        claims: set[str] = set()
+        kept: list[JudgeCase] = []
+        # A case with labelled Sources wins over a repeat without them.
+        for case in sorted(cases, key=self.covers, reverse=True):
+            if case.text not in texts and case.claim.text not in claims:
+                texts.add(case.text)
+                claims.add(case.claim.text)
+                kept.append(case)
+        return kept
 
     def __call__(self, case: JudgeCase, judge: JudgeOne) -> JudgeRow | None:
         """Judge a case under its dataset item, or directly when no label scores it."""
@@ -528,10 +548,19 @@ def main() -> dict:
         # Part of the identity, so an experiment's run scores only count its own rows.
         "langfuse_run": args.langfuse_run,
     }
+    if args.langfuse_run and labels is not None:
+        run["stance_labels"] = labels_version(labels)
     try:
-        run = prepare_checkpoint(checkpoint_path, run)
+        recorded = prepare_checkpoint(checkpoint_path, run)
     except CheckpointMismatchError as exc:
         raise SystemExit(str(exc)) from exc
+    # The items already scored would keep the old labels while the run scores took the new ones.
+    if recorded.get("stance_labels") != run.get("stance_labels"):
+        raise SystemExit(
+            "Las posturas etiquetadas cambiaron desde que empezó esta corrida; "
+            "usa otro nombre en --langfuse-run y otro --checkpoint."
+        )
+    run = recorded
 
     experiment: JudgeExperiment | None = None
     if args.langfuse_run and labels is not None:
@@ -539,6 +568,11 @@ def main() -> dict:
             experiment = JudgeExperiment(get_langfuse(), labels, args.langfuse_run, run)
         except MissingDatasetItemsError as exc:
             raise SystemExit(str(exc)) from exc
+        repeated = len(cases)
+        cases = experiment.one_case_per_claim(cases)
+        repeated -= len(cases)
+        if repeated:
+            logger.info("%d casos repetidos se dejan fuera", repeated)
         covered = sum(experiment.covers(case) for case in cases)
         if not covered:
             raise SystemExit("Ningún caso de --cases tiene posturas etiquetadas.")
