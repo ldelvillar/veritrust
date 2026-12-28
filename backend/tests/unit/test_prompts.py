@@ -33,6 +33,7 @@ def test_load_prompts_reads_packaged_yaml_with_all_agents():
         expert.closing_mixed,
         expert.evidence_sources,
         expert.evidence_missing,
+        expert.unsearched_claims,
     ):
         assert template.strip()
 

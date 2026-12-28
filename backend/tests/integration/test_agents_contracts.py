@@ -436,7 +436,7 @@ def _points(*points: tuple[str, list[int]]) -> dict:
 def _stub_health_llm(monkeypatch, health_module, captured=None, answer=None):
     """Replace the expert's report chain, since the Verdict no longer depends on any model."""
 
-    def _chain(claims):
+    def _chain(claims, max_retries=None):
         class _FakeChain:
             def invoke(self, messages):
                 if captured is not None:
@@ -725,6 +725,117 @@ def test_health_expert_drops_every_reason_when_one_is_missing(
     assert update["report"].summary == (
         SummaryPoint(text="Ambas son falsas.", sources=()),
     )
+
+
+def _full_answer(health_module, claims: int, **fields):
+    """A report with a reason for each claim, unless ``fields`` says otherwise."""
+    reasons = {f"reason_{n}": f"Motivo {n}" for n in range(1, claims + 1)}
+    return health_module.REPORT.schema(claims)(
+        **{"headline": "Titular", **_points(("Resumen", [])), **reasons, **fields}
+    )
+
+
+def _write_with(monkeypatch, health_module, dummy_prompts, claims, answers):
+    """Run the expert on a model that gives, or raises, each answer in turn, and return its update and the calls made."""
+    calls = []
+
+    def answer():
+        calls.append(1)
+        given = answers[len(calls) - 1]
+        if isinstance(given, Exception):
+            raise given
+        return given
+
+    _stub_health_llm(monkeypatch, health_module, answer=answer)
+    update = health_module.health_expert(
+        {"shown_claims": claims, "evidence_search": _ONE_COVERED}, dummy_prompts
+    )
+    return update, len(calls)
+
+
+@pytest.mark.parametrize("first", ["unusable", "no reasons"])
+def test_health_expert_asks_again_for_an_incomplete_report(
+    monkeypatch, health_module, dummy_prompts, first
+):
+    claims = [Claim(index=0, text="S1", query="q", outcome="judged")]
+    bad = None if first == "unusable" else _full_answer(health_module, 1, reason_1="")
+
+    update, calls = _write_with(
+        monkeypatch,
+        health_module,
+        dummy_prompts,
+        claims,
+        [bad, _full_answer(health_module, 1)],
+    )
+
+    assert calls == 2
+    assert update["report"].reasons == ("Motivo 1",)
+
+
+@pytest.mark.parametrize("second", ["unusable", "unreachable"])
+def test_health_expert_keeps_the_first_report_when_the_second_try_fails(
+    monkeypatch, health_module, dummy_prompts, second
+):
+    claims = [Claim(index=0, text="S1", query="q", outcome="judged")]
+
+    update, calls = _write_with(
+        monkeypatch,
+        health_module,
+        dummy_prompts,
+        claims,
+        [
+            _full_answer(health_module, 1, reason_1=""),
+            None if second == "unusable" else ConnectionError("caído"),
+        ],
+    )
+
+    assert calls == 2
+    assert update["report"].summary == (SummaryPoint(text="Resumen", sources=()),)
+    assert update["report"].reasons == (None,)
+
+
+def test_health_expert_asks_reasons_only_for_the_searched_claims(
+    monkeypatch, health_module, dummy_prompts
+):
+    """Each reason lands on its own claim although the unsearched ones in between are not numbered."""
+    captured: dict = {}
+    _stub_health_llm(monkeypatch, health_module, captured)
+    outcomes = ["judged", "unsearched", "judged", "unsearched"]
+    claims = [
+        Claim(
+            index=index,
+            text=f"S{index}",
+            query="q",
+            outcome=outcome,
+            evidence=(
+                Evidence(
+                    database="pubmed",
+                    title=f"Sobre S{index}",
+                    url=f"https://doi.org/10.1/{index}",
+                    stance="supports",
+                ),
+            )
+            if outcome == "judged"
+            else (),
+        )
+        for index, outcome in enumerate(outcomes)
+    ]
+
+    update = health_module.health_expert(
+        {
+            "shown_claims": claims,
+            "evidence_search": EvidenceSearch(total=4, covered=2),
+        },
+        dummy_prompts,
+    )
+
+    human = captured["human"]
+    assert update["report"].reasons == ("Motivo 1", None, "Motivo 2", None)
+    assert len(update["verdict"].claims) == 4
+    assert "Afirmacion 2: 'S2'" in human
+    assert "Sobre S2\n  Postura: respalda la afirmación 2" in human
+    assert "'S1'" not in human
+    assert "2 afirmaciones más que no se han buscado" in human
 
 
 def test_health_expert_keeps_figures_in_the_text(

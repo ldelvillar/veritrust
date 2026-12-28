@@ -119,6 +119,11 @@ class Claim:
             object.__setattr__(self, "outcome", outcome)
 
     @property
+    def searched(self) -> bool:
+        """Whether its Evidence was looked for, whatever that found."""
+        return self.outcome in _SEARCHED
+
+    @property
     def search_query(self) -> str:
         """Search query, the extractor's if usable, otherwise the translation, or empty if neither."""
         if _usable(self.query):
@@ -293,7 +298,7 @@ def evidence_report(claims: Sequence[Claim]) -> dict:
                 "judged": claim.outcome == "judged",
             }
             for claim in claims
-            if claim.outcome in _SEARCHED
+            if claim.searched
         ],
         "unsearched_claims": sum(claim.outcome == "unsearched" for claim in claims),
     }

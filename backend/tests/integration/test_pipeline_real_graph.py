@@ -180,7 +180,7 @@ def _stub_health(monkeypatch, llm_error=None):
     """Mock the expert's report chain, recording the message it receives."""
     captured: dict = {"human": None}
 
-    def _chain(claims):
+    def _chain(claims, max_retries=None):
         class _FakeChain:
             def invoke(self, messages):
                 if llm_error is not None:
