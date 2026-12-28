@@ -86,10 +86,13 @@ class StanceLabel:
 
 
 def load_cases(path: Path) -> list[JudgeCase]:
-    """Cases of a pipeline checkpoint, the samples of one translated claim with some candidate Source."""
+    """Cases of a pipeline checkpoint, the samples labelled true or false of one translated claim with some candidate Source."""
     cases: list[JudgeCase] = []
     rows = list(load_checkpoint(path).values())
     for row in rows:
+        # The judge's metrics only tell true from false.
+        if row["expected"] not in _LABELS:
+            continue
         translated = row.get("translated") or []
         # With several claims the row does not say which searches belong to which.
         if len(translated) != 1 or not translated[0] or "evidence" not in row:

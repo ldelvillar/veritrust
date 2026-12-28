@@ -1,6 +1,7 @@
 """Tests of the real four-agent graph with only the external services mocked."""
 
 import threading
+from dataclasses import replace
 
 import httpx
 import pytest
@@ -352,6 +353,55 @@ def test_full_pipeline_carries_claims_from_extraction_to_verdict(monkeypatch, pr
     assert set(quoted.values()) == {(QUOTED, QUOTED_ES), (None, None)}
     # The expert's report is grounded in the retrieved Sources.
     assert "Estudio sobre" in captured["human"]
+
+
+def test_ready_claims_reach_the_same_verdict_without_extractor_or_translator(
+    monkeypatch, prompts
+):
+    _stub_extractor(
+        monkeypatch,
+        statements=["El ibuprofeno cura la gripe"],
+        queries=["ibuprofen AND influenza"],
+        drug_terms=["ibuprofeno"],
+    )
+    _stub_translator(monkeypatch, ["Ibuprofen cures influenza"])
+    _stub_health(monkeypatch)
+    _stub_judge(monkeypatch, stance="contradicts")
+    searched: list[str] = []
+
+    def recording(query, max_results=3):
+        searched.append(query)
+        return [
+            {
+                "title": "Estudio",
+                "url": "https://e.org/x",
+                "database": "europepmc",
+                "abstract": QUOTED,
+            }
+        ]
+
+    literature = _stub_sources(europepmc=recording, cima=recording)
+    full = create_graph(prompts, literature).invoke(_initial_state("Texto"))
+    first_searches = sorted(searched)
+    searched.clear()
+    ready = [
+        replace(claim, outcome="unsearched", evidence=(), searched_in=frozenset())
+        for claim in full["claims"]
+    ]
+
+    def _never(*args):
+        raise AssertionError("las afirmaciones ya vienen dadas")
+
+    monkeypatch.setattr(extractor_module, "get_extractor_chain", _never)
+    _guard_translator(monkeypatch)
+    replayed = create_graph(prompts, literature, claims_ready=True).invoke(
+        {**_initial_state("Texto"), "claims": ready}
+    )
+
+    assert sorted(searched) == first_searches
+    assert replayed["claims"] == full["claims"]
+    assert replayed["verdict"] == full["verdict"]
+    assert replayed["verdict"].kind == "fake"
 
 
 def test_the_report_is_written_while_the_sources_are_quoted(monkeypatch, prompts):

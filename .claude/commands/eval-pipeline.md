@@ -1,6 +1,6 @@
 ---
 description: Evaluate the full multi-agent pipeline (Extractor→Translator→Investigator→Health Expert) against the hand-written gold set or another labeled one and report accuracy
-argument-hint: "[--partition gold|negations] [--data JSONL] [--limit N] [--seed N] [--replay-evidence CKPT]"
+argument-hint: "[--partition gold|negations] [--data JSONL] [--limit N] [--seed N] [--replay-evidence CKPT] [--replay-claims CKPT]"
 ---
 
 Measure how accurately the VeriTrust multi-agent pipeline labels medical claims,
@@ -71,7 +71,9 @@ STEPS:
    evidence (e.g. a prompt tweak in `prompts.yaml` for the responsible agent). To
    measure a change, rerun on gold (keep a held-out set, passed with `--data`,
    for a final check) with a new `--checkpoint` and `--replay-evidence <baseline checkpoint>`, so
-   both arms see the same literature. Make NO code changes unless asked.
+   both arms see the same literature. On long texts add `--replay-claims <baseline checkpoint>`
+   unless the change is to the Extractor or Translator, since those Claims differ on every
+   run. Make NO code changes unless asked.
 
 Report metrics faithfully. If a run was small or many samples were excluded, say
 so and note the result is indicative, not conclusive: at n=100 the standard error

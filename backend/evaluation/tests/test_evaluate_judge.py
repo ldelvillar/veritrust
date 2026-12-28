@@ -102,8 +102,16 @@ def test_load_cases_rebuilds_the_candidates_in_the_investigators_order(tmp_path)
         _row("sin fuentes", "falsa", ["Z EN"], [_call("europepmc")]),
         _row("fuentes caídas", "falsa", ["Z EN"], [_call("pubmed", down=True)]),
         {"text": "sin evidencia grabada", "expected": "falsa", "translated": ["Z EN"]},
+        _row("incierta", "incierta", ["Z EN"], [_call("europepmc", "E1")]),
     ],
-    ids=["several-claims", "untranslated", "no-hits", "sources-down", "unrecorded"],
+    ids=[
+        "several-claims",
+        "untranslated",
+        "no-hits",
+        "sources-down",
+        "unrecorded",
+        "not-true-or-false",
+    ],
 )
 def test_load_cases_skips_rows_without_a_single_judgeable_claim(tmp_path, row):
     assert ej.load_cases(_write(tmp_path / "pipeline.jsonl", row)) == []

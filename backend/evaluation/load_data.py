@@ -1,5 +1,6 @@
 """Load the labelled evaluation sets from JSONL files."""
 
+import json
 import logging
 import os
 
@@ -38,4 +39,7 @@ def load_jsonl(path: str) -> pd.DataFrame:
         raise FileNotFoundError(f"No se encontró el archivo en: {path}.")
 
     logger.info("Cargando datos desde: %s", path)
-    return pd.read_json(path, lines=True, encoding="utf-8")
+    with open(path, encoding="utf-8") as handle:
+        rows = [json.loads(line) for line in handle if line.strip()]
+    # Values keep their JSON type, since pandas would turn quoted numbers, and booleans among numbers, into 0 and 1.
+    return pd.DataFrame(rows, dtype=object)

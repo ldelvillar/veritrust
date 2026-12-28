@@ -64,16 +64,25 @@ def describe_pipeline(prompts: Prompts) -> dict:
     }
 
 
-def create_graph(prompts: Prompts, literature: LiteratureSources) -> CompiledStateGraph:
-    """Build and wire the multi-agent workflow over the given Literature sources."""
+def create_graph(
+    prompts: Prompts, literature: LiteratureSources, *, claims_ready: bool = False
+) -> CompiledStateGraph:
+    """Build and wire the multi-agent workflow over the given Literature sources, from the investigator on if the state already brings its translated Claims."""
 
     def investigate(state: AgentState, prompts: Prompts) -> AgentState:
         return investigator(state, literature, prompts)
 
     workflow = StateGraph(AgentState)
 
-    workflow.add_node("extractor", _timed_node("extractor", extractor, prompts))
-    workflow.add_node("translator", _timed_node("translator", translator, prompts))
+    if claims_ready:
+        workflow.add_edge(START, "investigator")
+    else:
+        workflow.add_node("extractor", _timed_node("extractor", extractor, prompts))
+        workflow.add_node("translator", _timed_node("translator", translator, prompts))
+        workflow.add_edge(START, "extractor")
+        workflow.add_edge("extractor", "translator")
+        workflow.add_edge("translator", "investigator")
+
     workflow.add_node("investigator", _timed_node("investigator", investigate, prompts))
     workflow.add_node(
         "health_expert", _timed_node("health_expert", health_expert, prompts)
@@ -82,9 +91,6 @@ def create_graph(prompts: Prompts, literature: LiteratureSources) -> CompiledSta
         "source_quotes", _timed_node("source_quotes", source_quotes, prompts)
     )
 
-    workflow.add_edge(START, "extractor")
-    workflow.add_edge("extractor", "translator")
-    workflow.add_edge("translator", "investigator")
     workflow.add_edge("investigator", "health_expert")
     workflow.add_edge("investigator", "source_quotes")
     workflow.add_edge("health_expert", END)
