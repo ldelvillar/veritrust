@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import subprocess
+from collections import Counter
 from collections.abc import Awaitable, Callable
 from functools import partial
 from itertools import count
@@ -36,8 +37,11 @@ from evaluation.load_data import load_dataset, load_jsonl
 
 logger = logging.getLogger(__name__)
 
-# Map the sets' label codes to the system's binary labels, leaving any other code out of the metric.
-LABEL_BY_CODE = {0: "verdadera", 1: "falsa"}
+# Every label a sample can expect, in the order the report shows them.
+LABELS = ("verdadera", "incierta", "parcialmente falsa", "falsa")
+
+# Codes the claim sets use for a true and a false claim.
+_LABEL_BY_CODE = {0: "verdadera", 1: "falsa"}
 
 # Langfuse dataset of each repo partition, which evaluation.upload_datasets creates.
 LANGFUSE_DATASETS = {
@@ -236,10 +240,26 @@ def _stance_histogram(sources: list[dict]) -> dict[str, int]:
     return counts
 
 
-def binary_claims(df: pd.DataFrame) -> pd.DataFrame:
-    """Keep the claims with a binary label and a text, adding the cleaned text and expected label the eval and its datasets share."""
-    df = df[df["label"].isin(LABEL_BY_CODE)].copy()
-    df["expected"] = df["label"].map(LABEL_BY_CODE)
+class UnknownLabelError(ValueError):
+    """A row's label is neither a known code nor the name of a Verdict."""
+
+
+def _expected_label(label: object) -> str:
+    """Return the Verdict a row's label expects, refusing any other value rather than guessing it."""
+    if isinstance(label, str) and label in LABELS:
+        return label
+    # By exact type, since a boolean equals 0 or 1 in Python.
+    if type(label) is int and label in _LABEL_BY_CODE:
+        return _LABEL_BY_CODE[label]
+    raise UnknownLabelError(
+        f"Etiqueta desconocida: {label!r}. Usa 0, 1 o {', '.join(LABELS)}."
+    )
+
+
+def labelled_claims(df: pd.DataFrame) -> pd.DataFrame:
+    """Keep the claims with a text, adding the cleaned text and expected label the eval and its datasets share."""
+    df = df.copy()
+    df["expected"] = [_expected_label(label) for label in df["label"].tolist()]
     df["text"] = df["claim"].astype(str).str.replace("\xa0", " ").str.strip()
     return df[df["text"] != ""]
 
@@ -250,11 +270,11 @@ def load_samples(
     seed: int = 42,
     data: Path | None = None,
 ) -> list[Sample]:
-    """Load a balanced binary sample from a partition, or from the JSONL ``data`` if given, for evaluation."""
-    df = binary_claims(load_jsonl(str(data)) if data else load_dataset(partition))
+    """Load a sample balanced by label from a partition, or from the JSONL ``data`` if given, for evaluation."""
+    df = labelled_claims(load_jsonl(str(data)) if data else load_dataset(partition))
 
-    # Sample each class equally so the metrics are not biased.
-    per_class = max(1, limit // 2)
+    # Sample each class equally so the metrics are not biased, at least two so a one-label set is not taken whole.
+    per_class = max(1, limit // max(2, df["expected"].nunique()))
     frames = [
         subset.sample(n=min(per_class, len(subset)), random_state=seed)
         for _, subset in df.groupby("expected")
@@ -478,9 +498,10 @@ def score_sample(*, output: dict, expected_output: dict, **_: Any) -> list[Evalu
         Evaluation(name="abstained", value=float(abstained), data_type="BOOLEAN"),
         Evaluation(name="confidence", value=output["confidence"]),
     ]
-    if not abstained:
-        correct = _flags_falsehood(output["label"]) == (
-            expected_output["label"] == "falsa"
+    # A text labelled 'incierta' has no right firm Verdict, so it gets no correctness either.
+    if not abstained and not _is_abstention(expected_output["label"]):
+        correct = _flags_falsehood(output["label"]) == _flags_falsehood(
+            expected_output["label"]
         )
         scores.append(
             Evaluation(name="correct", value=float(correct), data_type="BOOLEAN")
@@ -699,16 +720,29 @@ def _flags_falsehood(predicted: str | None) -> bool:
     return kind_of(predicted) in ("fake", "mixed")
 
 
+def _is_wrong(row: EvalRow) -> bool:
+    """A firm Verdict that warns of a falsehood the label denies, misses one it states, or settles an uncertain text."""
+    if _is_abstention(row["predicted"]):
+        return False
+    return _is_abstention(row["expected"]) or (
+        _flags_falsehood(row["predicted"]) != _flags_falsehood(row["expected"])
+    )
+
+
 def compute_metrics(rows: list[EvalRow]) -> dict[str, float]:
-    """Compute the confusion matrix and metrics taking 'falsa' as positive."""
+    """Compute the confusion matrix and metrics taking a text with something false as positive, over the samples whose label is firm."""
+    # A text labelled 'incierta' is neither true nor false, so only the label matrix counts it.
+    firm = [r for r in rows if not _is_abstention(r["expected"])]
     # Abstaining ('incierta') is safe, not an error, so it is excluded from the metrics.
-    scored = [r for r in rows if not _is_abstention(r["predicted"])]
+    scored = [r for r in firm if not _is_abstention(r["predicted"])]
+    uncertain = sum(
+        1 for r in firm if r["predicted"] is not None and _is_abstention(r["predicted"])
+    )
     skipped = sum(1 for r in rows if r["predicted"] is None)
-    uncertain = len(rows) - len(scored) - skipped
 
     tp = fp = tn = fn = 0
     for row in scored:
-        expected_fake = row["expected"] == "falsa"
+        expected_fake = _flags_falsehood(row["expected"])
         predicted_fake = _flags_falsehood(row["predicted"])
         if expected_fake:
             tp += predicted_fake
@@ -782,6 +816,27 @@ def _format_replay(run: dict | None, rows: list[EvalRow]) -> list[str]:
     return lines
 
 
+def _format_labels(rows: list[EvalRow]) -> list[str]:
+    """Report lines that cross each expected label with the Verdicts it got, for a set with more than true and false."""
+    if all(row["expected"] in ("verdadera", "falsa") for row in rows):
+        return []
+    columns = (*LABELS, "sin afirmaciones")
+    counts = Counter(
+        (row["expected"], row["predicted"] or "sin afirmaciones") for row in rows
+    )
+    exact = sum(counts[label, label] for label in LABELS)
+    lines = [
+        "",
+        f"Etiqueta exacta : {exact}/{len(rows)}",
+        "Veredictos por etiqueta esperada (filas) y obtenida (columnas):",
+        " " * 20 + "".join(f"{column:>20}" for column in columns),
+    ]
+    for label in LABELS:
+        cells = "".join(f"{counts[label, column]:>20}" for column in columns)
+        lines.append(f"{label:<20}{cells}")
+    return lines
+
+
 def format_report(
     metrics: dict[str, float], rows: list[EvalRow], run: dict | None = None
 ) -> str:
@@ -803,15 +858,10 @@ def format_report(
         f"Precision : {metrics['precision']:.2%}",
         f"Recall    : {metrics['recall']:.2%}",
         f"F1-score  : {metrics['f1_score']:.2%}",
+        *_format_labels(rows),
     ]
 
-    # Only firm Verdicts that disagree with the expected one count as errors.
-    errors = [
-        r
-        for r in rows
-        if not _is_abstention(r["predicted"])
-        and _flags_falsehood(r["predicted"]) != (r["expected"] == "falsa")
-    ]
+    errors = [row for row in rows if _is_wrong(row)]
     if errors:
         lines.append("")
         lines.append(f"Errores de clasificación ({len(errors)}):")
@@ -867,10 +917,13 @@ def main() -> dict[str, float]:
         "--data",
         default=None,
         metavar="JSONL",
-        help="Conjunto etiquetado fuera del repo, como el reservado; sustituye a --partition.",
+        help="Conjunto etiquetado fuera del repo, como el reservado; sustituye a --partition. Cada fila lleva 'claim' y 'label': 0, 1 o el nombre de un veredicto (verdadera, incierta, parcialmente falsa, falsa).",
     )
     parser.add_argument(
-        "--limit", type=int, default=30, help="Número de muestras a evaluar."
+        "--limit",
+        type=int,
+        default=30,
+        help="Número de muestras a evaluar, repartidas por igual entre las etiquetas del conjunto.",
     )
     parser.add_argument(
         "--seed", type=int, default=42, help="Semilla para un muestreo reproducible."
@@ -968,12 +1021,17 @@ def main() -> dict[str, float]:
         replay_claims=str(claims_path) if claims_path else None,
         langfuse_run=args.langfuse_run,
     )
+    # Both checks come before --fresh, so a refused recording or set deletes nothing.
     if claims_path is not None:
-        # Before --fresh, so a refused replay deletes nothing.
         try:
             check_claims_replay(claims_path, run)
         except ClaimsReplayError as exc:
             raise SystemExit(str(exc)) from exc
+
+    try:
+        samples = load_samples(args.partition, args.limit, args.seed, data)
+    except UnknownLabelError as exc:
+        raise SystemExit(str(exc)) from exc
 
     if args.fresh:
         checkpoint_path.unlink(missing_ok=True)
@@ -985,7 +1043,6 @@ def main() -> dict[str, float]:
     except CheckpointMismatchError as exc:
         raise SystemExit(str(exc)) from exc
 
-    samples = load_samples(args.partition, args.limit, args.seed, data)
     logger.info("Evaluando %d muestras de '%s'", len(samples), source)
 
     experiment: LangfuseExperiment | None = None

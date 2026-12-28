@@ -1,6 +1,5 @@
 """Unit tests for the data loading module."""
 
-import pandas as pd
 import pytest
 
 from evaluation import load_data
@@ -12,26 +11,15 @@ def test_load_dataset_raises_for_invalid_partition() -> None:
 
 
 def test_load_dataset_reads_gold_partition_as_jsonl(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, tmp_path
 ) -> None:
-    expected_path = "C:/tmp/gold_es.jsonl"
-    fake_df = pd.DataFrame({"claim": ["afirmacion"], "label": [0]})
-
-    monkeypatch.setattr(load_data, "GOLD_PATH", expected_path)
-    monkeypatch.setattr(load_data.os.path, "exists", lambda _path: True)
-
-    captured = {"path": None}
-
-    def fake_read_json(path: str, **kwargs: object) -> pd.DataFrame:
-        captured["path"] = path
-        return fake_df
-
-    monkeypatch.setattr(load_data.pd, "read_json", fake_read_json)
+    gold = tmp_path / "gold_es.jsonl"
+    gold.write_text('{"claim": "afirmación", "label": 0}\n\n', encoding="utf-8")
+    monkeypatch.setattr(load_data, "GOLD_PATH", str(gold))
 
     out = load_data.load_dataset("gold")
 
-    assert captured["path"] == expected_path
-    pd.testing.assert_frame_equal(out, fake_df)
+    assert out.to_dict("records") == [{"claim": "afirmación", "label": 0}]
 
 
 def test_load_jsonl_raises_when_file_does_not_exist(tmp_path) -> None:

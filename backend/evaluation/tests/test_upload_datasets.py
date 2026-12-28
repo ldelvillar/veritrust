@@ -28,13 +28,13 @@ class FakeLangfuse:
         self.items[id] = {"dataset": dataset_name, **fields}
 
 
-def test_claim_items_keep_only_binary_labels_with_the_pipeline_eval_labels() -> None:
+def test_claim_items_carry_the_pipeline_eval_text_and_labels() -> None:
     df = pd.DataFrame(
         {
-            "claim_id": [7, 8, 9],
-            "claim": ["Verdad\xa0cierta ", "Bulo", "No se sabe"],
-            "label": [0, 1, 2],
-            "topic": ["a", "b", "c"],
+            "claim_id": [7, 8],
+            "claim": ["Verdad\xa0cierta ", "Bulo"],
+            "label": [0, 1],
+            "topic": ["a", "b"],
         }
     )
 

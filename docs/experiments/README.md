@@ -41,7 +41,9 @@ uv run --directory backend --extra evaluation python -m evaluation.evaluate_pipe
   the searches (2026-11-06, extractor v6, in [2026-11.md](2026-11.md)). Pin the Claims
   too, with `--replay-claims`.
 - **It does not pin the judge**: with the Evidence frozen, the variation left between
-  runs is the LLM's own, which is part of what is being measured.
+  runs is the LLM's own, which is part of what is being measured. On articles it changes 6
+  of 23 Verdicts across three runs (2026-12-28 in [2026-12.md](2026-12.md)), so one run per
+  version cannot show a small gain there.
 
 Checkpoints from before 2026-09-22 store no raw Evidence and cannot serve as a baseline.
 
@@ -66,10 +68,21 @@ uv run --directory backend --extra evaluation python -m evaluation.evaluate_pipe
   leaves out the claims step on a replayed sample.
 - Checkpoints from before 2026-12-28 store no `claims` and have to be recorded again.
 
+A `--data` set labels each `claim` with `0` (true), `1` (false) or a Verdict's own name:
+`verdadera`, `incierta`, `parcialmente falsa` or `falsa`. Any other label stops the run
+before its first call. With more than true and false:
+
+- The report adds a table of expected against obtained labels and the count of exact ones.
+- Accuracy, precision and recall ask whether a text with something false (`falsa` or
+  `parcialmente falsa`) was flagged as either, and coverage counts firm Verdicts. Texts
+  labelled `incierta` stay out of these four, and a firm Verdict on one is listed as an error.
+- `--limit` is split evenly between the labels present, so to take a whole uneven set, pass
+  its largest label's count times the number of labels.
+
 To compare **only the judge**, `evaluation.evaluate_judge` re-judges the Claims and
 candidate Sources of a pipeline checkpoint, without extractor or translator: it only
-loads the judge model. It takes the single-Claim samples (with several, the row does not
-say which searches belong to which) and picks provider and model from the environment,
+loads the judge model. It takes the single-Claim samples labelled true or false (with several Claims, the row
+does not say which searches belong to which) and picks provider and model from the environment,
 like the pipeline:
 
 ```bash
@@ -267,3 +280,4 @@ closed era:
 - 2026-12-25 openFDA only for Claims that name a drug — adopted
 - 2026-12-25 Extractor v8 (a query of central concepts) and Europe PMC term grouping — query rejected, grouping adopted
 - 2026-12-26 Europe PMC: picking the best of 100 papers — adopted in its second version
+- 2026-12-28 Article runs with recorded Claims and Evidence — Claims repeat, Verdicts still do not
