@@ -436,7 +436,7 @@ def _points(*points: tuple[str, list[int]]) -> dict:
 def _stub_health_llm(monkeypatch, health_module, captured=None, answer=None):
     """Replace the expert's report chain, since the Verdict no longer depends on any model."""
 
-    def _chain(claims, max_retries=None):
+    def _chain(claims, second_try=False):
         class _FakeChain:
             def invoke(self, messages):
                 if captured is not None:
@@ -735,7 +735,9 @@ def _full_answer(health_module, claims: int, **fields):
     )
 
 
-def _write_with(monkeypatch, health_module, dummy_prompts, claims, answers):
+def _write_with(
+    monkeypatch, health_module, dummy_prompts, claims, answers, provider="mistral"
+):
     """Run the expert on a model that gives, or raises, each answer in turn, and return its update and the calls made."""
     calls = []
 
@@ -746,7 +748,11 @@ def _write_with(monkeypatch, health_module, dummy_prompts, claims, answers):
             raise given
         return given
 
+    from app.core.config import get_settings
+
     _stub_health_llm(monkeypatch, health_module, answer=answer)
+    monkeypatch.setenv("LLM_PROVIDER", provider)
+    get_settings.cache_clear()
     update = health_module.health_expert(
         {"shown_claims": claims, "evidence_search": _ONE_COVERED}, dummy_prompts
     )
@@ -772,7 +778,7 @@ def test_health_expert_asks_again_for_an_incomplete_report(
     assert update["report"].reasons == ("Motivo 1",)
 
 
-@pytest.mark.parametrize("second", ["unusable", "unreachable"])
+@pytest.mark.parametrize("second", ["unusable", "fails"])
 def test_health_expert_keeps_the_first_report_when_the_second_try_fails(
     monkeypatch, health_module, dummy_prompts, second
 ):
@@ -785,13 +791,44 @@ def test_health_expert_keeps_the_first_report_when_the_second_try_fails(
         claims,
         [
             _full_answer(health_module, 1, reason_1=""),
-            None if second == "unusable" else ConnectionError("caído"),
+            None if second == "unusable" else RuntimeError("rechazada"),
         ],
     )
 
     assert calls == 2
     assert update["report"].summary == (SummaryPoint(text="Resumen", sources=()),)
     assert update["report"].reasons == (None,)
+
+
+def test_health_expert_second_try_only_adds_what_the_first_report_lacks(
+    monkeypatch, health_module, dummy_prompts
+):
+    claims = [Claim(index=0, text="S1", query="q", outcome="judged")]
+    second = _full_answer(health_module, 1, headline="", **_points())
+
+    update, _ = _write_with(
+        monkeypatch,
+        health_module,
+        dummy_prompts,
+        claims,
+        [_full_answer(health_module, 1, reason_1=""), second],
+    )
+
+    assert update["report"].headline == "Titular"
+    assert update["report"].summary == (SummaryPoint(text="Resumen", sources=()),)
+    assert update["report"].reasons == ("Motivo 1",)
+
+
+def test_health_expert_gives_ollama_no_second_try(
+    monkeypatch, health_module, dummy_prompts
+):
+    claims = [Claim(index=0, text="S1", query="q", outcome="judged")]
+
+    update, calls = _write_with(
+        monkeypatch, health_module, dummy_prompts, claims, [None], provider="ollama"
+    )
+
+    assert (update["report"], calls) == (None, 1)
 
 
 def test_health_expert_asks_reasons_only_for_the_searched_claims(
@@ -835,7 +872,7 @@ def test_health_expert_asks_reasons_only_for_the_searched_claims(
     assert "Afirmacion 2: 'S2'" in human
     assert "Sobre S2\n  Postura: respalda la afirmación 2" in human
     assert "'S1'" not in human
-    assert "2 afirmaciones más que no se han buscado" in human
+    assert "2 afirmaciones que no se buscaron" in human
 
 
 def test_health_expert_keeps_figures_in_the_text(

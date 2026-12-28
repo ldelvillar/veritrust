@@ -22,7 +22,6 @@ from pydantic import (
 )
 
 from app.agents import sanitize
-from app.agents.errors import PROVIDER_UNREACHABLE
 from app.agents.numbered_answers import NumberedAnswers
 from app.agents.state import AgentState
 from app.core.claim import Claim, Evidence, source_records
@@ -199,16 +198,27 @@ def _build_evidence_block(
     return prompt.evidence_sources.format(listing="\n".join(lines))
 
 
+# The second try only completes the report of a decided Verdict, so a slow provider gets little time and few retries.
+_SECOND_TRY_TIMEOUT_SECONDS = 30
+_SECOND_TRY_MAX_RETRIES = 1
+
+
 @lru_cache(maxsize=2)
-def get_health_expert_llm(max_retries: int | None = None) -> BaseChatModel:
-    """Return the configured health expert LLM, cached by its retry count."""
-    return build_chat_model("health_expert", max_retries=max_retries)
+def get_health_expert_llm(second_try: bool = False) -> BaseChatModel:
+    """Return the configured health expert LLM, cached, with tighter limits for the second try."""
+    if not second_try:
+        return build_chat_model("health_expert")
+    return build_chat_model(
+        "health_expert",
+        timeout=_SECOND_TRY_TIMEOUT_SECONDS,
+        max_retries=_SECOND_TRY_MAX_RETRIES,
+    )
 
 
 @lru_cache(maxsize=16)
-def get_report_chain(claims: int, max_retries: int | None = None) -> Runnable[Any, Any]:
-    """Return the report chain for ``claims`` claims, cached by count and retries."""
-    return get_health_expert_llm(max_retries).with_structured_output(
+def get_report_chain(claims: int, second_try: bool = False) -> Runnable[Any, Any]:
+    """Return the report chain for ``claims`` claims, cached by count and try."""
+    return get_health_expert_llm(second_try).with_structured_output(
         REPORT.schema(claims)
     )
 
@@ -272,20 +282,34 @@ def _ask(
     return None if answer is None else _report(answer, claims, numbers)
 
 
+def _second_try(
+    first: Report | None, messages: list, claims: int, numbers: Sequence[int]
+) -> Report | None:
+    """Ask once more and complete the first report with the answer, or keep it as it was if that fails."""
+    logger.warning("[Experto] Informe incompleto; se pide otra vez")
+    try:
+        chain = get_report_chain(claims, second_try=True)
+        second = _ask(chain, messages, claims, numbers)
+    except Exception:
+        # The Verdict is already decided, so no failure of this optional call may lose it.
+        logger.exception("[Experto] Segundo intento fallido")
+        return first
+    if first is None or second is None:
+        return first or second
+    return Report(
+        headline=first.headline or second.headline,
+        summary=first.summary or second.summary,
+        reasons=second.reasons,
+    )
+
+
 def _write_report(messages: list, claims: int, numbers: Sequence[int]) -> Report | None:
     """Ask for the report, and once more if it comes back unusable or without its reasons."""
     report = _ask(get_report_chain(claims), messages, claims, numbers)
-    if report is None or not any(report.reasons):
-        logger.warning("[Experto] Informe incompleto; se pide otra vez")
-        try:
-            # One quick retry, since the Verdict is already decided and must not wait for a stalled provider.
-            chain = get_report_chain(claims, max_retries=1)
-            second = _ask(chain, messages, claims, numbers)
-        except PROVIDER_UNREACHABLE as exc:
-            logger.warning("[Experto] Segundo intento fallido: %s", exc)
-            second = None
-        if second and (report is None or any(second.reasons)):
-            report = second
+    incomplete = report is None or not any(report.reasons)
+    # Self-hosted Ollama enforces the schema and queues calls behind other analyses, so it gets no second try.
+    if incomplete and get_settings().llm_provider_name() != "ollama":
+        report = _second_try(report, messages, claims, numbers)
     if report is None:
         logger.warning("[Experto] Respuesta inservible; el análisis queda sin informe")
     return report
