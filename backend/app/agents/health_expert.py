@@ -4,14 +4,13 @@ import logging
 import re
 from collections.abc import Sequence
 from dataclasses import replace
-from difflib import SequenceMatcher
 from functools import lru_cache
 from typing import Annotated, Any
 
 from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_core.runnables import Runnable
+from langchain_core.runnables import Runnable, RunnableLambda
 from pydantic import (
     BaseModel,
     BeforeValidator,
@@ -221,12 +220,19 @@ def get_health_expert_llm(second_try: bool = False) -> BaseChatModel:
 @lru_cache(maxsize=16)
 def get_report_chain(claims: int, second_try: bool = False) -> Runnable[Any, Any]:
     """Return the report chain for ``claims`` claims, cached by count and try."""
+    llm, schema = get_health_expert_llm(second_try), REPORT.schema(claims)
+    if get_settings().llm_provider_name() != "mistral":
+        return llm.with_structured_output(schema)
     # As a tool call, its default, Mistral often split the report into several calls or added fields.
-    mistral = get_settings().llm_provider_name() == "mistral"
-    options: dict[str, Any] = {"method": "json_schema"} if mistral else {}
-    return get_health_expert_llm(second_try).with_structured_output(
-        REPORT.schema(claims), **options
-    )
+    return llm.with_structured_output(
+        schema, method="json_schema", include_raw=True
+    ) | RunnableLambda(_uncut)
+
+
+def _uncut(output: dict[str, Any]) -> Any:
+    """The parsed answer, or ``None`` if the token limit cut it, since the parser completes a cut one."""
+    cut = output["raw"].response_metadata.get("finish_reason") == "length"
+    return None if cut else output["parsed"]
 
 
 def _clean(text: str) -> str:
@@ -244,29 +250,9 @@ def _headline(raw: str) -> str | None:
     return headline
 
 
-def _names_claim(copy: str, position: int, claims: Sequence[str]) -> bool:
-    """Whether the copy, shortened or not, fits the claim at ``position`` better than any other; a lone claim has none to be confused with."""
-    if len(claims) == 1:
-        return True
-    fits = [_fit(copy, claim) for claim in claims]
-    own = fits[position]
-    return own > (0, 0) and all(
-        own > fit or claim == claims[position]
-        for fit, claim in zip(fits, claims, strict=True)
-    )
-
-
-def _fit(copy: str, claim: str) -> tuple[float, float]:
-    """How much of the copy is in the claim and, to break ties, how alike the two are."""
-    written, words = _words(copy), _words(claim)
-    matcher = SequenceMatcher(None, written, words, autojunk=False)
-    matched = sum(block.size for block in matcher.get_matching_blocks())
-    return matched / max(len(written), 1), matcher.ratio()
-
-
-def _words(text: str) -> list[str]:
-    """The words and comparison signs of a text in lowercase, so other punctuation never tells two copies apart."""
-    return re.findall(r"\w+|[<>≤≥=+]", text.casefold())
+def _plain(text: str) -> str:
+    """A text without the spacing, case, quotes or final period that a faithful copy may change."""
+    return " ".join(text.casefold().split()).strip(" .\"'«»“”")
 
 
 def _report(
@@ -285,12 +271,15 @@ def _report(
             if source in known
         )
         summary.append(SummaryPoint(text=text, sources=tuple(s - 1 for s in cited)))
-    size = len(claims)
-    # The model may order the reasons its own way, so each one counts only under the claim copied before it.
-    pairs = zip(REPORT.copies(answer, size), REPORT.in_order(answer, size), strict=True)
+    copies = REPORT.copies(answer, len(claims))
+    # The model may order the reasons its own way, so one counts only after an exact copy of its claim, unless there is a single claim.
     reasons = tuple(
-        (_clean(reason) or None) if _names_claim(copy, position, claims) else None
-        for position, (copy, reason) in enumerate(pairs)
+        (_clean(reason) or None)
+        if len(claims) == 1 or _plain(copy) == _plain(_neutralize_delimiters(claim))
+        else None
+        for claim, copy, reason in zip(
+            claims, copies, REPORT.in_order(answer, len(claims)), strict=True
+        )
     )
     missing = [n for n, reason in enumerate(reasons, start=1) if reason is None]
     if missing:
@@ -334,7 +323,10 @@ def _second_try(
     return Report(
         headline=first.headline or second.headline,
         summary=first.summary or second.summary,
-        reasons=tuple(
+        # A complete set is preferred, since a reason missing from the first may sit merged into another.
+        reasons=second.reasons
+        if all(second.reasons)
+        else tuple(
             kept or added
             for kept, added in zip(first.reasons, second.reasons, strict=True)
         ),

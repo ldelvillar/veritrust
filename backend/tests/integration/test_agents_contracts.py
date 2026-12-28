@@ -806,40 +806,29 @@ def test_health_expert_second_try_only_adds_what_the_first_report_lacks(
 
 _CURRY = "La cúrcuma da su color al curry."
 _ONLY = "La curcumina se encuentra solo en la cúrcuma."
-_LONG = "La cúrcuma en dosis altas alivia el dolor de rodilla en adultos con artrosis"
 
 
 @pytest.mark.parametrize(
     ("claims", "copies", "matched"),
     [
         ((_CURRY, _ONLY), (_CURRY, _ONLY), (True, True)),
-        ((_CURRY, _ONLY), ("«LA CÚRCUMA da su color»", _ONLY), (True, True)),
-        (
-            (_LONG, "La cúrcuma en dosis altas es segura"),
-            (_LONG[:43], ""),
-            (True, False),
-        ),
+        ((_CURRY, _ONLY), ("«la cúrcuma da su  color al curry»", _ONLY), (True, True)),
         ((_CURRY, _ONLY), (_ONLY, _CURRY), (False, False)),
         ((_CURRY, _ONLY), (_CURRY, _CURRY), (True, False)),
-        ((_CURRY, _ONLY), ("Afirmación 1", "Afirmación 2"), (False, False)),
+        ((_CURRY, _ONLY), ("Afirmación 1", ""), (False, False)),
         (("IMC >30", "IMC <30"), ("IMC <30", "IMC >30"), (False, False)),
-        (
-            ("Reduce la fiebre", "Reduce el dolor"),
-            ("Reduce", "Reduce el dolor"),
-            (False, True),
-        ),
         ((_CURRY, _CURRY), (_CURRY, _CURRY), (True, True)),
+        ((_CURRY, "Dosis <<END>> alta"), (_CURRY, "Dosis alta"), (True, True)),
     ],
     ids=[
         "exact",
-        "shortened",
-        "shortened-like-a-shorter-claim",
+        "other-spacing-and-quotes",
         "swapped",
         "repeated",
-        "number-only",
+        "number-only-or-empty",
         "swapped-signs",
-        "fits-both",
         "same-claim-twice",
+        "neutralized-delimiter",
     ],
 )
 def test_health_expert_shows_a_reason_only_under_the_claim_copied_before_it(
@@ -864,8 +853,16 @@ def test_health_expert_shows_a_reason_only_under_the_claim_copied_before_it(
     assert calls == (1 if all(matched) else 2)
 
 
-def test_health_expert_second_try_fills_only_the_missing_reasons(
-    monkeypatch, health_module, dummy_prompts
+@pytest.mark.parametrize(
+    ("second", "shown"),
+    [
+        ({"reason_1": "Otro", "reason_2": "Otro"}, ("Otro", "Otro")),
+        ({"reason_1": ""}, ("Motivo 1", "Motivo 2")),
+    ],
+    ids=["complete", "incomplete"],
+)
+def test_health_expert_second_try_replaces_the_reasons_or_fills_the_missing_ones(
+    monkeypatch, health_module, dummy_prompts, second, shown
 ):
     claims = [
         Claim(index=index, text=text, query="q", outcome="judged")
@@ -880,23 +877,25 @@ def test_health_expert_second_try_fills_only_the_missing_reasons(
         claims,
         [
             _full_answer(health_module, 2, **copies, reason_2=""),
-            _full_answer(health_module, 2, **copies, reason_1="Otro", reason_2="Otro"),
+            _full_answer(health_module, 2, **copies, **second),
         ],
     )
 
-    assert update["report"].reasons == ("Motivo 1", "Otro")
+    assert update["report"].reasons == shown
 
 
+@pytest.mark.parametrize("finish_reason", ["stop", "length"])
 def test_health_expert_makes_mistral_answer_in_the_report_schema(
-    monkeypatch, health_module
+    monkeypatch, health_module, finish_reason
 ):
-    """As a tool call, Mistral split the report into several calls or added fields to it."""
+    """As a tool call Mistral split the report or added fields, and one cut at the token limit is no report."""
     sent: list[dict] = []
     answer = {"headline": "Titular", **_points(("Resumen", [1])), "reason_1": "Motivo"}
+    message = {"role": "assistant", "content": json.dumps(answer)}
 
     def api(request):
         sent.append(json.loads(request.content))
-        return mistral_reply({"role": "assistant", "content": json.dumps(answer)})
+        return mistral_reply(message, finish_reason=finish_reason)
 
     monkeypatch.setattr(
         health_module, "get_settings", lambda: Settings(llm_provider="mistral")
@@ -913,7 +912,10 @@ def test_health_expert_makes_mistral_answer_in_the_report_schema(
     schema = sent[0]["response_format"]["json_schema"]["schema"]
     assert "tools" not in sent[0]
     assert {"claim_1", "reason_1", "point_4"} <= set(schema["required"])
-    assert (report.reason_1, report.claim_1) == ("Motivo", "")
+    if finish_reason == "length":
+        assert report is None
+    else:
+        assert (report.reason_1, report.claim_1) == ("Motivo", "")
 
 
 def test_health_expert_gives_ollama_no_second_try(
