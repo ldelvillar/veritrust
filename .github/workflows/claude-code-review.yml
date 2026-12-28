@@ -205,7 +205,7 @@ jobs:
           conclusion: ${{ steps.security-review.outputs.conclusion }}
           execution_file: ${{ steps.security-review.outputs.execution_file }}
           job: Claude security review
-          needs_subagent: true
+          subagent_marker: SEARCH COMPLETE
 
   history-check:
     name: Claude undone-fix check

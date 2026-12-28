@@ -13,10 +13,10 @@ inputs:
   job:
     description: Name of the review, for the error message.
     required: true
-  needs_subagent:
-    description: Set to "true" when the review only counts if a subagent finished.
+  subagent_marker:
+    description: Text a subagent's report must contain for the review to count, which a skipped or cut-off subagent leaves out.
     required: false
-    default: "false"
+    default: ""
 
 runs:
   using: composite
@@ -27,7 +27,7 @@ runs:
         CONCLUSION: ${{ inputs.conclusion }}
         EXECUTION_FILE: ${{ inputs.execution_file }}
         JOB: ${{ inputs.job }}
-        NEEDS_SUBAGENT: ${{ inputs.needs_subagent }}
+        SUBAGENT_MARKER: ${{ inputs.subagent_marker }}
       run: |
         if [ "$CONCLUSION" != "success" ] || [ ! -s "$EXECUTION_FILE" ]; then
           echo "::error::$JOB did not run (conclusion '${CONCLUSION:-none}'): workflow file differs from the base branch, or auth, quota or an outage stopped it. This PR got no review from it; review by hand or re-run the job."
@@ -39,22 +39,27 @@ runs:
           exit 1
         fi
         echo "$JOB ran $turns turns."
-        # Logs are public, so a refused command shows only its program and subcommand names.
+        # Logs are public, so a refused command shows only known program names and git or gh subcommands, never its arguments.
         refused=$(jq -r '
-          def words: [splits("\\|\\|?|&&?|;|\n") | [scan("[^\\s]+")] | .[:2] | map(select(test("^[a-z][a-z-]{0,20}$"))) | join(" ") | select(. != "")] | .[:6] | join(" | ");
+          def programs: ["git", "gh", "cat", "head", "tail", "grep", "rg", "sed", "awk", "jq", "ls", "find", "wc", "sort", "uniq", "echo", "cd", "node", "python", "python3", "pnpm", "uv", "curl", "xargs", "diff"];
+          def name: [scan("[^\\s]+")] | if .[0] == "git" or .[0] == "gh" then .[:(if .[0] == "gh" then 3 else 2 end)] | [.[0]] + (.[1:] | map(select(test("^[a-z][a-z-]*$")))) | join(" ") elif .[0] | IN(programs[]) then .[0] else "other" end;
+          def command: split("\n")[0] // "" | gsub("\"[^\"]*(\"|$)|\u0027[^\u0027]*(\u0027|$)"; "_") | [splits("\\|\\|?|&&?|;") | select(test("[^\\s]")) | name] | .[:6] | join(" | ");
           [.[] | select(.type == "result")] | last | .permission_denials // []
-          | map((.tool_name | gsub("[^A-Za-z0-9_-]"; "")) + (if .tool_name == "Bash" then " (" + ((.tool_input.command // "") | words | if . == "" then "other" else . end) + ")" else "" end))
+          | map((.tool_name | gsub("[^A-Za-z0-9_-]"; "")) + (if .tool_name == "Bash" then " (" + (.tool_input.command // "" | command) + ")" else "" end))
           | group_by(.) | map("\(length)x \(.[0])") | join(", ")' "$EXECUTION_FILE") || refused=""
         if [ -n "$refused" ]; then
           echo "::notice::$JOB was refused these tools: $refused"
         fi
-        if [ "$NEEDS_SUBAGENT" = true ]; then
-          subagents=$(jq '
+        if [ -n "$SUBAGENT_MARKER" ]; then
+          reports=$(jq --arg marker "$SUBAGENT_MARKER" '
             [.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and (.name == "Task" or .name == "Agent")) | .id] as $launched
-            | [.[] | select(.type == "user") | .message.content | arrays | .[] | select(.type == "tool_result" and .is_error != true and (.tool_use_id | IN($launched[])))] | length' "$EXECUTION_FILE")
-          if [ "$subagents" -eq 0 ]; then
-            echo "::error::$JOB answered without its subagent finishing, so it skipped the search for problems. This PR got no review from it; re-run the job."
+            | [.[] | select(.type == "user") | .message.content | arrays | .[]
+              | select(.type == "tool_result" and .is_error != true and (.tool_use_id | IN($launched[])))
+              | .content | if type == "array" then map(.text // "") | join("\n") else . // "" end
+              | select(contains($marker))] | length' "$EXECUTION_FILE")
+          if [ "$reports" -eq 0 ]; then
+            echo "::error::$JOB has no subagent report marked '$SUBAGENT_MARKER', so its search was skipped or cut off. This PR got no full review from it; re-run the job."
             exit 1
           fi
-          echo "$JOB had $subagents subagent(s) finish."
+          echo "$JOB has a complete subagent report."
         fi
