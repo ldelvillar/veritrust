@@ -38,11 +38,33 @@ uv run --directory backend --extra evaluation python -m evaluation.evaluate_pipe
   were, the comparison is not paired on Evidence.
 - **Long texts do not repeat**: on articles the extractor on Mistral returns different
   Claims at temperature 0, so a rerun of the same config replays only about a third of
-  the searches (2026-11-06, extractor v6, in [2026-11.md](2026-11.md)).
+  the searches (2026-11-06, extractor v6, in [2026-11.md](2026-11.md)). Pin the Claims
+  too, with `--replay-claims`.
 - **It does not pin the judge**: with the Evidence frozen, the variation left between
   runs is the LLM's own, which is part of what is being measured.
 
 Checkpoints from before 2026-09-22 store no raw Evidence and cannot serve as a baseline.
+
+Each row also stores in `claims` what the extractor and translator gave each Claim (text,
+excerpt, translation, query and drug). `--replay-claims <ckpt>` starts every recorded
+sample at the investigator with those Claims, so the queries are the recorded ones and
+`--replay-evidence` finds them all:
+
+```bash
+uv run --directory backend --extra evaluation python -m evaluation.evaluate_pipeline --data <articles JSONL> --limit 46 --checkpoint results/articles_base.jsonl
+uv run --directory backend --extra evaluation python -m evaluation.evaluate_pipeline --data <articles JSONL> --limit 46 --checkpoint results/articles_variant.jsonl --replay-claims results/articles_base.jsonl --replay-evidence results/articles_base.jsonl
+```
+
+- Use it for changes to the search (without `--replay-evidence`), the judge or the verdict
+  rule. It cannot measure the extractor or the translator: compare several fresh runs of
+  each version instead.
+- It refuses a recording made with another provider, or another model or prompt version of
+  the extractor or translator. Only the version is compared, so bump it when a prompt's
+  text changes. A change to the extractor's answer schema has no version and is not caught.
+- The report line `Afirmaciones : N/M muestras` says how many samples replayed their
+  Claims; the rest, missing from the recording, were extracted live. `duration_seconds`
+  leaves out the claims step on a replayed sample.
+- Checkpoints from before 2026-12-28 store no `claims` and have to be recorded again.
 
 To compare **only the judge**, `evaluation.evaluate_judge` re-judges the Claims and
 candidate Sources of a pipeline checkpoint, without extractor or translator: it only
@@ -169,8 +191,9 @@ through prompting and through scaffolding:
    news articles come out `parcialmente falsa` on study-specific Claims matched to
    off-point Sources (2026-11-06 in [2026-11.md](2026-11.md)). Measure on that set.
    A first try (extractor v6, keep the 8 central Claims) removed the cap but could not be
-   told from noise: two runs of the same config differ on 5 of 23 article Verdicts. Make
-   article runs reproducible first.
+   told from noise: two runs of the same config differ on 5 of 23 article Verdicts.
+   `--replay-claims` pins the Claims for changes after the extractor, but a change to the
+   extractor itself still needs several runs per version.
 
 ## No longer levers
 

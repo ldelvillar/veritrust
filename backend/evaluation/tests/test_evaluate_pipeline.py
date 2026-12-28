@@ -731,6 +731,143 @@ def test_load_recorded_evidence_skips_rows_recorded_before_the_tape(tmp_path) ->
     assert ep.load_recorded_evidence(path) == {"nueva": [_call("pubmed", "q", None)]}
 
 
+def test_evaluate_pipeline_records_claims_that_a_later_run_replays(tmp_path) -> None:
+    samples: list[ep.Sample] = [
+        {"text": "articulo", "expected": "falsa"},
+        {"text": "sin afirmaciones", "expected": "verdadera"},
+        {"text": "nuevo", "expected": "falsa"},
+    ]
+    extracted = Claim(
+        index=0,
+        text="El ajo cura",
+        excerpt="ajo cura",
+        text_en="Garlic cures",
+        query="garlic AND cure",
+        drug_term="ajo",
+    )
+    received: dict[str, tuple[bool, object, object]] = {}
+
+    class FakeGraph:
+        def __init__(self, _: LiteratureSources, *, claims_ready: bool = False) -> None:
+            self._claims_ready = claims_ready
+
+        async def astream(
+            self, state: dict, stream_mode: object = None, config: object = None
+        ):
+            text = state["input_text"]
+            received[text] = (self._claims_ready, state["claims"], state.get("title"))
+            # The graph returns the Claims searched and judged, which a replay must not inherit.
+            found = [replace(extracted, outcome="judged")] if text == "articulo" else []
+            yield ("values", {"claims": found, "title": "Titular", "verdict": None})
+
+    base = tmp_path / "base.jsonl"
+    asyncio.run(ep.evaluate_pipeline(samples[:2], FakeGraph, _UNSEARCHED, base))
+    rows = asyncio.run(
+        ep.evaluate_pipeline(
+            samples,
+            FakeGraph,
+            _UNSEARCHED,
+            replay_claims=ep.load_recorded_claims(base),
+        )
+    )
+
+    assert received == {
+        "articulo": (True, [extracted], "Titular"),
+        # A text recorded without Claims replays as such, unlike one never recorded.
+        "sin afirmaciones": (True, [], "Titular"),
+        "nuevo": (False, [], None),
+    }
+    assert [row["claims_replayed"] for row in rows] == [True, True, False]
+    report = ep.format_report(
+        ep.compute_metrics(rows), rows, _run(replay_claims="/results/base.jsonl")
+    )
+    assert "Afirmaciones : 2/3 muestras con las de base.jsonl" in report
+
+
+@pytest.mark.parametrize(
+    ("current", "difference"),
+    [
+        ({"provider": "ollama"}, "proveedor: mistral en la grabación, ollama ahora"),
+        ({"models": {"extractor": "otro"}}, "modelo del extractor"),
+        ({"prompts": {"extractor": "v4", "translator": "v6"}}, "prompt del translator"),
+    ],
+)
+def test_claims_replay_refuses_a_recording_of_another_claims_step(
+    tmp_path, current, difference
+) -> None:
+    path = tmp_path / "base.jsonl"
+    ep.prepare_checkpoint(path, _run())
+
+    with pytest.raises(ep.ClaimsReplayError, match=difference):
+        ep.check_claims_replay(path, _run(**current))
+
+
+def test_claims_replay_accepts_a_recording_of_another_judge(tmp_path) -> None:
+    path = tmp_path / "base.jsonl"
+    ep.prepare_checkpoint(path, _run())
+
+    # Comparing judges on the same Claims is what the replay is for.
+    ep.check_claims_replay(
+        path,
+        _run(
+            models={"extractor": "m-ext", "judge": "otro"},
+            prompts={"extractor": "v4", "judge": "v9"},
+        ),
+    )
+
+
+def test_prepare_checkpoint_rejects_resuming_with_other_claims(tmp_path) -> None:
+    path = tmp_path / "ckpt.jsonl"
+    ep.prepare_checkpoint(path, _run())
+
+    with pytest.raises(ep.CheckpointMismatchError):
+        ep.prepare_checkpoint(path, _run(replay_claims="/r/base.jsonl"))
+
+
+@pytest.mark.parametrize(
+    ("recording", "message"),
+    [
+        ("salida.jsonl", "otro checkpoint"),
+        ("vieja.jsonl", "no guarda las afirmaciones"),
+        ("otra.jsonl", "otra configuración"),
+    ],
+)
+def test_a_refused_claims_replay_leaves_the_checkpoint_in_place(
+    monkeypatch, tmp_path, recording, message
+) -> None:
+    output = tmp_path / "salida.jsonl"
+    output.write_text("resultados\n", encoding="utf-8")
+    (tmp_path / "vieja.jsonl").write_text(
+        json.dumps({"text": "a", "extracted": ["a"]}) + "\n", encoding="utf-8"
+    )
+    other = _run(prompts={"extractor": "v0"})
+    (tmp_path / "otra.jsonl").write_text(
+        json.dumps({"run": other})
+        + "\n"
+        + json.dumps({"text": "a", "title": None, "claims": []})
+        + "\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(ep, "get_langfuse", lambda: None)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "evaluate_pipeline",
+            "--fresh",
+            "--with-explanation",
+            "--checkpoint",
+            str(output),
+            "--replay-claims",
+            str(tmp_path / recording),
+        ],
+    )
+
+    with pytest.raises(SystemExit, match=message):
+        ep.main()
+
+    assert output.read_text(encoding="utf-8") == "resultados\n"
+
+
 def test_format_report_says_how_much_evidence_was_replayed() -> None:
     rows: list[ep.EvalRow] = [
         {
