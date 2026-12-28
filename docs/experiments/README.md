@@ -118,6 +118,9 @@ uv run --directory backend --extra evaluation python -m evaluation.evaluate_judg
 - **A new extractor field after `claims`**: Mistral nests it inside the `claims` array,
   failing the whole answer or dropping Claims. Put any new field before `claims`; see
   2026-12-02 in [2026-12.md](2026-12.md).
+- **Judging an article only on the main Claims a call picks**: with a guard for serious
+  health Claims it changes almost nothing; without it, it calls nearly as many uncertain
+  articles `verdadera` as true ones. See 2026-12-28 in [2026-12.md](2026-12.md).
 - **Retraining BERT on HealthVer and putting it back in the pipeline**: two independent
   paired tests (p = 0.0127 and p = 0.0013) say it is redundant, and on its own it scores
   42.31% against 60.6% for a constant predictor. The ceiling is the task's, not the
@@ -284,5 +287,7 @@ closed era:
 - 2026-12-25 openFDA only for Claims that name a drug — adopted
 - 2026-12-25 Extractor v8 (a query of central concepts) and Europe PMC term grouping — query rejected, grouping adopted
 - 2026-12-26 Europe PMC: picking the best of 100 papers — adopted in its second version
+- 2026-12-28 Judging an article on its main Claims — rejected
+- 2026-12-28 Extractor wording for headlines and reported Claims — misses its bar by one, not adopted
 - 2026-12-28 Article runs with recorded Claims and Evidence — Claims repeat, Verdicts still do not
 - 2026-12-28 A second reading of the Sources against a Claim — rejected
