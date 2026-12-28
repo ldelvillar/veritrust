@@ -248,7 +248,8 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
-      pull-requests: write
+    outputs:
+      report: ${{ steps.report.outputs.found }}
     env:
       LLM_PROVIDER: mistral
       MISTRAL_API_KEY: ${{ secrets.EVAL_MISTRAL_API_KEY }}
@@ -270,12 +271,15 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: pr
+          # The code being evaluated has no use for this job's token.
+          persist-credentials: false
 
       - name: Checkout main
         uses: actions/checkout@v7
         with:
           ref: ${{ env.BASE_SHA }}
           path: main
+          persist-credentials: false
 
       # Arms sampled from different gold sets are not comparable, so a gold-set change must land in its own PR.
       - name: Require the gold set to change in its own PR
@@ -367,22 +371,12 @@ jobs:
             --base "$RESULTS/main.jsonl" --head "$RESULTS/pr.jsonl" --report "$RESULTS/report.md" \
             --commit "${HEAD_SHA::7}"
 
-      # The report names its commit and the required check holds the verdict, so a comment from an older push reads as old.
-      - name: Post the report on the PR
+      - name: Show the report in the run summary
+        id: report
         if: ${{ !cancelled() && hashFiles('eval-results/report.md') != '' }}
-        working-directory: pr
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           cat "$RESULTS/report.md" >> "$GITHUB_STEP_SUMMARY"
-          # The gate edits its own earlier comment, found by its marker, instead of adding one per push.
-          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
-            --jq '.[] | select(.body | startswith("<!-- eval-gate -->")) | .id' | tail -n1)
-          if [ -n "$id" ]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RESULTS/report.md" >/dev/null
-          else
-            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RESULTS/report.md"
-          fi
+          echo "found=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload the eval checkpoints
         if: always()
@@ -391,6 +385,37 @@ jobs:
           name: pipeline-eval
           path: eval-results
           if-no-files-found: warn
+
+  # A job of its own, so the token that comments on the PR never shares a machine with the PR's code.
+  pipeline_eval_report:
+    name: Pipeline eval report
+    needs: pipeline_eval
+    if: ${{ !cancelled() && needs.pipeline_eval.outputs.report == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Download the eval results
+        uses: actions/download-artifact@v8
+        with:
+          name: pipeline-eval
+          path: eval-results
+
+      # The report names its commit and the required check holds the verdict, so a comment from an older push reads as old.
+      - name: Post the report on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # The gate edits its own earlier comment, found by its author and marker, instead of adding one per push.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- eval-gate -->"))) | .id' | tail -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@eval-results/report.md >/dev/null
+          else
+            gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file eval-results/report.md
+          fi
 
   hooks:
     name: Commit gate hooks (Node)
@@ -655,6 +680,7 @@ jobs:
         backend_app,
         backend_evaluation,
         pipeline_eval,
+        pipeline_eval_report,
         hooks,
         frontend,
         frontend_e2e,
