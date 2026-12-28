@@ -140,6 +140,21 @@ def test_search_evidence_keeps_inline_markup_readable_in_the_abstract(monkeypatc
     )
 
 
+def test_search_evidence_drops_reference_numbers_from_the_abstract(monkeypatch):
+    xml = _EFETCH_XML.replace(
+        b"<AbstractText>Vitamin C does not prevent the common cold.</AbstractText>",
+        b"<AbstractText>Colds fell 45%<sup>3</sup> in 2019<b><sup>12</sup></b>, at "
+        b"10<b><sup>9</sup></b>/L of <sup>18</sup><i>F</i>.</AbstractText>",
+    )
+    _patch_get(
+        monkeypatch, esearch=_esearch(["123"]), efetch=_FakeResponse(content=xml)
+    )
+
+    [result] = search_evidence("colds", max_results=3)
+
+    assert result["abstract"] == "Colds fell 45% in 2019, at 10^9/L of 18F."
+
+
 def test_search_evidence_builds_pubmed_url_without_doi(monkeypatch):
     _patch_get(
         monkeypatch,

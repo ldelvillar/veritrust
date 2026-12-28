@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.utils.sentences import abstract_sentences
+from app.utils.sentences import abstract_sentences, plain_text
 
 
 @pytest.mark.parametrize(
@@ -100,6 +100,14 @@ from app.utils.sentences import abstract_sentences
             "cells at 2 x 10<sup>-5</sup> M and <i>10</i><sup><i>9</i></sup>/L.",
             ["BEVAC® and 18F-FDG worked in CD4+ cells at 2 x 10^-5 M and 10^9/L."],
         ),
+        (
+            "Mortality fell.<sup>3</sup>Harm was rare.<sup>4,5</sup> It works.",
+            ["Mortality fell.", "Harm was rare.", "It works."],
+        ),
+        (
+            "There were 45</p><p><sup>1</sup>Adjusted for age.",
+            ["There were 45", "1Adjusted for age."],
+        ),
         ("", []),
     ],
     ids=[
@@ -118,8 +126,117 @@ from app.utils.sentences import abstract_sentences
         "jats-markup",
         "genus-and-comparisons",
         "superscripts",
+        "citations-after-a-period",
+        "superscript-opens-a-paragraph",
         "empty",
     ],
 )
 def test_abstract_sentences_splits_only_at_real_sentence_ends(abstract, sentences):
     assert abstract_sentences(abstract) == sentences
+
+
+@pytest.mark.parametrize(
+    ("markup", "text"),
+    [
+        # References after a percentage, a year, a word or closing punctuation.
+        ("45%<sup>3</sup> of adults", "45% of adults"),
+        ("in 2019<sup>12</sup> and", "in 2019 and"),
+        ("in 2015-2019<sup>12</sup> and", "in 2015-2019 and"),
+        ("aspirin<sup>3</sup> helped", "aspirin helped"),
+        ("aspirin<sup>3</sup>-treated", "aspirin-treated"),
+        ("Risk fell.<sup>3</sup> Harm rose.", "Risk fell. Harm rose."),
+        ("(p < 0.05)<sup>12</sup> fell", "(p < 0.05) fell"),
+        ("in 2019.<sup>12</sup> Then", "in 2019. Then"),
+        ("rose by 45,<sup>3</sup> then", "rose by 45, then"),
+        # Lists of them, also split over several superscripts.
+        ("45%<sup>3,4</sup> of", "45% of"),
+        ("aspirin<sup>3, 5–7</sup> helped", "aspirin helped"),
+        ("aspirin<sup>[3]</sup> helped", "aspirin helped"),
+        ("45%<sup>3</sup><sup>,</sup><sup>4</sup> of", "45% of"),
+        ("45%<sup>3</sup><sup>–</sup><sup>5</sup> of", "45% of"),
+        ("45%<sup>3</sup>–<sup>5</sup> of adults", "45% of adults"),
+        ("aspirin<sup>3</sup>,<sup>4</sup> helped", "aspirin, helped"),
+        ("Risk fell.<sup>3</sup>Harm rose.", "Risk fell.Harm rose."),
+        # Spaces and commas set inside the tag.
+        ("aspirin<sup>3 </sup>helped", "aspirin helped"),
+        ("aspirin<sup>3,</sup> ibuprofen<sup>4</sup> and", "aspirin, ibuprofen and"),
+        ("It fell.<sup>3,</sup> Then", "It fell. Then"),
+        # Exponents, whole, signed, decimal, in a range or split.
+        ("150 x 10<sup>9</sup>/L", "150 x 10^9/L"),
+        ("∼10<sup>6</sup> cells", "∼10^6 cells"),
+        ("mid-10<sup>5</sup> copies", "mid-10^5 copies"),
+        ("2 x 10<sup>-5</sup> M", "2 x 10^-5 M"),
+        ("2 x 10<sup>-</sup><sup>5</sup> M", "2 x 10^-5 M"),
+        ("10<sup>4.5</sup> TCID50", "10^4.5 TCID50"),
+        ("10<sup>5-6</sup> CFU", "10^5-6 CFU"),
+        ("<b>10</b><sup>9</sup>/L", "10^9/L"),
+        # Powers of units and statistics.
+        ("30 kg/m<sup>2</sup> or more", "30 kg/m2 or more"),
+        ("weight (kg)/height (m)<sup>2</sup>", "weight (kg)/height (m)2"),
+        ("kg/height<sup>2</sup> was", "kg/height2 was"),
+        ("100 mg/m<sup>2/day</sup> of", "100 mg/m2/day of"),
+        ("I<sup>2</sup> = 45%", "I2 = 45%"),
+        ("Chi<sup>2</sup> and tau<sup>2</sup>", "Chi2 and tau2"),
+        ("η<sub>p</sub><sup>2</sup> = 0.1", "ηp2 = 0.1"),
+        ("5 mL min<sup>-1</sup>", "5 mL min-1"),
+        # Isotopes, charges, names, fractions and marks.
+        ("<sup>18</sup>F-FDG", "18F-FDG"),
+        ("with<sup>18</sup>F-FDG", "with18F-FDG"),
+        ("of 45 <sup>99m</sup>Tc scans", "of 45 99mTc scans"),
+        ("I<sup>131</sup> therapy", "I131 therapy"),
+        ("Ca<sup>2+</sup> and CD4<sup>+</sup>", "Ca2+ and CD4+"),
+        ("SO<sub>4</sub><sup>2-</sup>", "SO4^2-"),
+        ("Δ<sup>9</sup>-tetrahydrocannabinol", "Δ9-tetrahydrocannabinol"),
+        ("Akt at Ser<sup>473</sup>", "Akt at Ser473"),
+        ("vitamin B<sup>12</sup> levels", "vitamin B12 levels"),
+        ("<sup>1</sup>/<sub>2</sub> dose", "1/2 dose"),
+        ("the 1<sup>st</sup> dose", "the 1st dose"),
+        ("length x width<sup>2</sup> x 0.5", "length x width2 x 0.5"),
+        ("cells per centimeter<sup>2</sup>", "cells per centimeter2"),
+        ("kg/[height (m)]<sup>2</sup>", "kg/[height (m)]2"),
+        ("(10)<sup>9</sup>/L", "(10)9/L"),
+        ("(PSMA)<sup>177</sup>Lu therapy", "(PSMA)177Lu therapy"),
+        ("<sup>1</sup>H,<sup>13</sup>C NMR", "1H,13C NMR"),
+        ("Risk fell.<br/><sup>18</sup>F-FDG fell.", "Risk fell. 18F-FDG fell."),
+        ("serine<sup>473</sup> was", "serine473 was"),
+        ("carbon<sup>13</sup> urea", "carbon13 urea"),
+        ("height (m)<sup>2</sup>,<sup>3</sup> was", "height (m)2, was"),
+        ("kg/m<sup>2</sup>,<sup>3</sup> was", "kg/m2, was"),
+        # References where a power or mass number would not fit.
+        ("It fell.<sup>3</sup>C-reactive", "It fell.C-reactive"),
+        ("safety parameters<sup>3</sup> were", "safety parameters were"),
+        ("0.7 [0.5-0.9]<sup>3</sup> in", "0.7 [0.5-0.9] in"),
+        ("low carbon<sup>3–5</sup> diets", "low carbon diets"),
+        ("birth length<sup>12</sup> fell", "birth length fell"),
+        ("12 (10)<sup>4</sup> died", "12 (10) died"),
+        # Unclear cases stay as written, since a lost figure is worse than a stray one.
+        ("NSAIDs<sup>3</sup> helped", "NSAIDs3 helped"),
+        ("COVID-19<sup>12</sup> cases", "COVID-19^12 cases"),
+    ],
+)
+def test_superscripts_never_turn_a_citation_into_a_figure(markup, text):
+    assert plain_text(markup) == text
+
+
+@pytest.mark.parametrize(
+    ("markup", "text"),
+    [
+        ("It fell (p &lt; 0.05).", "It fell (p < 0.05)."),
+        ("Doses &gt;20&#xa0;mg &amp; more.", "Doses >20 mg & more."),
+        ("It fell &#177;2 in 45%&lt;sup&gt;3&lt;/sup&gt;.", "It fell ±2 in 45%."),
+        ("It did not fall&#10;in adults.", "It did not fall in adults."),
+        ("Ibuprofen&paracetamol fell.", "Ibuprofen&paracetamol fell."),
+        ("Grade <I and >III fell.", "Grade <I and >III fell."),
+    ],
+    ids=[
+        "comparison",
+        "space-and-ampersand",
+        "escaped-markup",
+        "encoded-line-feed",
+        "incomplete",
+        "signs",
+    ],
+)
+def test_quotes_decode_complete_entities_as_plain_text_does(markup, text):
+    assert plain_text(markup) == text
+    assert abstract_sentences(markup) == [text]

@@ -13,7 +13,7 @@ from app.utils.evidence import (
     study_type_of,
 )
 from app.utils.pacing import RequestPacer
-from app.utils.sentences import superscript
+from app.utils.sentences import write_superscripts
 
 logger = logging.getLogger(__name__)
 
@@ -58,18 +58,20 @@ def _article_url(pmid: str, doi: str) -> str:
 
 
 def _inline_text(node: ElementTree.Element) -> str:
-    """A node's text with its inline children run in, an exponent written after a ^ as in "10^9"."""
+    """A node's text with its inline children run in, keeping only the <sup> tags."""
     text = node.text or ""
     for child in node:
         inner = _inline_text(child)
-        text += superscript(text, inner) if child.tag == "sup" else inner
+        text += f"<sup>{inner}</sup>" if child.tag == "sup" else inner
         text += child.tail or ""
     return text
 
 
 def _node_text(node: ElementTree.Element | None) -> str:
-    """The text of a node and its children as one string, with its whitespace collapsed."""
-    return " ".join(_inline_text(node).split()) if node is not None else ""
+    """The text of a node and its children as one string, with its superscripts written out and its whitespace collapsed."""
+    if node is None:
+        return ""
+    return " ".join(write_superscripts(_inline_text(node)).split())
 
 
 def _map_article(article: ElementTree.Element) -> dict | None:
