@@ -46,6 +46,7 @@ class _FakeSettings:
     mistral_health_expert_model = "mistral-small-latest"
     mistral_judge_model = "mistral-small-latest"
     mistral_max_tokens = 2048
+    mistral_extractor_max_tokens = 4096
     mistral_request_timeout_seconds = 60
     mistral_max_retries = 5
     mistral_requests_per_second = 1.25
@@ -110,7 +111,8 @@ def test_build_chat_model_returns_mistral_for_every_role(monkeypatch, role) -> N
     assert isinstance(model, ChatMistralAI)
     assert model.name == role
     assert model.model == "mistral-small-latest"
-    assert model.max_tokens == 2048
+    # Only the extractor's list of Claims grows with the length of the text.
+    assert model.max_tokens == (4096 if role == "extractor" else 2048)
     assert model.max_retries == 5
     assert model.requests_per_second == 1.25
     # Only the report overtakes the quoting calls that run beside it.

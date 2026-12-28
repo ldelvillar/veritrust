@@ -214,7 +214,11 @@ def build_chat_model(
             name=role,
             temperature=0,
             api_key=SecretStr(_mistral_api_key()),
-            max_tokens=settings.mistral_max_tokens,
+            max_tokens=(
+                settings.mistral_extractor_max_tokens
+                if role == "extractor"
+                else settings.mistral_max_tokens
+            ),
             timeout=limit,
             max_retries=retries,
             requests_per_second=settings.mistral_requests_per_second,
