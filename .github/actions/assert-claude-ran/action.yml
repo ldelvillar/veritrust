@@ -14,7 +14,7 @@ inputs:
     description: Name of the review, for the error message.
     required: true
   subagent_marker:
-    description: Text a subagent's report must contain for the review to count, which a skipped or cut-off subagent leaves out.
+    description: A line of its own that a subagent's report must have for the review to count, which a skipped or cut-off subagent leaves out.
     required: false
     default: ""
 
@@ -42,7 +42,7 @@ runs:
         # Logs are public, so a refused command shows only known program names and git or gh subcommands, never its arguments.
         refused=$(jq -r '
           def programs: ["git", "gh", "cat", "head", "tail", "grep", "rg", "sed", "awk", "jq", "ls", "find", "wc", "sort", "uniq", "echo", "cd", "node", "python", "python3", "pnpm", "uv", "curl", "xargs", "diff"];
-          def name: [scan("[^\\s]+")] | if .[0] == "git" or .[0] == "gh" then .[:(if .[0] == "gh" then 3 else 2 end)] | [.[0]] + (.[1:] | map(select(test("^[a-z][a-z-]*$")))) | join(" ") elif .[0] | IN(programs[]) then .[0] else "other" end;
+          def name: [scan("[^\\s]+")] | if .[0] == "git" or .[0] == "gh" then .[:(if .[0] == "gh" and (.[1] // "" | IN("pr", "issue", "run", "repo")) then 3 else 2 end)] | [.[0]] + (.[1:] | map(select(test("^[a-z][a-z-]*$")))) | join(" ") elif .[0] | IN(programs[]) then .[0] else "other" end;
           def command: split("\n")[0] // "" | gsub("\"[^\"]*(\"|$)|\u0027[^\u0027]*(\u0027|$)"; "_") | [splits("\\|\\|?|&&?|;") | select(test("[^\\s]")) | name] | .[:6] | join(" | ");
           [.[] | select(.type == "result")] | last | .permission_denials // []
           | map((.tool_name | gsub("[^A-Za-z0-9_-]"; "")) + (if .tool_name == "Bash" then " (" + (.tool_input.command // "" | command) + ")" else "" end))
@@ -56,7 +56,7 @@ runs:
             | [.[] | select(.type == "user") | .message.content | arrays | .[]
               | select(.type == "tool_result" and .is_error != true and (.tool_use_id | IN($launched[])))
               | .content | if type == "array" then map(.text // "") | join("\n") else . // "" end
-              | select(contains($marker))] | length' "$EXECUTION_FILE")
+              | select(split("\n") | any(gsub("^[\\s*`_]+|[\\s*`_]+$"; "") == $marker))] | length' "$EXECUTION_FILE")
           if [ "$reports" -eq 0 ]; then
             echo "::error::$JOB has no subagent report marked '$SUBAGENT_MARKER', so its search was skipped or cut off. This PR got no full review from it; re-run the job."
             exit 1
