@@ -146,6 +146,10 @@ uv run --directory backend --extra evaluation python -m evaluation.evaluate_judg
 - **Judging one Source per call**: with `llama3.2` it is more decisive, but calls more
   false Claims `verdadera` (25 against 22 of 95 on the same Evidence) and costs one call
   per Source. See the 2026-09-30 section in [2026-09.md](2026-09.md).
+- **Asking again whether each Source against a Claim really refutes it**: a second call
+  after the judge, able only to turn `falsa` into `incierta`, loses 5–6 of the 37 false
+  texts caught on gold and fixes 2 of 8 articles. With v8, v8b and v8c, the fourth try at
+  loose matching by prompt; see 2026-12-28 in [2026-12.md](2026-12.md).
 - **`llama3` (8B) as judge**: more decisive in the same wrong direction; 30 of 33 firm
   false Claims come out `verdadera`. A bigger model from the same family is not the way
   out.
@@ -286,3 +290,4 @@ closed era:
 - 2026-12-28 Judging an article on its main Claims — rejected
 - 2026-12-28 Extractor wording for headlines and reported Claims — misses its bar by one, not adopted
 - 2026-12-28 Article runs with recorded Claims and Evidence — Claims repeat, Verdicts still do not
+- 2026-12-28 A second reading of the Sources against a Claim — rejected
