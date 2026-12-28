@@ -38,4 +38,5 @@ def load_jsonl(path: str) -> pd.DataFrame:
         raise FileNotFoundError(f"No se encontró el archivo en: {path}.")
 
     logger.info("Cargando datos desde: %s", path)
-    return pd.read_json(path, lines=True, encoding="utf-8")
+    # Labels keep their JSON type, since pandas would turn booleans mixed with numbers into 0 and 1.
+    return pd.read_json(path, lines=True, encoding="utf-8", dtype={"label": object})

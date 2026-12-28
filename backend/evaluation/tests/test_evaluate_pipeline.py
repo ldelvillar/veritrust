@@ -22,6 +22,7 @@ from app.core.report import Report, SummaryPoint
 from app.core.verdict import Verdict
 from app.utils.evidence import EvidenceRetrievalError
 from evaluation import evaluate_pipeline as ep
+from evaluation.load_data import load_jsonl
 
 # Report the expert leaves for a Verdict without claims, citing the first Source.
 REPORT = Report(
@@ -262,12 +263,25 @@ def test_load_samples_takes_the_four_verdict_names_as_labels(tmp_path, caplog) -
     assert "1 filas sin una etiqueta conocida" in caplog.text
 
 
-@pytest.mark.parametrize("mixed", [[], ["verdadera"]])
-def test_labelled_claims_leaves_out_booleans(mixed) -> None:
-    labels = [True, False, *mixed]
-    df = pd.DataFrame({"claim": ["c"] * len(labels), "label": labels})
+@pytest.mark.parametrize(
+    ("labels", "expected"),
+    [
+        ([True, False], []),
+        ([True, None, False], []),
+        ([True, 0, 1], ["verdadera", "falsa"]),
+        ([True, "verdadera"], ["verdadera"]),
+    ],
+)
+def test_boolean_labels_are_left_out_rather_than_read_as_codes(
+    tmp_path, labels, expected
+) -> None:
+    data = tmp_path / "set.jsonl"
+    data.write_text(
+        "".join(json.dumps({"claim": "c", "label": v}) + "\n" for v in labels),
+        encoding="utf-8",
+    )
 
-    assert list(ep.labelled_claims(df)["expected"]) == mixed
+    assert list(ep.labelled_claims(load_jsonl(str(data)))["expected"]) == expected
 
 
 def test_load_samples_reads_a_jsonl_outside_the_repo(monkeypatch, tmp_path) -> None:
