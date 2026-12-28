@@ -243,6 +243,33 @@ def test_load_samples_balances_classes_and_maps_labels(monkeypatch) -> None:
     assert all(s["text"] not in {"c6", "c7"} for s in samples)
 
 
+def test_load_samples_takes_the_four_verdict_names_as_labels(tmp_path, caplog) -> None:
+    data = tmp_path / "articulos.jsonl"
+    labels = [*ep.LABELS, *ep.LABELS, "dudosa"]
+    data.write_text(
+        "".join(
+            json.dumps({"claim": f"{label} {i}", "label": label}) + "\n"
+            for i, label in enumerate(labels)
+        ),
+        encoding="utf-8",
+    )
+
+    samples = ep.load_samples(limit=4, seed=1, data=data)
+
+    # One of each label, each still paired with its own text.
+    assert sorted(s["expected"] for s in samples) == sorted(ep.LABELS)
+    assert all(s["text"].startswith(s["expected"]) for s in samples)
+    assert "1 filas sin una etiqueta conocida" in caplog.text
+
+
+@pytest.mark.parametrize("mixed", [[], ["verdadera"]])
+def test_labelled_claims_leaves_out_booleans(mixed) -> None:
+    labels = [True, False, *mixed]
+    df = pd.DataFrame({"claim": ["c"] * len(labels), "label": labels})
+
+    assert list(ep.labelled_claims(df)["expected"]) == mixed
+
+
 def test_load_samples_reads_a_jsonl_outside_the_repo(monkeypatch, tmp_path) -> None:
     data = tmp_path / "reservado.jsonl"
     rows = [{"claim": "verdad", "label": 0}, {"claim": "bulo", "label": 1}]
@@ -331,6 +358,32 @@ def test_partly_false_counts_as_flagging_the_falsehood() -> None:
 
     assert (metrics["tp"], metrics["fn"], metrics["fp"], metrics["tn"]) == (1, 0, 1, 0)
     assert "Errores de clasificación (1)" in ep.format_report(metrics, rows)
+
+
+def test_four_label_sets_score_firm_labels_and_cross_every_one() -> None:
+    rows = [
+        _row("parcialmente falsa", "falsa"),  # tp, warns though the label differs
+        _row("parcialmente falsa", "verdadera"),  # fn
+        _row("falsa", "incierta"),  # abstention
+        _row("verdadera", "verdadera"),  # tn
+        _row("incierta", "incierta"),  # exact, out of the binary metrics
+        _row("incierta", "verdadera"),  # settles an uncertain text
+        _row("incierta", None),  # no claims
+    ]
+
+    metrics = ep.compute_metrics(rows)
+    report = ep.format_report(metrics, rows)
+
+    assert [metrics[k] for k in ("tp", "fn", "tn", "fp")] == [1, 1, 1, 0]
+    # Uncertain labels leave coverage alone, 3 firm Verdicts of 4 firm labels.
+    assert (metrics["uncertain"], metrics["coverage"]) == (1, 0.75)
+    assert metrics["claims_found"] == pytest.approx(6 / 7)
+    assert "Etiqueta exacta : 2/7" in report
+    [uncertain] = [
+        line.split() for line in report.splitlines() if line.startswith("incierta ")
+    ]
+    assert uncertain == ["incierta", "1", "1", "0", "0", "1"]
+    assert "Errores de clasificación (2)" in report
 
 
 def test_format_report_lists_misclassifications() -> None:
@@ -1092,6 +1145,9 @@ def test_a_langfuse_run_scores_each_sample_as_compute_metrics_counts_it() -> Non
         "confidence": 0.0,
     }
     assert scores({"label": None, "confidence": 0.0}, falsa)["abstained"] == 1.0
+    assert "correct" not in scores(
+        {"label": "verdadera", "confidence": 0.8}, {"label": "incierta"}
+    )
 
 
 def test_a_resumed_langfuse_run_updates_its_metrics_in_the_same_experiment() -> None:

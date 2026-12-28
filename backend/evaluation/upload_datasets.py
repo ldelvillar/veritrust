@@ -11,7 +11,7 @@ import pandas as pd
 from app.core.config import get_settings
 from app.core.tracing import get_langfuse
 from evaluation.evaluate_judge import JUDGE_DATASET
-from evaluation.evaluate_pipeline import LANGFUSE_DATASETS, binary_claims
+from evaluation.evaluate_pipeline import LANGFUSE_DATASETS, labelled_claims
 from evaluation.load_data import STANCES_PATH, load_dataset, load_jsonl
 
 logger = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ def claim_items(df: pd.DataFrame) -> list[DatasetItem]:
                 if k not in ("claim", "label", "text", "expected")
             },
         }
-        for row in binary_claims(df).to_dict("records")
+        for row in labelled_claims(df).to_dict("records")
     ]
 
 
