@@ -1,5 +1,6 @@
 """Tests of the numbered schema, one required field per input item."""
 
+from dataclasses import replace
 from typing import Literal
 
 import pytest
@@ -42,3 +43,16 @@ def test_in_order_reads_the_answers_in_the_order_of_the_items():
     )
 
     assert _ANSWERS.in_order(answer, 3) == ("b", "a", "a")
+
+
+def test_a_copied_item_comes_just_before_its_answer():
+    """The order is what ties each answer to its item, since the model writes the copy first."""
+    answers = replace(_ANSWERS, answer=str, copied=("copy", "Text of item {n}"))
+
+    schema = answers.schema(2)
+    answer = schema(copy_1="A", item_1="a", copy_2="B", item_2="b")
+
+    assert list(schema.model_fields) == ["copy_1", "item_1", "copy_2", "item_2"]
+    assert schema.model_fields["copy_2"].description == "Text of item 2"
+    assert answers.copies(answer, 2) == ("A", "B")
+    assert answers.in_order(answer, 2) == ("a", "b")

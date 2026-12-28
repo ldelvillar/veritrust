@@ -1,5 +1,6 @@
 """Tests of the real four-agent graph with only the external services mocked."""
 
+import re
 import threading
 from dataclasses import replace
 
@@ -186,6 +187,9 @@ def _stub_health(monkeypatch, llm_error=None):
                 if llm_error is not None:
                     raise llm_error
                 captured["human"] = messages[-1].content
+                copied = re.findall(
+                    r"^- Afirmacion \d+: '(.*)' \(veredicto: ", captured["human"], re.M
+                )
                 return health_module.REPORT.schema(claims)(
                     point_1="Informe médico integrado",
                     point_1_sources=[1],
@@ -194,6 +198,7 @@ def _stub_health(monkeypatch, llm_error=None):
                         for n in range(2, 5)
                         for suffix, value in (("", ""), ("_sources", []))
                     },
+                    **{f"claim_{n}": text for n, text in enumerate(copied, start=1)},
                     **{f"reason_{n}": f"Motivo {n}" for n in range(1, claims + 1)},
                 )
 

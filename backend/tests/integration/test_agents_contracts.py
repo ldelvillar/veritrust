@@ -1,5 +1,6 @@
 """Contract tests for individual agents with mocked LLMs."""
 
+import re
 from dataclasses import replace
 
 import pytest
@@ -434,6 +435,12 @@ def _points(*points: tuple[str, list[int]]) -> dict:
     return fields
 
 
+def _copied_claims(message: str) -> dict:
+    """The copy of each numbered claim of the message, as the model writes it before its reason."""
+    texts = re.findall(r"^- Afirmacion \d+: '(.*)' \(veredicto: ", message, re.M)
+    return {f"claim_{n}": text for n, text in enumerate(texts, start=1)}
+
+
 def _stub_health_llm(monkeypatch, health_module, captured=None, answer=None):
     """Replace the expert's report chain, since the Verdict no longer depends on any model."""
 
@@ -447,6 +454,7 @@ def _stub_health_llm(monkeypatch, health_module, captured=None, answer=None):
                 fields = answer or {
                     "headline": "Titular del informe",
                     **_points(("Informe médico", [1])),
+                    **_copied_claims(messages[-1].content),
                     **{f"reason_{n}": f"Motivo {n}" for n in range(1, claims + 1)},
                 }
                 return health_module.REPORT.schema(claims)(**fields)
@@ -817,6 +825,40 @@ def test_health_expert_second_try_only_adds_what_the_first_report_lacks(
     assert update["report"].headline == "Titular"
     assert update["report"].summary == (SummaryPoint(text="Resumen", sources=()),)
     assert update["report"].reasons == ("Motivo 1",)
+
+
+_CURRY = "La cúrcuma da su color al curry."
+_ONLY = "La curcumina se encuentra solo en la cúrcuma."
+
+
+@pytest.mark.parametrize(
+    ("copies", "matched"),
+    [
+        ((_CURRY, _ONLY), True),
+        (("«la cúrcuma da su color al curry»", "La curcumina solo está en..."), True),
+        ((_ONLY, _CURRY), False),
+        ((_CURRY, _CURRY), False),
+        ((_CURRY, ""), False),
+        (("Afirmación 1", "Afirmación 2"), False),
+    ],
+    ids=["exact", "loose", "swapped", "repeated", "left-out", "number-only"],
+)
+def test_health_expert_shows_reasons_only_when_written_for_their_own_claims(
+    monkeypatch, health_module, dummy_prompts, copies, matched
+):
+    """Mistral swapped the reasons of these two claims, so a report whose copies do not match is asked for again."""
+    claims = [
+        Claim(index=index, text=text, query="q", outcome="judged")
+        for index, text in enumerate([_CURRY, _ONLY])
+    ]
+    answer = _full_answer(health_module, 2, claim_1=copies[0], claim_2=copies[1])
+
+    update, calls = _write_with(
+        monkeypatch, health_module, dummy_prompts, claims, [answer, answer]
+    )
+
+    shown = ("Motivo 1", "Motivo 2") if matched else (None, None)
+    assert (update["report"].reasons, calls) == (shown, 1 if matched else 2)
 
 
 def test_health_expert_gives_ollama_no_second_try(

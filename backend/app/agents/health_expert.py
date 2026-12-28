@@ -4,6 +4,7 @@ import logging
 import re
 from collections.abc import Sequence
 from dataclasses import replace
+from difflib import SequenceMatcher
 from functools import lru_cache
 from typing import Annotated, Any
 
@@ -154,8 +155,10 @@ REPORT = NumberedAnswers(
     name="HealthExpertReport",
     field="reason",
     answer=_Sentence,
-    description="Por qué la afirmación {n} recibe su veredicto, según las fuentes, sin repetir la afirmación ni su veredicto.",
+    description="Por qué la afirmación copiada en claim_{n} recibe su veredicto, según las fuentes, sin repetir la afirmación ni su veredicto.",
     base=_ReportAnswer,
+    # By number alone, Mistral often wrote reasons under other claims.
+    copied=("claim", "Texto de la afirmación {n}, copiado tal cual."),
 )
 
 
@@ -198,7 +201,7 @@ def _build_evidence_block(
     return prompt.evidence_sources.format(listing="\n".join(lines))
 
 
-# The second try only completes the report of a decided Verdict, so it gets few retries and 30 s, three times what Mistral took for 8 Claims.
+# The second try only completes the report of a decided Verdict, so it gets few retries and 30 s, about twice what Mistral takes for 8 Claims.
 _SECOND_TRY_TIMEOUT_SECONDS = 30
 _SECOND_TRY_MAX_RETRIES = 1
 
@@ -238,7 +241,26 @@ def _headline(raw: str) -> str | None:
     return headline
 
 
-def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
+def _names_claim(copy: str, position: int, claims: Sequence[str]) -> bool:
+    """Whether the copy is closer in words to the claim at ``position`` than to any other; a lone claim has none to be confused with."""
+    if len(claims) == 1:
+        return True
+    words = _words(copy)
+    scores = [
+        SequenceMatcher(None, words, _words(claim), autojunk=False).ratio()
+        for claim in claims
+    ]
+    return 0 < scores[position] == max(scores)
+
+
+def _words(text: str) -> list[str]:
+    """The words of a text in lowercase, so punctuation or case never tells two copies apart."""
+    return re.findall(r"\w+", text.casefold())
+
+
+def _report(
+    answer: Any, claims: Sequence[str], numbers: Sequence[int]
+) -> Report | None:
     """The validated answer as a Report citing only Sources the model was shown, or ``None`` when nothing usable is left."""
     known = set(numbers)
     summary = []
@@ -252,17 +274,20 @@ def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
             if source in known
         )
         summary.append(SummaryPoint(text=text, sources=tuple(s - 1 for s in cited)))
+    size = len(claims)
+    pairs = zip(REPORT.copies(answer, size), REPORT.in_order(answer, size), strict=True)
     reasons = tuple(
-        _clean(reason) or None for reason in REPORT.in_order(answer, claims)
+        (_clean(reason) or None) if _names_claim(copy, position, claims) else None
+        for position, (copy, reason) in enumerate(pairs)
     )
     missing = [n for n, reason in enumerate(reasons, start=1) if reason is None]
     if missing:
-        # A reason left out may sit merged into another claim's, so none can be trusted to match its claim.
+        # A reason left out or under another claim may sit merged into the others, so none can be trusted to match its claim.
         logger.warning(
             "[Experto] Falta el porqué de las afirmaciones %s; se descartan todos",
             missing,
         )
-        reasons = (None,) * claims
+        reasons = (None,) * size
     if not summary and not any(reasons):
         return None
     return Report(
@@ -271,7 +296,10 @@ def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
 
 
 def _ask(
-    chain: Runnable[Any, Any], messages: list, claims: int, numbers: Sequence[int]
+    chain: Runnable[Any, Any],
+    messages: list,
+    claims: Sequence[str],
+    numbers: Sequence[int],
 ) -> Report | None:
     """Ask the model for the report once, or ``None`` when its answer is unusable."""
     try:
@@ -283,12 +311,12 @@ def _ask(
 
 
 def _second_try(
-    first: Report | None, messages: list, claims: int, numbers: Sequence[int]
+    first: Report | None, messages: list, claims: Sequence[str], numbers: Sequence[int]
 ) -> Report | None:
     """Ask once more and complete the first report with the answer, or keep it as it was if that fails."""
     logger.warning("[Experto] Informe incompleto; se pide otra vez")
     try:
-        chain = get_report_chain(claims, second_try=True)
+        chain = get_report_chain(len(claims), second_try=True)
         second = _ask(chain, messages, claims, numbers)
     except Exception:
         # The Verdict is already decided, so no failure of this optional call may lose it.
@@ -303,9 +331,11 @@ def _second_try(
     )
 
 
-def _write_report(messages: list, claims: int, numbers: Sequence[int]) -> Report | None:
+def _write_report(
+    messages: list, claims: Sequence[str], numbers: Sequence[int]
+) -> Report | None:
     """Ask for the report, and once more if it comes back unusable or without its reasons."""
-    report = _ask(get_report_chain(claims), messages, claims, numbers)
+    report = _ask(get_report_chain(len(claims)), messages, claims, numbers)
     incomplete = report is None or not any(report.reasons)
     # Self-hosted Ollama enforces the schema and queues calls behind other analyses, so it gets no second try.
     if incomplete and get_settings().llm_provider_name() != "ollama":
@@ -385,7 +415,9 @@ def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
 
     logger.info("[Experto] Generando informe médico")
     report = _write_report(
-        [system_prompt, expert_message], len(explained), list(numbers.values())
+        [system_prompt, expert_message],
+        [verdict.claims[p].text for p in explained],
+        list(numbers.values()),
     )
     if report:
         reasons: list[str | None] = [None] * len(claims)
