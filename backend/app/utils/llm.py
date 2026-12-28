@@ -45,6 +45,20 @@ MISTRAL_MODEL_ATTR_BY_ROLE = {
     "judge": "mistral_judge_model",
 }
 
+MISTRAL_MAX_TOKENS_ATTR_BY_ROLE = {
+    "extractor": "mistral_extractor_max_tokens",
+    "translator": "mistral_max_tokens",
+    "health_expert": "mistral_health_expert_max_tokens",
+    "judge": "mistral_max_tokens",
+}
+
+MISTRAL_TIMEOUT_ATTR_BY_ROLE = {
+    "extractor": "mistral_long_answer_timeout_seconds",
+    "translator": "mistral_request_timeout_seconds",
+    "health_expert": "mistral_long_answer_timeout_seconds",
+    "judge": "mistral_request_timeout_seconds",
+}
+
 GROQ_MODEL_ATTR_BY_ROLE = {
     "extractor": "groq_extractor_model",
     "translator": "groq_translator_model",
@@ -192,11 +206,12 @@ def build_chat_model(
     settings = get_settings()
     provider = settings.llm_provider_name()
     # The caller's tighter limits, else the provider's own; NVIDIA and Ollama take no retry count.
-    limit: int = (
-        timeout
-        if timeout is not None
-        else getattr(settings, f"{provider}_request_timeout_seconds", 0)
+    timeout_attr = (
+        MISTRAL_TIMEOUT_ATTR_BY_ROLE[role]
+        if provider == "mistral"
+        else f"{provider}_request_timeout_seconds"
     )
+    limit: int = timeout if timeout is not None else getattr(settings, timeout_attr, 0)
     retries: int = (
         max_retries
         if max_retries is not None
@@ -214,7 +229,7 @@ def build_chat_model(
             name=role,
             temperature=0,
             api_key=SecretStr(_mistral_api_key()),
-            max_tokens=settings.mistral_max_tokens,
+            max_tokens=getattr(settings, MISTRAL_MAX_TOKENS_ATTR_BY_ROLE[role]),
             timeout=limit,
             max_retries=retries,
             requests_per_second=settings.mistral_requests_per_second,
