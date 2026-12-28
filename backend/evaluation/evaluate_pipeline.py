@@ -12,7 +12,7 @@ from functools import partial
 from itertools import count
 from pathlib import Path
 from time import time
-from typing import Any, TypedDict, cast
+from typing import Any, Protocol, TypedDict, cast
 
 import pandas as pd
 from langfuse import Evaluation
@@ -24,6 +24,7 @@ from app.agents.literature_sources import (
     live_literature_sources,
 )
 from app.agents.main import create_graph, describe_pipeline
+from app.agents.state import ClaimsState
 from app.core.claim import Claim
 from app.core.config import get_settings
 from app.core.tracing import get_langfuse
@@ -75,6 +76,17 @@ class RecordedClaim(TypedDict):
     evidence: list[RecordedEvidence]
 
 
+class TranslatedClaim(TypedDict):
+    """A claim as the extractor and translator leave it, with all its search needs."""
+
+    index: int
+    text: str
+    excerpt: str | None
+    text_en: str
+    query: str
+    drug_term: str
+
+
 class EvalRow(TypedDict):
     """Pipeline result for a sample, against its expected label."""
 
@@ -87,6 +99,8 @@ class EvalRow(TypedDict):
     extracted: list[str]
     title: str | None
     translated: list[str]
+    claims: list[TranslatedClaim]
+    claims_replayed: bool
     sources_kept: int
     stances: dict[str, int]
     sources: list[dict]
@@ -200,6 +214,18 @@ def _recorded(claim: Claim) -> RecordedClaim:
     }
 
 
+def _translated(claim: Claim) -> TranslatedClaim:
+    """Reduce a claim to what the extractor and translator gave it, which another run replays."""
+    return {
+        "index": claim.index,
+        "text": claim.text,
+        "excerpt": claim.excerpt,
+        "text_en": claim.text_en,
+        "query": claim.query,
+        "drug_term": claim.drug_term,
+    }
+
+
 def _stance_histogram(sources: list[dict]) -> dict[str, int]:
     """Count the Stances assigned to the Sources that survived the judge."""
     counts: dict[str, int] = {}
@@ -279,18 +305,65 @@ def load_recorded_evidence(path: Path) -> dict[str, list[EvidenceCall]]:
     }
 
 
+def load_recorded_claims(path: Path) -> dict[str, ClaimsState]:
+    """Read the translated Claims and title recorded in a checkpoint, by sample text, as the state the investigator receives."""
+    return {
+        text: {
+            "claims": [Claim(**claim) for claim in row["claims"]],
+            "title": row["title"],
+        }
+        for text, row in load_checkpoint(path).items()
+        if "claims" in row
+    }
+
+
 # Run identity, since resuming with other values would mix configurations under one header.
 _RUN_IDENTITY_KEYS = (
     "provider",
     "models",
     "prompts",
     "replay_evidence",
+    "replay_claims",
     "langfuse_run",
 )
+
+# Agents whose model and prompt decide the recorded Claims.
+_CLAIM_AGENTS = ("extractor", "translator")
 
 
 class CheckpointMismatchError(ValueError):
     """The checkpoint was generated with another configuration or does not record it."""
+
+
+class ClaimsReplayError(ValueError):
+    """The recorded Claims came from another provider, model or prompt than this run's."""
+
+
+def _claims_config(run: dict) -> dict[str, str | None]:
+    """The part of a run's configuration that decides its Claims, by readable name."""
+    return {
+        "proveedor": run.get("provider"),
+        **{
+            f"{kind} del {agent}": (run.get(key) or {}).get(agent)
+            for key, kind in (("models", "modelo"), ("prompts", "prompt"))
+            for agent in _CLAIM_AGENTS
+        },
+    }
+
+
+def check_claims_replay(path: Path, run: dict) -> None:
+    """Refuse a recording whose Claims this run's extractor and translator would not have produced."""
+    recorded = _claims_config(read_checkpoint_run(path) or {})
+    differences = [
+        f"{name}: {recorded[name]} en la grabación, {current} ahora"
+        for name, current in _claims_config(run).items()
+        if recorded[name] != current
+    ]
+    if differences:
+        raise ClaimsReplayError(
+            f"Las afirmaciones de {path} se grabaron con otra configuración "
+            f"({'; '.join(differences)}); graba una corrida nueva."
+        )
 
 
 def git_describe() -> str | None:
@@ -315,6 +388,7 @@ def describe_run(
     partition: str,
     seed: int,
     replay_evidence: str | None = None,
+    replay_claims: str | None = None,
     langfuse_run: str | None = None,
 ) -> dict:
     """Summarise the pipeline configuration that produces a checkpoint's rows."""
@@ -324,6 +398,7 @@ def describe_run(
         "seed": seed,
         "git": git_describe(),
         "replay_evidence": replay_evidence,
+        "replay_claims": replay_claims,
         # Part of the identity, so an experiment's run scores only count its own rows.
         "langfuse_run": langfuse_run,
     }
@@ -366,8 +441,13 @@ EvaluateSample = Callable[[Sample], Awaitable[EvalRow | None]]
 # Runs every pending sample through the evaluation, in order unless an experiment drives it.
 RunPending = Callable[[list[Sample], EvaluateSample], Awaitable[None]]
 
-# Builds the graph that analyses one sample over the Literature sources of its tape.
-BuildGraph = Callable[[LiteratureSources], object]
+
+class BuildGraph(Protocol):
+    """Builds the graph that analyses one sample over the Literature sources of its tape, from the investigator on with ``claims_ready``."""
+
+    def __call__(
+        self, literature: LiteratureSources, /, *, claims_ready: bool = False
+    ) -> object: ...
 
 
 async def run_in_order(pending: list[Sample], evaluate: EvaluateSample) -> None:
@@ -508,8 +588,9 @@ async def evaluate_pipeline(
     checkpoint_path: Path | None = None,
     replay: dict[str, list[EvidenceCall]] | None = None,
     run_pending: RunPending = run_in_order,
+    replay_claims: dict[str, ClaimsState] | None = None,
 ) -> list[EvalRow]:
-    """Run a graph on each sample over its taped ``literature``, with optional checkpoint, resume and recorded Evidence."""
+    """Run a graph on each sample over its taped ``literature``, with optional checkpoint, resume, recorded Evidence and recorded Claims."""
     done: dict[str, EvalRow] = (
         load_checkpoint(checkpoint_path) if checkpoint_path else {}
     )
@@ -526,10 +607,16 @@ async def evaluate_pipeline(
     async def evaluate(sample: Sample) -> EvalRow | None:
         i = next(started_numbers)
         tape = EvidenceTape((replay or {}).get(sample["text"]))
-        graph = build_graph(tape.over(literature))
+        state = _build_initial_state(sample["text"])
+        recorded_claims = (replay_claims or {}).get(sample["text"])
+        if recorded_claims is None:
+            graph = build_graph(tape.over(literature))
+        else:
+            graph = build_graph(tape.over(literature), claims_ready=True)
+            state.update(recorded_claims)
         started = time()
         try:
-            result = await ainvoke_graph(graph, _build_initial_state(sample["text"]))
+            result = await ainvoke_graph(graph, state)
         except Exception:
             logger.exception(
                 "[%d/%d] fallo al analizar; se reintentará al reanudar", i, total
@@ -554,6 +641,9 @@ async def evaluate_pipeline(
             # Headline the Extractor wrote, to audit its wording and how often it falls back.
             "title": result.get("title"),
             "translated": [claim.text_en for claim in claims],
+            # Whole claims step, which another run replays with --replay-claims.
+            "claims": [_translated(claim) for claim in claims],
+            "claims_replayed": recorded_claims is not None,
             # Diagnostic that tells "nothing was retrieved" apart from "the judge will not commit".
             "sources_kept": len(result.get("sources") or []),
             "stances": _stance_histogram(result.get("sources") or []),
@@ -675,14 +765,21 @@ def replay_counts(rows: list[EvalRow]) -> tuple[int, int]:
 
 
 def _format_replay(run: dict | None, rows: list[EvalRow]) -> list[str]:
-    """Report line that says how much Evidence was replayed from the recording."""
-    if not run or not run.get("replay_evidence"):
-        return []
-    searches, live = replay_counts(rows)
-    source = Path(run["replay_evidence"]).name
-    return [
-        f"Evidencia : {searches - live}/{searches} búsquedas reproducidas de {source}"
-    ]
+    """Report lines that say how many samples replayed their Claims and how much Evidence was replayed."""
+    lines = []
+    if run and run.get("replay_claims"):
+        replayed = sum(1 for row in rows if row.get("claims_replayed"))
+        source = Path(run["replay_claims"]).name
+        lines.append(
+            f"Afirmaciones : {replayed}/{len(rows)} muestras con las de {source}"
+        )
+    if run and run.get("replay_evidence"):
+        searches, live = replay_counts(rows)
+        source = Path(run["replay_evidence"]).name
+        lines.append(
+            f"Evidencia : {searches - live}/{searches} búsquedas reproducidas de {source}"
+        )
+    return lines
 
 
 def format_report(
@@ -746,6 +843,17 @@ def default_checkpoint(source: str, langfuse_run: str | None = None) -> Path:
     )
 
 
+def _recording_path(flag: str, value: str | None, checkpoint: Path) -> Path | None:
+    """Resolve the checkpoint a replay flag names, refusing the one this run writes."""
+    if not value:
+        return None
+    path = Path(value).resolve()
+    # --fresh would delete exactly the recording meant to be replayed.
+    if path == checkpoint.resolve():
+        raise SystemExit(f"{flag} debe apuntar a otro checkpoint que --checkpoint.")
+    return path
+
+
 def main() -> dict[str, float]:
     """Script entry point that runs the evaluation and prints the report."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -789,6 +897,12 @@ def main() -> dict[str, float]:
         help="Reproduce la evidencia bruta grabada en otro checkpoint; solo busca en vivo lo que no esté grabado.",
     )
     parser.add_argument(
+        "--replay-claims",
+        default=None,
+        metavar="CKPT",
+        help="Reproduce las afirmaciones extraídas y traducidas que grabó otro checkpoint con el mismo proveedor, modelos y prompts del extractor y el traductor; solo extrae en vivo las muestras que no estén grabadas.",
+    )
+    parser.add_argument(
         "--langfuse-run",
         default=None,
         type=langfuse_run_name,
@@ -828,34 +942,46 @@ def main() -> dict[str, float]:
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
 
     replay: dict[str, list[EvidenceCall]] | None = None
-    replay_path = Path(args.replay_evidence).resolve() if args.replay_evidence else None
+    replay_path = _recording_path(
+        "--replay-evidence", args.replay_evidence, checkpoint_path
+    )
     if replay_path is not None:
-        # --fresh would delete exactly the recording meant to be replayed.
-        if replay_path == checkpoint_path.resolve():
-            raise SystemExit(
-                "--replay-evidence debe apuntar a otro checkpoint que --checkpoint."
-            )
         replay = load_recorded_evidence(replay_path)
         if not replay:
             raise SystemExit(f"{replay_path} no existe o no guarda evidencia bruta.")
+
+    replay_claims: dict[str, ClaimsState] | None = None
+    claims_path = _recording_path(
+        "--replay-claims", args.replay_claims, checkpoint_path
+    )
+    if claims_path is not None:
+        replay_claims = load_recorded_claims(claims_path)
+        if not replay_claims:
+            raise SystemExit(f"{claims_path} no existe o no guarda las afirmaciones.")
+
+    prompts = load_prompts()
+    run = describe_run(
+        prompts,
+        partition=source,
+        seed=args.seed,
+        replay_evidence=str(replay_path) if replay_path else None,
+        replay_claims=str(claims_path) if claims_path else None,
+        langfuse_run=args.langfuse_run,
+    )
+    if claims_path is not None:
+        # Before --fresh, so a refused replay deletes nothing.
+        try:
+            check_claims_replay(claims_path, run)
+        except ClaimsReplayError as exc:
+            raise SystemExit(str(exc)) from exc
 
     if args.fresh:
         checkpoint_path.unlink(missing_ok=True)
 
     ensure_llm_available()
 
-    prompts = load_prompts()
     try:
-        run = prepare_checkpoint(
-            checkpoint_path,
-            describe_run(
-                prompts,
-                partition=source,
-                seed=args.seed,
-                replay_evidence=str(replay_path) if replay_path else None,
-                langfuse_run=args.langfuse_run,
-            ),
-        )
+        run = prepare_checkpoint(checkpoint_path, run)
     except CheckpointMismatchError as exc:
         raise SystemExit(str(exc)) from exc
 
@@ -884,6 +1010,7 @@ def main() -> dict[str, float]:
             checkpoint_path,
             replay,
             experiment or run_in_order,
+            replay_claims,
         )
     )
     metrics = compute_metrics(rows)
