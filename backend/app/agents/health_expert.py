@@ -3,6 +3,7 @@
 import logging
 import re
 from collections.abc import Sequence
+from dataclasses import replace
 from functools import lru_cache
 from typing import Annotated, Any
 
@@ -197,16 +198,29 @@ def _build_evidence_block(
     return prompt.evidence_sources.format(listing="\n".join(lines))
 
 
-@lru_cache(maxsize=1)
-def get_health_expert_llm() -> BaseChatModel:
-    """Return the configured, cached health expert LLM."""
-    return build_chat_model("health_expert")
+# The second try only completes the report of a decided Verdict, so it gets few retries and 30 s, three times what Mistral took for 8 Claims.
+_SECOND_TRY_TIMEOUT_SECONDS = 30
+_SECOND_TRY_MAX_RETRIES = 1
+
+
+@lru_cache(maxsize=2)
+def get_health_expert_llm(second_try: bool = False) -> BaseChatModel:
+    """Return the configured health expert LLM, cached, with tighter limits for the second try."""
+    if not second_try:
+        return build_chat_model("health_expert")
+    return build_chat_model(
+        "health_expert",
+        timeout=_SECOND_TRY_TIMEOUT_SECONDS,
+        max_retries=_SECOND_TRY_MAX_RETRIES,
+    )
 
 
 @lru_cache(maxsize=16)
-def get_report_chain(claims: int) -> Runnable[Any, Any]:
-    """Return the report chain for ``claims`` claims, cached by count."""
-    return get_health_expert_llm().with_structured_output(REPORT.schema(claims))
+def get_report_chain(claims: int, second_try: bool = False) -> Runnable[Any, Any]:
+    """Return the report chain for ``claims`` claims, cached by count and try."""
+    return get_health_expert_llm(second_try).with_structured_output(
+        REPORT.schema(claims)
+    )
 
 
 def _clean(text: str) -> str:
@@ -256,14 +270,46 @@ def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
     )
 
 
-def _write_report(messages: list, claims: int, numbers: Sequence[int]) -> Report | None:
-    """Ask the model for the report, or ``None`` when its answer is unusable."""
+def _ask(
+    chain: Runnable[Any, Any], messages: list, claims: int, numbers: Sequence[int]
+) -> Report | None:
+    """Ask the model for the report once, or ``None`` when its answer is unusable."""
     try:
-        answer = get_report_chain(claims).invoke(messages)
+        answer = chain.invoke(messages)
     except (ValidationError, OutputParserException):
         answer = None
     # Structured output gives None when the model answers in prose or its tool call is malformed.
-    report = None if answer is None else _report(answer, claims, numbers)
+    return None if answer is None else _report(answer, claims, numbers)
+
+
+def _second_try(
+    first: Report | None, messages: list, claims: int, numbers: Sequence[int]
+) -> Report | None:
+    """Ask once more and complete the first report with the answer, or keep it as it was if that fails."""
+    logger.warning("[Experto] Informe incompleto; se pide otra vez")
+    try:
+        chain = get_report_chain(claims, second_try=True)
+        second = _ask(chain, messages, claims, numbers)
+    except Exception:
+        # The Verdict is already decided, so no failure of this optional call may lose it.
+        logger.exception("[Experto] Segundo intento fallido")
+        return first
+    if first is None or second is None:
+        return first or second
+    return Report(
+        headline=first.headline or second.headline,
+        summary=first.summary or second.summary,
+        reasons=second.reasons,
+    )
+
+
+def _write_report(messages: list, claims: int, numbers: Sequence[int]) -> Report | None:
+    """Ask for the report, and once more if it comes back unusable or without its reasons."""
+    report = _ask(get_report_chain(claims), messages, claims, numbers)
+    incomplete = report is None or not any(report.reasons)
+    # Self-hosted Ollama enforces the schema and queues calls behind other analyses, so it gets no second try.
+    if incomplete and get_settings().llm_provider_name() != "ollama":
+        report = _second_try(report, messages, claims, numbers)
     if report is None:
         logger.warning("[Experto] Respuesta inservible; el análisis queda sin informe")
     return report
@@ -284,17 +330,24 @@ def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
     # The Stance of the literature is the only source of the Verdict.
     verdict = decide(claims, state["evidence_search"])
 
-    # Each claim numbered with its Verdict, so the report can say which ones are false.
-    all_statements = "".join(
-        f"- Afirmacion {n}: '{_neutralize_delimiters(claim.text)}' (veredicto: {claim.label})\n"
-        for n, claim in enumerate(verdict.claims, start=1)
+    # Asked for a reason per claim of a long text, Mistral often leaves them all out, and an unsearched claim has none to give.
+    explained = [p for p, claim in enumerate(claims) if claim.searched] or list(
+        range(len(claims))
     )
+    # Each claim numbered with its Verdict, so the report can say which ones are false.
+    statements = "".join(
+        f"- Afirmacion {n}: '{_neutralize_delimiters(verdict.claims[p].text)}' (veredicto: {verdict.claims[p].label})\n"
+        for n, p in enumerate(explained, start=1)
+    )
+    unexplained = len(claims) - len(explained)
 
     # Sources are numbered in the order they are stored, so a citation points at the stored one.
     numbers = {
         record["url"]: n for n, record in enumerate(source_records(claims), start=1)
     }
-    evidence_block = _build_evidence_block(prompt, claims, numbers)
+    evidence_block = _build_evidence_block(
+        prompt, [claims[p] for p in explained], numbers
+    )
 
     # An uncertain Verdict must not read as a firm conclusion, so the report explains the ambiguity.
     if verdict.kind == "uncertain":
@@ -314,7 +367,12 @@ def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
     expert_message = HumanMessage(
         content=prompt.user_message.format(
             verdict_line=verdict_line,
-            statements=all_statements,
+            statements=statements,
+            unsearched=(
+                prompt.unsearched_claims.format(count=unexplained)
+                if unexplained
+                else ""
+            ),
             evidence_block=evidence_block,
             closing_line=closing_line,
         )
@@ -327,7 +385,12 @@ def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
 
     logger.info("[Experto] Generando informe médico")
     report = _write_report(
-        [system_prompt, expert_message], len(verdict.claims), list(numbers.values())
+        [system_prompt, expert_message], len(explained), list(numbers.values())
     )
+    if report:
+        reasons: list[str | None] = [None] * len(claims)
+        for p, reason in zip(explained, report.reasons, strict=True):
+            reasons[p] = reason
+        report = replace(report, reasons=tuple(reasons))
     logger.info("[Experto] Informe médico generado")
     return {"verdict": verdict, "report": report}
