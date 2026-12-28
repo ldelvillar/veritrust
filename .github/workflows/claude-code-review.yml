@@ -186,8 +186,22 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The security review never reports on the README or experiment notes, so Claude can answer without searching and fail the check below.
+      - name: Check whether the PR changes only the README or experiment notes
+        id: scope
+        run: |
+          # Same range as /pr-security-review, without rename detection so a file moved into docs/ also lists its old path.
+          files=$(git diff --no-renames --name-only origin/main...HEAD)
+          # Only the README and the experiment notes skip the review, so runbooks, Claude's instruction files and new docs folders still get one.
+          others=$(awk '!/^(README|docs\/experiments\/[A-Za-z0-9_-]+)\.md$/ || tolower($0) ~ /\/(claude|agents|review)\.md$/' <<<"$files")
+          if [ -n "$files" ] && [ -z "$others" ]; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Claude security review skipped: this PR changes only the README or experiment notes, which it never reports on."
+          fi
+
       - name: Run Claude security review
         id: security-review
+        if: steps.scope.outputs.docs_only != 'true'
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -199,7 +213,7 @@ jobs:
             --disallowedTools "Bash(gh:*),WebFetch"
 
       - name: Fail if Claude did not review
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scope.outputs.docs_only != 'true' }}
         uses: ldelvillar/veritrust/.github/actions/assert-claude-ran@main
         with:
           conclusion: ${{ steps.security-review.outputs.conclusion }}
