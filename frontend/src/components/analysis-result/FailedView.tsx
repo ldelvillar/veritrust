@@ -1,23 +1,18 @@
+import { useTranslations } from 'next-intl';
 import Magnifier from '@/assets/Magnifier';
 import Spinner from '@/assets/Spinner';
 import WarningIcon from '@/assets/Warning';
 import Button from '@/components/Button';
 import type { ErrorCode } from './types';
 
-const FAILURE_MESSAGES: Partial<Record<ErrorCode, string>> = {
-  URL_EXTRACTION:
-    'No se pudo extraer el contenido de la URL. Comprueba que el enlace sea válido y accesible.',
-  CONNECTION:
-    'No se pudo conectar con el motor de análisis. Inténtalo de nuevo en unos minutos.',
-  SERVICE_UNAVAILABLE:
-    'El servicio de análisis no estaba disponible y no se pudo procesar la noticia. Inténtalo de nuevo.',
-  INTERNAL:
-    'Ocurrió un error inesperado al procesar el análisis. Inténtalo de nuevo.',
-  ANALYSIS_SAVE_FAILED:
-    'No se pudo registrar el análisis. Inténtalo de nuevo en unos momentos.',
-  FILE_EXTRACTION:
-    'No se pudo extraer texto del archivo. Puede estar protegido, dañado, vacío o ser un documento escaneado sin texto seleccionable.',
-};
+const REASONS = [
+  'URL_EXTRACTION',
+  'CONNECTION',
+  'SERVICE_UNAVAILABLE',
+  'INTERNAL',
+  'ANALYSIS_SAVE_FAILED',
+  'FILE_EXTRACTION',
+] as const satisfies ErrorCode[];
 
 // Input-bound failures, where retrying the same link or file usually fails again.
 const INPUT_ERROR_CODES = new Set<ErrorCode>([
@@ -36,6 +31,7 @@ export default function FailedView({
   isRetrying?: boolean;
   retryError?: string | null;
 }) {
+  const t = useTranslations('report.failed');
   // Not a system failure, since the content had no medical claims to check.
   if (errorCode === 'NO_MEDICAL_CLAIMS') {
     return (
@@ -43,24 +39,18 @@ export default function FailedView({
         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
           <Magnifier className="size-7" />
         </div>
-        <h3 className="text-xl font-bold text-ink">
-          No encontramos afirmaciones médicas que verificar
-        </h3>
+        <h3 className="text-xl font-bold text-ink">{t('noClaimsTitle')}</h3>
         <p className="max-w-md text-sm leading-relaxed text-muted">
-          Revisamos el contenido, pero no contenía afirmaciones médicas
-          concretas que se puedan contrastar con literatura biomédica. Prueba
-          con un texto que afirme algo sobre un tratamiento, síntoma, alimento o
-          medida de prevención.
+          {t('noClaimsText')}
         </p>
         <Button href="/app/analisis" className="mt-2">
-          Analizar otro contenido
+          {t('analyzeOther')}
         </Button>
       </div>
     );
   }
 
-  const message =
-    (errorCode && FAILURE_MESSAGES[errorCode]) ?? FAILURE_MESSAGES.INTERNAL;
+  const reason = REASONS.find(code => code === errorCode) ?? 'INTERNAL';
   const isInputError = !!errorCode && INPUT_ERROR_CODES.has(errorCode);
 
   const retryButton = onRetry ? (
@@ -72,10 +62,10 @@ export default function FailedView({
     >
       {isRetrying && <Spinner className="size-4 animate-spin" />}
       {isRetrying
-        ? 'Reintentando…'
+        ? t('retrying')
         : isInputError
-          ? 'Reintentar de todos modos'
-          : 'Reintentar análisis'}
+          ? t('retryAnyway')
+          : t('retry')}
     </Button>
   ) : null;
 
@@ -84,18 +74,16 @@ export default function FailedView({
       href="/app/analisis"
       variant={onRetry && !isInputError ? 'soft' : 'primary'}
     >
-      Analizar otro contenido
+      {t('analyzeOther')}
     </Button>
   );
 
   return (
     <div className="flex w-full flex-col items-center gap-4 rounded-xl border border-danger/20 bg-danger-soft p-10 text-center shadow-sm">
       <WarningIcon className="size-10 text-danger" />
-      <h3 className="text-xl font-bold text-danger-ink">
-        No se pudo completar el análisis
-      </h3>
+      <h3 className="text-xl font-bold text-danger-ink">{t('title')}</h3>
       <p className="max-w-md text-sm leading-relaxed text-danger-ink">
-        {message}
+        {t(`reason.${reason}`)}
       </p>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
         {isInputError ? (

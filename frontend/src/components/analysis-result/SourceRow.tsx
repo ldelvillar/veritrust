@@ -1,6 +1,7 @@
+import { useTranslations } from 'next-intl';
 import DatabaseMark from './DatabaseMark';
 import StanceChip from './StanceChip';
-import { DATABASE_LABEL, STUDY_TYPE_LABEL } from './format';
+import { DATABASE_LABEL } from './format';
 import type { SourceType } from './types';
 
 export default function SourceRow({
@@ -12,11 +13,12 @@ export default function SourceRow({
   number: number;
   stance?: string | null;
 }) {
-  const studyType = source.study_type && STUDY_TYPE_LABEL[source.study_type];
+  const t = useTranslations('report');
+  const studyType = source.study_type && t(`studyType.${source.study_type}`);
   const meta = [
     source.source,
     source.year,
-    `vía ${DATABASE_LABEL[source.database]}`,
+    t('via', { database: DATABASE_LABEL[source.database] }),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -30,7 +32,7 @@ export default function SourceRow({
             href={source.url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`[${number}] ${source.title} (se abre en una pestaña nueva)`}
+            aria-label={t('sourceTitleLabel', { number, title: source.title })}
             className="min-w-0 flex-[1_1_16rem] text-sm leading-snug font-bold text-ink underline-offset-2 hover:text-primary hover:underline focus:rounded focus:ring-2 focus:ring-primary/30 focus:outline-none"
           >
             [{number}] {source.title}
@@ -41,7 +43,7 @@ export default function SourceRow({
           <span
             className={`rounded-md border px-1.5 py-0.5 font-semibold ${studyType ? 'border-line-strong bg-surface-subtle text-ink' : 'border-dashed border-line-strong text-muted'}`}
           >
-            {studyType || 'Tipo de estudio no indicado'}
+            {studyType || t('studyTypeUnknown')}
           </span>
           <span>{meta}</span>
         </p>
@@ -49,7 +51,7 @@ export default function SourceRow({
           // A whole sentence of the Source's abstract, with its translation when the pipeline made one.
           <blockquote className="mt-2.5 border-l-2 border-line-strong pl-3">
             {source.quote_es && (
-              <p className="text-sm leading-relaxed text-body">
+              <p lang="es" className="text-sm leading-relaxed text-body">
                 «{source.quote_es}»
               </p>
             )}
@@ -62,7 +64,7 @@ export default function SourceRow({
             {/* Labelled as automatic, since a model wrote the translation, unlike the quote. */}
             {source.quote_es && (
               <p className="mt-1.5 text-xs text-faint not-italic">
-                Traducción automática
+                {t('machineTranslation')}
               </p>
             )}
           </blockquote>

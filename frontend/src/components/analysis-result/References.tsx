@@ -1,11 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import Chevron from '@/assets/Chevron';
 import GlobeIcon from '@/assets/Globe';
 import { countByDatabase, type NumberedSource } from '@/lib/evidence';
 import DatabaseMark from './DatabaseMark';
-import { DATABASE_LABEL, displayUrl, pluralize } from './format';
+import { DATABASE_LABEL, displayUrl } from './format';
 import type { Database } from './types';
 
 export default function References({
@@ -15,6 +16,7 @@ export default function References({
   references: NumberedSource[];
   searchedDatabases: Database[];
 }) {
+  const t = useTranslations('report');
   const details = useRef<HTMLDetailsElement>(null);
 
   // A printed or exported report always lists its references.
@@ -36,14 +38,10 @@ export default function References({
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-6 py-4 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none print:break-after-avoid [&::-webkit-details-marker]:hidden">
         <span className="text-sm font-bold text-ink">
-          Referencias{' '}
+          {t('references')}{' '}
           <span className="font-semibold text-muted">
-            · {pluralize(references.length, 'fuente', 'fuentes')} ·{' '}
-            {pluralize(
-              searchedDatabases.length,
-              'base consultada',
-              'bases consultadas'
-            )}
+            · {t('sourceCount', { count: references.length })} ·{' '}
+            {t('databaseCount', { count: searchedDatabases.length })}
           </span>
         </span>
         <Chevron
@@ -91,7 +89,7 @@ export default function References({
           }
         >
           <h3 className="text-xs font-bold tracking-[.12em] text-faint uppercase">
-            Bases consultadas
+            {t('databases')}
           </h3>
           <ul className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-3">
             {countByDatabase(
@@ -111,9 +109,7 @@ export default function References({
                   {DATABASE_LABEL[database]}
                 </span>
                 <span className="text-xs font-semibold text-muted">
-                  {count
-                    ? pluralize(count, 'fuente', 'fuentes')
-                    : 'Consultada, sin fuentes en el informe'}
+                  {count ? t('sourceCount', { count }) : t('databaseEmpty')}
                 </span>
               </li>
             ))}

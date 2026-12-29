@@ -1,20 +1,19 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
+import { getLocale, getTranslations } from 'next-intl/server';
 
-import AnalysisResult from '@/components/AnalysisResult';
 import PublicButton from '@/components/PublicButton';
-import {
-  displayHostname,
-  getVerdictInfo,
-} from '@/components/analysis-result/format';
+import { displayHostname } from '@/components/analysis-result/format';
 import { ApiError } from '@/lib/apiClient';
+import { OPEN_GRAPH_LOCALE } from '@/lib/seo';
 import { fetchPublicJsonServer } from '@/lib/serverApi';
 import type { paths } from '@/types/api';
+import PublicReport from '../../_components/PublicReport';
 
 export const dynamic = 'force-dynamic';
 
-type PublicReport =
+type SharedReport =
   paths['/shared/{token}']['get']['responses']['200']['content']['application/json'];
 
 interface PageProps {
@@ -25,9 +24,9 @@ interface PageProps {
 const NO_INDEX = { index: false, follow: false } as const;
 
 // cache() dedupes the request between generateMetadata and the page within one render.
-const getReport = cache(async (token: string): Promise<PublicReport | null> => {
+const getReport = cache(async (token: string): Promise<SharedReport | null> => {
   try {
-    return await fetchPublicJsonServer<PublicReport>(`/shared/${token}`);
+    return await fetchPublicJsonServer<SharedReport>(`/shared/${token}`);
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
@@ -41,7 +40,7 @@ function truncate(text: string, max: number): string {
 }
 
 // Analyzed subject (domain, file or text snippet) for context.
-function analyzedSubject(report: PublicReport): string | null {
+function analyzedSubject(report: SharedReport): string | null {
   if (report.source_type === 'url' && report.input_url) {
     return displayHostname(report.input_url);
   }
@@ -52,18 +51,24 @@ function analyzedSubject(report: PublicReport): string | null {
   return null;
 }
 
-function buildDescription(report: PublicReport, verdictText: string): string {
+function buildDescription(
+  report: SharedReport,
+  verdictText: string,
+  about: string
+): string {
   const subject = analyzedSubject(report);
   const lead = subject ? `«${subject}» — ${verdictText}.` : `${verdictText}.`;
-  return `${lead} Análisis de credibilidad médica verificado afirmación por afirmación con VeriTrust.`;
+  return `${lead} ${about}`;
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { token } = await params;
+  const t = await getTranslations('shared');
+  const tReport = await getTranslations('report');
 
-  let report: PublicReport | null;
+  let report: SharedReport | null;
   try {
     report = await getReport(token);
   } catch {
@@ -73,18 +78,17 @@ export async function generateMetadata({
 
   if (!report) {
     return {
-      title: 'Informe Compartido',
-      description:
-        'Informe de credibilidad compartido públicamente desde VeriTrust.',
+      title: t('title'),
+      description: t('description'),
       robots: NO_INDEX,
     };
   }
 
-  const verdict = getVerdictInfo(report.verdict);
+  const verdictText = tReport(`content.${report.verdict}`);
   const score = report.credibility;
   const headline =
-    score != null ? `${verdict.text} · ${score}/100` : verdict.text;
-  const description = buildDescription(report, verdict.text);
+    score != null ? `${verdictText} · ${score}/100` : verdictText;
+  const description = buildDescription(report, verdictText, t('about'));
 
   return {
     title: headline,
@@ -95,7 +99,7 @@ export async function generateMetadata({
       description,
       siteName: 'VeriTrust',
       type: 'article',
-      locale: 'es_ES',
+      locale: OPEN_GRAPH_LOCALE[await getLocale()],
     },
     twitter: {
       card: 'summary_large_image',
@@ -110,18 +114,21 @@ export default async function SharedReportPage({ params }: PageProps) {
 
   const data = await getReport(token);
   if (!data) notFound();
+  const t = await getTranslations('shared');
 
   return (
     <div className="flex flex-1 flex-col px-4 py-8 md:py-10">
       <div className="mx-auto mb-6 flex w-full max-w-4xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-4 shadow-sm">
         <p className="text-sm font-semibold text-body">
-          Informe analizado con{' '}
-          <span className="font-bold text-primary">VeriTrust</span> · detector
-          de desinformación médica con IA
+          {t.rich('banner', {
+            b: chunks => (
+              <span className="font-bold text-primary">{chunks}</span>
+            ),
+          })}
         </p>
-        <PublicButton href="/">Verifica tu propio contenido</PublicButton>
+        <PublicButton href="/">{t('cta')}</PublicButton>
       </div>
-      <AnalysisResult result={data} isPublic />
+      <PublicReport result={data} />
     </div>
   );
 }

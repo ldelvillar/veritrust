@@ -1,5 +1,6 @@
 'use client';
 
+import { useFormatter, useTranslations } from 'next-intl';
 import DownloadIcon from '@/assets/Download';
 import LockIcon from '@/assets/Lock';
 import RefreshIcon from '@/assets/Refresh';
@@ -26,9 +27,6 @@ import ReportSummary from './analysis-result/ReportSummary';
 import ReportTitleBar from './analysis-result/ReportTitleBar';
 import ResultBand from './analysis-result/ResultBand';
 import type { ReportView } from './analysis-result/types';
-
-const PDF_LOCKED_TITLE =
-  'Exportar el informe en PDF es una función del plan Pro';
 
 // The owner's actions on the report; a pending or failed one only offers deletion, and the public views have none.
 export interface ReportActions {
@@ -63,10 +61,12 @@ export default function AnalysisResult({
   titleLevel,
   pdfLocked = false,
 }: ResultProps) {
+  const t = useTranslations('report');
+  const format = useFormatter();
   const deleteButton = reportActions && (
     <Button variant="danger" onClick={reportActions.onDelete}>
       <TrashIcon className="size-4" />
-      Eliminar
+      {t('delete')}
     </Button>
   );
 
@@ -113,12 +113,13 @@ export default function AnalysisResult({
   }));
   // Export opens the browser's print dialog, where the user saves the report as a PDF.
   const handleExport = () => {
-    const formattedDate = new Date(result.created_at).toLocaleDateString(
-      'es-ES',
-      { timeZone: 'Europe/Madrid' }
-    );
+    const formattedDate = format.dateTime(new Date(result.created_at), {
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+    });
     const originalTitle = document.title;
-    document.title = `Informe VeriTrust - ${formattedDate}`;
+    document.title = t('documentTitle', { date: formattedDate });
     window.addEventListener(
       'afterprint',
       () => {
@@ -131,22 +132,22 @@ export default function AnalysisResult({
 
   const exportAction: MenuAction = pdfLocked
     ? {
-        label: 'Exportar PDF',
+        label: t('exportPdf'),
         Icon: LockIcon,
         href: UPGRADE_HREF,
-        title: PDF_LOCKED_TITLE,
+        title: t('pdfLocked'),
       }
-    : { label: 'Exportar PDF', Icon: DownloadIcon, onSelect: handleExport };
+    : { label: t('exportPdf'), Icon: DownloadIcon, onSelect: handleExport };
   const menuActions: MenuAction[] = reportActions
     ? [
         exportAction,
         {
-          label: 'Volver a analizar',
+          label: t('reanalyze'),
           Icon: RefreshIcon,
           onSelect: reportActions.onReanalyze,
         },
         {
-          label: 'Eliminar',
+          label: t('delete'),
           Icon: TrashIcon,
           onSelect: reportActions.onDelete,
           danger: true,
@@ -157,7 +158,7 @@ export default function AnalysisResult({
   return (
     <div className="flex w-full flex-col gap-8">
       <ReportTitleBar
-        title={result.title || 'Resultado del análisis'}
+        title={result.title || t('resultTitle')}
         titleLevel={titleLevel}
         actions={menuActions}
         onShare={reportActions?.onShare}

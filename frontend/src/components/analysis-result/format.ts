@@ -2,13 +2,12 @@ import Check from '@/assets/Check';
 import Cross from '@/assets/Cross';
 import WarningIcon from '@/assets/Warning';
 import type { HistoryItem } from '@/lib/historyQuery';
-import type { Database, StudyType, Verdict } from './types';
+import type { Database, Verdict } from './types';
 
-// Single source of Verdict label and color classes, backed by semantic tokens.
+// Single source of Verdict color classes, backed by semantic tokens.
 export const VERDICT_META: Record<
   Verdict,
   {
-    label: string;
     solid: string;
     soft: string;
     ink: string;
@@ -20,7 +19,6 @@ export const VERDICT_META: Record<
   }
 > = {
   real: {
-    label: 'Verdadero',
     solid: 'bg-verdict-real',
     soft: 'bg-verdict-real-soft',
     ink: 'text-verdict-real-ink',
@@ -30,7 +28,6 @@ export const VERDICT_META: Record<
     swatch: 'bg-verdict-real-soft border-verdict-real',
   },
   fake: {
-    label: 'Falso',
     solid: 'bg-verdict-fake',
     soft: 'bg-verdict-fake-soft',
     ink: 'text-verdict-fake-ink',
@@ -40,7 +37,6 @@ export const VERDICT_META: Record<
     swatch: 'bg-verdict-fake-soft border-verdict-fake',
   },
   uncertain: {
-    label: 'Dudoso',
     solid: 'bg-verdict-uncertain',
     soft: 'bg-verdict-uncertain-soft',
     ink: 'text-verdict-uncertain-ink',
@@ -50,7 +46,6 @@ export const VERDICT_META: Record<
     swatch: 'bg-verdict-uncertain-soft border-verdict-uncertain',
   },
   mixed: {
-    label: 'Parcialmente falso',
     solid: 'bg-verdict-mixed',
     soft: 'bg-verdict-mixed-soft',
     ink: 'text-verdict-mixed-ink',
@@ -61,49 +56,16 @@ export const VERDICT_META: Record<
   },
 };
 
-// Single Verdict vocabulary for the whole product.
-export const VERDICT_LABEL: Record<Verdict, string> = {
-  real: VERDICT_META.real.label,
-  fake: VERDICT_META.fake.label,
-  uncertain: VERDICT_META.uncertain.label,
-  mixed: VERDICT_META.mixed.label,
+// Background of a shared report's preview image, by Verdict.
+export const VERDICT_BAND: Record<Verdict, string> = {
+  real: 'linear-gradient(135deg,#2bc488,#10a566 70%,#0c9059)',
+  fake: 'linear-gradient(135deg,#e2607a,#d23c5d 70%,#c33051)',
+  mixed: 'linear-gradient(135deg,#ee8c4f,#db6a28 70%,#c95d1f)',
+  uncertain: 'linear-gradient(135deg,#e8b057,#d98e29 70%,#c97e1c)',
 };
-
-export function getVerdictInfo(verdict: Verdict): {
-  text: string;
-  band: string;
-} {
-  if (verdict === 'real') {
-    return {
-      text: `Contenido ${VERDICT_LABEL.real.toLowerCase()}`,
-      band: 'linear-gradient(135deg,#2bc488,#10a566 70%,#0c9059)',
-    };
-  }
-  if (verdict === 'fake') {
-    return {
-      text: `Contenido ${VERDICT_LABEL.fake.toLowerCase()}`,
-      band: 'linear-gradient(135deg,#e2607a,#d23c5d 70%,#c33051)',
-    };
-  }
-  if (verdict === 'mixed') {
-    return {
-      text: `Contenido ${VERDICT_LABEL.mixed.toLowerCase()}`,
-      band: 'linear-gradient(135deg,#ee8c4f,#db6a28 70%,#c95d1f)',
-    };
-  }
-  return {
-    text: `Contenido ${VERDICT_LABEL.uncertain.toLowerCase()}`,
-    band: 'linear-gradient(135deg,#e8b057,#d98e29 70%,#c97e1c)',
-  };
-}
 
 export function formatCoverage(value: number): string {
   return `${Math.round(value * 100)}%`;
-}
-
-// Count with its noun, as in "1 fuente" or "3 fuentes".
-export function pluralize(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
 }
 
 // Readable domain of an analyzed link without «www.», or the text as is if it is not a valid URL.
@@ -133,26 +95,20 @@ export function getStatusKey(
     : 'failed';
 }
 
-export const STATUS_LABEL: Record<AnalysisStatusKey | 'done', string> = {
-  done: 'Completado',
-  pending: 'En curso',
-  failed: 'Fallido',
-  failed_no_claims: 'Sin afirmaciones',
-};
-
-// Title of an Analysis in lists, the Extractor's title, else the URL, the file name or the submitted text.
+// Title of an Analysis in lists, the Extractor's title, else the URL, the file name, the submitted text or the wording for none.
 export function getAnalysisTitle(
   item: Pick<
     HistoryItem,
     'title' | 'source_type' | 'input_url' | 'file_filename' | 'input_text'
-  >
+  >,
+  untitled: string
 ): string {
   if (item.title) return item.title;
   if (item.source_type === 'url' && item.input_url) return item.input_url;
   if (item.source_type === 'file' && item.file_filename)
     return item.file_filename;
   if (item.input_text) return item.input_text;
-  return 'Análisis sin título';
+  return untitled;
 }
 
 // Only PDFs are embedded in the viewer, while .txt and .md show their text.
@@ -160,16 +116,16 @@ export function isPdfFilename(name?: string | null): boolean {
   return Boolean(name && name.toLowerCase().endsWith('.pdf'));
 }
 
-// Stance of a Source on the claim it is linked to.
+// Look of a Source's stance on the claim it is linked to.
 export function getStanceInfo(stance: string | null | undefined): {
-  text: string;
+  key: 'supports' | 'contradicts' | 'inconclusive';
   className: string;
   dot: string;
   Icon: typeof Check;
 } | null {
   if (stance === 'supports') {
     return {
-      text: 'Respalda',
+      key: 'supports',
       className: VERDICT_META.real.pill,
       dot: VERDICT_META.real.solid,
       Icon: Check,
@@ -177,7 +133,7 @@ export function getStanceInfo(stance: string | null | undefined): {
   }
   if (stance === 'contradicts') {
     return {
-      text: 'Contradice',
+      key: 'contradicts',
       className: VERDICT_META.fake.pill,
       dot: VERDICT_META.fake.solid,
       Icon: Cross,
@@ -185,7 +141,7 @@ export function getStanceInfo(stance: string | null | undefined): {
   }
   if (stance === 'inconclusive') {
     return {
-      text: 'No concluyente',
+      key: 'inconclusive',
       className: VERDICT_META.uncertain.pill,
       dot: VERDICT_META.uncertain.solid,
       Icon: WarningIcon,
@@ -214,19 +170,4 @@ export const DATABASE_MARK: Record<
   },
   cima: { abbr: 'CIMA', className: 'bg-db-cima-soft text-db-cima' },
   openfda: { abbr: 'FDA', className: 'bg-db-openfda-soft text-db-openfda' },
-};
-
-// Kind of publication each Source is, as its database names it.
-export const STUDY_TYPE_LABEL: Record<StudyType, string> = {
-  meta_analysis: 'Metaanálisis',
-  systematic_review: 'Revisión sistemática',
-  guideline: 'Guía clínica',
-  rct: 'Ensayo aleatorizado',
-  clinical_trial: 'Ensayo clínico',
-  observational: 'Estudio observacional',
-  case_report: 'Caso clínico',
-  review: 'Revisión',
-  drug_label: 'Ficha técnica',
-  animal: 'Estudio en animales',
-  in_vitro: 'Estudio de laboratorio',
 };

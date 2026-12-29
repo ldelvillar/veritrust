@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og';
+import { getTranslations } from 'next-intl/server';
 
-import { getVerdictInfo } from '@/components/analysis-result/format';
+import { VERDICT_BAND } from '@/components/analysis-result/format';
 import { fetchPublicJsonServer } from '@/lib/serverApi';
 import type { paths } from '@/types/api';
 
@@ -28,10 +29,13 @@ export default async function OpengraphImage({
     report = null;
   }
 
-  const verdict = report ? getVerdictInfo(report.verdict) : null;
+  const t = await getTranslations('shared');
+  const tReport = await getTranslations('report');
   const score = report?.credibility ?? null;
-  const background = verdict?.band ?? FALLBACK_BAND;
-  const headline = verdict?.text ?? 'Detector de desinformación médica';
+  const background = report ? VERDICT_BAND[report.verdict] : FALLBACK_BAND;
+  const headline = report
+    ? tReport(`content.${report.verdict}`)
+    : t('detector');
 
   return new ImageResponse(
     <div
@@ -61,7 +65,7 @@ export default async function OpengraphImage({
             color: 'rgba(255,255,255,0.85)',
           }}
         >
-          Detector de desinformación médica con IA
+          {t('detectorAi')}
         </div>
       </div>
 
@@ -103,7 +107,7 @@ export default async function OpengraphImage({
               color: 'rgba(255,255,255,0.82)',
             }}
           >
-            VEREDICTO
+            {tReport('band.label').toUpperCase()}
           </div>
           <div
             style={{
@@ -132,7 +136,7 @@ export default async function OpengraphImage({
             color: 'rgba(255,255,255,0.85)',
           }}
         >
-          Verificado afirmación por afirmación, con fuentes citadas
+          {t('checked')}
         </div>
         <div style={{ fontSize: 26, fontWeight: 700 }}>veritrust.es</div>
       </div>

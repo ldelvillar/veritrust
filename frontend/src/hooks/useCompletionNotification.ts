@@ -1,20 +1,5 @@
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
-
-type CompletionStatus = 'done' | 'failed';
-
-const NOTIFICATION_COPY: Record<
-  CompletionStatus,
-  { title: string; body: string }
-> = {
-  done: {
-    title: 'Análisis completado',
-    body: 'Tu informe ya está listo. Pulsa para verlo.',
-  },
-  failed: {
-    title: 'El análisis ha fallado',
-    body: 'No pudimos completar el análisis. Pulsa para reintentarlo.',
-  },
-};
 
 function notificationsSupported(): boolean {
   return typeof window !== 'undefined' && 'Notification' in window;
@@ -22,6 +7,7 @@ function notificationsSupported(): boolean {
 
 // Show a browser notification when a pending Analysis finishes with the tab in the background, since in the foreground the page updates itself.
 export function useCompletionNotification(id: string, status: string): void {
+  const t = useTranslations('notification');
   const previousStatus = useRef(status);
 
   useEffect(() => {
@@ -35,9 +21,8 @@ export function useCompletionNotification(id: string, status: string): void {
     }
     if (document.visibilityState !== 'hidden') return;
 
-    const { title, body } = NOTIFICATION_COPY[status];
-    const notification = new Notification(title, {
-      body,
+    const notification = new Notification(t(`${status}Title`), {
+      body: t(`${status}Text`),
       icon: '/images/logo-192x192.png',
       tag: `veritrust-analysis-${id}`,
     });
@@ -45,5 +30,5 @@ export function useCompletionNotification(id: string, status: string): void {
       window.focus();
       notification.close();
     };
-  }, [id, status]);
+  }, [id, status, t]);
 }

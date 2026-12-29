@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import type { Verdict } from '@/components/analysis-result/types';
 import Link from 'next/link';
 import {
   useCallback,
@@ -21,8 +23,8 @@ import TrashIcon from '@/assets/Trash';
 import {
   getAnalysisTitle,
   getStatusKey,
-  STATUS_LABEL,
   VERDICT_META,
+  type AnalysisStatusKey,
 } from '@/components/analysis-result/format';
 import type { HistoryItem } from '@/lib/historyQuery';
 
@@ -38,15 +40,20 @@ export interface MenuAnalysisActions {
   onDelete: (item: HistoryItem) => void;
 }
 
-function dotFor(item: HistoryItem): { className: string; label: string } {
+function dotFor(item: HistoryItem): {
+  className: string;
+  label: `status.${AnalysisStatusKey}` | `verdict.${Verdict}`;
+} {
   const statusKey = getStatusKey(item);
   if (statusKey)
     return {
       className: statusKey === 'pending' ? 'bg-faint' : 'bg-line-strong',
-      label: STATUS_LABEL[statusKey],
+      label: `status.${statusKey}`,
     };
-  const meta = VERDICT_META[item.verdict];
-  return { className: meta.solid, label: meta.label };
+  return {
+    className: VERDICT_META[item.verdict].solid,
+    label: `verdict.${item.verdict}`,
+  };
 }
 
 function RowMenu({
@@ -62,6 +69,8 @@ function RowMenu({
   actions: MenuAnalysisActions;
   onClose: (refocus: boolean) => void;
 }) {
+  const t = useTranslations('sidebar');
+  const tReport = useTranslations('report');
   const menuRef = useRef<HTMLDivElement>(null);
   const [position] = useState(() => {
     const rect = anchor.getBoundingClientRect();
@@ -137,7 +146,7 @@ function RowMenu({
     <div
       ref={menuRef}
       role="menu"
-      aria-label={`Acciones: ${title}`}
+      aria-label={t('actions', { title })}
       onKeyDown={handleKeyDown}
       onBlur={handleBlur}
       style={{ top: position.top, left: position.left }}
@@ -158,7 +167,7 @@ function RowMenu({
         ) : (
           <ThumbtackIcon className="size-4 shrink-0 text-muted" />
         )}
-        {item.pinned ? 'Desfijar' : 'Fijar'}
+        {item.pinned ? t('unpin') : t('pin')}
       </button>
       {item.status === 'done' && (
         <button
@@ -168,7 +177,7 @@ function RowMenu({
           className={`${itemClass} text-body hover:bg-surface focus-visible:bg-surface`}
         >
           <UploadIcon className="size-4 shrink-0 text-muted" />
-          Compartir
+          {tReport('share')}
         </button>
       )}
       <div role="separator" className="mx-0.5 my-1 h-px bg-line" />
@@ -179,7 +188,7 @@ function RowMenu({
         className={`${itemClass} text-danger-ink hover:bg-danger-soft focus-visible:bg-danger-soft`}
       >
         <TrashIcon className="size-4 shrink-0" />
-        Eliminar
+        {tReport('delete')}
       </button>
     </div>,
     document.body
@@ -197,9 +206,10 @@ function AnalysisRow({
   onNavigate?: () => void;
   className?: string;
 }) {
+  const t = useTranslations();
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const open = anchor !== null;
-  const title = getAnalysisTitle(item);
+  const title = getAnalysisTitle(item, t('report.untitled'));
   const dot = dotFor(item);
   const isPending = item.status === 'pending';
 
@@ -228,14 +238,14 @@ function AnalysisRow({
           aria-hidden="true"
           className={`size-2 shrink-0 rounded-full ${dot.className}`}
         />
-        <span className="sr-only">{`${dot.label}:`}</span>{' '}
+        <span className="sr-only">{`${t(dot.label)}:`}</span>{' '}
         <span className="min-w-0 flex-1 overflow-hidden mask-r-from-[calc(100%-1.75rem)] whitespace-nowrap">
           {title}
         </span>
       </Link>
       <button
         type="button"
-        aria-label={`Más acciones: ${title}`}
+        aria-label={t('sidebar.moreActions', { title })}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={event => {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -27,6 +28,7 @@ function CenteredMessage({ children }: { children: React.ReactNode }) {
 }
 
 export default function PdfDocument({ file, className }: PdfDocumentProps) {
+  const t = useTranslations('report.pdf');
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number>();
   const [numPages, setNumPages] = useState(0);
@@ -64,7 +66,7 @@ export default function PdfDocument({ file, className }: PdfDocumentProps) {
         <CenteredMessage>
           <span className="flex flex-col items-center gap-2 text-muted">
             <WarningIcon className="size-6 text-danger" />
-            No se pudo mostrar el PDF.
+            {t('showFailed')}
           </span>
         </CenteredMessage>
       ) : (
@@ -79,9 +81,7 @@ export default function PdfDocument({ file, className }: PdfDocumentProps) {
                   <Spinner className="size-6 animate-spin text-primary" />
                 </CenteredMessage>
               }
-              error={
-                <CenteredMessage>No se pudo cargar el PDF.</CenteredMessage>
-              }
+              error={<CenteredMessage>{t('loadFailed')}</CenteredMessage>}
             >
               <Page
                 pageNumber={page}
@@ -103,19 +103,19 @@ export default function PdfDocument({ file, className }: PdfDocumentProps) {
                 type="button"
                 onClick={() => setPage(value => Math.max(1, value - 1))}
                 disabled={page <= 1}
-                aria-label="Página anterior"
+                aria-label={t('previous')}
                 className="grid size-8 place-items-center rounded-lg border border-line text-muted transition hover:bg-surface-subtle focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Chevron className="size-4 rotate-90" />
               </button>
               <span className="text-sm font-semibold text-body tabular-nums">
-                Página {page} de {numPages}
+                {t('page', { page, total: numPages })}
               </span>
               <button
                 type="button"
                 onClick={() => setPage(value => Math.min(numPages, value + 1))}
                 disabled={page >= numPages}
-                aria-label="Página siguiente"
+                aria-label={t('next')}
                 className="grid size-8 place-items-center rounded-lg border border-line text-muted transition hover:bg-surface-subtle focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Chevron className="size-4 -rotate-90" />

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import {
   useCallback,
   useEffect,
@@ -11,7 +12,7 @@ import {
 import type { NumberedSource } from '@/lib/evidence';
 import DatabaseMark from './DatabaseMark';
 import StanceChip from './StanceChip';
-import { DATABASE_LABEL, STUDY_TYPE_LABEL } from './format';
+import { DATABASE_LABEL } from './format';
 
 // Space kept between the card, its cite and the edges of the screen, in pixels.
 const GAP = 8;
@@ -95,6 +96,7 @@ export default function Cite({
   reference: NumberedSource;
   stance?: string | null;
 }) {
+  const t = useTranslations('report');
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const state = useRef<CardState>({
@@ -112,9 +114,12 @@ export default function Cite({
   const cardId = useId();
   const { source, number } = reference;
   const journal = source.source || DATABASE_LABEL[source.database];
-  const label = `Fuente ${number}: ${[journal, source.year].filter(Boolean).join(', ')} (se abre en una pestaña nueva)`;
+  const label = t('sourceLabel', {
+    number,
+    origin: [journal, source.year].filter(Boolean).join(', '),
+  });
   const meta = [
-    source.study_type && STUDY_TYPE_LABEL[source.study_type],
+    source.study_type && t(`studyType.${source.study_type}`),
     source.year,
   ]
     .filter(Boolean)

@@ -1,8 +1,15 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import CheckIcon from '@/assets/Check';
 import ClipboardIcon from '@/assets/Clipboard';
-import { COPY_LABEL, useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+
+const STATE_TEXT = {
+  idle: 'button',
+  copied: 'done',
+  error: 'failed',
+} as const;
 
 const STATE_CLASS = {
   idle: 'border-line-strong bg-card text-primary hover:border-primary',
@@ -19,7 +26,9 @@ export default function CopyClaimButton({
   getText: () => string;
   claimNumber: number;
 }) {
+  const t = useTranslations('report.copy');
   const { state, copy } = useCopyToClipboard();
+  const label = t(STATE_TEXT[state]);
   const Icon = state === 'copied' ? CheckIcon : ClipboardIcon;
 
   return (
@@ -27,15 +36,15 @@ export default function CopyClaimButton({
       <button
         type="button"
         onClick={() => copy(getText())}
-        aria-label={`${COPY_LABEL[state]} afirmación ${claimNumber}`}
-        title="Copiar veredicto, explicación y fuentes"
+        aria-label={t('buttonLabel', { state: label, number: claimNumber })}
+        title={t('buttonTitle')}
         className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition focus:ring-2 focus:ring-primary/30 focus:outline-none ${STATE_CLASS[state]}`}
       >
         <Icon className="size-3.5 shrink-0" aria-hidden />
-        {COPY_LABEL[state]}
+        {label}
       </button>
       <span role="status" className="sr-only">
-        {state === 'idle' ? '' : COPY_LABEL[state]}
+        {state === 'idle' ? '' : label}
       </span>
     </span>
   );

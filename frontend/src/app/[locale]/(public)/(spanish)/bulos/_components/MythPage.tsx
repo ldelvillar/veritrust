@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import AnalysisResult from '@/components/AnalysisResult';
+import PublicReport from '../../../_components/PublicReport';
 import JsonLd from '@/components/JsonLd';
 import type { ReportView } from '@/components/analysis-result/types';
 import { ORGANIZATION_ID, pageJsonLd } from '@/lib/seo';
@@ -121,7 +121,7 @@ export default function MythPage({
       </article>
 
       <div className="mt-8">
-        <AnalysisResult result={report} isPublic titleLevel="h2" />
+        <PublicReport result={report} titleLevel="h2" />
       </div>
 
       <div className="mx-auto mt-12 w-full max-w-3xl border-t border-line pt-8 text-center print:hidden">

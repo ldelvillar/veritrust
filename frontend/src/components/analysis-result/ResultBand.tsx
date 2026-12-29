@@ -1,13 +1,10 @@
 import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import QuestionIcon from '@/assets/Question';
 import Tooltip from '@/components/Tooltip';
 import Bar from './Bar';
-import {
-  VERDICT_META,
-  formatCoverage,
-  getVerdictInfo,
-  pluralize,
-} from './format';
+import { VERDICT_META, formatCoverage } from './format';
+import type { Translator } from '@/i18n/translator';
 import type { ClaimType, ReportView } from './types';
 
 // Meter under the verdict, a plain bar unless it brings its own.
@@ -38,6 +35,7 @@ const CLAIM_VERDICTS = ['real', 'fake', 'uncertain'] as const;
 
 // The report's claims by verdict, one segment per verdict.
 function ClaimsBar({ claims }: { claims: ClaimType[] }) {
+  const tVerdict = useTranslations('verdict');
   const items = CLAIM_VERDICTS.map(verdict => ({
     verdict,
     meta: VERDICT_META[verdict],
@@ -50,7 +48,7 @@ function ClaimsBar({ claims }: { claims: ClaimType[] }) {
         className="flex h-0.75 gap-0.5"
         role="img"
         aria-label={items
-          .map(item => `${item.count} ${item.meta.label}`)
+          .map(item => `${item.count} ${tVerdict(item.verdict)}`)
           .join(', ')}
       >
         {items.map(item => (
@@ -68,7 +66,7 @@ function ClaimsBar({ claims }: { claims: ClaimType[] }) {
         {items.map(item => (
           <span key={item.verdict} className="inline-flex items-center gap-1.5">
             <span className={`size-1.5 rounded-full ${item.meta.solid}`} />
-            {item.count} {item.meta.label}
+            {item.count} {tVerdict(item.verdict)}
           </span>
         ))}
       </span>
@@ -104,19 +102,11 @@ function PanelHeader({
   );
 }
 
-// Why a mixed or uncertain report shows a claim count where the others show their score.
-const NO_SCORE_REASON = {
-  mixed:
-    'Un contenido parcialmente falso no tiene puntuación de credibilidad: una media escondería qué parte es falsa.',
-  uncertain:
-    'Un contenido dudoso no tiene puntuación de credibilidad: la evidencia no permite confirmar todas sus afirmaciones.',
-};
-
 // Breakdown of an unscored report's claims, false ones first.
 const COUNT_BREAKDOWN = [
-  { verdict: 'fake', one: 'falsa', many: 'falsas' },
-  { verdict: 'uncertain', one: 'sin confirmar', many: 'sin confirmar' },
-  { verdict: 'real', one: 'verdadera', many: 'verdaderas' },
+  { verdict: 'fake', text: 'countFake' },
+  { verdict: 'uncertain', text: 'countUncertain' },
+  { verdict: 'real', text: 'countReal' },
 ] as const;
 
 type ClaimCounts = Record<ClaimType['verdict'], number>;
@@ -125,25 +115,32 @@ type ClaimCounts = Record<ClaimType['verdict'], number>;
 function claimCount(
   verdict: 'mixed' | 'uncertain',
   total: number,
-  counts: ClaimCounts
+  counts: ClaimCounts,
+  t: Translator<'report.band'>
 ): { figure: string; lines: string[] } {
-  const ofTotal = `de ${pluralize(total, 'afirmación', 'afirmaciones')}`;
+  const ofTotal = t('ofTotal', { count: total });
   if (verdict === 'mixed') {
     return {
       figure: String(counts.fake),
-      lines: [ofTotal, counts.fake === 1 ? 'es falsa' : 'son falsas'],
+      lines: [ofTotal, t('areFalse', { count: counts.fake })],
     };
   }
   if (total === 1)
-    return { figure: '1', lines: ['afirmación', 'sin confirmar'] };
+    return {
+      figure: '1',
+      lines: [t('oneClaim'), t('unconfirmed', { count: 1 })],
+    };
   const unconfirmed = total - counts.real;
   if (unconfirmed === total) {
     return {
-      figure: 'Ninguna',
-      lines: [`de las ${total} afirmaciones se ha podido confirmar`],
+      figure: t('none'),
+      lines: [t('noneConfirmed', { count: total })],
     };
   }
-  return { figure: String(unconfirmed), lines: [ofTotal, 'sin confirmar'] };
+  return {
+    figure: String(unconfirmed),
+    lines: [ofTotal, t('unconfirmed', { count: unconfirmed })],
+  };
 }
 
 // Left panel of a mixed or uncertain report: its claim count, broken down by verdict.
@@ -156,17 +153,15 @@ function ClaimCountPanel({
   total: number;
   counts: ClaimCounts;
 }) {
-  const lead = claimCount(verdict, total, counts);
+  const t = useTranslations('report.band');
+  const lead = claimCount(verdict, total, counts, t);
   const word = lead.lines.length === 1;
   const breakdown = COUNT_BREAKDOWN.filter(item => counts[item.verdict] > 0);
 
   return (
     <>
-      <PanelHeader
-        title="Afirmaciones"
-        help="Por qué este informe no tiene puntuación"
-      >
-        {NO_SCORE_REASON[verdict]}
+      <PanelHeader title={t('claims')} help={t('noScoreHelp')}>
+        {t(`noScore.${verdict}`)}
       </PanelHeader>
       <p className={word ? '' : 'flex items-end gap-3'}>
         <b
@@ -215,7 +210,7 @@ function ClaimCountPanel({
                 aria-hidden
               />
               {i > 0 && <span className="sr-only">, </span>}
-              {pluralize(counts[item.verdict], item.one, item.many)}
+              {t(item.text, { count: counts[item.verdict] })}
             </span>
           ))}
         </p>
@@ -226,29 +221,24 @@ function ClaimCountPanel({
 
 // Left panel of a scored report, or of an unscored one without claims to count.
 function ScorePanel({ score, solid }: { score: number | null; solid: string }) {
+  const t = useTranslations('report.band');
   return (
     <>
-      <PanelHeader
-        title="Credibilidad"
-        help="Qué es la puntuación de credibilidad"
-      >
-        Puntuación de credibilidad (0-100): cuanto más alta, más probable es que
-        el contenido sea veraz.
+      <PanelHeader title={t('credibility')} help={t('scoreHelp')}>
+        {t('scoreText')}
       </PanelHeader>
       <div
         className="flex items-baseline gap-2"
         role="img"
         aria-label={
-          score === null
-            ? 'Puntuación de credibilidad: sin puntuación suficiente'
-            : `Puntuación de credibilidad: ${score} de 100`
+          score === null ? t('noScoreLabel') : t('scoreLabel', { score })
         }
       >
         <b className="text-7xl leading-[.9] font-black tracking-[-.05em] @3xl:text-8xl">
           {score === null ? '?' : score}
         </b>
         <small className="shrink-0 text-lg font-semibold whitespace-nowrap text-white/55">
-          {score === null ? 'Sin puntuación' : '/ 100'}
+          {score === null ? t('noScoreShort') : '/ 100'}
         </small>
       </div>
       <Bar percent={score ?? 0} track="h-1 bg-white/14" fill={solid} />
@@ -257,8 +247,9 @@ function ScorePanel({ score, solid }: { score: number | null; solid: string }) {
 }
 
 export default function ResultBand({ result }: { result: ReportView }) {
+  const t = useTranslations('report');
+  const tVerdict = useTranslations('verdict');
   const score = result.credibility ?? null;
-  const verdict = getVerdictInfo(result.verdict);
   const meta = VERDICT_META[result.verdict];
   const coverage = result.evidence_coverage ?? null;
   const claims = result.claims ?? [];
@@ -273,7 +264,7 @@ export default function ResultBand({ result }: { result: ReportView }) {
 
   return (
     <section
-      aria-label="Veredicto"
+      aria-label={t('band.label')}
       className="@container print:break-inside-avoid"
     >
       <div
@@ -299,16 +290,18 @@ export default function ResultBand({ result }: { result: ReportView }) {
               className={`size-2.5 rounded-full ${meta.solid}`}
               aria-hidden="true"
             />
-            {meta.label}
+            {tVerdict(result.verdict)}
           </span>
           <h2 className="max-w-160 text-2xl leading-tight font-extrabold tracking-tight text-balance @lg:text-3xl">
-            {result.headline ?? verdict.text}
+            {result.headline ? (
+              <span lang="es">{result.headline}</span>
+            ) : (
+              t(`content.${result.verdict}`)
+            )}
           </h2>
           {unscored === 'uncertain' && counts.fake === 0 && (
             <p className="text-base leading-normal text-white/80">
-              {claims.length === 1
-                ? 'No se ha clasificado como falsa.'
-                : 'Ninguna se ha clasificado como falsa.'}
+              {t('band.noneFalse', { count: claims.length })}
             </p>
           )}
           {(coverage != null || showClaimsMeter) && (
@@ -321,15 +314,15 @@ export default function ResultBand({ result }: { result: ReportView }) {
             >
               {coverage != null && (
                 <Meter
-                  label="Cobertura de evidencia"
+                  label={t('band.coverage')}
                   value={formatCoverage(coverage)}
                   percent={Math.round(coverage * 100)}
                 />
               )}
               {showClaimsMeter && (
                 <Meter
-                  label="Afirmaciones"
-                  value={pluralize(claims.length, 'afirmación', 'afirmaciones')}
+                  label={t('band.claims')}
+                  value={t('band.claimCount', { count: claims.length })}
                 >
                   <ClaimsBar claims={claims} />
                 </Meter>

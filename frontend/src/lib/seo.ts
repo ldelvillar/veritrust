@@ -8,7 +8,7 @@ import { getPathname } from '@/i18n/navigation';
 const { domain, name, seo } = SITE_CONFIG;
 
 // Territory each language is announced with to social networks.
-const OPEN_GRAPH_LOCALE: Record<Locale, string> = {
+export const OPEN_GRAPH_LOCALE: Record<Locale, string> = {
   es: 'es_ES',
   en: 'en_US',
   de: 'de_DE',

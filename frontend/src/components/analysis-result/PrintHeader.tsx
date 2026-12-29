@@ -1,6 +1,9 @@
+import { useFormatter, useTranslations } from 'next-intl';
+
 // Branded header that only appears when printing (PDF), not on screen.
 export default function PrintHeader({ createdAt }: { createdAt: string }) {
-  const formattedDate = new Date(createdAt).toLocaleDateString('es-ES', {
+  const t = useTranslations('report');
+  const formattedDate = useFormatter().dateTime(new Date(createdAt), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -24,7 +27,7 @@ export default function PrintHeader({ createdAt }: { createdAt: string }) {
         </span>
       </div>
       <span className="text-xs font-semibold text-muted">
-        Informe de credibilidad · {formattedDate}
+        {t('print.title')} · {formattedDate}
       </span>
     </div>
   );

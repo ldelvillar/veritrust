@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import MedicalCross from '@/assets/MedicalCross';
 import type { NumberedSource } from '@/lib/evidence';
 import Cite from './Cite';
@@ -8,6 +9,7 @@ export interface SummaryLine {
 }
 
 export default function ReportSummary({ lines }: { lines: SummaryLine[] }) {
+  const t = useTranslations('report');
   if (lines.length === 0) return null;
 
   return (
@@ -20,7 +22,7 @@ export default function ReportSummary({ lines }: { lines: SummaryLine[] }) {
         className="flex items-center gap-2 text-sm font-bold text-ink"
       >
         <MedicalCross className="size-4 text-primary" aria-hidden />
-        En resumen
+        {t('summary')}
       </h2>
       <ul className="mt-3 space-y-2.5">
         {lines.map((line, index) => (
@@ -33,7 +35,7 @@ export default function ReportSummary({ lines }: { lines: SummaryLine[] }) {
               aria-hidden
             />
             <span className="min-w-0">
-              {line.text}
+              <span lang="es">{line.text}</span>
               {line.cites.map(reference => (
                 <Cite key={reference.number} reference={reference} />
               ))}

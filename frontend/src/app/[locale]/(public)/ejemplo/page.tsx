@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import DocumentIcon from '@/assets/Document';
-import AnalysisResult from '@/components/AnalysisResult';
+import PublicReport from '../_components/PublicReport';
 import JsonLd from '@/components/JsonLd';
 import PublicButton from '@/components/PublicButton';
 import type { ReportView } from '@/components/analysis-result/types';
@@ -174,7 +174,7 @@ export default function EjemploPage() {
         </PublicButton>
       </div>
 
-      <AnalysisResult result={SAMPLE_REPORT} isPublic={true} />
+      <PublicReport result={SAMPLE_REPORT} isPublic={true} />
     </section>
   );
 }
