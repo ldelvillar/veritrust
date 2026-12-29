@@ -34,6 +34,11 @@ describe('useThemeState', () => {
     rerender();
     expect(result.current.theme).toBe('dark');
     expect(result.current.canSave).toBe(true);
+
+    // Signing out empties the user while the app is still on screen.
+    user = undefined;
+    rerender();
+    expect(result.current.theme).toBe('dark');
   });
 
   it.each([{}, { theme: 'sepia' }, { theme: 3 }])(

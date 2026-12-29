@@ -28,6 +28,7 @@ export function useThemeState(initialTheme: Theme): ThemeState {
   const { user } = useUser();
   // Shown at once, until the account holds it or its save fails.
   const [chosen, setChosen] = useState<Theme | null>(null);
+  const [lastKnown, setLastKnown] = useState(initialTheme);
   const [error, setError] = useState<string | null>(null);
   const lastChoice = useRef(0);
   const saves = useRef(Promise.resolve());
@@ -53,9 +54,13 @@ export function useThemeState(initialTheme: Theme): ThemeState {
     [user]
   );
 
-  const account = user ? (savedTheme(user.unsafeMetadata) ?? 'system') : null;
+  // Without a user, before Clerk loads and while signing out, the last theme known stays.
+  const account = user
+    ? (savedTheme(user.unsafeMetadata) ?? 'system')
+    : lastKnown;
+  if (account !== lastKnown) setLastKnown(account);
   return {
-    theme: chosen ?? account ?? initialTheme,
+    theme: chosen ?? account,
     canSave: Boolean(user),
     setTheme,
     error,
