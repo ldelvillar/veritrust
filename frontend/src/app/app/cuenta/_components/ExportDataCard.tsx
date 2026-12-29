@@ -26,7 +26,7 @@ export default function ExportDataCard({
   return (
     <section
       aria-labelledby="cuenta-export-title"
-      className="rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] md:p-7"
+      className="rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] md:p-7"
     >
       <div className="flex items-start gap-3.5">
         <span

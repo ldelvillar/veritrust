@@ -42,7 +42,7 @@ export default function AlertsCard({
   total: number;
 }) {
   return (
-    <section className="flex flex-col rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
+    <section className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg leading-tight font-bold tracking-[-0.015em] text-ink">
@@ -115,7 +115,7 @@ export default function AlertsCard({
                     </div>
                   </div>
 
-                  <div className="grid size-8.5 shrink-0 place-items-center self-center rounded-lg border border-line bg-white text-faint transition-transform duration-150 group-hover:translate-x-0.5">
+                  <div className="grid size-8.5 shrink-0 place-items-center self-center rounded-lg border border-line bg-card text-faint transition-transform duration-150 group-hover:translate-x-0.5">
                     <ArrowRightIcon className="size-4" strokeWidth={2.1} />
                   </div>
                 </Link>

@@ -9,7 +9,7 @@ interface HelpHeroProps {
 
 export default function HelpHero({ articles, faq, popular }: HelpHeroProps) {
   return (
-    <div className="relative mb-8 overflow-hidden rounded-2xl bg-primary px-8 py-11 text-white shadow-[0_18px_44px_rgba(12,79,82,.28)] md:px-11">
+    <div className="relative mb-8 overflow-hidden rounded-2xl bg-primary-fill px-8 py-11 text-white shadow-[0_18px_44px_rgba(12,79,82,.28)] md:px-11">
       <div className="pointer-events-none absolute -top-20 -right-16 size-72 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.16),transparent_62%)]" />
       <div className="pointer-events-none absolute -bottom-36 left-[38%] size-64 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.5),transparent_60%)]" />
 

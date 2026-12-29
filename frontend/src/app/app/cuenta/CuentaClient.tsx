@@ -14,6 +14,7 @@ import DangerZoneCard from './_components/DangerZoneCard';
 import DeleteAllDialog from './_components/DeleteAllDialog';
 import McpCard from './_components/McpCard';
 import PlanCard from './_components/PlanCard';
+import ThemeCard from './_components/ThemeCard';
 
 interface CuentaClientProps {
   initialCount: number;
@@ -107,6 +108,8 @@ export default function CuentaClient({ initialCount }: CuentaClientProps) {
         <McpCard />
 
         <AccountSummaryCard totalCount={count} historyDays={historyDays} />
+
+        <ThemeCard />
 
         <ExportDataCard
           totalCount={knownCount}

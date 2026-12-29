@@ -60,7 +60,7 @@ export default function FeedbackCard({
   if (submitted) {
     return (
       <div className="flex gap-3 rounded-xl border border-success/30 bg-success-soft p-4 print:hidden">
-        <div className="grid size-9 shrink-0 place-items-center rounded-xl border border-success/30 bg-white text-success-ink">
+        <div className="grid size-9 shrink-0 place-items-center rounded-xl border border-success/30 bg-card text-success-ink">
           <Check className="size-4.5" />
         </div>
         <div>
@@ -76,7 +76,7 @@ export default function FeedbackCard({
   }
 
   return (
-    <div className="rounded-xl border border-line bg-white p-5 shadow-sm print:hidden">
+    <div className="rounded-xl border border-line bg-card p-5 shadow-sm print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-ink">
@@ -135,7 +135,7 @@ export default function FeedbackCard({
                   className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-bold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${
                     suggestedVerdict === verdict
                       ? `border-transparent ${VERDICT_META[verdict].pill}`
-                      : 'border-line-strong bg-white text-body hover:border-primary'
+                      : 'border-line-strong bg-card text-body hover:border-primary'
                   }`}
                 >
                   <input
@@ -166,7 +166,7 @@ export default function FeedbackCard({
               disabled={isSubmitting}
               onChange={e => setComment(e.target.value)}
               placeholder="Ej.: la fuente citada desmiente esta afirmación…"
-              className="mt-2 min-h-20 w-full resize-y rounded-lg border border-line-strong bg-surface-subtle px-3.5 py-2.5 font-[inherit] text-sm leading-relaxed text-body transition-all placeholder:text-faint focus:border-primary focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 min-h-20 w-full resize-y rounded-lg border border-line-strong bg-surface-subtle px-3.5 py-2.5 font-[inherit] text-sm leading-relaxed text-body transition-all placeholder:text-faint focus:border-primary focus:bg-card focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
 

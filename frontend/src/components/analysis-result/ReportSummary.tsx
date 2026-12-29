@@ -13,7 +13,7 @@ export default function ReportSummary({ lines }: { lines: SummaryLine[] }) {
   return (
     <section
       aria-labelledby="summary-heading"
-      className="rounded-2xl border border-line bg-white px-6 py-5 shadow-sm md:px-8 print:break-inside-avoid"
+      className="rounded-2xl border border-line bg-card px-6 py-5 shadow-sm md:px-8 print:break-inside-avoid"
     >
       <h2
         id="summary-heading"

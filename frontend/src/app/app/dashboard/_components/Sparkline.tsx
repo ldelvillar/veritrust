@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 export default function Sparkline({
   data,
   color,
@@ -5,6 +7,7 @@ export default function Sparkline({
   data: number[];
   color: string;
 }) {
+  const gid = useId();
   const W = 74,
     H = 30,
     p = 3;
@@ -20,7 +23,6 @@ export default function Sparkline({
     .map((q, i) => `${i ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`)
     .join(' ');
   const area = `${d} L ${(W - p).toFixed(1)} ${H - p} L ${p} ${H - p} Z`;
-  const gid = `sg-${color.replace('#', '')}`;
   const last = pts[pts.length - 1];
   return (
     <svg

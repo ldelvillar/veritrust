@@ -41,7 +41,7 @@ export default function HelpCategories({
             <a
               key={category.title}
               href={`#${category.slug}`}
-              className="group flex cursor-pointer flex-col gap-3 rounded-2xl border border-line bg-white p-5.5 shadow-sm transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md"
+              className="group flex cursor-pointer flex-col gap-3 rounded-2xl border border-line bg-card p-5.5 shadow-sm transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md"
             >
               <div className="grid size-11 place-items-center rounded-xl bg-primary-soft text-primary">
                 <HelpCategoryIcon name={category.icon} />

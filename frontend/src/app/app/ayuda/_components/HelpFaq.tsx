@@ -14,7 +14,7 @@ export default function HelpFaq({ items }: { items: FaqItem[] }) {
   const [open, setOpen] = useState<number>(0);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
       {items.map((f, i) => {
         const isOpen = open === i;
         return (
@@ -34,7 +34,7 @@ export default function HelpFaq({ items }: { items: FaqItem[] }) {
               <span
                 className={`grid size-6.5 shrink-0 place-items-center rounded-lg transition-transform ${
                   isOpen
-                    ? 'rotate-45 bg-primary text-white'
+                    ? 'rotate-45 bg-primary-fill text-white'
                     : 'bg-surface text-accent'
                 }`}
               >

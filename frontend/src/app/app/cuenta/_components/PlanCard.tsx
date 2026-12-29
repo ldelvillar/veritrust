@@ -168,7 +168,7 @@ function FreePlan({
               onClick={() => setBillingInterval(option.value)}
               className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
                 active
-                  ? 'bg-white text-ink shadow-sm'
+                  ? 'bg-card text-ink shadow-sm'
                   : 'text-muted hover:text-ink'
               }`}
             >
@@ -297,7 +297,7 @@ export default function PlanCard() {
     <section
       id="plan"
       aria-labelledby="cuenta-plan-title"
-      className="scroll-mt-6 rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] md:p-7"
+      className="scroll-mt-6 rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] md:p-7"
     >
       <div className="flex items-start justify-between gap-4">
         <h2
@@ -308,7 +308,7 @@ export default function PlanCard() {
         </h2>
         <span
           className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold tracking-wide uppercase ${
-            isPro ? 'bg-primary text-white' : 'bg-surface text-body'
+            isPro ? 'bg-primary-fill text-white' : 'bg-surface text-body'
           }`}
         >
           {PLAN_LABEL[plan.plan]}

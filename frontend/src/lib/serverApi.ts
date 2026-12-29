@@ -1,11 +1,12 @@
 import 'server-only';
 
-import { auth } from '@clerk/nextjs/server';
+import { auth, currentUser } from '@clerk/nextjs/server';
 import { cache } from 'react';
 
 import { serverEnv } from '@/env/server';
 import { throwIfNotOk } from '@/lib/apiClient';
 import { PLAN_PATH, type PlanResponse } from '@/lib/plan';
+import { savedTheme, type Theme } from '@/lib/theme';
 
 const TOKEN_TEMPLATE = 'veritrust-api';
 
@@ -49,3 +50,9 @@ export async function fetchPublicJsonServer<T>(path: string): Promise<T> {
 export const fetchPlanServer = cache(() =>
   fetchJsonServer<PlanResponse>(PLAN_PATH)
 );
+
+// Theme saved in the account, so the first paint already wears it.
+export async function fetchThemeServer(): Promise<Theme> {
+  const user = await currentUser();
+  return savedTheme(user?.unsafeMetadata);
+}

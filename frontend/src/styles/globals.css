@@ -2,6 +2,21 @@
 @layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
 
+/* Page root while the app shows the dark theme, chosen or the system's; paper stays light */
+@custom-variant app-dark {
+  @media screen {
+    &:has([data-theme='dark']) {
+      @slot;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      &:has([data-theme='system']) {
+        @slot;
+      }
+    }
+  }
+}
+
 @theme {
   /* Typography: Onest for UI and body, Instrument Serif for large headlines */
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
@@ -22,6 +37,10 @@
   --color-primary-soft-strong: #d3e3e2;
   --color-border: #12211f26;
 
+  /* Primary as a background under white text, so it stays dark where the primary text turns light */
+  --color-primary-fill: #0c4f52;
+  --color-primary-fill-strong: #073a3e;
+
   /* Secondary brand accent, lighter than primary (eyebrows, active nav) */
   --color-accent: #16686b;
 
@@ -36,6 +55,14 @@
   --color-line-strong: #d6d9d1;
   --color-surface: #f4f2ec;
   --color-surface-subtle: #faf9f5;
+
+  /* Cards, menus and dialogs of the app, and the veil behind a dialog */
+  --color-card: #fff;
+  --color-scrim: #12211f;
+
+  /* Loading skeleton */
+  --color-skeleton: #e9e7e0;
+  --color-skeleton-shine: #f6f4ee;
 
   /* Background of dark brand sections */
   --color-ink-deep: #0a2b2e;
@@ -58,6 +85,7 @@
   --color-danger: #dc4433;
   --color-danger-soft: #fce4e0;
   --color-danger-ink: #b23223;
+  --color-danger-fill-strong: #b23223;
   --color-danger-g1: #e2604a;
   --color-danger-g2: #c73824;
 
@@ -108,6 +136,63 @@
   --color-verdict-real-on-dark: #5fe0a8;
   --color-verdict-uncertain-on-dark: #f0c479;
   --color-verdict-fake-on-dark: #f3899b;
+}
+
+/* Dark theme of the app: the same tokens, where tints turn deep and inks turn light */
+:root {
+  @variant app-dark {
+    color-scheme: dark;
+
+    --color-primary: #6cc5bf;
+    --color-primary-strong: #a5e4df;
+    --color-primary-soft: #132d2d;
+    --color-primary-soft-strong: #1b3d3d;
+    --color-border: #edeeee26;
+    --color-primary-fill: #17706f;
+    --color-primary-fill-strong: #125a5a;
+    --color-accent: #54b0aa;
+
+    --color-ink: #edeeee;
+    --color-body: #d0d3d3;
+    --color-muted: #a9aeae;
+    --color-faint: #909696;
+
+    --color-line: #252727;
+    --color-line-strong: #383b3b;
+    --color-surface: #0a0b0b;
+    --color-surface-subtle: #0e0f0f;
+    --color-card: #141515;
+    --color-scrim: #000;
+    --color-ink-deep: #0a2829;
+
+    --color-skeleton: #1e2020;
+    --color-skeleton-shine: #2b2e2e;
+
+    --color-verdict-real-soft: #0f2c22;
+    --color-verdict-real-ink: #5fe0a8;
+    --color-verdict-uncertain-soft: #30250f;
+    --color-verdict-uncertain-ink: #f0c479;
+    --color-verdict-mixed-soft: #341f12;
+    --color-verdict-mixed-ink: #f4a577;
+    --color-verdict-fake-soft: #381a21;
+    --color-verdict-fake-ink: #f593a4;
+
+    --color-danger-soft: #381a16;
+    --color-danger-ink: #f79a8b;
+    --color-success-soft: #122c19;
+    --color-success-ink: #7ad794;
+    --color-warning-soft: #2c200a;
+    --color-warning-ink: #f7bd5c;
+
+    --color-db-pubmed: #9cc0ef;
+    --color-db-pubmed-soft: #1b2c44;
+    --color-db-europepmc: #f0a0ae;
+    --color-db-europepmc-soft: #3f1f27;
+    --color-db-openfda: #a9bcf0;
+    --color-db-openfda-soft: #202a47;
+    --color-db-cima: #f0a0bd;
+    --color-db-cima-soft: #3f1d2b;
+  }
 }
 
 /* The margin belongs to the page, so every printed page has it, not only the first and the last. */
@@ -237,9 +322,9 @@ html {
 .skeleton {
   background: linear-gradient(
     90deg,
-    var(--skeleton-base, #e9e7e0) 25%,
-    var(--skeleton-shine, #f6f4ee) 50%,
-    var(--skeleton-base, #e9e7e0) 75%
+    var(--skeleton-base, var(--color-skeleton)) 25%,
+    var(--skeleton-shine, var(--color-skeleton-shine)) 50%,
+    var(--skeleton-base, var(--color-skeleton)) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s ease-in-out infinite;
@@ -415,6 +500,6 @@ html {
 }
 
 ::selection {
-  background-color: var(--color-primary);
+  background-color: var(--color-primary-fill);
   color: #fff;
 }

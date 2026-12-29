@@ -41,7 +41,7 @@ export default function UpgradePrompt({
     <div
       className={`flex flex-col items-center rounded-2xl border border-primary/20 bg-primary-soft p-6 text-center ${className}`}
     >
-      <span className="grid size-11 place-items-center rounded-xl bg-white text-primary">
+      <span className="grid size-11 place-items-center rounded-xl bg-card text-primary">
         <SparkleIcon className="size-5" aria-hidden />
       </span>
       {title && <h2 className="mt-3.5 text-lg font-bold text-ink">{title}</h2>}

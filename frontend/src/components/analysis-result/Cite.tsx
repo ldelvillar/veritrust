@@ -218,7 +218,7 @@ export default function Cite({
           state.current.focused = false;
           update();
         }}
-        className="mx-px inline-grid h-4 min-w-4 place-items-center rounded bg-primary-soft px-1 text-xs leading-none font-bold text-primary-strong no-underline transition hover:bg-primary hover:text-white focus:ring-2 focus:ring-primary/30 focus:outline-none"
+        className="mx-px inline-grid h-4 min-w-4 place-items-center rounded bg-primary-soft px-1 text-xs leading-none font-bold text-primary-strong no-underline transition hover:bg-primary-fill hover:text-white focus:ring-2 focus:ring-primary/30 focus:outline-none"
       >
         {number}
       </a>
@@ -230,7 +230,7 @@ export default function Cite({
         hidden={!open}
         // Fixed to the screen and over the sticky bars, so no container clips it and no bar covers it; its width is set while placing it.
         style={position}
-        className="fixed z-60 rounded-xl border border-line bg-white p-3 text-left text-xs leading-snug font-normal text-body shadow-lg print:hidden"
+        className="fixed z-60 rounded-xl border border-line bg-card p-3 text-left text-xs leading-snug font-normal text-body shadow-lg print:hidden"
       >
         <span className="flex items-center gap-2.5">
           <DatabaseMark database={source.database} size="sm" />

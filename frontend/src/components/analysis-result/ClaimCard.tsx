@@ -33,7 +33,7 @@ export default function ClaimCard({
     <article
       id={claimCardId(claimIndex)}
       tabIndex={-1}
-      className="scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-white shadow-sm focus:outline-none print:break-inside-avoid print:overflow-visible print:shadow-none"
+      className="scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-card shadow-sm focus:outline-none print:break-inside-avoid print:overflow-visible print:shadow-none"
     >
       <header
         className={`flex gap-4 bg-surface-subtle px-6 py-5 print:break-inside-avoid print:break-after-avoid ${hasBody ? 'border-b border-line print:rounded-t-2xl' : 'print:rounded-2xl'}`}

@@ -10,7 +10,7 @@ export default function AppNotFound() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-5 py-8 min-[881px]:px-12 min-[881px]:py-14">
       <div className="animate-fade-in flex w-full flex-col items-center">
-        <div className="flex w-full max-w-210 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(18,33,31,0.05),0_10px_30px_rgba(18,33,31,0.06)] min-[1180px]:flex-row">
+        <div className="flex w-full max-w-210 flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-[0_1px_2px_rgba(18,33,31,0.05),0_10px_30px_rgba(18,33,31,0.06)] min-[1180px]:flex-row">
           <div className="flex flex-col items-center justify-center gap-3.5 border-b border-line bg-surface-subtle px-5 py-7 min-[1180px]:basis-68 min-[1180px]:border-r min-[1180px]:border-b-0 min-[1180px]:py-8.5">
             <div className="relative size-43">
               <svg
