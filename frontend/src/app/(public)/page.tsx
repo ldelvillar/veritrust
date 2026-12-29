@@ -4,6 +4,7 @@ import Faq, { faqEntries } from './_components/Faq';
 import Features from './_components/Features';
 import Hero from './_components/Hero';
 import HowItWorks from './_components/HowItWorks';
+import Mcp from './_components/Mcp';
 import Pricing from './_components/Pricing';
 import SampleReport from './_components/SampleReport';
 import Sources from './_components/Sources';
@@ -84,6 +85,7 @@ export default function Home() {
       <Features />
       <SampleReport />
       <UseCases />
+      <Mcp />
       <Pricing />
       <Faq />
       <Cta />

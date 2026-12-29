@@ -28,16 +28,16 @@ const useCases = [
 
 export default function UseCases() {
   return (
-    <section id="casos" className="bg-ink-deep py-24 text-white max-md:py-18">
+    <section id="casos" className="bg-surface py-24 max-md:py-18">
       <div className={container}>
         <div className="mx-auto mb-14 max-w-170 text-center">
-          <span className="text-sm font-extrabold tracking-[0.12em] text-white/60 uppercase">
+          <span className="text-sm font-extrabold tracking-[0.12em] text-primary uppercase">
             Casos de uso
           </span>
-          <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-white md:text-display-md">
+          <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
             Hecho para quienes combaten la desinformación
           </h2>
-          <p className="text-lg leading-relaxed text-white/70">
+          <p className="text-lg leading-relaxed text-muted">
             Desde redacciones hasta organismos de salud pública, VeriTrust
             acelera la verificación sin renunciar al rigor.
           </p>
@@ -46,24 +46,24 @@ export default function UseCases() {
           {useCases.map(uc => (
             <article
               key={uc.title}
-              className="rounded-2xl border border-white/10 bg-white/5 p-8.5 transition hover:border-white/20 hover:bg-white/8"
+              className="rounded-2xl border border-line bg-white p-8.5"
             >
-              <div className="mb-5 grid size-12.5 place-items-center rounded-xl bg-white/10 text-white/80">
+              <div className="mb-5 grid size-12.5 place-items-center rounded-xl bg-primary-soft text-primary">
                 <uc.Icon className="size-6" />
               </div>
-              <h3 className="mb-3 text-2xl font-semibold text-white">
+              <h3 className="mb-3 text-2xl font-semibold text-ink">
                 {uc.title}
               </h3>
-              <p className="mb-4.5 text-sm leading-relaxed text-white/70">
+              <p className="mb-4.5 text-sm leading-relaxed text-muted">
                 {uc.body}
               </p>
               <ul className="flex flex-col gap-2.5">
                 {uc.items.map(item => (
                   <li
                     key={item}
-                    className="flex items-center gap-2.5 text-sm font-medium text-white/85"
+                    className="flex items-center gap-2.5 text-sm font-medium text-body"
                   >
-                    <CheckIcon className="size-4.25 shrink-0 text-verdict-real" />
+                    <CheckIcon className="size-4.25 shrink-0 text-verdict-real-ink" />
                     {item}
                   </li>
                 ))}
