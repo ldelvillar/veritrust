@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import ArrowRightIcon from '@/assets/ArrowRight';
 
 import type { HelpArticle, HelpCategory } from '../helpContent';
@@ -8,27 +10,22 @@ interface HelpCategoriesProps {
   categories: HelpCategory[];
 }
 
-function formatArticleCount(count: number) {
-  return count === 1 ? '1 artículo' : `${count} artículos`;
-}
-
 export default function HelpCategories({
   articles,
   categories,
 }: HelpCategoriesProps) {
+  const t = useTranslations('help');
+
   return (
     <>
       <div className="mt-8 mb-2">
         <div className="mb-1 text-xs font-bold tracking-[0.13em] text-primary uppercase">
-          Explora
+          {t('explore')}
         </div>
         <h2 className="text-xl font-bold tracking-[-0.02em] text-ink">
-          Explora por categoría
+          {t('categoriesTitle')}
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          Seis áreas que cubren todo el ciclo: desde tu primer análisis hasta la
-          facturación.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('categoriesText')}</p>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -52,7 +49,7 @@ export default function HelpCategories({
               </p>
               <div className="mt-auto flex items-center justify-between pt-1">
                 <span className="text-xs font-bold text-muted">
-                  {formatArticleCount(count)}
+                  {t('articleCount', { count })}
                 </span>
                 <ArrowRightIcon
                   className="transition group-hover:translate-x-0.5 group-hover:stroke-accent"

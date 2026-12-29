@@ -1,4 +1,4 @@
-import type { BillingInterval, PlanName } from '@/lib/plan';
+import type { BillingInterval } from '@/lib/plan';
 
 // Pro prices including VAT, as Stripe charges them, shared by the landing and /app/cuenta.
 export const PRO_PRICE: Record<BillingInterval, string> = {
@@ -6,26 +6,22 @@ export const PRO_PRICE: Record<BillingInterval, string> = {
   year: '290€',
 };
 
-export const PLAN_LABEL: Record<PlanName, string> = {
-  free: 'Gratis',
-  pro: 'Pro',
-};
-
+// Keys of the `planFeatures` messages, in the order they are listed.
 export const FREE_FEATURES = [
-  '10 análisis al mes',
-  'Textos de hasta 3.000 caracteres',
-  'Verifica contenidos de texto y enlaces',
-  'Historial de los últimos 30 días',
-  'Los mismos modelos y fuentes que Pro',
-];
+  'count',
+  'length',
+  'types',
+  'history',
+  'models',
+] as const;
 
 export const PRO_FEATURES = [
-  '300 análisis al mes',
-  'Textos de hasta 10.000 caracteres',
-  'Verifica contenido de archivos',
-  'Historial completo con búsqueda, filtros y dashboard',
-  'Descarga de informes en PDF',
-  'Exportación a CSV',
-  'Enlaces públicos para compartir informes',
-  'Úsalo desde asistentes de IA (MCP)',
-];
+  'count',
+  'length',
+  'types',
+  'history',
+  'pdf',
+  'csv',
+  'share',
+  'mcp',
+] as const;

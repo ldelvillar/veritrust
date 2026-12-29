@@ -2,6 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type CopyState = 'idle' | 'copied' | 'error';
 
+/** The `copy` message for each state. */
+export const COPY_TEXT = {
+  idle: 'button',
+  copied: 'done',
+  error: 'failed',
+} as const satisfies Record<CopyState, string>;
+
 const RESET_MS = 2000;
 
 export function useCopyToClipboard() {

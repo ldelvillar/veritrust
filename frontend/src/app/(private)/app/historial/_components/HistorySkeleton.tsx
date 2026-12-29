@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import PageHeader from '@/components/PageHeader';
 
 // Skeleton rows with the same silhouette as a result card.
-export function SkeletonRows({ count }: { count: number }) {
+export function SkeletonRows({ count = 5 }: { count?: number }) {
   return (
     <div className="flex flex-col gap-3">
       {Array.from({ length: count }).map((_, i) => (
@@ -71,7 +71,7 @@ export default function HistorySkeleton() {
         <div className="skeleton h-11.5 w-37.5 rounded-xl" />
       </div>
 
-      <SkeletonRows count={5} />
+      <SkeletonRows />
     </div>
   );
 }

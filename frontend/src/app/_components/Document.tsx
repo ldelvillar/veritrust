@@ -23,10 +23,15 @@ const instrumentSerif = Instrument_Serif({
   display: 'swap',
 });
 
+/** Some namespaces, each with some of its texts. */
+type PartialMessages = {
+  [Name in keyof Messages]?: Partial<Messages[Name]>;
+};
+
 interface DocumentProps {
   locale: Locale;
   /** The messages its client components use, which travel with every page. */
-  messages: Partial<Messages>;
+  messages: PartialMessages;
   children: React.ReactNode;
 }
 

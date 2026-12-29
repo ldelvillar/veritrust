@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { FREE_FEATURES, PRO_FEATURES, PRO_PRICE } from '@/config/plans';
 import JsonLd from '@/components/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
+import { DEFAULT_LOCALE } from '@/i18n/locales';
 import { pageJsonLd, publicMetadata } from '@/lib/seo';
 import {
   EmailLink,
@@ -21,7 +23,12 @@ export const metadata: Metadata = publicMetadata(PAGE);
 
 const jsonLd = pageJsonLd(PAGE);
 
-export default function TerminosYCondicionesPage() {
+export default async function TerminosYCondicionesPage() {
+  const t = await getTranslations({
+    locale: DEFAULT_LOCALE,
+    namespace: 'planFeatures',
+  });
+
   return (
     <>
       <JsonLd data={jsonLd} />
@@ -101,7 +108,7 @@ export default function TerminosYCondicionesPage() {
             </p>
             <ul className={legalListClass}>
               {FREE_FEATURES.map(feature => (
-                <li key={feature}>{feature}</li>
+                <li key={feature}>{t(`free.${feature}`)}</li>
               ))}
             </ul>
             <p className="mt-3 text-base leading-7 text-body">
@@ -109,7 +116,7 @@ export default function TerminosYCondicionesPage() {
             </p>
             <ul className={legalListClass}>
               {PRO_FEATURES.map(feature => (
-                <li key={feature}>{feature}</li>
+                <li key={feature}>{t(`pro.${feature}`)}</li>
               ))}
             </ul>
             <p className="mt-3 text-base leading-7 text-body">

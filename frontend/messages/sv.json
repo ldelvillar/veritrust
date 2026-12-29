@@ -13,7 +13,8 @@
     "delete": "Ta bort",
     "retry": "Försök igen",
     "close": "Stäng",
-    "unknownError": "Något gick fel. Försök igen."
+    "unknownError": "Något gick fel. Försök igen.",
+    "clearSearch": "Rensa sökningen"
   },
   "nav": {
     "label": "Huvudmeny",
@@ -631,7 +632,6 @@
     "loading": "Hämtar din historik…",
     "loadingAnalyses": "Hämtar analyser…",
     "search": "Sök på titel eller källa…",
-    "clearSearch": "Rensa sökningen",
     "filterType": "Filtrera på typ",
     "filterStatus": "Filtrera på status",
     "filterDate": "Filtrera på period",
@@ -875,16 +875,564 @@
         "signIn": "Skapa pluginet, installera det och logga in med ditt VeriTrust-konto."
       },
       "claudeCode": {
-        "run": "Kör {command}",
-        "signIn": "Skriv {command} i Claude Code, välj VeriTrust och logga in med ditt konto i webbläsaren."
+        "run": "Kör <command></command>",
+        "signIn": "Skriv <command></command> i Claude Code, välj VeriTrust och logga in med ditt konto i webbläsaren."
       },
       "cursor": {
-        "add": "Lägg till servern i filen {file}: {code}",
+        "add": "Lägg till servern i filen <file></file>: <code></code>",
         "signIn": "Anslut VeriTrust i Cursors MCP-inställningar och logga in med ditt konto i webbläsaren."
       },
       "grok": {
         "open": "Öppna <b>grok.com/connectors</b>, skapa en ny koppling och välj alternativet <em>Custom</em>.",
         "signIn": "Klistra in serveradressen och logga in med ditt VeriTrust-konto."
+      },
+      "text": "Granska medicinska påståenden från Claude, ChatGPT, Cursor eller Grok utan att lämna samtalet."
+    }
+  },
+  "help": {
+    "metaTitle": "Hjälpcenter",
+    "metaDescription": "VeriTrusts hjälpcenter med användarguide, vanliga frågor och support.",
+    "title": "Vad kan vi hjälpa dig med?",
+    "intro": "Guider, källor och svar som hjälper dig att granska medicinsk information.",
+    "explore": "Utforska",
+    "categoriesTitle": "Utforska efter kategori",
+    "categoriesText": "Sex områden som täcker allt från din första analys till fakturering.",
+    "articleCount": "{count, plural, one {# artikel} other {# artiklar}}",
+    "articles": "Artiklar",
+    "catalogTitle": "Guider i hjälpcentret",
+    "catalogText": "Alla artiklar efter kategori, med steg, kriterier och felsökning.",
+    "start": "Kom igång",
+    "stepsTitle": "Din första analys i 3 steg",
+    "stepsText": "Så arbetar systemet av agenter med ditt innehåll.",
+    "faqEyebrow": "Frågor",
+    "faqTitle": "Vanliga frågor",
+    "faqText": "Det vi oftast får frågor om: användning, integritet och rapporter.",
+    "contactTitle": "Hittar du inte det du söker?",
+    "contactText": "Vårt team svarar inom 24 arbetstimmar. Skriv till oss eller boka ett möte.",
+    "contactSupport": "Kontakta support",
+    "bookDemo": "Boka demo",
+    "category": {
+      "primeros-pasos": {
+        "title": "Första stegen",
+        "text": "Starta din första analys på under en minut."
+      },
+      "leer-informe": {
+        "title": "Så läser du en rapport",
+        "text": "Poäng, påståenden, omdömen och källor."
+      },
+      "fuentes-metodologia": {
+        "title": "Källor och metod",
+        "text": "PubMed, Europe PMC, openFDA och CIMA: så granskar vi varje uppgift."
+      },
+      "cuenta-planes": {
+        "title": "Konto och planer",
+        "text": "Ditt konto, användningsgränser och planer."
+      },
+      "privacidad-datos": {
+        "title": "Integritet och data",
+        "text": "Så hanterar och skyddar vi ditt innehåll."
+      },
+      "solucion-problemas": {
+        "title": "Felsökning",
+        "text": "Vanliga fel och hur du löser dem."
+      }
+    },
+    "step": {
+      "content": {
+        "title": "Lägg in innehållet",
+        "text": "Klistra in en text, ange en länk eller ladda upp ett dokument (PDF, TXT eller MD). Extraheraren läser innehållet.",
+        "tags": "Text, Länk, Fil"
+      },
+      "check": {
+        "title": "Agenterna granskar",
+        "text": "Extraheraren plockar ut påståendena, Översättaren gör kliniska termer enhetliga, Utredaren söker biomedicinsk evidens och bedömer varje källa, och Experten förklarar omdömet.",
+        "tags": "Extraherare, Översättare, Utredare, Expert"
+      },
+      "read": {
+        "title": "Läs din rapport",
+        "text": "Få en förklarad trovärdighetspoäng, påstående för påstående och med källor.",
+        "tags": "Poäng, Påståenden, Källor"
+      }
+    },
+    "topic": {
+      "use": "Användning",
+      "privacy": "Integritet",
+      "report": "Rapport"
+    },
+    "faq": {
+      "advice": {
+        "q": "Ersätter VeriTrust medicinsk rådgivning?",
+        "a": "Nej. VeriTrust är ett vägledande verktyg som bedömer hur trovärdig information är. Det <b>ersätter inte</b> diagnos eller råd från vårdpersonal."
+      },
+      "stored": {
+        "q": "Sparas innehållet jag analyserar?",
+        "a": "Ja, det finns i din historik tills du tar bort det och <b>används inte för att träna modeller</b>. Du kan ta bort en analys under ”Tidigare analyser” eller all aktivitet under ”Konto och plan”."
+      },
+      "score": {
+        "q": "Hur beräknas trovärdighetspoängen?",
+        "a": "Varje påstående jämförs med biomedicinsk litteratur: källorna som stöder eller motsäger det avgör omdömet. Poängen från 0 till 100 kommer från analysens omdöme och dess säkerhet (nära 100 sant, nära 0 falskt) och dämpas när evidensen är svag. Osäkra eller delvis falska analyser har ingen poäng: rapporten räknar i stället hur många påståenden som är falska eller inte kunde bekräftas."
+      },
+      "time": {
+        "q": "Hur lång tid tar en analys?",
+        "a": "En analys tar oftast under en minut. Långa texter med många påståenden, eller texter som står i kö, kan ta några minuter."
+      },
+      "images": {
+        "q": "Kan jag analysera bilder eller skärmbilder?",
+        "a": "Vi stöder inte bilder eller skärmbilder som fil än. Giltiga format är <b>PDF, TXT och MD</b> (upp till 10 MB). Har du en skärmbild, kopiera texten och klistra in den."
+      },
+      "counts": {
+        "q": "Vad betyder antalet källor för varje påstående?",
+        "a": "Varje påstående visar hur många källor som är emot, för eller ej entydiga. Källor som inte kunde bedömas är markerade. Bara källor för och emot avgör omdömet. Är ett påstående osäkert för att källor saknas, inte är entydiga eller motsäger varandra, står det i rapporten."
+      }
+    },
+    "article": {
+      "mi-primer-analisis": {
+        "title": "Min första analys",
+        "text": "Klistra in ett medicinskt påstående, lägg till en länk eller ladda upp ett dokument, kontrollera att innehållet är läsbart och starta analysen från huvudvyn.",
+        "tags": "Start, Text, Länk"
+      },
+      "elegir-texto-enlace-archivo": {
+        "title": "Välja text, länk eller fil",
+        "text": "Använd inklistrad text för korta meddelanden, länkar för offentliga artiklar och filer när du vill analysera hela dokument.",
+        "tags": "Text, URL, Fil"
+      },
+      "preparar-documentos-largos": {
+        "title": "Förbereda långa dokument",
+        "text": "De första 10 000 tecknen analyseras och källor söks för upp till 8 påståenden per analys. Dela upp långa rapporter och undvik att blanda flera medicinska ämnen.",
+        "tags": "PDF, TXT, Format"
+      },
+      "analisis-pendiente": {
+        "title": "Vad händer medan analysen pågår",
+        "text": "Analysen står i kö medan agenterna plockar ut påståenden, gör språket enhetligt och jämför evidensen innan resultatet sparas.",
+        "tags": "Pågår, Kö, Process"
+      },
+      "estado-de-un-analisis": {
+        "title": "Förstå en analys status",
+        "text": "Pågår betyder att arbetet fortfarande är i gång, slutförd visar den färdiga rapporten och misslyckad betyder att du bör se över innehållet eller försöka igen.",
+        "tags": "Status, Rapport, Fel"
+      },
+      "guardar-resultados-anteriores": {
+        "title": "Spara och se tidigare resultat",
+        "text": "Använd historiken för att hitta tidigare analyser, filtrera efter ursprung, sortera efter poäng och ta bort det du inte behöver.",
+        "tags": "Historik, Filter, Ta bort"
+      },
+      "leer-la-puntuacion": {
+        "title": "Läsa poängen",
+        "text": "Poängen sammanfattar hur trovärdigt innehållet är från 0 till 100 och ska läsas ihop med varje påståendes omdöme och källor. Osäkra eller delvis falska rapporter har ingen poäng: de visar hur många påståenden som är falska eller obekräftade.",
+        "tags": "Poäng, Trovärdighet, Rapport"
+      },
+      "veredicto-verdadera-falsa": {
+        "title": "Förstå omdömet sant eller falskt",
+        "text": "Omdömet visar evidensens huvudriktning. Blandar texten falska och stödda påståenden är den ”delvis falskt”. Läs ”I korthet” och ”Varför” för varje påstående när det finns nyanser.",
+        "tags": "Omdöme, Evidens, Sammanhang"
+      },
+      "nivel-de-confianza": {
+        "title": "Källor för varje påstående",
+        "text": "Varje påstående visar hur många källor som är emot, för, ej entydiga eller ej bedömda, och varje källa anger sin studietyp. Täckningen säger hur många påståenden som har källor. Inget av dem mäter studiernas kvalitet eller medicinskt allvar.",
+        "tags": "Källor, Studietyp, Risk"
+      },
+      "afirmaciones-detectadas": {
+        "title": "Påståenden som hittats",
+        "text": "Varje påstående granskas för sig för att skilja uppgifter som går att kontrollera från åsikter, allmänna råd och meningar utan medicinskt innehåll att granska.",
+        "tags": "Påståenden, Extraherare, Detalj"
+      },
+      "explicacion-recomendaciones": {
+        "title": "I korthet och varför",
+        "text": "”I korthet” återger i några meningar vad källorna säger, med nummer som öppnar referensen, och ”Varför” förklarar omdömet för varje påstående.",
+        "tags": "Sammanfattning, Källor, Förklaring"
+      },
+      "fuentes-medicas": {
+        "title": "Medicinska källor",
+        "text": "Varje påstående söks i PubMed och Europe PMC, och även i openFDA och CIMA (AEMPS, Spaniens läkemedelsverk) när det nämner ett läkemedel. Rapporten länkar till varje källa.",
+        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+      },
+      "seleccion-de-evidencia": {
+        "title": "Så väljer vi evidens",
+        "text": "För varje påstående hämtas upp till 3 träffar från varje källa. En AI-modell bedömer om varje träff stöder det, motsäger det eller inte är entydig, och sorterar bort dem som inte handlar om det. En fast regel avgör omdömet, utan att väga in studiekvalitet. Räcker evidensen inte blir det ”Osäkert”. En text är bara ”Sant” om alla påståenden är det: gick något inte att granska är texten ”Osäkert”.",
+        "tags": "Metod, Evidens, Omdöme"
+      },
+      "actualizacion-referencias": {
+        "title": "Uppdaterade referenser",
+        "text": "Resultaten kan ändras när nya riktlinjer eller studier kommer. Gör om analysen om innehållet bygger på mycket ny evidens.",
+        "tags": "Uppdatering, Riktlinjer, Studier"
+      },
+      "limites-metodologicos": {
+        "title": "Metodens begränsningar",
+        "text": "Verktyget ställer inte diagnoser och ersätter inte vård. Det kan ha fel, särskilt vid nekande påståenden, och svarar ”Osäkert” när forskningslitteraturen inte tar upp ämnet, som med många folkliga myter.",
+        "tags": "Begränsningar, Diagnos, Sammanhang"
+      },
+      "crear-configurar-cuenta": {
+        "title": "Skapa och ställa in konto",
+        "text": "Registrera dig och bekräfta din e-post. Dina analyser och din historik hör till ditt konto och bara du kan se dem, utom det du delar med en offentlig länk.",
+        "tags": "Konto, Profil, Åtkomst"
+      },
+      "uso-en-equipo": {
+        "title": "Använda VeriTrust i team",
+        "text": "Teamkonton finns inte än: varje person använder sitt eget konto och sin egen historik. Vill du prova VeriTrust med din redaktion, tryck på ”Boka demo”.",
+        "tags": "Team, Konto, Demo"
+      },
+      "limites-de-uso": {
+        "title": "Användningsgränser",
+        "text": "Du kan starta upp till 5 analyser i minuten. Går du över, vänta lite och försök igen. Inklistrade texter får ha 3 000 tecken i Gratis och 10 000 i Pro, och från en länk analyseras lika många av de första tecknen. Filer, bara i Pro, får vara upp till 10 MB.",
+        "tags": "Gränser, Användning, Storlek"
+      },
+      "planes-de-pago": {
+        "title": "Betalda planer",
+        "text": "Gratis ger 10 analyser i månaden av texter och länkar och 30 dagars historik. Pro kostar 29 € i månaden eller 290 € om året inklusive moms och ger 300 analyser i månaden, filer, fullständig historik med översikt, PDF, CSV, offentliga länkar och MCP. Prenumerera under ”Konto och plan”. Team-planen är fortfarande i tidig åtkomst.",
+        "tags": "Plan, Pro, Team"
+      },
+      "analisis-del-mes": {
+        "title": "Månadens analyser",
+        "text": "Varje analys som slutförs räknas, även varje ”Analysera igen”. Misslyckade räknas inte, och ett nytt försök räknas bara om det lyckas. Räknaren förnyas den 1:a varje månad kl. 00.00, Madridtid, och syns i sidomenyn.",
+        "tags": "Plan, Gränser, Förnyelse"
+      },
+      "cambiar-cancelar-suscripcion": {
+        "title": "Ändra eller säga upp prenumerationen",
+        "text": "Tryck på ”Hantera prenumeration” i ”Konto och plan” för att öppna betalningsportalen: byt mellan månads- och årsbetalning, uppdatera kortet eller säg upp. Säger du upp behåller du Pro till slutet av den betalda perioden och går sedan över till Gratis utan att förlora analyser.",
+        "tags": "Prenumeration, Säg upp, Betalning"
+      },
+      "facturas": {
+        "title": "Fakturor",
+        "text": "Varje betalning ger en faktura med momsen specificerad. Ladda ner dem i betalningsportalen (”Konto och plan” › ”Hantera prenumeration”). Angav du ditt skattenummer när du prenumererade står det på fakturan.",
+        "tags": "Fakturor, Moms, Skattenummer"
+      },
+      "conectar-asistente-ia": {
+        "title": "Anslut din AI-assistent (MCP)",
+        "text": "Med Pro kan du använda VeriTrust från Claude, ChatGPT, Claude Code, Cursor eller Grok. I ”Konto och plan” visar kortet ”Anslut din AI-assistent” serveradressen och stegen. Varje granskning eller evidenssökning räknas som en analys av din månadskvot, och granskningarna visas i historiken.",
+        "tags": "MCP, Pro, Assistenter"
+      },
+      "cerrar-cuenta": {
+        "title": "Avsluta kontot",
+        "text": "Ladda ner det du vill behålla med ”Exportera alla mina data” i ”Konto och plan”. Öppna sedan profilmenyn, gå till kontohanteringen och ta bort kontot: analyser, återkoppling och användningsdata raderas och en eventuell Pro-prenumeration sägs upp. Du behöver inte skriva till oss.",
+        "tags": "Konto, Avslut, Data"
+      },
+      "contenido-retencion": {
+        "title": "Analyserat innehåll och lagring",
+        "text": "För att skapa rapporten skickas innehållet till vår AI-leverantör (Mistral AI), som inte använder det för att träna modeller. PubMed, Europe PMC, openFDA och CIMA får bara söktermerna. Analysen finns i din historik tills du tar bort den.",
+        "tags": "Lagring, Historik, Integritet"
+      },
+      "eliminar-analisis": {
+        "title": "Ta bort analyser",
+        "text": "Från historiken kan du ta bort analyser du inte behöver. Bekräfta bara när du inte ska använda resultatet igen.",
+        "tags": "Ta bort, Historik, Data"
+      },
+      "datos-sensibles": {
+        "title": "Skydda känsliga uppgifter",
+        "text": "Undvik onödiga personuppgifter och anonymisera kliniska fall före analys när du arbetar med känsliga uppgifter.",
+        "tags": "Anonymisering, Data, Säkerhet"
+      },
+      "analisis-lento": {
+        "title": "Analysen tar längre tid än väntat",
+        "text": "Långa texter, dokument med många påståenden eller lång kö kan fördröja resultatet. Vänta några minuter innan du försöker igen.",
+        "tags": "Pågår, Tid, Kö"
+      },
+      "enlace-no-legible": {
+        "title": "En länk går inte att läsa",
+        "text": "Vissa webbplatser blockerar hämtning eller kräver inloggning. Kopiera den relevanta texten eller ladda upp ett dokument om länken inte fungerar.",
+        "tags": "URL, Hämtning, Åtkomst"
+      },
+      "archivo-no-soportado": {
+        "title": "Filen stöds inte",
+        "text": "Kontrollera att filen är PDF, TXT eller MD och inte är för stor innan du laddar upp den igen.",
+        "tags": "Fil, Format, Uppladdning"
+      },
+      "baja-confianza": {
+        "title": "Osäkra påståenden",
+        "text": "Ett påstående är osäkert när källor saknas, inte är entydiga eller motsäger varandra. Det är vanligt vid vaga påståenden eller mycket nya ämnen. Lägg till sammanhang och gör om analysen.",
+        "tags": "Osäker, Evidens, Sammanhang"
+      },
+      "falsos-positivos": {
+        "title": "Falska positiva",
+        "text": "Om ett korrekt påstående markeras som falskt, se om det saknades sammanhang, fanns ironi eller om texten blandade flera påståenden.",
+        "tags": "Omdöme, Sammanhang, Granskning"
+      },
+      "errores-autenticacion": {
+        "title": "Inloggningsfel",
+        "text": "Logga ut och in igen och kontrollera att kontot fortfarande är aktivt om appen visar fel när skyddade data hämtas.",
+        "tags": "Åtkomst, Session, Konto"
+      },
+      "limite-tamano": {
+        "title": "Storleksgräns",
+        "text": "Korta innehållet till de relevanta delarna eller dela upp dokumentet om du får ett fel om storlek, längd eller uppladdning.",
+        "tags": "Gräns, Dokument, Uppladdning"
+      },
+      "contactar-soporte-contexto": {
+        "title": "Kontakta support med sammanhang",
+        "text": "Ange typ av innehåll, ungefärlig tid, visad status och felmeddelandet så att supporten snabbt kan undersöka saken.",
+        "tags": "Support, Fel, Sammanhang"
+      }
+    }
+  },
+  "helpSearch": {
+    "searchLabel": "Sök i hjälpcentret",
+    "searchPlaceholder": "Sök bland guider, frågor och källor…",
+    "search": "Sök",
+    "kindArticle": "Artikel",
+    "kindFaq": "FAQ",
+    "noResults": "Inga träffar på ”{query}”.",
+    "popular": "Populärt:"
+  },
+  "home": {
+    "hero": {
+      "title": "Verktyget som avslöjar medicinsk desinformation, <em>drivet av AI</em>",
+      "intro": "Kontrollera noggrant om en medicinsk text stämmer. Vårt system analyserar varje påstående och skapar en rapport som bygger på vetenskapliga källor.",
+      "demo": "Be om en demo",
+      "analyze": "Analysera gratis"
+    },
+    "imageLabel": "Trovärdighetsrapport från VeriTrust med 29 av 100 poäng och omdömet Falskt",
+    "sourcesLabel": "Medicinska källor",
+    "sourcesTitle": "Vi söker evidens för varje påstående i",
+    "appDescription": "Verktyg som avslöjar medicinsk desinformation. Ett AI-system med flera agenter granskar medicinska texter, länkar och dokument och jämför varje påstående med den vetenskapliga litteraturen.",
+    "capability1": "Medicinsk analys påstående för påstående",
+    "capability2": "Analys av texter, länkar och PDF-, TXT- och MD-filer",
+    "capability3": "Sökning i vetenskaplig litteratur (PubMed, Europe PMC)",
+    "capability4": "Uppslag i läkemedelsinformation (openFDA, CIMA)",
+    "features": {
+      "eyebrow": "Funktioner",
+      "title": "Allt du behöver för att faktagranska noggrant",
+      "intro": "För team som inte har råd att publicera eller sprida en hälsomyt.",
+      "sources": {
+        "title": "Vetenskapliga källor angivna",
+        "text": "Varje påstående jämförs med artiklar från PubMed och Europe PMC och officiell läkemedelsinformation, och rapporten länkar till varje källa."
+      },
+      "audit": {
+        "title": "Går att granska påstående för påstående",
+        "text": "Varje källa är kopplad till det påstående den stöder eller motsäger, så att du kan försvara resultatet inför en redaktör eller en kommitté."
+      },
+      "privacy": {
+        "title": "Inbyggd integritet",
+        "text": "Innehållet behandlas konfidentiellt och används inte för att träna modeller. Personuppgiftsbiträdesavtal för institutioner."
+      },
+      "api": {
+        "title": "API och integration",
+        "text": "Koppla VeriTrust via API till ditt CMS eller din bevakning. Ingår i Institution-planen."
+      },
+      "support": {
+        "title": "Support och utbildning",
+        "text": "Vårt team hjälper dig att få ut det mesta av VeriTrust, med introduktioner och svar på frågor."
+      },
+      "mcp": {
+        "title": "MCP-server",
+        "text": "Koppla VeriTrust direkt till Claude, ChatGPT och andra AI-assistenter. Granska medicinska påståenden utan att lämna ditt vanliga arbetsflöde."
+      }
+    },
+    "useCases": {
+      "eyebrow": "Användningsområden",
+      "title": "Gjort för dem som bekämpar desinformation",
+      "intro": "Från redaktioner till folkhälsomyndigheter: VeriTrust gör faktagranskning snabbare utan att tumma på noggrannheten.",
+      "press": {
+        "title": "Journalister och faktagranskare",
+        "text": "Kontrollera hälsopåståenden innan du publicerar och få en rapport med källor som stöder din granskning.",
+        "item1": "Granskning på minuter, inte timmar",
+        "item2": "Rapport att exportera som underlag",
+        "item3": "Historik över allt du analyserat"
+      },
+      "health": {
+        "title": "Folkhälsa och institutioner",
+        "text": "Koppla VeriTrust via API till ditt CMS eller din bevakning och exportera rapporter till dina kampanjer.",
+        "item1": "API med egen nyckel (Institution-planen)",
+        "item2": "Användning från AI-assistenter (MCP)",
+        "item3": "Personuppgiftsbiträdesavtal"
+      }
+    },
+    "ctaTitle": "Stoppa medicinsk desinformation innan den sprids",
+    "ctaText": "Be om en demo för din redaktion eller institution, eller börja analysera gratis redan nu.",
+    "faqTitle": "Allt om verktyget mot medicinsk desinformation",
+    "faqOther": "Har du en annan fråga?",
+    "faqWrite": "Skriv till oss",
+    "faq": {
+      "what": {
+        "q": "Vad är ett verktyg mot medicinsk desinformation?",
+        "a": "Det är ett verktyg som analyserar hälsoinnehåll (text, länkar eller dokument) och bedömer hur trovärdigt det är genom att jämföra varje påstående med den vetenskapliga litteraturen. <b>VeriTrust</b> gör det med ett AI-system med flera agenter och anger källorna, så att resultatet går att kontrollera."
+      },
+      "how": {
+        "q": "Hur avslöjar VeriTrust hälsomyter?",
+        "a": "Flera agenter arbetar efter varandra: en <b>extraherare</b> plockar ut påståendena, en <b>översättare</b> gör språk och kliniska termer enhetliga, och en <b>utredare</b> söker evidens i PubMed och Europe PMC (och i openFDA och CIMA från Spaniens läkemedelsverk om ett läkemedel nämns) och bedömer om varje källa stöder eller motsäger påståendet. En fast regel avgör omdömet och en <b>hälsoexpert</b> förklarar det."
+      },
+      "formats": {
+        "q": "Vilka format kan jag analysera?",
+        "a": "Du kan klistra in <b>text</b>, ange en <b>länk</b> (URL till en artikel) eller ladda upp en <b>fil</b>: PDF, TXT eller MD. Gratis omfattar text och länkar, filer ingår i Pro. Tills vidare skrivs rapporterna på <b>spanska</b>."
+      },
+      "accuracy": {
+        "q": "Hur träffsäkert är verktyget?",
+        "a": "För 50 hälsopåståenden på spanska som faktagranskare och hälsomyndigheter redan hade granskat, och som vi inte använde för att justera systemet, gav VeriTrust ett tydligt omdöme om 32 och hade rätt i 29 (91 %). Det kallade aldrig ett falskt påstående sant. För de andra 18 svarade det <b>”Osäkert”</b>, mest om huskurer som forskningslitteraturen inte studerar. Det kan ha fel: kontrollera källorna innan du publicerar eller delar ett resultat."
+      },
+      "privacy": {
+        "q": "Är mina och min organisations uppgifter säkra?",
+        "a": "Ja. Innehållet används bara för att skapa din rapport och visa den i din historik och <b>används inte för att träna modeller</b>. Med organisationer tecknar vi ett personuppgiftsbiträdesavtal."
+      },
+      "free": {
+        "q": "Finns det en gratisversion?",
+        "a": "Ja. <b>Gratis</b> ger 10 analyser i månaden av <b>texter och länkar</b> med hela systemet, utan kort."
+      }
+    }
+  },
+  "homeExample": {
+    "claim1": "Dagligt intag av höga doser C-vitamin förebygger förkylning helt.",
+    "claim2": "Dagligt intag av höga doser C-vitamin stärker immunförsvaret helt utan risk.",
+    "short1": "Förebygger förkylning helt",
+    "short2": "Stärker immunförsvaret helt utan risk",
+    "verdict": "Omdöme",
+    "low": "Låg trovärdighet",
+    "contradicted": "Källorna som hittades motsäger båda påståendena."
+  },
+  "example": {
+    "metaTitle": "Förebygger C-vitamin förkylning? Exempel",
+    "metaDescription": "Se en riktig rapport från VeriTrust: den granskar om höga doser C-vitamin förebygger förkylning, påstående för påstående och med vetenskapliga källor.",
+    "breadcrumb": "Exempelrapport",
+    "note": "Det här är en <b>riktig analys</b> från VeriTrust av en testtext, gjord den 14 oktober 2026. Sammanfattningen och förklaringarna är anpassade från originalrapporten. Tills vidare skrivs rapporterna på spanska.",
+    "analyzeMine": "Analysera mitt innehåll"
+  },
+  "homeClient": {
+    "sample": {
+      "eyebrow": "En riktig rapport",
+      "title": "Se hur VeriTrust plockar isär en myt",
+      "intro": "Vi analyserade en vanlig myt: ”höga doser C-vitamin förebygger förkylning helt och stärker immunförsvaret helt utan risk”. Det här svarade systemet.",
+      "score": "Förklarad poäng",
+      "scoreText": "29/100 · ”Falskt”: källorna som hittades motsäger båda påståendena i texten.",
+      "separate": "Varje påstående för sig",
+      "separateText": "Sant, falskt eller osäkert: varje påstående får sitt eget omdöme i samma text.",
+      "sources": "Källor att stödja sig på",
+      "sourcesText": "Fyra vetenskapliga artiklar, var och en kopplad till påståendet den bedömer, med sin ståndpunkt.",
+      "full": "Se hela analysen",
+      "report": "Trovärdighetsrapport",
+      "claims": "Påståenden som hittats"
+    },
+    "agent": {
+      "extractor": "Extraherare",
+      "translator": "Översättare",
+      "researcher": "Utredare",
+      "expert": "Hälsoexpert"
+    },
+    "how": {
+      "eyebrow": "Så fungerar det",
+      "title1": "Specialiserade agenter,",
+      "title2": "ett pålitligt omdöme",
+      "intro": "Varje påstående går igenom fyra steg. Så analyserades exempeltexten om C-vitamin.",
+      "step": "Steg {number}",
+      "extractor": {
+        "title": "Informationsextraherare",
+        "text": "Läser innehållet, plockar ut varje medicinskt påstående som en hel mening och skriver sökningen på engelska."
+      },
+      "translator": {
+        "title": "Översättare",
+        "text": "Översätter varje påstående till engelska precis som det är skrivet, utan att rätta det, eftersom nästan all biomedicinsk litteratur är på engelska."
+      },
+      "researcher": {
+        "title": "Utredare",
+        "text": "Söker varje påstående i PubMed och Europe PMC (och i openFDA och CIMA om det nämner ett läkemedel). En bedömare sorterar bort träffar om andra ämnen och noterar om varje källa stöder eller motsäger påståendet."
+      },
+      "expert": {
+        "title": "Hälsoexpert",
+        "text": "En fast regel gör källornas ståndpunkter till omdöme och poäng. Hälsoexperten förklarar varje omdöme med det som står i källornas sammanfattningar."
+      },
+      "found": "{count, plural, one {# påstående hittat} other {# påståenden hittade}}",
+      "input": "Indata · inklistrad text",
+      "claims": "Påståenden",
+      "query": "sökning: {query}",
+      "text1": "Dagligt intag av höga doser C-vitamin förebygger förkylning helt",
+      "text2": "och",
+      "text3": "stärker immunförsvaret helt utan risk,",
+      "text4": "enligt en ny studie.",
+      "translated": "{count} / 2 översatta",
+      "untouched": "utan att rätta påståendet",
+      "compared": "bedömaren jämför varje källa med den engelska versionen",
+      "sources": "{count} / 4 källor · 12 träffar",
+      "queries": "Extraherarens sökningar · 2 databaser",
+      "searched": "2 sökningar · 2 databaser → <b>12 träffar</b>",
+      "filtered": "bedömaren sorterar bort 8 om andra ämnen → <b>4 källor</b>",
+      "coverage": "täckning · 2/2 påståenden med vetenskaplig evidens",
+      "decided": "{count} / 2 avgjorda",
+      "rule": "fast regel · sannolikhet att det är falskt",
+      "basis1": "0 stöder · 1 motsäger · 1 ej entydig",
+      "basis2": "0 stöder · 2 motsäger",
+      "average": "medel (67 + 75) / 2 = <b>71 % falskt</b>",
+      "credibility": "trovärdighet 100 − 71 = <b>29</b>",
+      "excerptTitle": "Rapport · utdrag",
+      "excerpt": "Det finns ingen evidens för att höga doser C-vitamin med säkerhet förebygger förkylning."
+    },
+    "mcp": {
+      "title": "Granska hälsomyter utan att lämna din assistent",
+      "intro": "Anslut valfri MCP-klient till VeriTrust och låt dina agenter sköta analyserna",
+      "connect": "Anslut min assistent",
+      "copyAddress": "Kopiera serveradressen",
+      "examples": "Exempel",
+      "pause": "Pausa animationen",
+      "play": "Spela upp animationen",
+      "worksWith": "Fungerar med",
+      "outOf": "av 100",
+      "cited": "{count} källor angivna i rapporten",
+      "extracts": "plockar ut påståendena",
+      "translates": "gör om dem till klinisk engelska",
+      "searches": "söker i PubMed och Europe PMC",
+      "explains": "förklarar omdömet",
+      "phrase": {
+        "name": "Granska en mening",
+        "prompt": "Granska: antibiotika botar influensa och förkylning",
+        "reply": "Falskt i båda fallen. Influensa och förkylning orsakas av virus och antibiotika verkar bara mot bakterier. Rapporten anger 8 källor, bland dem en Cochrane-översikt från 2025.",
+        "progress": "Analyserar meningen",
+        "headline": "Antibiotika botar varken influensa eller förkylning",
+        "claim1": "Antibiotika botar influensa.",
+        "claim2": "Antibiotika botar förkylning.",
+        "study": "Metaanalys · 2025"
+      },
+      "search": {
+        "name": "Hitta studier",
+        "prompt": "Hitta studier om huruvida mobiltelefoner orsakar hjärncancer",
+        "reply": "Jag hittade 5 studier. Fyra motsäger påståendet och en är inte entydig. COSMOS (2024) följde över 260 000 personer och fann inget samband.",
+        "progress": "Letar efter studier",
+        "headline": "5 studier om mobiltelefoner och hjärncancer"
+      },
+      "text": {
+        "name": "Gå igenom en text",
+        "prompt": "Granska det här stycket om glutenfri kost",
+        "reply": "Jag skulle inte publicera det så här. Två av de tre påståendena är falska. Det tredje är osäkert: att sluta med gluten före proverna kan ändra resultatet.",
+        "progress": "Analyserar stycket",
+        "headline": "Två falska påståenden och ett osäkert",
+        "claim1": "Glutenfri kost förbättrar friska idrottares prestationer.",
+        "claim2": "Glutenfri kost minskar risken för hjärtinfarkt hos personer utan celiaki.",
+        "claim3": "Har du symtom behöver du inte gå till läkaren: du kan sluta med gluten innan du testas för celiaki, för provsvaret ändras inte."
+      }
+    },
+    "pricing": {
+      "title": "Börja gratis, väx när du behöver",
+      "intro": "Priser inklusive moms. Team-planen är i tidig åtkomst: anmäl dig så meddelar vi när den öppnar.",
+      "audience": "Kundtyp",
+      "individual": "Privatperson",
+      "teams": "Team och företag",
+      "perMonth": "/ månad",
+      "perPerson": "/ person / månad",
+      "freeDesc": "För nyfikna och de första granskningarna.",
+      "freeNote": "Prova utan kort",
+      "freeCta": "Börja gratis",
+      "proDesc": "För journalister och professionella faktagranskare.",
+      "proNote": "eller {price} om året (2 månader gratis)",
+      "proIntro": "Allt i Gratis och dessutom:",
+      "proCta": "Skaffa Pro",
+      "team": {
+        "name": "Team",
+        "desc": "För redaktioner, faktagranskare och kommunikationsbyråer.",
+        "note": "eller {price} per person och år (2 månader gratis)",
+        "badge": "2-150 användare",
+        "intro": "Allt i Pro och dessutom:",
+        "item1": "300 analyser i månaden per person, delade",
+        "item2": "Personuppgiftsbiträdesavtal",
+        "item3": "Central administration och fakturering",
+        "item4": "Kommer snart: gemensam historik och översikt för teamet",
+        "cta": "Tidig åtkomst"
+      },
+      "institution": {
+        "name": "Institution",
+        "desc": "För folkhälsoorganisationer och institutioner.",
+        "price": "Anpassat",
+        "badge": "20+ användare",
+        "intro": "Allt i Team och dessutom:",
+        "item1": "Antal analyser anpassat efter din organisation",
+        "item2": "Hjälp att komma i gång",
+        "item3": "Förtur till nya funktioner",
+        "item4": "API-åtkomst med egen nyckel",
+        "item5": "Kommer snart: SSO, rollbaserade behörigheter och utgiftsgränser",
+        "cta": "Prata med oss"
       }
     }
   }

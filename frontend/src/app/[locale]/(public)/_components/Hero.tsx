@@ -1,22 +1,19 @@
+import { useTranslations } from 'next-intl';
 import Arrow from '@/assets/Arrow';
 import PublicButton from '@/components/PublicButton';
 import { container } from './container';
 
 // The two claims of the real Analysis /ejemplo shows, with one of their Sources.
 const claims = [
-  {
-    n: '01',
-    text: 'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común.',
-    source: 'Frontiers in Immunology 2020',
-  },
-  {
-    n: '02',
-    text: 'El consumo diario de vitamina C en dosis altas refuerza el sistema inmunitario sin ningún riesgo.',
-    source: 'Nutrients 2026',
-  },
-];
+  { n: '01', text: 'claim1', source: 'Frontiers in Immunology 2020' },
+  { n: '02', text: 'claim2', source: 'Nutrients 2026' },
+] as const;
 
 export default function Hero() {
+  const t = useTranslations('home');
+  const tExample = useTranslations('homeExample');
+  const tVerdict = useTranslations('verdict');
+
   return (
     <section className="relative overflow-hidden bg-primary py-18.5 pb-24 text-white">
       <div
@@ -24,20 +21,19 @@ export default function Hero() {
       >
         <div>
           <h1 className="mt-5 mb-5 pr-1 font-display text-display-sm font-normal tracking-[-0.01em] text-white sm:text-display-md md:text-display-lg">
-            El detector de desinformación médica{' '}
-            <em className="pr-1 italic">impulsado por IA</em>
+            {t.rich('hero.title', {
+              em: chunks => <em className="pr-1 italic">{chunks}</em>,
+            })}
           </h1>
           <p className="max-w-140 text-lg leading-relaxed font-normal text-white/90">
-            Comprueba la veracidad de cualquier texto médico de forma rigurosa.
-            Nuestro sistema analiza cada afirmación y genera un informe
-            respaldado por fuentes científicas.
+            {t('hero.intro')}
           </p>
           <div className="mt-9 mb-6 flex flex-wrap gap-3.5">
             <PublicButton href="/demo" variant="light" size="lg">
-              Solicitar demo
+              {t('hero.demo')}
             </PublicButton>
             <PublicButton href="/app/analisis" variant="outline" size="lg">
-              Analizar gratis <Arrow className="size-4 rotate-270" />
+              {t('hero.analyze')} <Arrow className="size-4 rotate-270" />
             </PublicButton>
           </div>
         </div>
@@ -45,7 +41,7 @@ export default function Hero() {
         <div className="relative">
           <div
             role="img"
-            aria-label="Captura del informe de credibilidad de VeriTrust mostrando una puntuación de 29 sobre 100 con veredicto Falso"
+            aria-label={t('imageLabel')}
             className="transform-[rotate(0.6deg)] overflow-hidden rounded-2xl bg-white text-body shadow-[0_24px_60px_rgba(18,33,31,0.16)]"
           >
             <div
@@ -63,10 +59,10 @@ export default function Hero() {
               <div className="flex items-start justify-between gap-5">
                 <div>
                   <span className="text-xs font-extrabold tracking-[0.08em] text-verdict-fake-ink uppercase">
-                    Veredicto · Falso
+                    {tExample('verdict')} · {tVerdict('fake')}
                   </span>
                   <p className="mt-1.5 font-display text-display-sm font-normal tracking-[-0.01em] text-ink">
-                    Credibilidad baja
+                    {tExample('low')}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
@@ -79,7 +75,7 @@ export default function Hero() {
                 </div>
               </div>
               <p className="mt-3 max-w-[44ch] text-sm leading-[1.55] text-muted">
-                Las fuentes recuperadas contradicen las dos afirmaciones.
+                {tExample('contradicted')}
               </p>
               <div className="my-5 h-px bg-line" />
               <div>
@@ -93,7 +89,7 @@ export default function Hero() {
                     </span>
                     <div>
                       <p className="text-sm leading-[1.4] font-medium text-ink">
-                        {claim.text}
+                        {tExample(claim.text)}
                       </p>
                       <p className="mt-1.5 flex items-center gap-2 font-mono text-xs tracking-[0.06em] uppercase">
                         <span
@@ -101,7 +97,7 @@ export default function Hero() {
                           className="size-1.5 rounded-full bg-verdict-fake"
                         />
                         <span className="mt-1 inline-block text-xs font-extrabold tracking-[0.04em] text-verdict-fake-ink">
-                          Falso
+                          {tVerdict('fake')}
                         </span>
                         <span className="text-faint">{claim.source}</span>
                       </p>

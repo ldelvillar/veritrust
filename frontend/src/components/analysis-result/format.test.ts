@@ -17,6 +17,7 @@ describe('displayUrl', () => {
 });
 
 describe('getAnalysisTitle', () => {
+  const untitled = 'Análisis sin título';
   const base = {
     source_type: 'url' as const,
     input_url: 'https://ejemplo.es/articulo',
@@ -25,17 +26,17 @@ describe('getAnalysisTitle', () => {
   };
 
   it('prefiere el título del Extractor', () => {
-    expect(getAnalysisTitle({ ...base, title: 'Ayuno y diabetes' })).toBe(
-      'Ayuno y diabetes'
-    );
+    expect(
+      getAnalysisTitle({ ...base, title: 'Ayuno y diabetes' }, untitled)
+    ).toBe('Ayuno y diabetes');
   });
 
   it('sin título, vuelve a la entrada', () => {
-    expect(getAnalysisTitle({ ...base, title: null })).toBe(
+    expect(getAnalysisTitle({ ...base, title: null }, untitled)).toBe(
       'https://ejemplo.es/articulo'
     );
     expect(
-      getAnalysisTitle({ ...base, input_url: null, title: undefined })
-    ).toBe('Análisis sin título');
+      getAnalysisTitle({ ...base, input_url: null, title: undefined }, untitled)
+    ).toBe(untitled);
   });
 });

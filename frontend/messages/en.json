@@ -13,7 +13,8 @@
     "delete": "Delete",
     "retry": "Try again",
     "close": "Close",
-    "unknownError": "Something went wrong. Try again."
+    "unknownError": "Something went wrong. Try again.",
+    "clearSearch": "Clear search"
   },
   "nav": {
     "label": "Main",
@@ -631,7 +632,6 @@
     "loading": "Loading your history…",
     "loadingAnalyses": "Loading analyses…",
     "search": "Search by title or source…",
-    "clearSearch": "Clear search",
     "filterType": "Filter by type",
     "filterStatus": "Filter by status",
     "filterDate": "Filter by date range",
@@ -875,16 +875,564 @@
         "signIn": "Create the plugin, install it and sign in with your VeriTrust account."
       },
       "claudeCode": {
-        "run": "Run {command}",
-        "signIn": "In Claude Code, type {command}, choose VeriTrust and sign in with your account in the browser."
+        "run": "Run <command></command>",
+        "signIn": "In Claude Code, type <command></command>, choose VeriTrust and sign in with your account in the browser."
       },
       "cursor": {
-        "add": "Add the server to the file {file}: {code}",
+        "add": "Add the server to the file <file></file>: <code></code>",
         "signIn": "In Cursor’s MCP settings, connect VeriTrust and sign in with your account in the browser."
       },
       "grok": {
         "open": "Open <b>grok.com/connectors</b>, create a new connector and choose the <em>Custom</em> option.",
         "signIn": "Paste the server address and sign in with your VeriTrust account."
+      },
+      "text": "Check medical claims from Claude, ChatGPT, Cursor or Grok without leaving the conversation."
+    }
+  },
+  "help": {
+    "metaTitle": "Help center",
+    "metaDescription": "VeriTrust help center with a user guide, frequent questions and support.",
+    "title": "How can we help you?",
+    "intro": "Guides, sources and answers to get the most out of checking medical information.",
+    "explore": "Explore",
+    "categoriesTitle": "Explore by category",
+    "categoriesText": "Six areas that cover everything from your first analysis to billing.",
+    "articleCount": "{count, plural, one {# article} other {# articles}}",
+    "articles": "Articles",
+    "catalogTitle": "Help center guides",
+    "catalogText": "All the articles by category, with steps, criteria and problem solving.",
+    "start": "Get started",
+    "stepsTitle": "Your first analysis in 3 steps",
+    "stepsText": "This is how the multi-agent system works with the content you give it.",
+    "faqEyebrow": "Questions",
+    "faqTitle": "Frequent questions",
+    "faqText": "What people ask us most about use, privacy and reports.",
+    "contactTitle": "Can’t find what you’re looking for?",
+    "contactText": "Our team answers within 24 working hours. Write to us or book a session.",
+    "contactSupport": "Contact support",
+    "bookDemo": "Book a demo",
+    "category": {
+      "primeros-pasos": {
+        "title": "First steps",
+        "text": "Start your first analysis in under a minute."
+      },
+      "leer-informe": {
+        "title": "How to read a report",
+        "text": "Score, claims, verdicts and sources."
+      },
+      "fuentes-metodologia": {
+        "title": "Sources and method",
+        "text": "PubMed, Europe PMC, openFDA and CIMA: how we check each fact."
+      },
+      "cuenta-planes": {
+        "title": "Account and plans",
+        "text": "Your account, usage limits and plans."
+      },
+      "privacidad-datos": {
+        "title": "Privacy and data",
+        "text": "How we handle and protect your content."
+      },
+      "solucion-problemas": {
+        "title": "Problem solving",
+        "text": "Common errors and how to fix them."
+      }
+    },
+    "step": {
+      "content": {
+        "title": "Provide the content",
+        "text": "Paste a text, enter a link or upload a document (PDF, TXT or MD). The extractor will read its content.",
+        "tags": "Text, Link, File"
+      },
+      "check": {
+        "title": "The agents check it",
+        "text": "The Extractor isolates the claims, the Translator normalises the clinical terms, the Investigator looks for biomedical evidence and assesses each source, and the Expert explains the verdict.",
+        "tags": "Extractor, Translator, Investigator, Expert"
+      },
+      "read": {
+        "title": "Read your report",
+        "text": "Get an explained credibility score, claim by claim and with its sources cited.",
+        "tags": "Score, Claims, Sources"
+      }
+    },
+    "topic": {
+      "use": "Use",
+      "privacy": "Privacy",
+      "report": "Report"
+    },
+    "faq": {
+      "advice": {
+        "q": "Does VeriTrust replace medical advice?",
+        "a": "No. VeriTrust is a guidance tool that assesses how credible information is. It <b>does not replace</b> diagnosis or advice from a health professional."
+      },
+      "stored": {
+        "q": "Is the content I analyse stored?",
+        "a": "Yes: it stays in your history until you delete it, and it is <b>not used to train models</b>. You can delete one analysis from “Past analyses”, or all your activity from “Account and plan”."
+      },
+      "score": {
+        "q": "How is the credibility score calculated?",
+        "a": "Each claim is compared with the biomedical literature: the sources that support or contradict it decide its verdict. The score from 0 to 100 comes from the analysis verdict and its confidence (near 100, true; near 0, false) and is moderated when there is little evidence. Uncertain or partly false analyses have no score: instead, the report counts how many claims are false or could not be confirmed."
+      },
+      "time": {
+        "q": "How long does an analysis take?",
+        "a": "An analysis usually takes less than a minute. Long texts with many claims, or those queued behind other analyses, can take a few minutes."
+      },
+      "images": {
+        "q": "Can I analyse images or screenshots?",
+        "a": "We do not support images or screenshots as files yet. The valid formats are <b>PDF, TXT and MD</b> (up to 10 MB); if you have a screenshot, copy the text and paste it."
+      },
+      "counts": {
+        "q": "What does the source count for each claim mean?",
+        "a": "Each claim shows how many of its sources are against it, for it or inconclusive; those that could not be assessed are marked as such. Sources for and against decide its verdict; the rest do not count. If a claim is uncertain because we have no sources on it, or its sources are inconclusive or contradict each other, the report says so."
+      }
+    },
+    "article": {
+      "mi-primer-analisis": {
+        "title": "My first analysis",
+        "text": "Paste a medical claim, add a link or upload a document, check that the content is readable and start the analysis from the main view.",
+        "tags": "Start, Text, Link"
+      },
+      "elegir-texto-enlace-archivo": {
+        "title": "Choosing text, link or file",
+        "text": "Use pasted text for short messages, links for public articles and files when you need to analyse whole documents.",
+        "tags": "Text, URL, File"
+      },
+      "preparar-documentos-largos": {
+        "title": "Preparing long documents",
+        "text": "The first 10,000 characters are analysed and sources are looked up for up to 8 claims per analysis: split long reports into sections and avoid mixing several medical topics in one request.",
+        "tags": "PDF, TXT, Format"
+      },
+      "analisis-pendiente": {
+        "title": "What happens while the analysis is pending",
+        "text": "The analysis waits in a queue while the agents extract claims, normalise the language and compare the evidence before saving the result.",
+        "tags": "Pending, Queue, Process"
+      },
+      "estado-de-un-analisis": {
+        "title": "Reading an analysis status",
+        "text": "In progress means the work is still running, completed shows the final report, and failed means you should review the content or retry.",
+        "tags": "Status, Report, Error"
+      },
+      "guardar-resultados-anteriores": {
+        "title": "Keeping and reviewing past results",
+        "text": "Use the history to find past analyses, filter by origin, sort by score and delete entries you no longer need.",
+        "tags": "History, Filters, Delete"
+      },
+      "leer-la-puntuacion": {
+        "title": "Reading the score",
+        "text": "The score sums up how credible the content is on a scale from 0 to 100 and should be read with each claim’s verdict and sources. Uncertain or partly false reports have no score: they show how many claims are false or unconfirmed.",
+        "tags": "Score, Credibility, Report"
+      },
+      "veredicto-verdadera-falsa": {
+        "title": "Understanding a true or false verdict",
+        "text": "The verdict marks the main direction of the available evidence; if the text mixes false claims with supported ones, it is “partly false”. Check “In short” and each claim’s “Why” when there are nuances.",
+        "tags": "Verdict, Evidence, Context"
+      },
+      "nivel-de-confianza": {
+        "title": "Sources for each claim",
+        "text": "Each claim shows how many of its sources are against, for, inconclusive or not assessed, and each source gives its type of study; the report’s evidence coverage says how many claims have sources. Neither the count nor the coverage measures study quality or medical severity.",
+        "tags": "Sources, Type of study, Risk"
+      },
+      "afirmaciones-detectadas": {
+        "title": "Claims found",
+        "text": "Each claim is reviewed on its own to tell checkable facts from opinions, general advice and sentences with no checkable medical content.",
+        "tags": "Claims, Extractor, Detail"
+      },
+      "explicacion-recomendaciones": {
+        "title": "In short and why",
+        "text": "“In short” gives in a few sentences what the sources say, with each one’s number to open its reference, and each claim’s “Why” explains its verdict.",
+        "tags": "Summary, Sources, Explanation"
+      },
+      "fuentes-medicas": {
+        "title": "Medical sources",
+        "text": "Each claim is looked up in PubMed and Europe PMC, and also in openFDA and CIMA (AEMPS, Spain’s medicines agency) when it names a medicine. The report links to each source so you can read it.",
+        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+      },
+      "seleccion-de-evidencia": {
+        "title": "How we select evidence",
+        "text": "For each claim, up to 3 results are taken from each source; an AI model judges whether each one supports it, contradicts it or is inconclusive, and drops those that are not about it. A fixed rule decides the verdict from those positions, without weighing study quality; if there is not enough evidence, the verdict is “Uncertain”. A text is only “True” if all its claims are: if any could not be checked, the text is “Uncertain”.",
+        "tags": "Method, Evidence, Verdict"
+      },
+      "actualizacion-referencias": {
+        "title": "Updated references",
+        "text": "Results can change when new guidelines or studies appear; repeat the analysis if the content depends on very recent evidence.",
+        "tags": "Update, Guidelines, Studies"
+      },
+      "limites-metodologicos": {
+        "title": "Limits of the method",
+        "text": "The tool does not diagnose or replace medical care. It can be wrong, above all with claims worded in the negative, and answers “Uncertain” when the scientific literature does not cover the topic, as with many popular myths.",
+        "tags": "Limits, Diagnosis, Context"
+      },
+      "crear-configurar-cuenta": {
+        "title": "Creating and setting up an account",
+        "text": "Sign up and verify your email. Your analyses and history are tied to your account and only you can see them, except those you share with a public link.",
+        "tags": "Account, Profile, Access"
+      },
+      "uso-en-equipo": {
+        "title": "Using VeriTrust as a team",
+        "text": "Team accounts are not available yet: each person uses their own account and history. If you want to try VeriTrust with your newsroom, press “Book a demo”.",
+        "tags": "Team, Account, Demo"
+      },
+      "limites-de-uso": {
+        "title": "Usage limits",
+        "text": "You can start up to 5 analyses a minute; if you go over, wait a moment and try again. Pasted texts can have up to 3,000 characters on the Free plan and 10,000 on Pro, and for a link those same first characters are analysed. Files, only on Pro, can be up to 10 MB.",
+        "tags": "Limits, Use, Size"
+      },
+      "planes-de-pago": {
+        "title": "Paid plans",
+        "text": "The Free plan includes 10 analyses a month of texts and links and 30 days of history. Pro costs €29 a month or €290 a year, VAT included, and adds 300 analyses a month, files, full history with dashboard, PDF, CSV, public links and MCP. Subscribe from “Account and plan”. The Team plan is still in early access.",
+        "tags": "Plan, Pro, Team"
+      },
+      "analisis-del-mes": {
+        "title": "Analyses of the month",
+        "text": "Every analysis that finishes well counts, and so does every “Analyse again”. Failed ones do not count, and retrying a failed one only counts if it finishes well. The counter renews on the 1st of each month at 00:00, Madrid time, and you can see it in the side menu.",
+        "tags": "Plan, Limits, Renewal"
+      },
+      "cambiar-cancelar-suscripcion": {
+        "title": "Changing or cancelling the subscription",
+        "text": "In “Account and plan”, press “Manage subscription” to open the payment portal: switch between monthly and yearly payment, update your card or cancel. If you cancel, you keep Pro until the end of the paid period and then move to the Free plan without losing any analysis.",
+        "tags": "Subscription, Cancel, Payment"
+      },
+      "facturas": {
+        "title": "Invoices",
+        "text": "Every payment creates an invoice with the VAT shown separately. Download them from the payment portal (“Account and plan” › “Manage subscription”). If you gave your tax ID when subscribing, it appears on the invoice.",
+        "tags": "Invoices, VAT, Tax ID"
+      },
+      "conectar-asistente-ia": {
+        "title": "Connecting your AI assistant (MCP)",
+        "text": "With the Pro plan you can use VeriTrust from Claude, ChatGPT, Claude Code, Cursor or Grok. In “Account and plan”, the card “Connect your AI assistant” shows the server address and the steps for each assistant. Each check or evidence search counts as one analysis of your monthly allowance, and the checks appear in your history.",
+        "tags": "MCP, Pro, Assistants"
+      },
+      "cerrar-cuenta": {
+        "title": "Closing your account",
+        "text": "Download what you want to keep with “Export all my data”, in “Account and plan”. Then open your profile menu, go to account management and delete it: your analyses, feedback and usage data are erased, and your Pro subscription is cancelled if you have one. You do not need to write to us.",
+        "tags": "Account, Closing, Data"
+      },
+      "contenido-retencion": {
+        "title": "Analysed content and retention",
+        "text": "To make the report, the content is sent to our AI provider (Mistral AI), which does not use it to train models; PubMed, Europe PMC, openFDA and CIMA only receive the search terms of each claim. The analysis stays in your history until you delete it.",
+        "tags": "Retention, History, Privacy"
+      },
+      "eliminar-analisis": {
+        "title": "Deleting analyses",
+        "text": "From the history you can delete analyses you no longer need; confirm only when you will not use that result again.",
+        "tags": "Delete, History, Data"
+      },
+      "datos-sensibles": {
+        "title": "Protecting sensitive data",
+        "text": "Avoid including unnecessary personal identifiers, and anonymise clinical cases before analysing them when you work with sensitive data.",
+        "tags": "Anonymisation, Data, Security"
+      },
+      "analisis-lento": {
+        "title": "The analysis takes longer than expected",
+        "text": "Long texts, documents with many claims or a busy queue can delay the result; wait a few minutes before retrying.",
+        "tags": "Pending, Time, Queue"
+      },
+      "enlace-no-legible": {
+        "title": "A link cannot be read",
+        "text": "Some sites block extraction or require signing in; copy the relevant text or upload a document if the link does not work.",
+        "tags": "URL, Extraction, Access"
+      },
+      "archivo-no-soportado": {
+        "title": "Unsupported file",
+        "text": "Check that the file is a PDF, TXT or MD and not over the maximum size before uploading it again.",
+        "tags": "File, Format, Upload"
+      },
+      "baja-confianza": {
+        "title": "Uncertain claims",
+        "text": "A claim is uncertain when we have no sources on it, or its sources are inconclusive or contradict each other; it often happens with vague claims or very recent topics. Add context and repeat the analysis.",
+        "tags": "Uncertain, Evidence, Context"
+      },
+      "falsos-positivos": {
+        "title": "False positives",
+        "text": "If a correct claim is marked as false, check whether context was missing, there was irony or the text mixed several different claims.",
+        "tags": "Verdict, Context, Review"
+      },
+      "errores-autenticacion": {
+        "title": "Sign-in errors",
+        "text": "Sign out, sign in again and confirm that your account is still active if the app shows errors when loading protected data.",
+        "tags": "Access, Session, Account"
+      },
+      "limite-tamano": {
+        "title": "Size limit",
+        "text": "Cut the content down to the relevant sections or split the document if you get an error about size, length or upload.",
+        "tags": "Limit, Document, Upload"
+      },
+      "contactar-soporte-contexto": {
+        "title": "Giving support the context",
+        "text": "Include the type of content, the approximate time, the status shown and the error message so support can look into it quickly.",
+        "tags": "Support, Error, Context"
+      }
+    }
+  },
+  "helpSearch": {
+    "searchLabel": "Search the help center",
+    "searchPlaceholder": "Search guides, questions and sources…",
+    "search": "Search",
+    "kindArticle": "Article",
+    "kindFaq": "FAQ",
+    "noResults": "No results for “{query}”.",
+    "popular": "Popular:"
+  },
+  "home": {
+    "hero": {
+      "title": "The medical misinformation detector <em>powered by AI</em>",
+      "intro": "Rigorously check whether any medical text is true. Our system analyses every claim and produces a report backed by scientific sources.",
+      "demo": "Request a demo",
+      "analyze": "Analyse for free"
+    },
+    "imageLabel": "VeriTrust credibility report showing a score of 29 out of 100 with the verdict False",
+    "sourcesLabel": "Medical sources",
+    "sourcesTitle": "We look for the evidence on each claim in",
+    "appDescription": "Medical misinformation detector. It uses a multi-agent AI system to examine medical texts, links and documents, and checks every claim against the scientific literature.",
+    "capability1": "Medical analysis claim by claim",
+    "capability2": "Analysis of texts, links and PDF, TXT and MD files",
+    "capability3": "Search in scientific literature (PubMed, Europe PMC)",
+    "capability4": "Medicine leaflet look-up (openFDA, CIMA)",
+    "features": {
+      "eyebrow": "Features",
+      "title": "Everything you need to check facts with rigour",
+      "intro": "Made for teams that cannot afford to publish or spread a health myth.",
+      "sources": {
+        "title": "Scientific sources cited",
+        "text": "Every claim is checked against articles from PubMed and Europe PMC and official medicine leaflets, and the report links to each source."
+      },
+      "audit": {
+        "title": "Auditable claim by claim",
+        "text": "Each source is linked to the specific claim it supports or contradicts, so you can defend the result before an editor or a committee."
+      },
+      "privacy": {
+        "title": "Privacy by design",
+        "text": "Content is processed privately and is not used to train models. Data processing agreements for institutions."
+      },
+      "api": {
+        "title": "API and integration",
+        "text": "Connect VeriTrust by API to your CMS or monitoring workflow. Included in the Institution plan."
+      },
+      "support": {
+        "title": "Support and training",
+        "text": "Our support and training team helps you get the most out of VeriTrust, with onboarding sessions and answers to your questions."
+      },
+      "mcp": {
+        "title": "MCP server",
+        "text": "Connect VeriTrust directly to Claude, ChatGPT and other AI assistants. Check medical claims without leaving your usual workflow."
+      }
+    },
+    "useCases": {
+      "eyebrow": "Use cases",
+      "title": "Made for those who fight misinformation",
+      "intro": "From newsrooms to public health bodies, VeriTrust speeds up fact-checking without giving up rigour.",
+      "press": {
+        "title": "Journalists and fact-checkers",
+        "text": "Check health claims before you publish and get a report with cited sources to back your fact-check.",
+        "item1": "Checks in minutes, not hours",
+        "item2": "Report you can export as evidence",
+        "item3": "History of everything you analysed"
+      },
+      "health": {
+        "title": "Public health and institutions",
+        "text": "Connect VeriTrust by API to your CMS or monitoring workflow and export reports for your campaigns.",
+        "item1": "API with your own key (Institution plan)",
+        "item2": "Use from AI assistants (MCP)",
+        "item3": "Data processing agreements"
+      }
+    },
+    "ctaTitle": "Stop medical misinformation before it spreads",
+    "ctaText": "Request a demo for your newsroom or institution, or start analysing for free right now.",
+    "faqTitle": "All about the medical misinformation detector",
+    "faqOther": "Have another question?",
+    "faqWrite": "Write to us",
+    "faq": {
+      "what": {
+        "q": "What is a medical misinformation detector?",
+        "a": "It is a tool that analyses health content (text, links or documents) and estimates how credible it is by checking every claim against the scientific literature. <b>VeriTrust</b> does this with a multi-agent AI system and cites the sources used, so the result can be verified."
+      },
+      "how": {
+        "q": "How does VeriTrust detect health myths?",
+        "a": "Several agents work in a chain: an <b>extractor</b> isolates the claims, a <b>translator</b> normalises the language and clinical terms, and a <b>researcher</b> looks for evidence in PubMed and Europe PMC (and in openFDA and CIMA, from Spain’s medicines agency, if a medicine is named) and judges whether each source supports or contradicts the claim. A fixed rule decides the verdict from those positions and a <b>health expert</b> explains it."
+      },
+      "formats": {
+        "q": "What content formats can I analyse?",
+        "a": "You can paste <b>text</b>, enter a <b>link</b> (the URL of an article) or upload a <b>file</b>: PDF, TXT or MD. The Free plan includes text and links; files come with Pro. For now, reports are written in <b>Spanish</b>."
+      },
+      "accuracy": {
+        "q": "How accurate is the tool?",
+        "a": "On 50 health claims in Spanish already checked by fact-checkers and health authorities, which we did not use to tune the system, VeriTrust gave a firm verdict on 32 and got 29 right (91%). It never rated a false claim as true. On the other 18 it answered <b>“Uncertain”</b>, mostly for home remedies the scientific literature does not study. It can be wrong: check the sources of each claim before publishing or sharing a result."
+      },
+      "privacy": {
+        "q": "Are my data and my organization’s data safe?",
+        "a": "Yes. The content is only used to make your report and show it in your history, and it is <b>not used to train models</b>. We sign a data processing agreement with organizations."
+      },
+      "free": {
+        "q": "Is there a free version?",
+        "a": "Yes. The <b>Free</b> plan includes 10 analyses a month of <b>text and links</b> with the full system, no card needed."
+      }
+    }
+  },
+  "homeExample": {
+    "claim1": "Taking high doses of vitamin C every day completely prevents the common cold.",
+    "claim2": "Taking high doses of vitamin C every day strengthens the immune system with no risk at all.",
+    "short1": "Completely prevents the common cold",
+    "short2": "Strengthens the immune system with no risk at all",
+    "verdict": "Verdict",
+    "low": "Low credibility",
+    "contradicted": "The sources found contradict both claims."
+  },
+  "example": {
+    "metaTitle": "Does vitamin C prevent colds? Example",
+    "metaDescription": "See a real VeriTrust report: it checks whether high-dose vitamin C prevents colds, claim by claim and with its scientific sources.",
+    "breadcrumb": "Sample report",
+    "note": "This is a <b>real analysis</b> by VeriTrust of a test text, made on 14 October 2026; its summary and explanations are adapted from the original report. Reports are written in Spanish for now.",
+    "analyzeMine": "Analyse my content"
+  },
+  "homeClient": {
+    "sample": {
+      "eyebrow": "A real report",
+      "title": "See how VeriTrust takes a myth apart",
+      "intro": "We analysed a common myth: “high doses of vitamin C completely prevent colds and strengthen the immune system with no risk at all”. This is what the system returned.",
+      "score": "A score with reasons",
+      "scoreText": "29/100 · “False”: the sources found contradict both claims in the text.",
+      "separate": "Each claim on its own",
+      "separateText": "True, false or uncertain: each claim gets its own verdict within the same text.",
+      "sources": "Sources to defend it",
+      "sourcesText": "Four scientific articles, each linked to the claim it assesses and with its position.",
+      "full": "See the full analysis",
+      "report": "Credibility report",
+      "claims": "Claims found"
+    },
+    "agent": {
+      "extractor": "Extractor",
+      "translator": "Translator",
+      "researcher": "Researcher",
+      "expert": "Health expert"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title1": "Specialised agents,",
+      "title2": "a verdict you can trust",
+      "intro": "Each claim goes through four steps. This is how the sample text on vitamin C was analysed.",
+      "step": "Step {number}",
+      "extractor": {
+        "title": "Information extractor",
+        "text": "It reads the content, isolates each medical claim as a full sentence and writes the search query in English."
+      },
+      "translator": {
+        "title": "Translator",
+        "text": "It translates each claim into English exactly as written, without correcting it, because almost all biomedical literature is in English."
+      },
+      "researcher": {
+        "title": "Researcher",
+        "text": "It looks up each claim in PubMed and Europe PMC (and in openFDA and CIMA if it names a medicine). A judge drops the results about other topics and notes whether each source supports or contradicts the claim."
+      },
+      "expert": {
+        "title": "Health expert",
+        "text": "A fixed rule turns the positions of the sources into the verdict and the score. The health expert explains each verdict with what the source abstracts say."
+      },
+      "found": "{count, plural, one {# claim extracted} other {# claims extracted}}",
+      "input": "Input · pasted text",
+      "claims": "Claims",
+      "query": "query: {query}",
+      "text1": "Taking high doses of vitamin C every day completely prevents the common cold",
+      "text2": "and",
+      "text3": "strengthens the immune system with no risk at all,",
+      "text4": "according to a recent study.",
+      "translated": "{count} / 2 translated",
+      "untouched": "without correcting the claim",
+      "compared": "the judge compares each source with the English version",
+      "sources": "{count} / 4 sources · 12 results",
+      "queries": "Extractor queries · 2 databases",
+      "searched": "2 queries · 2 databases → <b>12 results</b>",
+      "filtered": "the judge drops 8 on other topics → <b>4 sources</b>",
+      "coverage": "evidence coverage · 2/2 claims with scientific evidence",
+      "decided": "{count} / 2 decided",
+      "rule": "fixed rule · probability of being false",
+      "basis1": "0 support · 1 contradicts · 1 inconclusive",
+      "basis2": "0 support · 2 contradict",
+      "average": "average (67 + 75) / 2 = <b>71% false</b>",
+      "credibility": "credibility 100 − 71 = <b>29</b>",
+      "excerptTitle": "Report · excerpt",
+      "excerpt": "There is no evidence that high doses of vitamin C absolutely prevent the common cold."
+    },
+    "mcp": {
+      "title": "Check health myths without leaving your assistant",
+      "intro": "Connect any MCP client to VeriTrust and let your agents manage your analyses",
+      "connect": "Connect my assistant",
+      "copyAddress": "Copy the server address",
+      "examples": "Examples",
+      "pause": "Pause the animation",
+      "play": "Play the animation",
+      "worksWith": "Works with",
+      "outOf": "out of 100",
+      "cited": "{count} sources cited in the report",
+      "extracts": "isolates the claims",
+      "translates": "turns them into clinical English",
+      "searches": "searches PubMed and Europe PMC",
+      "explains": "explains the verdict",
+      "phrase": {
+        "name": "Check a sentence",
+        "prompt": "Check: antibiotics cure the flu and colds",
+        "reply": "False in both cases. Flu and colds are viral, and antibiotics only work against bacteria. The report cites 8 sources, including a 2025 Cochrane review.",
+        "progress": "Analysing the sentence",
+        "headline": "Antibiotics cure neither the flu nor the common cold",
+        "claim1": "Antibiotics cure the flu.",
+        "claim2": "Antibiotics cure colds.",
+        "study": "Meta-analysis · 2025"
+      },
+      "search": {
+        "name": "Find studies",
+        "prompt": "Find studies on whether mobile phones cause brain cancer",
+        "reply": "I found 5 studies. Four contradict the claim and one is inconclusive. COSMOS (2024) followed more than 260,000 people and found no link.",
+        "progress": "Looking for studies",
+        "headline": "5 studies on mobile phones and brain cancer"
+      },
+      "text": {
+        "name": "Review a text",
+        "prompt": "Check this paragraph on the gluten-free diet",
+        "reply": "I would not publish it like this. Two of its three claims are false. The third is uncertain: giving up gluten before the tests can change the result.",
+        "progress": "Analysing the paragraph",
+        "headline": "Two false claims and one uncertain",
+        "claim1": "A gluten-free diet improves the performance of healthy athletes.",
+        "claim2": "A gluten-free diet lowers the risk of heart attack in people without coeliac disease.",
+        "claim3": "If you have symptoms, there is no need to see a doctor: you can give up gluten before being tested for coeliac disease, because the test result does not change."
+      }
+    },
+    "pricing": {
+      "title": "Start free, grow when you need to",
+      "intro": "Prices include VAT. The Team plan is in early access: sign up and we will tell you as soon as it opens.",
+      "audience": "Type of customer",
+      "individual": "Individual",
+      "teams": "Teams and companies",
+      "perMonth": "/ month",
+      "perPerson": "/ person / month",
+      "freeDesc": "For the curious and first checks.",
+      "freeNote": "No card needed to try",
+      "freeCta": "Start for free",
+      "proDesc": "For journalists and professional fact-checkers.",
+      "proNote": "or {price} a year (2 months free)",
+      "proIntro": "Everything in Free, plus:",
+      "proCta": "Go Pro",
+      "team": {
+        "name": "Team",
+        "desc": "For newsrooms, fact-checkers and communication agencies.",
+        "note": "or {price} per person a year (2 months free)",
+        "badge": "2-150 users",
+        "intro": "Everything in Pro, plus:",
+        "item1": "300 analyses a month per person, shared",
+        "item2": "Data processing agreement",
+        "item3": "Central administration and billing",
+        "item4": "Coming soon: shared team history and dashboard",
+        "cta": "Early access"
+      },
+      "institution": {
+        "name": "Institution",
+        "desc": "For public health organizations and institutions.",
+        "price": "Custom",
+        "badge": "20+ users",
+        "intro": "Everything in Team, plus:",
+        "item1": "Analysis volume adapted to your organization",
+        "item2": "Help with getting started",
+        "item3": "Priority access to new features",
+        "item4": "API access with your own key",
+        "item5": "Coming soon: SSO, role permissions and spending limits",
+        "cta": "Let’s talk"
       }
     }
   }

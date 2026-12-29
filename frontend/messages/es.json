@@ -13,7 +13,8 @@
     "delete": "Eliminar",
     "retry": "Reintentar",
     "close": "Cerrar",
-    "unknownError": "Ha ocurrido un error. Inténtalo de nuevo."
+    "unknownError": "Ha ocurrido un error. Inténtalo de nuevo.",
+    "clearSearch": "Limpiar búsqueda"
   },
   "nav": {
     "label": "Principal",
@@ -631,7 +632,6 @@
     "loading": "Cargando tu historial…",
     "loadingAnalyses": "Cargando análisis…",
     "search": "Buscar por título o fuente…",
-    "clearSearch": "Limpiar búsqueda",
     "filterType": "Filtrar por tipo",
     "filterStatus": "Filtrar por estado",
     "filterDate": "Filtrar por rango de fechas",
@@ -875,16 +875,564 @@
         "signIn": "Crea el plugin, instálalo e inicia sesión con tu cuenta de VeriTrust."
       },
       "claudeCode": {
-        "run": "Ejecuta {command}",
-        "signIn": "Dentro de Claude Code, escribe {command}, elige VeriTrust e inicia sesión con tu cuenta en el navegador."
+        "run": "Ejecuta <command></command>",
+        "signIn": "Dentro de Claude Code, escribe <command></command>, elige VeriTrust e inicia sesión con tu cuenta en el navegador."
       },
       "cursor": {
-        "add": "Añade el servidor al archivo {file}: {code}",
+        "add": "Añade el servidor al archivo <file></file>: <code></code>",
         "signIn": "En los ajustes de MCP de Cursor, conecta VeriTrust e inicia sesión con tu cuenta en el navegador."
       },
       "grok": {
         "open": "Abre <b>grok.com/connectors</b>, crea un conector nuevo y elige la opción personalizada (<em>Custom</em>).",
         "signIn": "Pega la dirección del servidor e inicia sesión con tu cuenta de VeriTrust."
+      },
+      "text": "Verifica afirmaciones médicas desde Claude, ChatGPT, Cursor o Grok sin salir de la conversación."
+    }
+  },
+  "help": {
+    "metaTitle": "Centro de ayuda",
+    "metaDescription": "Centro de ayuda de VeriTrust con guía de uso, preguntas frecuentes y soporte.",
+    "title": "¿En qué podemos ayudarte?",
+    "intro": "Guías, fuentes y respuestas para sacar el máximo partido a la verificación de información médica.",
+    "explore": "Explora",
+    "categoriesTitle": "Explora por categoría",
+    "categoriesText": "Seis áreas que cubren todo el ciclo: desde tu primer análisis hasta la facturación.",
+    "articleCount": "{count, plural, one {# artículo} other {# artículos}}",
+    "articles": "Artículos",
+    "catalogTitle": "Guías del centro de ayuda",
+    "catalogText": "Todos los artículos organizados por categoría para consultar pasos, criterios y solución de problemas.",
+    "start": "Empezar",
+    "stepsTitle": "Tu primer análisis en 3 pasos",
+    "stepsText": "Así trabaja el sistema multiagente con el contenido que le aportas.",
+    "faqEyebrow": "Dudas",
+    "faqTitle": "Preguntas frecuentes",
+    "faqText": "Lo que más nos preguntan sobre el uso, la privacidad y los informes.",
+    "contactTitle": "¿No encuentras lo que buscas?",
+    "contactText": "Nuestro equipo te responde en menos de 24 h laborables. Escríbenos o agenda una sesión.",
+    "contactSupport": "Contactar con soporte",
+    "bookDemo": "Agendar demo",
+    "category": {
+      "primeros-pasos": {
+        "title": "Primeros pasos",
+        "text": "Lanza tu primer análisis en menos de un minuto."
+      },
+      "leer-informe": {
+        "title": "Cómo leer un informe",
+        "text": "Puntuación, afirmaciones, veredictos y fuentes."
+      },
+      "fuentes-metodologia": {
+        "title": "Fuentes y metodología",
+        "text": "PubMed, Europe PMC, openFDA y CIMA: cómo verificamos cada dato."
+      },
+      "cuenta-planes": {
+        "title": "Cuenta y planes",
+        "text": "Tu cuenta, límites de uso y planes."
+      },
+      "privacidad-datos": {
+        "title": "Privacidad y datos",
+        "text": "Cómo tratamos y protegemos tu contenido."
+      },
+      "solucion-problemas": {
+        "title": "Solución de problemas",
+        "text": "Errores frecuentes y cómo resolverlos."
+      }
+    },
+    "step": {
+      "content": {
+        "title": "Aporta el contenido",
+        "text": "Pega un texto, introduce un enlace o sube un documento (PDF, TXT o MD). El extractor leerá su contenido.",
+        "tags": "Texto, Enlace, Archivo"
+      },
+      "check": {
+        "title": "Los agentes verifican",
+        "text": "El Extractor aísla las afirmaciones, el Traductor normaliza la terminología clínica, el Investigador busca evidencia biomédica y valora cada fuente, y el Experto explica el veredicto.",
+        "tags": "Extractor, Traductor, Investigador, Experto"
+      },
+      "read": {
+        "title": "Lee tu informe",
+        "text": "Recibe una puntuación de credibilidad explicada, afirmación por afirmación y con sus fuentes citadas.",
+        "tags": "Puntuación, Afirmaciones, Fuentes"
+      }
+    },
+    "topic": {
+      "use": "Uso",
+      "privacy": "Privacidad",
+      "report": "Informe"
+    },
+    "faq": {
+      "advice": {
+        "q": "¿VeriTrust sustituye el consejo médico?",
+        "a": "No. VeriTrust es una herramienta de verificación orientativa que evalúa la credibilidad de la información. <b>No sustituye</b> el diagnóstico ni el consejo de un profesional sanitario."
+      },
+      "stored": {
+        "q": "¿Se guarda el contenido que analizo?",
+        "a": "Sí: se guarda en tu historial hasta que lo eliminas, y <b>no se usa para entrenar modelos</b>. Puedes eliminar un análisis desde «Análisis anteriores», o toda tu actividad desde «Cuenta y plan»."
+      },
+      "score": {
+        "q": "¿Cómo se calcula la puntuación de credibilidad?",
+        "a": "Cada afirmación se contrasta con la literatura biomédica: las fuentes que la respaldan o la contradicen deciden su veredicto. La puntuación de 0 a 100 sale del veredicto del análisis y de su confianza (cerca de 100, verdadero; cerca de 0, falso) y se modera cuando la evidencia es escasa. Los análisis dudosos o parcialmente falsos no tienen puntuación: en su lugar, el informe cuenta cuántas afirmaciones son falsas o no se han podido confirmar."
+      },
+      "time": {
+        "q": "¿Cuánto tarda un análisis?",
+        "a": "Un análisis suele tardar menos de un minuto. Los textos largos con muchas afirmaciones, o los que esperan en cola detrás de otros análisis, pueden tardar unos minutos."
+      },
+      "images": {
+        "q": "¿Puedo analizar imágenes o capturas?",
+        "a": "Todavía no admitimos imágenes ni capturas como archivo. Los formatos válidos son <b>PDF, TXT y MD</b> (hasta 10 MB); si tienes una captura, copia el texto y pégalo directamente."
+      },
+      "counts": {
+        "q": "¿Qué significa el recuento de fuentes de cada afirmación?",
+        "a": "Cada afirmación muestra cuántas de sus fuentes están en contra, a favor o no son concluyentes; las que no se han podido valorar aparecen como «sin valorar». Las fuentes a favor y en contra deciden su veredicto; las demás no cuentan. Si una afirmación queda dudosa porque no tenemos fuentes sobre ella, sus fuentes no son concluyentes o se contradicen, el informe lo indica."
+      }
+    },
+    "article": {
+      "mi-primer-analisis": {
+        "title": "Mi primer análisis",
+        "text": "Pega una afirmación médica, añade un enlace o carga un documento, revisa que el contenido sea legible y lanza el análisis desde la vista principal.",
+        "tags": "Inicio, Texto, Enlace"
+      },
+      "elegir-texto-enlace-archivo": {
+        "title": "Elegir entre texto, enlace o archivo",
+        "text": "Usa texto pegado para mensajes cortos, enlaces para artículos públicos y archivos cuando necesites analizar documentos completos.",
+        "tags": "Texto, URL, Archivo"
+      },
+      "preparar-documentos-largos": {
+        "title": "Preparar documentos largos",
+        "text": "Se analizan los primeros 10.000 caracteres y se buscan fuentes para hasta 8 afirmaciones por análisis: divide los informes extensos por secciones y evita mezclar varios temas médicos en una sola solicitud.",
+        "tags": "PDF, TXT, Formato"
+      },
+      "analisis-pendiente": {
+        "title": "Qué ocurre mientras el análisis está pendiente",
+        "text": "El análisis queda en cola mientras los agentes extraen afirmaciones, normalizan el lenguaje y contrastan la evidencia antes de guardar el resultado.",
+        "tags": "Pendiente, Cola, Proceso"
+      },
+      "estado-de-un-analisis": {
+        "title": "Interpretar el estado de un análisis",
+        "text": "Pendiente indica que el trabajo sigue activo, completado muestra el informe final y fallido señala que conviene revisar el contenido o reintentarlo.",
+        "tags": "Estado, Informe, Error"
+      },
+      "guardar-resultados-anteriores": {
+        "title": "Guardar y revisar resultados anteriores",
+        "text": "Consulta el historial para recuperar análisis previos, filtrar por origen, ordenar por puntuación y eliminar entradas que ya no necesitas.",
+        "tags": "Historial, Filtros, Eliminar"
+      },
+      "leer-la-puntuacion": {
+        "title": "Leer la puntuación",
+        "text": "La puntuación resume la credibilidad del contenido en una escala de 0 a 100 y debe leerse junto con el veredicto de cada afirmación y sus fuentes. Los informes dudosos o parcialmente falsos no tienen puntuación: muestran cuántas afirmaciones son falsas o están sin confirmar.",
+        "tags": "Puntuación, Credibilidad, Informe"
+      },
+      "veredicto-verdadera-falsa": {
+        "title": "Entender el veredicto verdadera o falsa",
+        "text": "El veredicto marca la dirección principal de la evidencia disponible; si el texto mezcla afirmaciones falsas con otras respaldadas, es «parcialmente falso». Revisa «En resumen» y el «Por qué» de cada afirmación cuando haya matices.",
+        "tags": "Veredicto, Evidencia, Contexto"
+      },
+      "nivel-de-confianza": {
+        "title": "Fuentes de cada afirmación",
+        "text": "Cada afirmación muestra cuántas de sus fuentes están en contra, a favor, no son concluyentes o están sin valorar, y cada fuente indica su tipo de estudio; la cobertura de evidencia del informe dice cuántas afirmaciones tienen fuentes. Ni el recuento ni la cobertura miden la calidad de cada estudio ni la gravedad médica.",
+        "tags": "Fuentes, Tipo de estudio, Riesgo"
+      },
+      "afirmaciones-detectadas": {
+        "title": "Afirmaciones detectadas",
+        "text": "Cada afirmación se revisa por separado para distinguir datos verificables, opiniones, recomendaciones generales y frases sin contenido médico comprobable.",
+        "tags": "Afirmaciones, Extractor, Detalle"
+      },
+      "explicacion-recomendaciones": {
+        "title": "En resumen y por qué",
+        "text": "«En resumen» recoge en pocas frases lo que dicen las fuentes, con el número de cada una para abrir su referencia, y el «Por qué» de cada afirmación explica su veredicto.",
+        "tags": "Resumen, Fuentes, Explicación"
+      },
+      "fuentes-medicas": {
+        "title": "Fuentes médicas",
+        "text": "Cada afirmación se busca en PubMed y Europe PMC, y también en openFDA y CIMA (AEMPS) cuando nombra un medicamento. El informe enlaza cada fuente para que puedas leerla.",
+        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+      },
+      "seleccion-de-evidencia": {
+        "title": "Cómo seleccionamos evidencia",
+        "text": "Por cada afirmación se recuperan hasta 3 resultados de cada fuente; un modelo de IA valora si cada uno la respalda, la contradice o no es concluyente, y descarta los que no tratan de ella. Una regla fija decide el veredicto con esas posturas, sin ponderar la calidad de cada estudio; si la evidencia no basta, el veredicto es «Dudoso». Un texto solo sale «Verdadero» si todas sus afirmaciones lo son: si alguna no se pudo verificar, el texto sale «Dudoso».",
+        "tags": "Metodología, Evidencia, Veredicto"
+      },
+      "actualizacion-referencias": {
+        "title": "Actualización de referencias",
+        "text": "Los resultados pueden cambiar cuando aparecen nuevas guías o estudios; repite el análisis si el contenido depende de evidencia muy reciente.",
+        "tags": "Actualización, Guías, Estudios"
+      },
+      "limites-metodologicos": {
+        "title": "Límites metodológicos",
+        "text": "La herramienta no diagnostica ni sustituye la atención médica. Puede equivocarse, sobre todo con afirmaciones formuladas en negativo, y responde «Dudoso» cuando la literatura científica no trata el tema, como ocurre con muchos mitos populares.",
+        "tags": "Límites, Diagnóstico, Contexto"
+      },
+      "crear-configurar-cuenta": {
+        "title": "Crear y configurar cuenta",
+        "text": "Regístrate y verifica tu correo. Tus análisis y tu historial quedan asociados a tu cuenta y solo tú puedes verlos, salvo los que compartas con un enlace público.",
+        "tags": "Cuenta, Perfil, Acceso"
+      },
+      "uso-en-equipo": {
+        "title": "Usar VeriTrust en equipo",
+        "text": "Las cuentas de equipo aún no están disponibles: cada persona usa su propia cuenta y su propio historial. Si quieres probar VeriTrust con tu redacción, pulsa «Agendar demo».",
+        "tags": "Equipo, Cuenta, Demo"
+      },
+      "limites-de-uso": {
+        "title": "Límites de uso",
+        "text": "Puedes lanzar hasta 5 análisis por minuto; si superas el límite, espera un momento y vuelve a intentarlo. Los textos pegados admiten hasta 3.000 caracteres en el plan Gratis y 10.000 en Pro, y de un enlace se analizan esos mismos primeros caracteres. Los archivos, solo en Pro, admiten hasta 10 MB.",
+        "tags": "Límites, Uso, Tamaño"
+      },
+      "planes-de-pago": {
+        "title": "Planes de pago",
+        "text": "El plan Gratis incluye 10 análisis al mes de texto y enlaces y un historial de 30 días. Pro cuesta 29 € al mes o 290 € al año, IVA incluido, y añade 300 análisis al mes, archivos, historial completo con dashboard, PDF, CSV, enlaces públicos y MCP. Suscríbete desde «Cuenta y plan». El plan Equipo sigue en acceso anticipado.",
+        "tags": "Plan, Pro, Equipo"
+      },
+      "analisis-del-mes": {
+        "title": "Análisis del mes",
+        "text": "Cuenta cada análisis que termina bien, también cada «Volver a analizar». Los fallidos no cuentan, y reintentar uno fallido solo cuenta si termina bien. El contador se renueva el día 1 de cada mes a las 00:00, hora de Madrid, y lo ves en el menú lateral.",
+        "tags": "Plan, Límites, Renovación"
+      },
+      "cambiar-cancelar-suscripcion": {
+        "title": "Cambiar o cancelar la suscripción",
+        "text": "En «Cuenta y plan», pulsa «Gestionar suscripción» para abrir el portal de pagos: cambia entre pago mensual y anual, actualiza tu tarjeta o cancela. Si cancelas, mantienes Pro hasta el final del periodo pagado y después pasas al plan Gratis sin perder ningún análisis.",
+        "tags": "Suscripción, Cancelar, Pago"
+      },
+      "facturas": {
+        "title": "Facturas",
+        "text": "Cada pago genera una factura con el IVA desglosado. Descárgalas desde el portal de pagos («Cuenta y plan» › «Gestionar suscripción»). Si indicaste tu NIF al suscribirte, aparece en la factura.",
+        "tags": "Facturas, IVA, NIF"
+      },
+      "conectar-asistente-ia": {
+        "title": "Conectar tu asistente de IA (MCP)",
+        "text": "Con el plan Pro puedes usar VeriTrust desde Claude, ChatGPT, Claude Code, Cursor o Grok. En «Cuenta y plan», la tarjeta «Conecta tu asistente de IA» muestra la dirección del servidor y los pasos de cada asistente. Cada verificación o búsqueda de evidencia cuenta como un análisis de tu cuota mensual, y las verificaciones aparecen en tu historial.",
+        "tags": "MCP, Pro, Asistentes"
+      },
+      "cerrar-cuenta": {
+        "title": "Cerrar cuenta",
+        "text": "Descarga lo que quieras conservar con «Exportar todos mis datos», en «Cuenta y plan». Después abre el menú de tu perfil, entra en la gestión de la cuenta y elimínala: se borran tus análisis, valoraciones y datos de uso, y se cancela tu suscripción de Pro si la tienes. No necesitas escribirnos.",
+        "tags": "Cuenta, Cierre, Datos"
+      },
+      "contenido-retencion": {
+        "title": "Contenido analizado y retención",
+        "text": "Para generar el informe, el contenido se envía a nuestro proveedor de IA (Mistral AI), que no lo usa para entrenar modelos; a PubMed, Europe PMC, openFDA y CIMA solo llegan los términos de búsqueda de cada afirmación. El análisis se conserva en tu historial hasta que lo eliminas.",
+        "tags": "Retención, Historial, Privacidad"
+      },
+      "eliminar-analisis": {
+        "title": "Eliminar análisis",
+        "text": "Desde el historial puedes borrar análisis que ya no necesites; confirma la acción solo cuando no vayas a reutilizar ese resultado.",
+        "tags": "Eliminar, Historial, Datos"
+      },
+      "datos-sensibles": {
+        "title": "Protección de datos sensibles",
+        "text": "Evita incluir identificadores personales innecesarios y anonimiza casos clínicos antes de analizarlos cuando trabajes con datos sensibles.",
+        "tags": "Anonimización, Datos, Seguridad"
+      },
+      "analisis-lento": {
+        "title": "El análisis tarda más de lo esperado",
+        "text": "Los textos extensos, documentos con muchas afirmaciones o picos de cola pueden retrasar el resultado; espera unos minutos antes de reintentar.",
+        "tags": "Pendiente, Tiempo, Cola"
+      },
+      "enlace-no-legible": {
+        "title": "No se puede leer un enlace",
+        "text": "Algunos sitios bloquean la extracción o requieren sesión; copia el texto relevante o sube un documento si el enlace no se procesa.",
+        "tags": "URL, Extracción, Acceso"
+      },
+      "archivo-no-soportado": {
+        "title": "Archivo no soportado",
+        "text": "Comprueba que el archivo sea PDF, TXT o MD y que no supere el tamaño máximo permitido antes de volver a cargarlo.",
+        "tags": "Archivo, Formato, Carga"
+      },
+      "baja-confianza": {
+        "title": "Afirmaciones dudosas",
+        "text": "Una afirmación queda dudosa cuando no tenemos fuentes sobre ella o sus fuentes no son concluyentes o se contradicen; suele pasar con afirmaciones vagas o temas muy recientes. Añade contexto y repite el análisis.",
+        "tags": "Dudoso, Evidencia, Contexto"
+      },
+      "falsos-positivos": {
+        "title": "Falsos positivos",
+        "text": "Si una afirmación correcta aparece marcada como falsa, revisa si faltaba contexto, había ironía o el texto mezclaba varias afirmaciones distintas.",
+        "tags": "Veredicto, Contexto, Revisión"
+      },
+      "errores-autenticacion": {
+        "title": "Errores de autenticación",
+        "text": "Cierra sesión, vuelve a entrar y confirma que tu cuenta sigue activa si el panel muestra errores al cargar datos protegidos.",
+        "tags": "Acceso, Sesión, Cuenta"
+      },
+      "limite-tamano": {
+        "title": "Límite de tamaño",
+        "text": "Reduce el contenido a las secciones relevantes o divide el documento si aparece un error relacionado con tamaño, longitud o carga.",
+        "tags": "Límite, Documento, Carga"
+      },
+      "contactar-soporte-contexto": {
+        "title": "Contactar soporte con contexto",
+        "text": "Incluye el tipo de contenido, la hora aproximada, el estado mostrado y el mensaje de error para que soporte pueda investigar con rapidez.",
+        "tags": "Soporte, Error, Contexto"
+      }
+    }
+  },
+  "helpSearch": {
+    "searchLabel": "Buscar en el centro de ayuda",
+    "searchPlaceholder": "Busca en guías, preguntas frecuentes y fuentes...",
+    "search": "Buscar",
+    "kindArticle": "Artículo",
+    "kindFaq": "FAQ",
+    "noResults": "No hay resultados para «{query}».",
+    "popular": "Populares:"
+  },
+  "home": {
+    "hero": {
+      "title": "El detector de desinformación médica <em>impulsado por IA</em>",
+      "intro": "Comprueba la veracidad de cualquier texto médico de forma rigurosa. Nuestro sistema analiza cada afirmación y genera un informe respaldado por fuentes científicas.",
+      "demo": "Solicitar demo",
+      "analyze": "Analizar gratis"
+    },
+    "imageLabel": "Captura del informe de credibilidad de VeriTrust mostrando una puntuación de 29 sobre 100 con veredicto Falso",
+    "sourcesLabel": "Fuentes médicas",
+    "sourcesTitle": "Buscamos la evidencia de cada afirmación en",
+    "appDescription": "Detector de desinformación médica. Utiliza un sistema multiagente de IA para examinar textos, enlaces y documentos médicos, y contrasta cada afirmación con la literatura científica.",
+    "capability1": "Análisis médico afirmación por afirmación",
+    "capability2": "Análisis de textos, enlaces y archivos PDF, TXT y MD",
+    "capability3": "Búsqueda en literatura científica (PubMed, Europe PMC)",
+    "capability4": "Consulta de fichas de medicamentos (openFDA, CIMA)",
+    "features": {
+      "eyebrow": "Características",
+      "title": "Todo lo que necesitas para verificar con rigor",
+      "intro": "Pensado para equipos que no pueden permitirse publicar o difundir un bulo médico.",
+      "sources": {
+        "title": "Fuentes científicas citadas",
+        "text": "Cada afirmación se contrasta con artículos de PubMed y Europe PMC y con fichas oficiales de medicamentos, y el informe enlaza cada fuente."
+      },
+      "audit": {
+        "title": "Auditable afirmación por afirmación",
+        "text": "Cada fuente queda enlazada a la afirmación concreta que respalda o contradice, para que puedas defender el resultado ante un editor o un comité."
+      },
+      "privacy": {
+        "title": "Privacidad por diseño",
+        "text": "El contenido se procesa de forma privada y no se usa para entrenar modelos. Acuerdos de tratamiento de datos para instituciones."
+      },
+      "api": {
+        "title": "API e integración",
+        "text": "Conecta VeriTrust por API a tu CMS o a tu flujo de monitorización. Incluido en el plan Institución."
+      },
+      "support": {
+        "title": "Soporte y formación",
+        "text": "Nuestro equipo de soporte y formación te ayuda a sacar el máximo partido a VeriTrust, con sesiones de onboarding y resolución de dudas."
+      },
+      "mcp": {
+        "title": "Servidor MCP",
+        "text": "Conecta VeriTrust directamente con Claude, ChatGPT y otros asistentes de IA. Verifica afirmaciones médicas sin salir de tu flujo de trabajo habitual."
+      }
+    },
+    "useCases": {
+      "eyebrow": "Casos de uso",
+      "title": "Hecho para quienes combaten la desinformación",
+      "intro": "Desde redacciones hasta organismos de salud pública, VeriTrust acelera la verificación sin renunciar al rigor.",
+      "press": {
+        "title": "Periodistas y verificadores",
+        "text": "Comprueba afirmaciones de salud antes de publicar y obtén un informe con fuentes citadas que respalda tu fact-check.",
+        "item1": "Verificación en minutos, no en horas",
+        "item2": "Informe exportable como evidencia",
+        "item3": "Historial de todo lo analizado"
+      },
+      "health": {
+        "title": "Salud pública e instituciones",
+        "text": "Integra VeriTrust por API en tu CMS o flujo de monitorización y exporta informes para tus campañas.",
+        "item1": "API con clave propia (plan Institución)",
+        "item2": "Uso desde asistentes de IA (MCP)",
+        "item3": "Acuerdos de tratamiento de datos"
+      }
+    },
+    "ctaTitle": "Frena la desinformación médica antes de que se difunda",
+    "ctaText": "Solicita una demo para tu redacción o tu institución, o empieza a analizar gratis ahora mismo.",
+    "faqTitle": "Todo sobre el detector de desinformación médica",
+    "faqOther": "¿Tienes otra pregunta?",
+    "faqWrite": "Escríbenos",
+    "faq": {
+      "what": {
+        "q": "¿Qué es un detector de desinformación médica?",
+        "a": "Es una herramienta que analiza contenido sanitario (texto, enlaces o documentos) y estima su credibilidad contrastando cada afirmación con la literatura científica. <b>VeriTrust</b> lo hace con un sistema multiagente de IA y cita las fuentes utilizadas, para que el resultado sea verificable."
+      },
+      "how": {
+        "q": "¿Cómo detecta VeriTrust los bulos médicos?",
+        "a": "Varios agentes trabajan en cadena: un <b>extractor</b> aísla las afirmaciones, un <b>traductor</b> normaliza el idioma y la terminología clínica, y un <b>investigador</b> busca evidencia en PubMed y Europe PMC (y en openFDA y CIMA, de la AEMPS, si se nombra un medicamento) y valora si cada fuente respalda o contradice la afirmación. Una regla fija decide el veredicto a partir de esas posturas y un <b>experto en salud</b> lo explica."
+      },
+      "formats": {
+        "q": "¿Qué formatos de contenido puedo analizar?",
+        "a": "Puedes pegar <b>texto</b>, introducir un <b>enlace</b> (URL de un artículo) o subir un <b>archivo</b>: PDF, TXT o MD. El plan Gratis incluye texto y enlaces; los archivos, el plan Pro."
+      },
+      "accuracy": {
+        "q": "¿Cuál es la precisión de la herramienta?",
+        "a": "En 50 afirmaciones de salud ya verificadas por fact-checkers y autoridades sanitarias, que no usamos para ajustar el sistema, VeriTrust dio un veredicto firme en 32 y acertó en 29 (91 %). Nunca dio por verdadera una afirmación falsa. En las otras 18 respondió <b>«Dudoso»</b>, sobre todo con remedios caseros que la literatura científica no estudia. Puede equivocarse: revisa las fuentes de cada afirmación antes de publicar o difundir un resultado."
+      },
+      "privacy": {
+        "q": "¿Mis datos y los de mi organización están seguros?",
+        "a": "Sí. El contenido solo se usa para generar tu informe y mostrarlo en tu historial, y <b>no se utiliza para entrenar modelos</b>. Con las organizaciones firmamos un acuerdo de tratamiento de datos."
+      },
+      "free": {
+        "q": "¿Hay una versión gratuita?",
+        "a": "Sí. El plan <b>Gratis</b> incluye 10 análisis al mes de <b>texto y enlaces</b> con el sistema completo, sin necesidad de tarjeta."
+      }
+    }
+  },
+  "homeExample": {
+    "claim1": "El consumo diario de vitamina C en dosis altas previene por completo el resfriado común.",
+    "claim2": "El consumo diario de vitamina C en dosis altas refuerza el sistema inmunitario sin ningún riesgo.",
+    "short1": "Previene por completo el resfriado común",
+    "short2": "Refuerza el sistema inmunitario sin ningún riesgo",
+    "verdict": "Veredicto",
+    "low": "Credibilidad baja",
+    "contradicted": "Las fuentes recuperadas contradicen las dos afirmaciones."
+  },
+  "example": {
+    "metaTitle": "¿La vitamina C previene el resfriado? Ejemplo",
+    "metaDescription": "Mira un informe real de VeriTrust: analiza si la vitamina C en dosis altas previene el resfriado, afirmación por afirmación y con sus fuentes científicas.",
+    "breadcrumb": "Informe de ejemplo",
+    "note": "Este es un <b>análisis real</b> de VeriTrust sobre un texto de prueba, hecho el 14 de octubre de 2026; su resumen y sus explicaciones están adaptados del informe original.",
+    "analyzeMine": "Analizar mi contenido"
+  },
+  "homeClient": {
+    "sample": {
+      "eyebrow": "Un informe real",
+      "title": "Mira cómo VeriTrust desmonta un bulo",
+      "intro": "Analizamos un bulo habitual: «la vitamina C en dosis altas previene por completo el resfriado y refuerza el sistema inmunitario sin ningún riesgo». Esto es lo que devolvió el sistema.",
+      "score": "Puntuación explicada",
+      "scoreText": "29/100 · «Falso»: las fuentes recuperadas contradicen las dos afirmaciones del texto.",
+      "separate": "Cada afirmación, por separado",
+      "separateText": "Verdadero, falso o dudoso: cada afirmación recibe su propio veredicto en el mismo texto.",
+      "sources": "Fuentes para defenderlo",
+      "sourcesText": "Cuatro artículos científicos, cada uno enlazado a la afirmación que evalúa y con su postura.",
+      "full": "Ver análisis completo",
+      "report": "Informe de credibilidad",
+      "claims": "Afirmaciones detectadas"
+    },
+    "agent": {
+      "extractor": "Extractor",
+      "translator": "Traductor",
+      "researcher": "Investigador",
+      "expert": "Experto en salud"
+    },
+    "how": {
+      "eyebrow": "Cómo funciona",
+      "title1": "Agentes especializados,",
+      "title2": "un veredicto fiable",
+      "intro": "Cada afirmación pasa por cuatro pasos. Así se analizó el texto sobre la vitamina C del ejemplo.",
+      "step": "Paso {number}",
+      "extractor": {
+        "title": "Extractor de información",
+        "text": "Lee el contenido, aísla cada afirmación médica como una frase completa y escribe en inglés la consulta con la que se buscará."
+      },
+      "translator": {
+        "title": "Traductor",
+        "text": "Traduce cada afirmación al inglés tal como está escrita, sin corregirla, porque casi toda la literatura biomédica está en inglés."
+      },
+      "researcher": {
+        "title": "Investigador",
+        "text": "Busca cada afirmación en PubMed y Europe PMC (y en openFDA y CIMA si nombra un fármaco). Un juez descarta los resultados que tratan de otro tema y anota si cada fuente respalda o contradice la afirmación."
+      },
+      "expert": {
+        "title": "Experto en salud",
+        "text": "Una regla fija convierte las posturas de las fuentes en el veredicto y la puntuación. El experto en salud explica cada veredicto con lo que dicen los resúmenes de las fuentes."
+      },
+      "found": "{count, plural, one {# afirmación extraída} other {# afirmaciones extraídas}}",
+      "input": "Entrada · texto pegado",
+      "claims": "Afirmaciones",
+      "query": "consulta: {query}",
+      "text1": "El consumo diario de vitamina C en dosis altas previene por completo el resfriado común",
+      "text2": "y",
+      "text3": "refuerza el sistema inmunitario sin ningún riesgo,",
+      "text4": "según un estudio reciente.",
+      "translated": "{count} / 2 traducidas",
+      "untouched": "sin corregir la afirmación",
+      "compared": "el juez compara cada fuente con la versión en inglés",
+      "sources": "{count} / 4 fuentes · 12 resultados",
+      "queries": "Consultas del extractor · 2 bases",
+      "searched": "2 consultas · 2 bases → <b>12 resultados</b>",
+      "filtered": "el juez descarta 8 de otro tema → <b>4 fuentes</b>",
+      "coverage": "cobertura de evidencia · 2/2 afirmaciones con evidencia científica",
+      "decided": "{count} / 2 decididas",
+      "rule": "regla fija · probabilidad de que sea falsa",
+      "basis1": "0 respaldan · 1 contradice · 1 no concluyente",
+      "basis2": "0 respaldan · 2 contradicen",
+      "average": "media (67 + 75) / 2 = <b>71 % falsa</b>",
+      "credibility": "credibilidad 100 − 71 = <b>29</b>",
+      "excerptTitle": "Informe · extracto",
+      "excerpt": "No hay evidencia que respalde que la vitamina C en dosis altas prevenga el resfriado común de manera absoluta."
+    },
+    "mcp": {
+      "title": "Verifica bulos médicos sin salir de tu asistente",
+      "intro": "Conecta cualquier cliente MCP a VeriTrust y deja que tus agentes gestionen tus análisis",
+      "connect": "Conectar mi asistente",
+      "copyAddress": "Copiar la dirección del servidor",
+      "examples": "Ejemplos",
+      "pause": "Pausar la animación",
+      "play": "Reproducir la animación",
+      "worksWith": "Funciona con",
+      "outOf": "de 100",
+      "cited": "{count} fuentes citadas en el informe",
+      "extracts": "aísla las afirmaciones",
+      "translates": "pasa a inglés clínico",
+      "searches": "busca en PubMed y Europe PMC",
+      "explains": "explica el veredicto",
+      "phrase": {
+        "name": "Verificar una frase",
+        "prompt": "Verifica: los antibióticos curan la gripe y el resfriado",
+        "reply": "Falso en los dos casos. La gripe y el resfriado son virales y los antibióticos solo actúan contra bacterias. El informe cita 8 fuentes, entre ellas una revisión Cochrane de 2025.",
+        "progress": "Analizando la frase",
+        "headline": "Los antibióticos no curan ni la gripe ni el resfriado común",
+        "claim1": "Los antibióticos curan la gripe.",
+        "claim2": "Los antibióticos curan el resfriado.",
+        "study": "Metaanálisis · 2025"
+      },
+      "search": {
+        "name": "Buscar estudios",
+        "prompt": "Busca estudios sobre si el móvil provoca cáncer cerebral",
+        "reply": "He encontrado 5 estudios. Cuatro contradicen la afirmación y uno no es concluyente. COSMOS (2024) siguió a más de 260.000 personas y no encontró relación.",
+        "progress": "Buscando estudios",
+        "headline": "5 estudios sobre móviles y cáncer cerebral"
+      },
+      "text": {
+        "name": "Revisar un texto",
+        "prompt": "Comprueba este párrafo sobre la dieta sin gluten",
+        "reply": "No lo publicaría así. Dos de sus tres afirmaciones son falsas. La tercera es dudosa: dejar el gluten antes de las pruebas puede alterar el resultado.",
+        "progress": "Analizando el párrafo",
+        "headline": "Dos afirmaciones falsas y una dudosa",
+        "claim1": "La dieta sin gluten mejora el rendimiento de los deportistas sanos.",
+        "claim2": "La dieta sin gluten reduce el riesgo de infarto en personas que no son celíacas.",
+        "claim3": "Si tienes síntomas, no hace falta ir al médico: puedes dejar el gluten antes de hacerte las pruebas de la celiaquía, porque el resultado del análisis no cambia."
+      }
+    },
+    "pricing": {
+      "title": "Empieza gratis, crece cuando lo necesites",
+      "intro": "Precios con IVA incluido. El plan Equipo está en acceso anticipado: apúntate y te avisamos en cuanto abra.",
+      "audience": "Tipo de cliente",
+      "individual": "Individual",
+      "teams": "Equipos y empresas",
+      "perMonth": "/ mes",
+      "perPerson": "/ persona / mes",
+      "freeDesc": "Para curiosos y primeras verificaciones.",
+      "freeNote": "Sin tarjeta para probar",
+      "freeCta": "Empezar con gratis",
+      "proDesc": "Para periodistas y verificadores profesionales.",
+      "proNote": "o {price} al año (2 meses gratis)",
+      "proIntro": "Todo lo de Gratis, y además:",
+      "proCta": "Hazte Pro",
+      "team": {
+        "name": "Equipo",
+        "desc": "Para redacciones, verificadores y agencias de comunicación.",
+        "note": "o {price} por persona al año (2 meses gratis)",
+        "badge": "2-150 usuarios",
+        "intro": "Todo lo de Pro, y además:",
+        "item1": "300 análisis al mes por persona, compartidos",
+        "item2": "Acuerdo de tratamiento de datos",
+        "item3": "Administración y cobro centralizado",
+        "item4": "Próximamente: historial y dashboard comunes del equipo",
+        "cta": "Acceso anticipado"
+      },
+      "institution": {
+        "name": "Institución",
+        "desc": "Para organizaciones de salud pública e instituciones.",
+        "price": "A medida",
+        "badge": "+20 usuarios",
+        "intro": "Todo lo de Equipo, y además:",
+        "item1": "Volumen de análisis adaptado a tu organización",
+        "item2": "Acompañamiento en la puesta en marcha",
+        "item3": "Acceso prioritario a nuevas funcionalidades",
+        "item4": "Acceso por API con clave propia",
+        "item5": "Próximamente: SSO, permisos por roles y límites de gasto",
+        "cta": "Hablemos"
       }
     }
   }

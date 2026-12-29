@@ -1,7 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useAuth } from '@clerk/nextjs';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 
 import ArrowRightIcon from '@/assets/ArrowRight';
 import ChatGptIcon from '@/assets/ChatGpt';
@@ -15,21 +16,18 @@ import McpIcon from '@/assets/Mcp';
 import PauseIcon from '@/assets/Pause';
 import PlayIcon from '@/assets/Play';
 import DatabaseMark from '@/components/analysis-result/DatabaseMark';
-import {
-  VERDICT_LABEL,
-  VERDICT_META,
-} from '@/components/analysis-result/format';
+import { VERDICT_META } from '@/components/analysis-result/format';
 import StanceChip from '@/components/analysis-result/StanceChip';
 import type { Verdict } from '@/components/analysis-result/types';
 import PublicButton from '@/components/PublicButton';
 import { signUpThen } from '@/config/auth';
 import { MCP_HREF, MCP_SERVER_URL } from '@/config/mcp';
 import { SITE_CONFIG } from '@/config/site';
-import { COPY_LABEL, useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { COPY_TEXT, useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { container } from './container';
 import {
+  buildScenes,
   frameAt,
-  SCENES,
   stagesOf,
   type McpEvidence,
   type McpFrame,
@@ -52,16 +50,19 @@ const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current';
 
 function VerdictChip({ verdict }: { verdict: Verdict }) {
+  const t = useTranslations('verdict');
   return (
     <span
       className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-bold tracking-wide uppercase ${VERDICT_META[verdict].pill}`}
     >
-      {VERDICT_LABEL[verdict]}
+      {t(verdict)}
     </span>
   );
 }
 
 function ServerAddress() {
+  const t = useTranslations('homeClient.mcp');
+  const tCopy = useTranslations('report.copy');
   const { state, copy } = useCopyToClipboard();
   const Icon = state === 'copied' ? CheckIcon : ClipboardIcon;
 
@@ -73,7 +74,7 @@ function ServerAddress() {
       <button
         type="button"
         onClick={() => void copy(MCP_SERVER_URL)}
-        aria-label="Copiar la dirección del servidor"
+        aria-label={t('copyAddress')}
         className={`grid size-11.5 shrink-0 cursor-pointer place-items-center rounded-md text-console-tag hover:text-white ${focusRing}`}
       >
         <Icon className="size-4.25" aria-hidden />
@@ -84,7 +85,7 @@ function ServerAddress() {
           state === 'error' ? 'shrink-0 pr-4 text-sm text-white' : 'sr-only'
         }
       >
-        {state === 'idle' ? '' : COPY_LABEL[state]}
+        {state === 'idle' ? '' : tCopy(COPY_TEXT[state])}
       </span>
     </div>
   );
@@ -120,6 +121,8 @@ function Conversation({ scene, frame }: { scene: McpScene; frame: McpFrame }) {
 const row = 'flex items-center gap-3.5 border-t border-line py-3 text-sm';
 
 function ReportResult({ report }: { report: McpReport }) {
+  const t = useTranslations('homeClient.mcp');
+
   return (
     <>
       <div className="mb-4 flex items-center gap-5">
@@ -129,7 +132,7 @@ function ReportResult({ report }: { report: McpReport }) {
           <b className="font-display text-5xl leading-none font-normal">
             {report.credibility}
           </b>
-          <small className="text-xs">de 100</small>
+          <small className="text-xs">{t('outOf')}</small>
         </div>
         <div>
           <VerdictChip verdict={report.verdict} />
@@ -161,7 +164,7 @@ function ReportResult({ report }: { report: McpReport }) {
         )}
         <li className={row}>
           <span className="flex-1 text-muted">
-            {report.sources} fuentes citadas en el informe
+            {t('cited', { count: report.sources })}
           </span>
           <DatabaseMark database="europepmc" size="sm" />
           <DatabaseMark database="pubmed" size="sm" />
@@ -213,6 +216,8 @@ const Result = memo(function Result({ scene }: { scene: McpScene }) {
 
 /** The agents at work, over the panel until the result is ready. */
 function Progress({ scene, frame }: { scene: McpScene; frame: McpFrame }) {
+  const t = useTranslations('homeClient.mcp');
+  const tAgent = useTranslations('homeClient.agent');
   const { stage } = frame;
 
   return (
@@ -235,7 +240,8 @@ function Progress({ scene, frame }: { scene: McpScene; frame: McpFrame }) {
               />
             )}
             <span>
-              <b className="font-semibold text-ink">{agent}</b> {does}
+              <b className="font-semibold text-ink">{tAgent(agent)}</b>{' '}
+              {t(does)}
             </span>
           </li>
         ))}
@@ -245,6 +251,8 @@ function Progress({ scene, frame }: { scene: McpScene; frame: McpFrame }) {
 }
 
 export default function Mcp() {
+  const t = useTranslations('homeClient.mcp');
+  const scenes = useMemo(() => buildScenes(t), [t]);
   const { isSignedIn } = useAuth();
   const demoRef = useRef<HTMLDivElement>(null);
   const [{ index, ms }, setPosition] = useState({ index: 0, ms: 0 });
@@ -278,16 +286,16 @@ export default function Mcp() {
     const timer = setInterval(
       () =>
         setPosition(now =>
-          frameAt(SCENES[now.index], now.ms).ended
-            ? { index: (now.index + 1) % SCENES.length, ms: 0 }
+          frameAt(scenes[now.index], now.ms).ended
+            ? { index: (now.index + 1) % scenes.length, ms: 0 }
             : { ...now, ms: now.ms + TICK_MS }
         ),
       TICK_MS
     );
     return () => clearInterval(timer);
-  }, [isPlaying]);
+  }, [isPlaying, scenes]);
 
-  const scene = SCENES[index];
+  const scene = scenes[index];
   const frame = frameAt(scene, isPlaying ? ms : FINISHED);
   const isCalling = frame.called && frame.stage !== null;
   const shown = (other: number) =>
@@ -305,11 +313,10 @@ export default function Mcp() {
             id="mcp-title"
             className="font-display text-display-sm font-normal tracking-[-0.005em] text-balance text-white md:text-display-lg"
           >
-            Verifica bulos médicos sin salir de tu asistente
+            {t('title')}
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-balance text-console-label">
-            Conecta cualquier cliente MCP a VeriTrust y deja que tus agentes
-            gestionen tus análisis
+            {t('intro')}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 max-md:w-full max-md:flex-col">
             <PublicButton
@@ -317,7 +324,7 @@ export default function Mcp() {
               variant="light"
               size="card"
             >
-              Conectar mi asistente
+              {t('connect')}
               <ArrowRightIcon className="size-4" aria-hidden />
             </PublicButton>
             <ServerAddress />
@@ -338,7 +345,7 @@ export default function Mcp() {
               <p>{scene.reply}</p>
             </div>
             <div aria-hidden className="grid flex-1 grid-cols-1">
-              {SCENES.map((other, i) => (
+              {scenes.map((other, i) => (
                 <div key={other.name} className={shown(i)}>
                   <Conversation
                     scene={other}
@@ -382,7 +389,7 @@ export default function Mcp() {
               {SITE_CONFIG.name}
             </p>
             <div className="relative grid flex-1 grid-cols-1">
-              {SCENES.map((other, i) => (
+              {scenes.map((other, i) => (
                 <div key={other.name} className={shown(i)}>
                   <Result scene={other} />
                 </div>
@@ -394,10 +401,10 @@ export default function Mcp() {
 
         <div
           role="group"
-          aria-label="Ejemplos"
+          aria-label={t('examples')}
           className="mt-7 flex flex-wrap items-center justify-center gap-2 max-md:flex-col max-md:items-stretch"
         >
-          {SCENES.map((other, i) => (
+          {scenes.map((other, i) => (
             <button
               key={other.name}
               type="button"
@@ -410,9 +417,7 @@ export default function Mcp() {
           ))}
           <button
             type="button"
-            aria-label={
-              isAutoplay ? 'Pausar la animación' : 'Reproducir la animación'
-            }
+            aria-label={t(isAutoplay ? 'pause' : 'play')}
             onClick={() => {
               setIsAutoplay(on => !on);
               setPosition({ index, ms: 0 });
@@ -429,7 +434,7 @@ export default function Mcp() {
 
         <div className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 border-t border-console-line pt-8 max-md:mt-10">
           <p className="text-console-tag max-md:w-full max-md:text-center">
-            Funciona con
+            {t('worksWith')}
           </p>
           <ul className="flex flex-wrap justify-center gap-x-8 gap-y-4">
             {CLIENTS.map(({ name, Icon }) => (

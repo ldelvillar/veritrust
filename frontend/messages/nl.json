@@ -13,7 +13,8 @@
     "delete": "Verwijderen",
     "retry": "Opnieuw proberen",
     "close": "Sluiten",
-    "unknownError": "Er is iets misgegaan. Probeer het opnieuw."
+    "unknownError": "Er is iets misgegaan. Probeer het opnieuw.",
+    "clearSearch": "Zoekopdracht wissen"
   },
   "nav": {
     "label": "Hoofdmenu",
@@ -631,7 +632,6 @@
     "loading": "Je geschiedenis laden…",
     "loadingAnalyses": "Analyses laden…",
     "search": "Zoek op titel of bron…",
-    "clearSearch": "Zoekopdracht wissen",
     "filterType": "Filteren op type",
     "filterStatus": "Filteren op status",
     "filterDate": "Filteren op periode",
@@ -875,16 +875,564 @@
         "signIn": "Maak de plugin, installeer hem en log in met je VeriTrust-account."
       },
       "claudeCode": {
-        "run": "Voer {command} uit",
-        "signIn": "Typ in Claude Code {command}, kies VeriTrust en log in met je account in de browser."
+        "run": "Voer <command></command> uit",
+        "signIn": "Typ in Claude Code <command></command>, kies VeriTrust en log in met je account in de browser."
       },
       "cursor": {
-        "add": "Voeg de server toe aan het bestand {file}: {code}",
+        "add": "Voeg de server toe aan het bestand <file></file>: <code></code>",
         "signIn": "Verbind VeriTrust in de MCP-instellingen van Cursor en log in met je account in de browser."
       },
       "grok": {
         "open": "Open <b>grok.com/connectors</b>, maak een nieuwe connector en kies de optie <em>Custom</em>.",
         "signIn": "Plak het serveradres en log in met je VeriTrust-account."
+      },
+      "text": "Controleer medische beweringen vanuit Claude, ChatGPT, Cursor of Grok zonder het gesprek te verlaten."
+    }
+  },
+  "help": {
+    "metaTitle": "Helpcentrum",
+    "metaDescription": "Helpcentrum van VeriTrust met handleiding, veelgestelde vragen en ondersteuning.",
+    "title": "Waarmee kunnen we je helpen?",
+    "intro": "Handleidingen, bronnen en antwoorden om alles uit het controleren van medische informatie te halen.",
+    "explore": "Ontdekken",
+    "categoriesTitle": "Ontdek per categorie",
+    "categoriesText": "Zes onderwerpen die alles behandelen, van je eerste analyse tot facturering.",
+    "articleCount": "{count, plural, one {# artikel} other {# artikelen}}",
+    "articles": "Artikelen",
+    "catalogTitle": "Handleidingen van het helpcentrum",
+    "catalogText": "Alle artikelen per categorie, met stappen, criteria en oplossingen.",
+    "start": "Beginnen",
+    "stepsTitle": "Je eerste analyse in 3 stappen",
+    "stepsText": "Zo werkt het multi-agentsysteem met de inhoud die je aanlevert.",
+    "faqEyebrow": "Vragen",
+    "faqTitle": "Veelgestelde vragen",
+    "faqText": "Wat ons het vaakst wordt gevraagd over gebruik, privacy en rapporten.",
+    "contactTitle": "Niet gevonden wat je zoekt?",
+    "contactText": "Ons team antwoordt binnen 24 werkuren. Schrijf ons of plan een sessie.",
+    "contactSupport": "Contact met support",
+    "bookDemo": "Demo plannen",
+    "category": {
+      "primeros-pasos": {
+        "title": "Eerste stappen",
+        "text": "Start je eerste analyse in minder dan een minuut."
+      },
+      "leer-informe": {
+        "title": "Een rapport lezen",
+        "text": "Score, beweringen, oordelen en bronnen."
+      },
+      "fuentes-metodologia": {
+        "title": "Bronnen en methode",
+        "text": "PubMed, Europe PMC, openFDA en CIMA: zo controleren we elk gegeven."
+      },
+      "cuenta-planes": {
+        "title": "Account en abonnementen",
+        "text": "Je account, gebruikslimieten en abonnementen."
+      },
+      "privacidad-datos": {
+        "title": "Privacy en gegevens",
+        "text": "Hoe we je inhoud verwerken en beschermen."
+      },
+      "solucion-problemas": {
+        "title": "Problemen oplossen",
+        "text": "Veelvoorkomende fouten en hoe je ze oplost."
+      }
+    },
+    "step": {
+      "content": {
+        "title": "Lever de inhoud aan",
+        "text": "Plak een tekst, voer een link in of upload een document (PDF, TXT of MD). De extractor leest de inhoud.",
+        "tags": "Tekst, Link, Bestand"
+      },
+      "check": {
+        "title": "De agents controleren",
+        "text": "De Extractor haalt de beweringen eruit, de Vertaler maakt klinische termen eenduidig, de Onderzoeker zoekt biomedisch bewijs en beoordeelt elke bron, en de Expert legt het oordeel uit.",
+        "tags": "Extractor, Vertaler, Onderzoeker, Expert"
+      },
+      "read": {
+        "title": "Lees je rapport",
+        "text": "Ontvang een uitgelegde geloofwaardigheidsscore, bewering voor bewering en met bronvermelding.",
+        "tags": "Score, Beweringen, Bronnen"
+      }
+    },
+    "topic": {
+      "use": "Gebruik",
+      "privacy": "Privacy",
+      "report": "Rapport"
+    },
+    "faq": {
+      "advice": {
+        "q": "Vervangt VeriTrust medisch advies?",
+        "a": "Nee. VeriTrust is een hulpmiddel dat de geloofwaardigheid van informatie beoordeelt. Het <b>vervangt niet</b> de diagnose of het advies van een zorgverlener."
+      },
+      "stored": {
+        "q": "Wordt de inhoud die ik analyseer bewaard?",
+        "a": "Ja: het blijft in je geschiedenis tot je het verwijdert en wordt <b>niet gebruikt om modellen te trainen</b>. Je verwijdert één analyse via “Eerdere analyses”, of al je activiteit via “Account en abonnement”."
+      },
+      "score": {
+        "q": "Hoe wordt de geloofwaardigheidsscore berekend?",
+        "a": "Elke bewering wordt vergeleken met de biomedische literatuur: de bronnen die haar ondersteunen of weerspreken bepalen het oordeel. De score van 0 tot 100 komt uit het oordeel van de analyse en de zekerheid ervan (rond 100 waar, rond 0 onwaar) en wordt getemperd als er weinig bewijs is. Onzekere of gedeeltelijk onware analyses hebben geen score: het rapport telt dan hoeveel beweringen onwaar zijn of niet bevestigd konden worden."
+      },
+      "time": {
+        "q": "Hoe lang duurt een analyse?",
+        "a": "Een analyse duurt meestal minder dan een minuut. Lange teksten met veel beweringen, of teksten die in de wachtrij staan, kunnen een paar minuten duren."
+      },
+      "images": {
+        "q": "Kan ik afbeeldingen of schermafbeeldingen analyseren?",
+        "a": "We ondersteunen nog geen afbeeldingen of schermafbeeldingen. Geldige formaten zijn <b>PDF, TXT en MD</b> (tot 10 MB); heb je een schermafbeelding, kopieer dan de tekst en plak die."
+      },
+      "counts": {
+        "q": "Wat betekent het aantal bronnen per bewering?",
+        "a": "Bij elke bewering zie je hoeveel bronnen tegen, voor of niet doorslaggevend zijn; bronnen die niet beoordeeld konden worden zijn gemarkeerd. Alleen bronnen voor en tegen bepalen het oordeel. Blijft een bewering onzeker omdat er geen bronnen zijn, of omdat ze niet doorslaggevend of tegenstrijdig zijn, dan meldt het rapport dat."
+      }
+    },
+    "article": {
+      "mi-primer-analisis": {
+        "title": "Mijn eerste analyse",
+        "text": "Plak een medische bewering, voeg een link toe of upload een document, controleer of de inhoud leesbaar is en start de analyse vanuit het hoofdscherm.",
+        "tags": "Start, Tekst, Link"
+      },
+      "elegir-texto-enlace-archivo": {
+        "title": "Kiezen tussen tekst, link of bestand",
+        "text": "Gebruik geplakte tekst voor korte berichten, links voor openbare artikelen en bestanden voor volledige documenten.",
+        "tags": "Tekst, URL, Bestand"
+      },
+      "preparar-documentos-largos": {
+        "title": "Lange documenten voorbereiden",
+        "text": "De eerste 10.000 tekens worden geanalyseerd en er worden bronnen gezocht voor maximaal 8 beweringen per analyse: splits lange rapporten op en meng geen verschillende medische onderwerpen.",
+        "tags": "PDF, TXT, Formaat"
+      },
+      "analisis-pendiente": {
+        "title": "Wat er gebeurt tijdens de analyse",
+        "text": "De analyse staat in de wachtrij terwijl de agents beweringen zoeken, de taal eenduidig maken en het bewijs vergelijken voordat het resultaat wordt opgeslagen.",
+        "tags": "Bezig, Wachtrij, Proces"
+      },
+      "estado-de-un-analisis": {
+        "title": "De status van een analyse begrijpen",
+        "text": "Bezig betekent dat er nog aan wordt gewerkt, voltooid toont het eindrapport en mislukt betekent dat je de inhoud moet nakijken of het opnieuw moet proberen.",
+        "tags": "Status, Rapport, Fout"
+      },
+      "guardar-resultados-anteriores": {
+        "title": "Eerdere resultaten bewaren en bekijken",
+        "text": "Gebruik de geschiedenis om eerdere analyses terug te vinden, op herkomst te filteren, op score te sorteren en te verwijderen wat je niet meer nodig hebt.",
+        "tags": "Geschiedenis, Filters, Verwijderen"
+      },
+      "leer-la-puntuacion": {
+        "title": "De score lezen",
+        "text": "De score vat de geloofwaardigheid samen op een schaal van 0 tot 100 en lees je samen met het oordeel en de bronnen van elke bewering. Onzekere of gedeeltelijk onware rapporten hebben geen score: ze tonen hoeveel beweringen onwaar of onbevestigd zijn.",
+        "tags": "Score, Geloofwaardigheid, Rapport"
+      },
+      "veredicto-verdadera-falsa": {
+        "title": "Het oordeel waar of onwaar begrijpen",
+        "text": "Het oordeel geeft aan waar het beschikbare bewijs vooral op wijst; bevat de tekst zowel onware als ondersteunde beweringen, dan is het “gedeeltelijk onwaar”. Lees bij nuances “Samengevat” en het “Waarom” van elke bewering.",
+        "tags": "Oordeel, Bewijs, Context"
+      },
+      "nivel-de-confianza": {
+        "title": "Bronnen bij elke bewering",
+        "text": "Elke bewering toont hoeveel bronnen tegen, voor, niet doorslaggevend of niet beoordeeld zijn, en elke bron vermeldt het type onderzoek; de dekking zegt hoeveel beweringen bronnen hebben. Geen van beide meet de kwaliteit van onderzoek of de medische ernst.",
+        "tags": "Bronnen, Type onderzoek, Risico"
+      },
+      "afirmaciones-detectadas": {
+        "title": "Gevonden beweringen",
+        "text": "Elke bewering wordt apart bekeken om controleerbare feiten te onderscheiden van meningen, algemeen advies en zinnen zonder controleerbare medische inhoud.",
+        "tags": "Beweringen, Extractor, Detail"
+      },
+      "explicacion-recomendaciones": {
+        "title": "Samengevat en waarom",
+        "text": "“Samengevat” geeft in een paar zinnen wat de bronnen zeggen, met hun nummer om de verwijzing te openen, en het “Waarom” van elke bewering legt het oordeel uit.",
+        "tags": "Samenvatting, Bronnen, Uitleg"
+      },
+      "fuentes-medicas": {
+        "title": "Medische bronnen",
+        "text": "Elke bewering wordt gezocht in PubMed en Europe PMC, en ook in openFDA en CIMA (AEMPS, het Spaanse geneesmiddelenagentschap) als er een geneesmiddel in staat. Het rapport linkt naar elke bron.",
+        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+      },
+      "seleccion-de-evidencia": {
+        "title": "Hoe we bewijs selecteren",
+        "text": "Per bewering halen we maximaal 3 resultaten per bron op; een AI-model beoordeelt of elk resultaat haar ondersteunt, weerspreekt of niet doorslaggevend is, en laat vallen wat er niet over gaat. Een vaste regel bepaalt het oordeel, zonder onderzoekskwaliteit mee te wegen; is er te weinig bewijs, dan is het “Onzeker”. Een tekst is alleen “Waar” als alle beweringen dat zijn: kon er één niet worden gecontroleerd, dan is hij “Onzeker”.",
+        "tags": "Methode, Bewijs, Oordeel"
+      },
+      "actualizacion-referencias": {
+        "title": "Bijgewerkte bronnen",
+        "text": "Resultaten kunnen veranderen door nieuwe richtlijnen of onderzoeken; herhaal de analyse als de inhoud van heel recent bewijs afhangt.",
+        "tags": "Update, Richtlijnen, Onderzoeken"
+      },
+      "limites-metodologicos": {
+        "title": "Grenzen van de methode",
+        "text": "Het hulpmiddel stelt geen diagnose en vervangt geen medische zorg. Het kan fouten maken, vooral bij ontkennende beweringen, en antwoordt “Onzeker” als de wetenschappelijke literatuur het onderwerp niet behandelt, zoals bij veel volkswijsheden.",
+        "tags": "Grenzen, Diagnose, Context"
+      },
+      "crear-configurar-cuenta": {
+        "title": "Een account maken en instellen",
+        "text": "Meld je aan en bevestig je e-mailadres. Je analyses en geschiedenis horen bij je account en alleen jij kunt ze zien, behalve wat je met een openbare link deelt.",
+        "tags": "Account, Profiel, Toegang"
+      },
+      "uso-en-equipo": {
+        "title": "VeriTrust als team gebruiken",
+        "text": "Teamaccounts zijn er nog niet: iedereen gebruikt een eigen account en geschiedenis. Wil je VeriTrust met je redactie proberen, klik dan op “Demo plannen”.",
+        "tags": "Team, Account, Demo"
+      },
+      "limites-de-uso": {
+        "title": "Gebruikslimieten",
+        "text": "Je kunt maximaal 5 analyses per minuut starten; ga je eroverheen, wacht dan even. Geplakte teksten mogen 3.000 tekens hebben met Gratis en 10.000 met Pro, en van een link worden evenveel eerste tekens geanalyseerd. Bestanden, alleen met Pro, mogen tot 10 MB zijn.",
+        "tags": "Limieten, Gebruik, Grootte"
+      },
+      "planes-de-pago": {
+        "title": "Betaalde abonnementen",
+        "text": "Gratis bevat 10 analyses per maand van teksten en links en 30 dagen geschiedenis. Pro kost € 29 per maand of € 290 per jaar, inclusief btw, en voegt 300 analyses per maand, bestanden, volledige geschiedenis met dashboard, pdf, CSV, openbare links en MCP toe. Abonneer je via “Account en abonnement”. Het Team-abonnement is nog in vroege toegang.",
+        "tags": "Abonnement, Pro, Team"
+      },
+      "analisis-del-mes": {
+        "title": "Analyses van de maand",
+        "text": "Elke analyse die goed afloopt telt mee, ook elke “Opnieuw analyseren”. Mislukte tellen niet, en een nieuwe poging telt alleen als die lukt. De teller begint opnieuw op de 1e van elke maand om 00:00, Madrileense tijd, en staat in het zijmenu.",
+        "tags": "Abonnement, Limieten, Vernieuwing"
+      },
+      "cambiar-cancelar-suscripcion": {
+        "title": "Het abonnement wijzigen of opzeggen",
+        "text": "Klik in “Account en abonnement” op “Abonnement beheren” om het betaalportaal te openen: wissel tussen maandelijks en jaarlijks, werk je kaart bij of zeg op. Na opzegging houd je Pro tot het einde van de betaalde periode en ga je daarna naar Gratis zonder analyses te verliezen.",
+        "tags": "Abonnement, Opzeggen, Betaling"
+      },
+      "facturas": {
+        "title": "Facturen",
+        "text": "Elke betaling levert een factuur op met de btw apart vermeld. Download ze via het betaalportaal (“Account en abonnement” › “Abonnement beheren”). Heb je bij het abonneren je fiscale nummer opgegeven, dan staat het op de factuur.",
+        "tags": "Facturen, Btw, Fiscaal nummer"
+      },
+      "conectar-asistente-ia": {
+        "title": "Je AI-assistent verbinden (MCP)",
+        "text": "Met Pro gebruik je VeriTrust vanuit Claude, ChatGPT, Claude Code, Cursor of Grok. In “Account en abonnement” toont de kaart “Verbind je AI-assistent” het serveradres en de stappen. Elke controle of zoekopdracht naar bewijs telt als één analyse van je maandtegoed, en controles verschijnen in je geschiedenis.",
+        "tags": "MCP, Pro, Assistenten"
+      },
+      "cerrar-cuenta": {
+        "title": "Je account sluiten",
+        "text": "Download wat je wilt bewaren met “Al mijn gegevens exporteren” in “Account en abonnement”. Open daarna je profielmenu, ga naar accountbeheer en verwijder het: je analyses, beoordelingen en gebruiksgegevens worden gewist en je Pro-abonnement wordt opgezegd. Je hoeft ons niet te schrijven.",
+        "tags": "Account, Sluiten, Gegevens"
+      },
+      "contenido-retencion": {
+        "title": "Geanalyseerde inhoud en bewaring",
+        "text": "Voor het rapport gaat de inhoud naar onze AI-aanbieder (Mistral AI), die er geen modellen mee traint; PubMed, Europe PMC, openFDA en CIMA krijgen alleen de zoektermen. De analyse blijft in je geschiedenis tot je haar verwijdert.",
+        "tags": "Bewaring, Geschiedenis, Privacy"
+      },
+      "eliminar-analisis": {
+        "title": "Analyses verwijderen",
+        "text": "In de geschiedenis kun je analyses verwijderen die je niet meer nodig hebt; bevestig alleen als je het resultaat niet meer gebruikt.",
+        "tags": "Verwijderen, Geschiedenis, Gegevens"
+      },
+      "datos-sensibles": {
+        "title": "Gevoelige gegevens beschermen",
+        "text": "Vermijd onnodige persoonsgegevens en anonimiseer klinische casussen voordat je ze analyseert als je met gevoelige gegevens werkt.",
+        "tags": "Anonimisering, Gegevens, Veiligheid"
+      },
+      "analisis-lento": {
+        "title": "De analyse duurt langer dan verwacht",
+        "text": "Lange teksten, documenten met veel beweringen of een drukke wachtrij kunnen het resultaat vertragen; wacht een paar minuten voordat je het opnieuw probeert.",
+        "tags": "Bezig, Tijd, Wachtrij"
+      },
+      "enlace-no-legible": {
+        "title": "Een link kan niet worden gelezen",
+        "text": "Sommige sites blokkeren het ophalen of vragen om in te loggen; kopieer de relevante tekst of upload een document als de link niet werkt.",
+        "tags": "URL, Ophalen, Toegang"
+      },
+      "archivo-no-soportado": {
+        "title": "Bestand niet ondersteund",
+        "text": "Controleer of het bestand een PDF, TXT of MD is en niet groter dan het maximum voordat je het opnieuw uploadt.",
+        "tags": "Bestand, Formaat, Upload"
+      },
+      "baja-confianza": {
+        "title": "Onzekere beweringen",
+        "text": "Een bewering is onzeker als er geen bronnen zijn, of als ze niet doorslaggevend of tegenstrijdig zijn; dat gebeurt vaak bij vage beweringen of heel recente onderwerpen. Voeg context toe en herhaal de analyse.",
+        "tags": "Onzeker, Bewijs, Context"
+      },
+      "falsos-positivos": {
+        "title": "Fout-positieven",
+        "text": "Is een juiste bewering als onwaar gemarkeerd, kijk dan of er context ontbrak, er ironie in zat of de tekst meerdere beweringen door elkaar haalde.",
+        "tags": "Oordeel, Context, Controle"
+      },
+      "errores-autenticacion": {
+        "title": "Inlogfouten",
+        "text": "Log uit, log opnieuw in en controleer of je account nog actief is als de app fouten toont bij het laden van beveiligde gegevens.",
+        "tags": "Toegang, Sessie, Account"
+      },
+      "limite-tamano": {
+        "title": "Maximale grootte",
+        "text": "Beperk de inhoud tot de relevante delen of splits het document als je een fout over grootte, lengte of uploaden krijgt.",
+        "tags": "Limiet, Document, Upload"
+      },
+      "contactar-soporte-contexto": {
+        "title": "Support met context benaderen",
+        "text": "Vermeld het type inhoud, de tijd bij benadering, de getoonde status en de foutmelding, zodat support snel kan zoeken.",
+        "tags": "Support, Fout, Context"
+      }
+    }
+  },
+  "helpSearch": {
+    "searchLabel": "Zoeken in het helpcentrum",
+    "searchPlaceholder": "Zoek in handleidingen, vragen en bronnen…",
+    "search": "Zoeken",
+    "kindArticle": "Artikel",
+    "kindFaq": "FAQ",
+    "noResults": "Geen resultaten voor “{query}”.",
+    "popular": "Populair:"
+  },
+  "home": {
+    "hero": {
+      "title": "De detector van medische desinformatie, <em>aangedreven door AI</em>",
+      "intro": "Controleer grondig of een medische tekst klopt. Ons systeem analyseert elke bewering en maakt een rapport dat steunt op wetenschappelijke bronnen.",
+      "demo": "Demo aanvragen",
+      "analyze": "Gratis analyseren"
+    },
+    "imageLabel": "Geloofwaardigheidsrapport van VeriTrust met een score van 29 op 100 en het oordeel Onwaar",
+    "sourcesLabel": "Medische bronnen",
+    "sourcesTitle": "We zoeken het bewijs voor elke bewering in",
+    "appDescription": "Detector van medische desinformatie. Een AI-systeem met meerdere agents onderzoekt medische teksten, links en documenten en toetst elke bewering aan de wetenschappelijke literatuur.",
+    "capability1": "Medische analyse, bewering voor bewering",
+    "capability2": "Analyse van teksten, links en PDF-, TXT- en MD-bestanden",
+    "capability3": "Zoeken in wetenschappelijke literatuur (PubMed, Europe PMC)",
+    "capability4": "Raadplegen van geneesmiddelinformatie (openFDA, CIMA)",
+    "features": {
+      "eyebrow": "Functies",
+      "title": "Alles wat je nodig hebt om grondig te controleren",
+      "intro": "Voor teams die het zich niet kunnen veroorloven een medische fabel te publiceren of te verspreiden.",
+      "sources": {
+        "title": "Wetenschappelijke bronnen vermeld",
+        "text": "Elke bewering wordt getoetst aan artikelen uit PubMed en Europe PMC en aan officiële geneesmiddelinformatie, en het rapport linkt naar elke bron."
+      },
+      "audit": {
+        "title": "Controleerbaar per bewering",
+        "text": "Elke bron is gekoppeld aan de bewering die ze ondersteunt of tegenspreekt, zodat je het resultaat kunt verdedigen tegenover een redacteur of commissie."
+      },
+      "privacy": {
+        "title": "Privacy als uitgangspunt",
+        "text": "De inhoud wordt vertrouwelijk verwerkt en niet gebruikt om modellen te trainen. Verwerkersovereenkomsten voor instellingen."
+      },
+      "api": {
+        "title": "API en integratie",
+        "text": "Koppel VeriTrust via de API aan je CMS of monitoring. Inbegrepen bij het abonnement Instelling."
+      },
+      "support": {
+        "title": "Ondersteuning en training",
+        "text": "Ons team helpt je het meeste uit VeriTrust te halen, met introductiesessies en antwoorden op je vragen."
+      },
+      "mcp": {
+        "title": "MCP-server",
+        "text": "Verbind VeriTrust rechtstreeks met Claude, ChatGPT en andere AI-assistenten. Controleer medische beweringen zonder je vaste werkwijze te verlaten."
+      }
+    },
+    "useCases": {
+      "eyebrow": "Toepassingen",
+      "title": "Gemaakt voor wie desinformatie bestrijdt",
+      "intro": "Van redacties tot gezondheidsinstanties: VeriTrust versnelt het controleren zonder aan grondigheid in te boeten.",
+      "press": {
+        "title": "Journalisten en factcheckers",
+        "text": "Controleer gezondheidsbeweringen voordat je publiceert en krijg een rapport met bronnen dat je factcheck onderbouwt.",
+        "item1": "Controle in minuten, niet in uren",
+        "item2": "Rapport te exporteren als bewijs",
+        "item3": "Geschiedenis van alles wat je analyseert"
+      },
+      "health": {
+        "title": "Volksgezondheid en instellingen",
+        "text": "Koppel VeriTrust via de API aan je CMS of monitoring en exporteer rapporten voor je campagnes.",
+        "item1": "API met eigen sleutel (abonnement Instelling)",
+        "item2": "Te gebruiken vanuit AI-assistenten (MCP)",
+        "item3": "Verwerkersovereenkomsten"
+      }
+    },
+    "ctaTitle": "Stop medische desinformatie voordat ze zich verspreidt",
+    "ctaText": "Vraag een demo aan voor je redactie of instelling, of begin nu gratis met analyseren.",
+    "faqTitle": "Alles over de detector van medische desinformatie",
+    "faqOther": "Nog een vraag?",
+    "faqWrite": "Schrijf ons",
+    "faq": {
+      "what": {
+        "q": "Wat is een detector van medische desinformatie?",
+        "a": "Een hulpmiddel dat gezondheidsinhoud (tekst, links of documenten) analyseert en de geloofwaardigheid schat door elke bewering te toetsen aan de wetenschappelijke literatuur. <b>VeriTrust</b> doet dat met een AI-systeem met meerdere agents en vermeldt de gebruikte bronnen, zodat het resultaat controleerbaar is."
+      },
+      "how": {
+        "q": "Hoe herkent VeriTrust medische fabels?",
+        "a": "Meerdere agents werken na elkaar: een <b>extractor</b> haalt de beweringen eruit, een <b>vertaler</b> maakt taal en klinische termen eenduidig, en een <b>onderzoeker</b> zoekt bewijs in PubMed en Europe PMC (en in openFDA en CIMA, van het Spaanse geneesmiddelenagentschap, als er een geneesmiddel wordt genoemd) en beoordeelt of elke bron de bewering ondersteunt of tegenspreekt. Een vaste regel bepaalt het oordeel en een <b>gezondheidsexpert</b> legt het uit."
+      },
+      "formats": {
+        "q": "Welke formaten kan ik analyseren?",
+        "a": "Je kunt <b>tekst</b> plakken, een <b>link</b> (URL van een artikel) invoeren of een <b>bestand</b> uploaden: PDF, TXT of MD. Gratis bevat tekst en links; bestanden horen bij Pro. Rapporten zijn voorlopig in het <b>Spaans</b>."
+      },
+      "accuracy": {
+        "q": "Hoe nauwkeurig is het hulpmiddel?",
+        "a": "Bij 50 gezondheidsbeweringen in het Spaans die al door factcheckers en gezondheidsautoriteiten waren gecontroleerd, en die we niet gebruikten om het systeem af te stellen, gaf VeriTrust in 32 gevallen een duidelijk oordeel en had het in 29 gelijk (91%). Het noemde nooit een onware bewering waar. Bij de andere 18 was het antwoord <b>“Onzeker”</b>, vooral bij huismiddeltjes die de wetenschappelijke literatuur niet onderzoekt. Het kan fouten maken: controleer de bronnen voordat je een resultaat publiceert of deelt."
+      },
+      "privacy": {
+        "q": "Zijn mijn gegevens en die van mijn organisatie veilig?",
+        "a": "Ja. De inhoud wordt alleen gebruikt om je rapport te maken en in je geschiedenis te tonen, en <b>niet om modellen te trainen</b>. Met organisaties sluiten we een verwerkersovereenkomst."
+      },
+      "free": {
+        "q": "Is er een gratis versie?",
+        "a": "Ja. <b>Gratis</b> bevat 10 analyses per maand van <b>teksten en links</b> met het volledige systeem, zonder kaart."
+      }
+    }
+  },
+  "homeExample": {
+    "claim1": "Dagelijks een hoge dosis vitamine C voorkomt verkoudheid volledig.",
+    "claim2": "Dagelijks een hoge dosis vitamine C versterkt het immuunsysteem zonder enig risico.",
+    "short1": "Voorkomt verkoudheid volledig",
+    "short2": "Versterkt het immuunsysteem zonder enig risico",
+    "verdict": "Oordeel",
+    "low": "Lage geloofwaardigheid",
+    "contradicted": "De gevonden bronnen spreken beide beweringen tegen."
+  },
+  "example": {
+    "metaTitle": "Voorkomt vitamine C verkoudheid? Voorbeeld",
+    "metaDescription": "Bekijk een echt rapport van VeriTrust: voorkomt een hoge dosis vitamine C verkoudheid? Bewering voor bewering, met wetenschappelijke bronnen.",
+    "breadcrumb": "Voorbeeldrapport",
+    "note": "Dit is een <b>echte analyse</b> van een testtekst door VeriTrust, gemaakt op 14 oktober 2026; de samenvatting en uitleg zijn bewerkt op basis van het oorspronkelijke rapport. Rapporten zijn voorlopig in het Spaans.",
+    "analyzeMine": "Mijn inhoud analyseren"
+  },
+  "homeClient": {
+    "sample": {
+      "eyebrow": "Een echt rapport",
+      "title": "Zie hoe VeriTrust een fabel ontkracht",
+      "intro": "We analyseerden een bekende fabel: “een hoge dosis vitamine C voorkomt verkoudheid volledig en versterkt het immuunsysteem zonder enig risico”. Dit gaf het systeem terug.",
+      "score": "Score met uitleg",
+      "scoreText": "29/100 · “Onwaar”: de gevonden bronnen spreken beide beweringen in de tekst tegen.",
+      "separate": "Elke bewering apart",
+      "separateText": "Waar, onwaar of onzeker: elke bewering krijgt een eigen oordeel binnen dezelfde tekst.",
+      "sources": "Bronnen als onderbouwing",
+      "sourcesText": "Vier wetenschappelijke artikelen, elk gekoppeld aan de bewering die het beoordeelt en met zijn standpunt.",
+      "full": "Volledige analyse bekijken",
+      "report": "Geloofwaardigheidsrapport",
+      "claims": "Gevonden beweringen"
+    },
+    "agent": {
+      "extractor": "Extractor",
+      "translator": "Vertaler",
+      "researcher": "Onderzoeker",
+      "expert": "Gezondheidsexpert"
+    },
+    "how": {
+      "eyebrow": "Hoe het werkt",
+      "title1": "Gespecialiseerde agents,",
+      "title2": "een betrouwbaar oordeel",
+      "intro": "Elke bewering doorloopt vier stappen. Zo is de voorbeeldtekst over vitamine C geanalyseerd.",
+      "step": "Stap {number}",
+      "extractor": {
+        "title": "Informatie-extractor",
+        "text": "Leest de inhoud, haalt elke medische bewering eruit als volledige zin en schrijft de zoekopdracht in het Engels."
+      },
+      "translator": {
+        "title": "Vertaler",
+        "text": "Vertaalt elke bewering naar het Engels precies zoals ze er staat, zonder haar te verbeteren, want bijna alle biomedische literatuur is in het Engels."
+      },
+      "researcher": {
+        "title": "Onderzoeker",
+        "text": "Zoekt elke bewering op in PubMed en Europe PMC (en in openFDA en CIMA als er een geneesmiddel in staat). Een beoordelaar verwerpt resultaten over andere onderwerpen en noteert of elke bron de bewering ondersteunt of tegenspreekt."
+      },
+      "expert": {
+        "title": "Gezondheidsexpert",
+        "text": "Een vaste regel zet de standpunten van de bronnen om in het oordeel en de score. De gezondheidsexpert legt elk oordeel uit met wat de samenvattingen van de bronnen zeggen."
+      },
+      "found": "{count, plural, one {# bewering gevonden} other {# beweringen gevonden}}",
+      "input": "Invoer · geplakte tekst",
+      "claims": "Beweringen",
+      "query": "zoekopdracht: {query}",
+      "text1": "Dagelijks een hoge dosis vitamine C voorkomt verkoudheid volledig",
+      "text2": "en",
+      "text3": "versterkt het immuunsysteem zonder enig risico,",
+      "text4": "volgens een recent onderzoek.",
+      "translated": "{count} / 2 vertaald",
+      "untouched": "zonder de bewering te verbeteren",
+      "compared": "de beoordelaar vergelijkt elke bron met de Engelse versie",
+      "sources": "{count} / 4 bronnen · 12 resultaten",
+      "queries": "Zoekopdrachten van de extractor · 2 databanken",
+      "searched": "2 zoekopdrachten · 2 databanken → <b>12 resultaten</b>",
+      "filtered": "de beoordelaar verwerpt er 8 over iets anders → <b>4 bronnen</b>",
+      "coverage": "bewijsdekking · 2/2 beweringen met wetenschappelijk bewijs",
+      "decided": "{count} / 2 beslist",
+      "rule": "vaste regel · kans dat ze onwaar is",
+      "basis1": "0 voor · 1 tegen · 1 niet doorslaggevend",
+      "basis2": "0 voor · 2 tegen",
+      "average": "gemiddelde (67 + 75) / 2 = <b>71% onwaar</b>",
+      "credibility": "geloofwaardigheid 100 − 71 = <b>29</b>",
+      "excerptTitle": "Rapport · fragment",
+      "excerpt": "Er is geen bewijs dat een hoge dosis vitamine C verkoudheid absoluut voorkomt."
+    },
+    "mcp": {
+      "title": "Controleer medische fabels zonder je assistent te verlaten",
+      "intro": "Verbind elke MCP-client met VeriTrust en laat je agents je analyses beheren",
+      "connect": "Mijn assistent verbinden",
+      "copyAddress": "Serveradres kopiëren",
+      "examples": "Voorbeelden",
+      "pause": "Animatie pauzeren",
+      "play": "Animatie afspelen",
+      "worksWith": "Werkt met",
+      "outOf": "van 100",
+      "cited": "{count} bronnen vermeld in het rapport",
+      "extracts": "haalt de beweringen eruit",
+      "translates": "zet ze om in klinisch Engels",
+      "searches": "zoekt in PubMed en Europe PMC",
+      "explains": "legt het oordeel uit",
+      "phrase": {
+        "name": "Een zin controleren",
+        "prompt": "Controleer: antibiotica genezen griep en verkoudheid",
+        "reply": "In beide gevallen onwaar. Griep en verkoudheid komen door virussen en antibiotica werken alleen tegen bacteriën. Het rapport noemt 8 bronnen, waaronder een Cochrane-review uit 2025.",
+        "progress": "De zin wordt geanalyseerd",
+        "headline": "Antibiotica genezen griep noch verkoudheid",
+        "claim1": "Antibiotica genezen griep.",
+        "claim2": "Antibiotica genezen verkoudheid.",
+        "study": "Meta-analyse · 2025"
+      },
+      "search": {
+        "name": "Onderzoeken zoeken",
+        "prompt": "Zoek onderzoeken of mobiele telefoons hersenkanker veroorzaken",
+        "reply": "Ik vond 5 onderzoeken. Vier spreken de bewering tegen en één is niet doorslaggevend. COSMOS (2024) volgde meer dan 260.000 mensen en vond geen verband.",
+        "progress": "Onderzoeken worden gezocht",
+        "headline": "5 onderzoeken over mobiele telefoons en hersenkanker"
+      },
+      "text": {
+        "name": "Een tekst nakijken",
+        "prompt": "Controleer deze alinea over het glutenvrije dieet",
+        "reply": "Zo zou ik het niet publiceren. Twee van de drie beweringen zijn onwaar. De derde is onzeker: stoppen met gluten vóór de tests kan de uitslag veranderen.",
+        "progress": "De alinea wordt geanalyseerd",
+        "headline": "Twee onware beweringen en één onzekere",
+        "claim1": "Een glutenvrij dieet verbetert de prestaties van gezonde sporters.",
+        "claim2": "Een glutenvrij dieet verlaagt het risico op een hartinfarct bij mensen zonder coeliakie.",
+        "claim3": "Met klachten hoef je niet naar de dokter: je kunt stoppen met gluten voordat je op coeliakie wordt getest, want de uitslag verandert niet."
+      }
+    },
+    "pricing": {
+      "title": "Begin gratis, groei wanneer je wilt",
+      "intro": "Prijzen inclusief btw. Het Team-abonnement is in vroege toegang: meld je aan en we laten het weten zodra het opengaat.",
+      "audience": "Type klant",
+      "individual": "Individueel",
+      "teams": "Teams en bedrijven",
+      "perMonth": "/ maand",
+      "perPerson": "/ persoon / maand",
+      "freeDesc": "Voor nieuwsgierigen en eerste controles.",
+      "freeNote": "Proberen zonder kaart",
+      "freeCta": "Gratis beginnen",
+      "proDesc": "Voor journalisten en professionele factcheckers.",
+      "proNote": "of {price} per jaar (2 maanden gratis)",
+      "proIntro": "Alles van Gratis, plus:",
+      "proCta": "Word Pro",
+      "team": {
+        "name": "Team",
+        "desc": "Voor redacties, factcheckers en communicatiebureaus.",
+        "note": "of {price} per persoon per jaar (2 maanden gratis)",
+        "badge": "2-150 gebruikers",
+        "intro": "Alles van Pro, plus:",
+        "item1": "300 analyses per maand per persoon, gedeeld",
+        "item2": "Verwerkersovereenkomst",
+        "item3": "Centraal beheer en facturering",
+        "item4": "Binnenkort: gedeelde geschiedenis en dashboard",
+        "cta": "Vroege toegang"
+      },
+      "institution": {
+        "name": "Instelling",
+        "desc": "Voor gezondheidsorganisaties en instellingen.",
+        "price": "Op maat",
+        "badge": "20+ gebruikers",
+        "intro": "Alles van Team, plus:",
+        "item1": "Analysevolume afgestemd op je organisatie",
+        "item2": "Begeleiding bij de start",
+        "item3": "Voorrang bij nieuwe functies",
+        "item4": "API-toegang met eigen sleutel",
+        "item5": "Binnenkort: SSO, rechten per rol en uitgavenlimieten",
+        "cta": "Neem contact op"
       }
     }
   }

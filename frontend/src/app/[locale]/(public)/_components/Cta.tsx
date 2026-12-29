@@ -1,8 +1,11 @@
+import { useTranslations } from 'next-intl';
 import Arrow from '@/assets/Arrow';
 import PublicButton from '@/components/PublicButton';
 import { container } from './container';
 
 export default function Cta() {
+  const t = useTranslations('home');
+
   return (
     <section
       id="contacto"
@@ -16,18 +19,17 @@ export default function Cta() {
               id="cta-title"
               className="mb-4 font-display text-display-md font-normal tracking-[-0.005em] text-white max-[560px]:text-3xl"
             >
-              Frena la desinformación médica antes de que se difunda
+              {t('ctaTitle')}
             </h2>
             <p className="mb-8 text-lg leading-[1.55] text-white/88">
-              Solicita una demo para tu redacción o tu institución, o empieza a
-              analizar gratis ahora mismo.
+              {t('ctaText')}
             </p>
             <div className="flex flex-wrap justify-center gap-3.5">
               <PublicButton href="/demo" variant="light" size="lg">
-                Solicitar demo
+                {t('hero.demo')}
               </PublicButton>
               <PublicButton href="/app/analisis" variant="outline" size="lg">
-                Analizar gratis <Arrow className="size-4 rotate-270" />
+                {t('hero.analyze')} <Arrow className="size-4 rotate-270" />
               </PublicButton>
             </div>
           </div>

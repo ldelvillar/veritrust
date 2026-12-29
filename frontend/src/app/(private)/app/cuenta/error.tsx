@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import WarningIcon from '@/assets/Warning';
 import Button from '@/components/Button';
@@ -11,6 +12,9 @@ export default function CuentaError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations('account');
+  const tCommon = useTranslations('common');
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -22,14 +26,11 @@ export default function CuentaError({
           <WarningIcon className="size-6" aria-hidden />
         </span>
         <h1 className="mt-5 text-xl font-black tracking-tight text-ink">
-          No se pudo cargar tu cuenta
+          {t('errorTitle')}
         </h1>
-        <p className="mt-2 text-sm font-medium text-muted">
-          Ha ocurrido un problema temporal al cargar tu cuenta. Inténtalo de
-          nuevo.
-        </p>
+        <p className="mt-2 text-sm font-medium text-muted">{t('errorText')}</p>
         <Button onClick={reset} className="mt-6">
-          Reintentar
+          {tCommon('retry')}
         </Button>
       </div>
     </section>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useMemo, useRef, useState } from 'react';
 
 import ArrowRightIcon from '@/assets/ArrowRight';
@@ -17,7 +18,7 @@ interface HelpSearchProps {
 
 interface SearchRecord {
   id: string;
-  kind: 'Artículo' | 'FAQ';
+  kind: 'article' | 'faq';
   title: string;
   category: string;
   summary: string;
@@ -29,7 +30,7 @@ const MAX_RESULTS = 8;
 
 function normalizeSearchText(value: string) {
   return value
-    .toLocaleLowerCase('es')
+    .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 }
@@ -43,6 +44,8 @@ export default function HelpSearch({
   faq,
   popular,
 }: HelpSearchProps) {
+  const t = useTranslations('helpSearch');
+  const tCommon = useTranslations('common');
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -50,7 +53,7 @@ export default function HelpSearch({
     () => [
       ...articles.map(article => ({
         id: article.id,
-        kind: 'Artículo' as const,
+        kind: 'article' as const,
         title: article.title,
         category: article.category,
         summary: article.summary,
@@ -69,7 +72,7 @@ export default function HelpSearch({
 
         return {
           id: `faq-${index}`,
-          kind: 'FAQ' as const,
+          kind: 'faq' as const,
           title: item.q,
           category: item.cat,
           summary,
@@ -124,7 +127,7 @@ export default function HelpSearch({
         className="flex items-center gap-2 rounded-2xl bg-card px-3 py-2 shadow-[0_14px_34px_rgba(10,43,46,.24)] sm:gap-3 sm:px-4.5"
       >
         <label htmlFor="help-search" className="sr-only">
-          Buscar en el centro de ayuda
+          {t('searchLabel')}
         </label>
         <Magnifier className="size-4.5 shrink-0 text-faint" />
         <input
@@ -133,7 +136,7 @@ export default function HelpSearch({
           type="text"
           value={query}
           onChange={event => setQuery(event.target.value)}
-          placeholder="Busca en guías, preguntas frecuentes y fuentes..."
+          placeholder={t('searchPlaceholder')}
           className="min-w-0 flex-1 py-2.5 text-sm text-body outline-none placeholder:text-faint"
         />
         {query.length > 0 && (
@@ -143,7 +146,7 @@ export default function HelpSearch({
               setQuery('');
               inputRef.current?.focus();
             }}
-            aria-label="Limpiar búsqueda"
+            aria-label={tCommon('clearSearch')}
             className="grid size-8 shrink-0 place-items-center rounded-lg text-faint transition hover:bg-surface hover:text-accent"
           >
             <CrossIcon className="size-4" />
@@ -156,7 +159,7 @@ export default function HelpSearch({
             strokeWidth="2.2"
             className="hidden sm:block"
           />
-          Buscar
+          {t('search')}
         </Button>
       </form>
 
@@ -173,7 +176,7 @@ export default function HelpSearch({
                 >
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <span className="rounded-lg bg-primary-soft px-2 py-0.5 text-xs font-bold tracking-[0.04em] text-accent uppercase">
-                      {result.kind}
+                      {t(result.kind === 'article' ? 'kindArticle' : 'kindFaq')}
                     </span>
                     <span className="text-xs font-bold text-muted">
                       {result.category}
@@ -190,14 +193,14 @@ export default function HelpSearch({
             </div>
           ) : (
             <div className="px-4 py-4 text-sm font-medium text-muted">
-              No hay resultados para «{trimmedQuery}».
+              {t('noResults', { query: trimmedQuery })}
             </div>
           )}
         </div>
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        <span className="text-xs font-bold text-white/70">Populares:</span>
+        <span className="text-xs font-bold text-white/70">{t('popular')}</span>
         {popular.map(term => (
           <button
             key={term}

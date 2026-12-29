@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import type { HelpArticle, HelpFaqItem } from '../helpContent';
 import HelpSearch from './HelpSearch';
 
@@ -8,6 +10,8 @@ interface HelpHeroProps {
 }
 
 export default function HelpHero({ articles, faq, popular }: HelpHeroProps) {
+  const t = useTranslations('help');
+
   return (
     <div className="relative mb-8 overflow-hidden rounded-2xl bg-primary-fill px-8 py-11 text-white shadow-[0_18px_44px_rgba(12,79,82,.28)] md:px-11">
       <div className="pointer-events-none absolute -top-20 -right-16 size-72 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.16),transparent_62%)]" />
@@ -15,14 +19,13 @@ export default function HelpHero({ articles, faq, popular }: HelpHeroProps) {
 
       <div className="relative z-10 max-w-150">
         <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-bold tracking-widest uppercase">
-          Centro de ayuda
+          {t('metaTitle')}
         </span>
         <h1 className="mb-2.5 text-3xl leading-[1.08] font-bold tracking-[-0.025em] text-white md:text-4xl">
-          ¿En qué podemos ayudarte?
+          {t('title')}
         </h1>
         <p className="max-w-125 text-base leading-relaxed font-medium text-white/85">
-          Guías, fuentes y respuestas para sacar el máximo partido a la
-          verificación de información médica.
+          {t('intro')}
         </p>
         <HelpSearch articles={articles} faq={faq} popular={popular} />
       </div>

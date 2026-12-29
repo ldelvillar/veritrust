@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import DownloadIcon from '@/assets/Download';
 import ShieldIcon from '@/assets/Shield';
 import Spinner from '@/assets/Spinner';
@@ -20,6 +21,8 @@ export default function ExportDataCard({
   errorMessage,
   onExport,
 }: ExportDataCardProps) {
+  const t = useTranslations('account.export');
+  const tHistory = useTranslations('history');
   const isEmpty = totalCount === 0;
   const isDisabled = isExporting || isEmpty;
 
@@ -40,13 +43,9 @@ export default function ExportDataCard({
             id="cuenta-export-title"
             className="text-lg font-bold tracking-tight text-ink"
           >
-            Exportar tus datos
+            {t('title')}
           </h2>
-          <p className="mt-1 text-sm font-medium text-muted">
-            Descarga todo tu historial de análisis en un archivo CSV: cada
-            veredicto, su puntuación de credibilidad, las fuentes consultadas y
-            la fecha.
-          </p>
+          <p className="mt-1 text-sm font-medium text-muted">{t('text')}</p>
         </div>
       </div>
 
@@ -56,8 +55,7 @@ export default function ExportDataCard({
             className="mt-px size-4 shrink-0 text-faint"
             aria-hidden
           />
-          El archivo se genera al momento y se descarga en tu dispositivo. No se
-          comparte con terceros.
+          {t('note')}
         </p>
         <Button
           variant="ghost"
@@ -70,15 +68,12 @@ export default function ExportDataCard({
           ) : (
             <DownloadIcon className="size-4" aria-hidden />
           )}
-          {isExporting ? 'Exportando…' : 'Exportar todos mis datos'}
+          {isExporting ? tHistory('exporting') : t('button')}
         </Button>
       </div>
 
       {isEmpty ? (
-        <p className="mt-3.5 text-sm font-semibold text-muted">
-          Aún no tienes análisis que exportar. Verifica tu primer contenido para
-          empezar.
-        </p>
+        <p className="mt-3.5 text-sm font-semibold text-muted">{t('empty')}</p>
       ) : null}
 
       {errorMessage ? (

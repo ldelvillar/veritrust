@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import Arrow from '@/assets/Arrow';
 import CheckIcon from '@/assets/Check';
@@ -8,27 +9,19 @@ import PublicButton from '@/components/PublicButton';
 import { container } from './container';
 
 const highlights = [
-  {
-    b: 'Puntuación explicada',
-    p: '29/100 · «Falso»: las fuentes recuperadas contradicen las dos afirmaciones del texto.',
-  },
-  {
-    b: 'Cada afirmación, por separado',
-    p: 'Verdadero, falso o dudoso: cada afirmación recibe su propio veredicto en el mismo texto.',
-  },
-  {
-    b: 'Fuentes para defenderlo',
-    p: 'Cuatro artículos científicos, cada uno enlazado a la afirmación que evalúa y con su postura.',
-  },
-];
+  { title: 'score', text: 'scoreText' },
+  { title: 'separate', text: 'separateText' },
+  { title: 'sources', text: 'sourcesText' },
+] as const;
 
 // The two claims of the real Analysis /ejemplo shows.
-const claims = [
-  'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común.',
-  'El consumo diario de vitamina C en dosis altas refuerza el sistema inmunitario sin ningún riesgo.',
-];
+const claims = ['claim1', 'claim2'] as const;
 
 export default function SampleReport() {
+  const t = useTranslations('homeClient.sample');
+  const tExample = useTranslations('homeExample');
+  const tVerdict = useTranslations('verdict');
+
   const gridRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -58,32 +51,30 @@ export default function SampleReport() {
       >
         <div className={isVisible ? 'animate-slide-in-left' : 'opacity-0'}>
           <span className="text-sm font-extrabold tracking-[0.12em] text-primary uppercase">
-            Un informe real
+            {t('eyebrow')}
           </span>
           <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
-            Mira cómo VeriTrust desmonta un bulo
+            {t('title')}
           </h2>
           <p className="mb-5 text-base leading-relaxed text-muted">
-            Analizamos un bulo habitual: «la vitamina C en dosis altas previene
-            por completo el resfriado y refuerza el sistema inmunitario sin
-            ningún riesgo». Esto es lo que devolvió el sistema.
+            {t('intro')}
           </p>
           <div className="mt-6 flex flex-col gap-3.5">
             {highlights.map(li => (
-              <div key={li.b} className="flex items-start gap-3.25">
+              <div key={li.title} className="flex items-start gap-3.25">
                 <span className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-verdict-real-soft text-verdict-real-ink">
                   <CheckIcon className="size-4" />
                 </span>
                 <div>
-                  <b className="font-semibold text-ink">{li.b}</b>
-                  <p className="mt-0.75 text-sm text-muted">{li.p}</p>
+                  <b className="font-semibold text-ink">{t(li.title)}</b>
+                  <p className="mt-0.75 text-sm text-muted">{t(li.text)}</p>
                 </div>
               </div>
             ))}
           </div>
           <div className="mt-7.5">
             <PublicButton href="/ejemplo" size="lg">
-              Ver análisis completo <Arrow className="size-4 rotate-270" />
+              {t('full')} <Arrow className="size-4 rotate-270" />
             </PublicButton>
           </div>
         </div>
@@ -96,7 +87,7 @@ export default function SampleReport() {
             <i className="size-2.75 rounded-full bg-verdict-uncertain-soft" />
             <i className="size-2.75 rounded-full bg-verdict-real-soft" />
             <span className="ml-3 rounded-lg bg-primary-soft px-3 py-1.25 text-xs font-bold text-primary">
-              Informe de credibilidad
+              {t('report')}
             </span>
           </div>
           <div className="p-6">
@@ -107,18 +98,18 @@ export default function SampleReport() {
               </div>
               <div>
                 <span className="text-xs font-extrabold tracking-[0.06em] text-verdict-fake-ink uppercase">
-                  Falso
+                  {tVerdict('fake')}
                 </span>
                 <p className="my-1.5 text-2xl font-semibold text-ink">
-                  Credibilidad baja
+                  {tExample('low')}
                 </p>
                 <p className="text-sm leading-snug text-muted">
-                  Las fuentes recuperadas contradicen las dos afirmaciones.
+                  {tExample('contradicted')}
                 </p>
               </div>
             </div>
             <div className="mt-1.5 mb-3 text-xs font-extrabold tracking-[0.06em] text-faint uppercase">
-              Afirmaciones detectadas
+              {t('claims')}
             </div>
             {claims.map((claim, idx) => (
               <div
@@ -130,10 +121,10 @@ export default function SampleReport() {
                 </span>
                 <div>
                   <div className="text-sm leading-snug font-semibold text-body">
-                    {claim}
+                    {tExample(claim)}
                   </div>
                   <span className="mt-1 inline-block text-xs font-extrabold tracking-[0.04em] text-verdict-fake-ink uppercase">
-                    Falso
+                    {tVerdict('fake')}
                   </span>
                 </div>
               </div>

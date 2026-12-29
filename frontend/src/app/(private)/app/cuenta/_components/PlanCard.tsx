@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
@@ -8,13 +9,11 @@ import SparkleIcon from '@/assets/Sparkle';
 import Spinner from '@/assets/Spinner';
 import WarningIcon from '@/assets/Warning';
 import Button from '@/components/Button';
-import { PLAN_LABEL, PRO_FEATURES, PRO_PRICE } from '@/config/plans';
+import { PRO_FEATURES, PRO_PRICE } from '@/config/plans';
 import { useBillingRedirect } from '@/hooks/useBillingRedirect';
 import { usePlan } from '@/hooks/usePlan';
+import { usePlanFormat } from '@/hooks/usePlanFormat';
 import {
-  formatCount,
-  formatPlanDate,
-  formatPlanFullDate,
   usedThisMonth,
   type BillingInterval,
   type PlanResponse,
@@ -24,15 +23,7 @@ import {
 const ACTIVATION_POLL_MS = 2000;
 const ACTIVATION_TIMEOUT_MS = 30_000;
 
-const INTERVALS: { value: BillingInterval; label: string; price: string }[] = [
-  { value: 'month', label: 'Mensual', price: `${PRO_PRICE.month} / mes` },
-  { value: 'year', label: 'Anual', price: `${PRO_PRICE.year} / año` },
-];
-
-const INTERVAL_LABEL: Record<BillingInterval, string> = {
-  month: 'Facturación mensual',
-  year: 'Facturación anual',
-};
+const INTERVALS = ['month', 'year'] as const satisfies BillingInterval[];
 
 const NOTICE_TONE = {
   neutral: 'bg-surface-subtle text-muted',
@@ -77,12 +68,10 @@ function CheckoutNotice({
   isPro: boolean;
   timedOut: boolean;
 }) {
+  const t = useTranslations('account.plan');
+
   if (checkout === 'cancelled') {
-    return (
-      <Notice tone="neutral">
-        Has salido del pago sin suscribirte. No se ha hecho ningún cargo.
-      </Notice>
-    );
+    return <Notice tone="neutral">{t('cancelled')}</Notice>;
   }
   if (checkout !== 'success') return null;
   if (isPro) {
@@ -91,7 +80,7 @@ function CheckoutNotice({
         tone="success"
         icon={<CheckIcon className={NOTICE_ICON} aria-hidden />}
       >
-        ¡Ya tienes el plan Pro! Gracias por suscribirte.
+        {t('activated')}
       </Notice>
     );
   }
@@ -101,8 +90,7 @@ function CheckoutNotice({
         tone="warning"
         icon={<WarningIcon className={NOTICE_ICON} aria-hidden />}
       >
-        Tu plan Pro aún no se ha activado. Puede tardar unos minutos: recarga la
-        página más tarde y, si no cambia, escríbenos.
+        {t('slow')}
       </Notice>
     );
   }
@@ -111,7 +99,7 @@ function CheckoutNotice({
       tone="info"
       icon={<Spinner className={`${NOTICE_ICON} animate-spin`} aria-hidden />}
     >
-      Activando tu plan Pro…
+      {t('activating')}
     </Notice>
   );
 }
@@ -134,12 +122,15 @@ function FreePlan({
   isRedirecting: boolean;
   onCheckout: (interval: BillingInterval) => void;
 }) {
+  const t = useTranslations('account.plan');
+  const tFeatures = useTranslations('planFeatures.pro');
+  const tPlan = useTranslations('plan');
   const [interval, setBillingInterval] = useState<BillingInterval>('month');
 
   return (
     <>
       <div className="mt-6 border-t border-line pt-6">
-        <p className="text-sm font-bold text-ink">Con Pro tienes:</p>
+        <p className="text-sm font-bold text-ink">{t('withPro')}</p>
         <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
           {PRO_FEATURES.map(item => (
             <li
@@ -147,7 +138,7 @@ function FreePlan({
               className="flex items-start gap-2 text-sm font-medium text-body"
             >
               <CheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-              {item}
+              {tFeatures(item)}
             </li>
           ))}
         </ul>
@@ -155,26 +146,28 @@ function FreePlan({
 
       <div
         role="group"
-        aria-label="Periodo de facturación"
+        aria-label={t('interval')}
         className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-line bg-surface-subtle p-1"
       >
         {INTERVALS.map(option => {
-          const active = interval === option.value;
+          const active = interval === option;
           return (
             <button
-              key={option.value}
+              key={option}
               type="button"
               aria-pressed={active}
-              onClick={() => setBillingInterval(option.value)}
+              onClick={() => setBillingInterval(option)}
               className={`rounded-lg px-3 py-2 text-sm font-bold transition ${
                 active
                   ? 'bg-card text-ink shadow-sm'
                   : 'text-muted hover:text-ink'
               }`}
             >
-              {option.label}
+              {t(option === 'month' ? 'monthly' : 'yearly')}
               <span className="block text-xs font-semibold text-muted">
-                {option.price}
+                {t(option === 'month' ? 'perMonth' : 'perYear', {
+                  price: PRO_PRICE[option],
+                })}
               </span>
             </button>
           );
@@ -183,8 +176,7 @@ function FreePlan({
 
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
         <p className="min-w-50 flex-1 text-xs font-medium text-muted">
-          IVA incluido. Cancela cuando quieras: mantienes Pro hasta el final del
-          periodo pagado.
+          {t('terms')}
         </p>
         <Button
           onClick={() => onCheckout(interval)}
@@ -196,7 +188,7 @@ function FreePlan({
           ) : (
             <SparkleIcon className="size-4" aria-hidden />
           )}
-          Hazte Pro
+          {tPlan('upgrade')}
         </Button>
       </div>
     </>
@@ -212,6 +204,9 @@ function ProPlan({
   isRedirecting: boolean;
   onManage: () => void;
 }) {
+  const t = useTranslations('account.plan');
+  const { formatFullDate } = usePlanFormat();
+
   return (
     <>
       {plan.status === 'past_due' && (
@@ -221,22 +216,24 @@ function ProPlan({
           className="mt-5"
           icon={<WarningIcon className={NOTICE_ICON} aria-hidden />}
         >
-          No hemos podido cobrar tu suscripción, actualiza tu método de pago.
+          {t('pastDue')}
         </Notice>
       )}
 
       <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-line pt-6 sm:grid-cols-2">
         {plan.interval && (
-          <Detail label="Periodo">{INTERVAL_LABEL[plan.interval]}</Detail>
+          <Detail label={t('period')}>
+            {t(plan.interval === 'month' ? 'billedMonthly' : 'billedYearly')}
+          </Detail>
         )}
         {plan.cancel_at ? (
-          <Detail label="Cancelación">
-            Se cancelará el {formatPlanFullDate(plan.cancel_at)}
+          <Detail label={t('cancellation')}>
+            {t('cancelsOn', { date: formatFullDate(plan.cancel_at) })}
           </Detail>
         ) : (
           plan.current_period_end && (
-            <Detail label="Próxima renovación">
-              {formatPlanFullDate(plan.current_period_end)}
+            <Detail label={t('nextRenewal')}>
+              {formatFullDate(plan.current_period_end)}
             </Detail>
           )
         )}
@@ -244,8 +241,7 @@ function ProPlan({
 
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
         <p className="min-w-50 flex-1 text-xs font-medium text-muted">
-          Cambia de periodo, actualiza tu tarjeta, descarga tus facturas o
-          cancela desde el portal de pagos.
+          {t('portal')}
         </p>
         <Button
           variant="ghost"
@@ -256,7 +252,7 @@ function ProPlan({
           {isRedirecting && (
             <Spinner className="size-4 animate-spin" aria-hidden />
           )}
-          Gestionar suscripción
+          {t('manage')}
         </Button>
       </div>
     </>
@@ -264,6 +260,9 @@ function ProPlan({
 }
 
 export default function PlanCard() {
+  const t = useTranslations('account.plan');
+  const tName = useTranslations('planName');
+  const { formatCount, formatDate } = usePlanFormat();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -304,23 +303,25 @@ export default function PlanCard() {
           id="cuenta-plan-title"
           className="text-lg font-bold tracking-tight text-ink"
         >
-          Tu plan
+          {t('title')}
         </h2>
         <span
           className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold tracking-wide uppercase ${
             isPro ? 'bg-primary-fill text-white' : 'bg-surface text-body'
           }`}
         >
-          {PLAN_LABEL[plan.plan]}
+          {tName(plan.plan)}
         </span>
       </div>
 
       <CheckoutNotice checkout={checkout} isPro={isPro} timedOut={timedOut} />
 
       <p className="mt-1 text-sm font-medium text-muted">
-        {formatCount(usedThisMonth(plan.limits, plan.usage))} de{' '}
-        {formatCount(plan.limits.analyses_per_month)} análisis usados este mes ·
-        se renuevan el {formatPlanDate(plan.usage.resets_at)}
+        {t('usage', {
+          used: formatCount(usedThisMonth(plan.limits, plan.usage)),
+          total: formatCount(plan.limits.analyses_per_month),
+          date: formatDate(plan.usage.resets_at),
+        })}
       </p>
 
       {isPro ? (

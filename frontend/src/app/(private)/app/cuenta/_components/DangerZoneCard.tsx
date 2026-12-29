@@ -1,9 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import CheckIcon from '@/assets/Check';
 import TrashIcon from '@/assets/Trash';
 import WarningIcon from '@/assets/Warning';
-import { formatCount } from '@/lib/plan';
+import { usePlanFormat } from '@/hooks/usePlanFormat';
 
 interface DangerZoneCardProps {
   // null if the Plan hides part of the History and the total is unknown.
@@ -18,6 +19,8 @@ export default function DangerZoneCard({
   deletedCount,
   onRequestDelete,
 }: DangerZoneCardProps) {
+  const t = useTranslations('account.danger');
+  const { formatCount } = usePlanFormat();
   const isEmpty = totalCount === 0;
 
   return (
@@ -37,12 +40,12 @@ export default function DangerZoneCard({
             id="cuenta-danger-title"
             className="text-lg font-bold tracking-tight text-ink"
           >
-            Zona de peligro
+            {t('title')}
           </h2>
           <p className="mt-1 text-sm font-medium text-muted">
-            Elimina permanentemente <strong className="text-body">todos</strong>{' '}
-            tus análisis y sus informes. Esta acción es irreversible y no afecta
-            al resto de tu cuenta.
+            {t.rich('text', {
+              b: chunks => <strong className="text-body">{chunks}</strong>,
+            })}
           </p>
         </div>
       </div>
@@ -55,9 +58,11 @@ export default function DangerZoneCard({
           >
             <CheckIcon className="mt-px size-4 shrink-0" aria-hidden />
             {deletedCount === 'all'
-              ? 'Se han eliminado todos tus análisis.'
-              : `Se han eliminado ${formatCount(deletedCount)} análisis.`}{' '}
-            Tu actividad está ahora vacía.
+              ? t('deletedAll')
+              : t('deleted', {
+                  count: deletedCount,
+                  number: formatCount(deletedCount),
+                })}
           </p>
         ) : null}
 
@@ -68,10 +73,13 @@ export default function DangerZoneCard({
               aria-hidden
             />
             {isEmpty
-              ? 'No tienes actividad que eliminar.'
+              ? t('nothing')
               : totalCount === null
-                ? 'Se eliminarán todos tus análisis de forma permanente, también los que tu plan no muestra en el historial.'
-                : `Se eliminarán ${formatCount(totalCount)} análisis de forma permanente.`}
+                ? t('willDeleteAll')
+                : t('willDelete', {
+                    count: totalCount,
+                    number: formatCount(totalCount),
+                  })}
           </p>
           <button
             type="button"
@@ -81,7 +89,7 @@ export default function DangerZoneCard({
             className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-bold text-white shadow-[0_6px_16px_var(--tw-shadow-color)] shadow-danger/25 transition hover:bg-danger-fill-strong focus-visible:ring-2 focus-visible:ring-danger/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
           >
             <TrashIcon className="size-4" aria-hidden />
-            Eliminar toda mi actividad
+            {t('button')}
             {totalCount !== null && !isEmpty ? (
               <span className="ml-0.5 rounded-full bg-white/20 px-2 py-px text-xs font-extrabold">
                 {formatCount(totalCount)}

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Spinner from '@/assets/Spinner';
 import TrashIcon from '@/assets/Trash';
 import WarningIcon from '@/assets/Warning';
-import { formatCount } from '@/lib/plan';
+import { usePlanFormat } from '@/hooks/usePlanFormat';
 
 interface DeleteAllDialogProps {
   open: boolean;
@@ -16,7 +17,9 @@ interface DeleteAllDialogProps {
   onCancel: () => void;
 }
 
-const CONFIRM_PHRASE = 'ELIMINAR';
+const strong = (chunks: ReactNode) => (
+  <strong className="text-body">{chunks}</strong>
+);
 
 export default function DeleteAllDialog(props: DeleteAllDialogProps) {
   if (!props.open) return null;
@@ -30,6 +33,10 @@ function DeleteAllDialogInner({
   onConfirm,
   onCancel,
 }: DeleteAllDialogProps) {
+  const t = useTranslations('account.deleteAll');
+  const tCommon = useTranslations('common');
+  const { formatCount } = usePlanFormat();
+  const phrase = t('phrase');
   const titleId = useId();
   const descriptionId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -48,7 +55,7 @@ function DeleteAllDialogInner({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isConfirming, onCancel]);
 
-  const matches = value.trim() === CONFIRM_PHRASE;
+  const matches = value.trim() === phrase;
 
   return (
     <div
@@ -74,30 +81,33 @@ function DeleteAllDialogInner({
               id={titleId}
               className="text-lg font-black tracking-tight text-ink"
             >
-              ¿Eliminar toda tu actividad?
+              {t('title')}
             </h2>
             <p
               id={descriptionId}
               className="mt-1 text-sm font-medium text-muted"
             >
-              Se borrarán permanentemente{' '}
-              <strong className="text-body">
-                {count === null
-                  ? 'todos tus análisis'
-                  : `tus ${formatCount(count)} análisis`}
-              </strong>{' '}
-              y todos sus informes. Esta acción no se puede deshacer.
+              {count === null
+                ? t.rich('textAll', { b: strong })
+                : t.rich('text', {
+                    count,
+                    number: formatCount(count),
+                    b: strong,
+                  })}
             </p>
           </div>
         </div>
 
         <label className="mt-5 block">
           <span className="mb-2 block text-sm font-bold text-body">
-            Escribe{' '}
-            <span className="font-extrabold tracking-wide text-danger-ink">
-              {CONFIRM_PHRASE}
-            </span>{' '}
-            para confirmar
+            {t.rich('type', {
+              phrase,
+              b: chunks => (
+                <span className="font-extrabold tracking-wide text-danger-ink">
+                  {chunks}
+                </span>
+              ),
+            })}
           </span>
           <input
             ref={inputRef}
@@ -107,8 +117,8 @@ function DeleteAllDialogInner({
             disabled={isConfirming}
             autoComplete="off"
             spellCheck={false}
-            aria-label={`Escribe ${CONFIRM_PHRASE} para confirmar la eliminación total`}
-            placeholder={CONFIRM_PHRASE}
+            aria-label={t('typeLabel', { phrase })}
+            placeholder={phrase}
             className="w-full rounded-xl border border-line-strong bg-surface-subtle px-3.5 py-2.5 text-sm font-semibold tracking-wide text-ink transition outline-none placeholder:font-semibold placeholder:tracking-wide placeholder:text-faint focus:border-danger focus:bg-card focus:ring-4 focus:ring-danger/15 disabled:opacity-50"
           />
         </label>
@@ -129,7 +139,7 @@ function DeleteAllDialogInner({
             disabled={isConfirming}
             className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold text-body transition hover:bg-surface-subtle focus:ring-2 focus:ring-line focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Cancelar
+            {tCommon('cancel')}
           </button>
           <button
             type="button"
@@ -143,7 +153,7 @@ function DeleteAllDialogInner({
             ) : (
               <TrashIcon className="size-4" aria-hidden />
             )}
-            {isConfirming ? 'Eliminando…' : 'Eliminar todo'}
+            {isConfirming ? t('confirming') : t('confirm')}
           </button>
         </div>
       </div>

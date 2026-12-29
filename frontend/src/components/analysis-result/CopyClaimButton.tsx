@@ -3,13 +3,7 @@
 import { useTranslations } from 'next-intl';
 import CheckIcon from '@/assets/Check';
 import ClipboardIcon from '@/assets/Clipboard';
-import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-
-const STATE_TEXT = {
-  idle: 'button',
-  copied: 'done',
-  error: 'failed',
-} as const;
+import { COPY_TEXT, useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 
 const STATE_CLASS = {
   idle: 'border-line-strong bg-card text-primary hover:border-primary',
@@ -28,7 +22,7 @@ export default function CopyClaimButton({
 }) {
   const t = useTranslations('report.copy');
   const { state, copy } = useCopyToClipboard();
-  const label = t(STATE_TEXT[state]);
+  const label = t(COPY_TEXT[state]);
   const Icon = state === 'copied' ? CheckIcon : ClipboardIcon;
 
   return (

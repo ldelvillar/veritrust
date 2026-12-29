@@ -1,6 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+
+import { renderWithIntl } from '@/test/intl';
 
 import type { HelpArticle, HelpFaqItem } from '../helpContent';
 import HelpSearch from './HelpSearch';
@@ -41,7 +43,9 @@ const faq = [
 ] satisfies HelpFaqItem[];
 
 function renderHelpSearch(popular = ['Falsos positivos']) {
-  render(<HelpSearch articles={articles} faq={faq} popular={popular} />);
+  renderWithIntl(
+    <HelpSearch articles={articles} faq={faq} popular={popular} />
+  );
 }
 
 describe('HelpSearch', () => {

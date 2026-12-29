@@ -1,3 +1,5 @@
+import type { useTranslations } from 'next-intl';
+
 import type { Database, Verdict } from '@/components/analysis-result/types';
 import type { Stance } from '@/lib/evidence';
 
@@ -36,107 +38,97 @@ export type McpScene = SceneText &
   );
 
 const STAGES = [
-  { agent: 'Extractor', does: 'aísla las afirmaciones' },
-  { agent: 'Traductor', does: 'pasa a inglés clínico' },
-  { agent: 'Investigador', does: 'busca en PubMed y Europe PMC' },
-  { agent: 'Experto en salud', does: 'explica el veredicto' },
+  { agent: 'extractor', does: 'extracts' },
+  { agent: 'translator', does: 'translates' },
+  { agent: 'researcher', does: 'searches' },
+  { agent: 'expert', does: 'explains' },
+] as const;
+
+const STUDIES: Study[] = [
+  {
+    database: 'europepmc',
+    title: 'Trends in the incidence of brain cancer and the use of mobile',
+    detail: 'Clinical & Translational Oncology · 2025',
+    stance: 'contradicts',
+  },
+  {
+    database: 'europepmc',
+    title: 'Trends in brain cancers (glioma) in New Zealand from 1995 to',
+    detail: 'Cancer Epidemiology · 2022',
+    stance: 'contradicts',
+  },
+  {
+    database: 'europepmc',
+    title: 'Time trends in mobile phone use and glioma incidence among',
+    detail: 'Environment International · 2022',
+    stance: 'contradicts',
+  },
+  {
+    database: 'pubmed',
+    title: 'Mobile phone use and brain tumour risk - COSMOS, a prospective',
+    detail: 'Environment International · 2024',
+    stance: 'contradicts',
+  },
+  {
+    database: 'pubmed',
+    title: 'Mobile phone use and glioma risk: A systematic review and',
+    detail: 'PLOS One · 2017',
+    stance: 'inconclusive',
+  },
 ];
 
+type McpTranslator = ReturnType<typeof useTranslations<'homeClient.mcp'>>;
+
 // Results of the real Analyses shown under /bulos, while the prompts and replies are examples.
-export const SCENES: McpScene[] = [
+export const buildScenes = (t: McpTranslator): McpScene[] => [
   {
-    name: 'Verificar una frase',
-    prompt: 'Verifica: los antibióticos curan la gripe y el resfriado',
+    name: t('phrase.name'),
+    prompt: t('phrase.prompt'),
     tool: 'verify_claim',
-    reply:
-      'Falso en los dos casos. La gripe y el resfriado son virales y los antibióticos solo actúan contra bacterias. El informe cita 8 fuentes, entre ellas una revisión Cochrane de 2025.',
-    progress: 'Analizando la frase',
+    reply: t('phrase.reply'),
+    progress: t('phrase.progress'),
     report: {
       credibility: 17,
       verdict: 'fake',
-      headline: 'Los antibióticos no curan ni la gripe ni el resfriado común',
+      headline: t('phrase.headline'),
       claims: [
-        { text: 'Los antibióticos curan la gripe.', verdict: 'fake' },
-        { text: 'Los antibióticos curan el resfriado.', verdict: 'fake' },
+        { text: t('phrase.claim1'), verdict: 'fake' },
+        { text: t('phrase.claim2'), verdict: 'fake' },
       ],
       study: {
         database: 'europepmc',
         title: 'Cochrane',
-        detail: 'Metaanálisis · 2025',
+        detail: t('phrase.study'),
         stance: 'contradicts',
       },
       sources: 8,
     },
   },
   {
-    name: 'Buscar estudios',
-    prompt: 'Busca estudios sobre si el móvil provoca cáncer cerebral',
+    name: t('search.name'),
+    prompt: t('search.prompt'),
     tool: 'search_evidence',
-    reply:
-      'He encontrado 5 estudios. Cuatro contradicen la afirmación y uno no es concluyente. COSMOS (2024) siguió a más de 260.000 personas y no encontró relación.',
-    progress: 'Buscando estudios',
+    reply: t('search.reply'),
+    progress: t('search.progress'),
     evidence: {
-      title: '5 estudios sobre móviles y cáncer cerebral',
-      studies: [
-        {
-          database: 'europepmc',
-          title:
-            'Trends in the incidence of brain cancer and the use of mobile',
-          detail: 'Clinical & Translational Oncology · 2025',
-          stance: 'contradicts',
-        },
-        {
-          database: 'europepmc',
-          title: 'Trends in brain cancers (glioma) in New Zealand from 1995 to',
-          detail: 'Cancer Epidemiology · 2022',
-          stance: 'contradicts',
-        },
-        {
-          database: 'europepmc',
-          title: 'Time trends in mobile phone use and glioma incidence among',
-          detail: 'Environment International · 2022',
-          stance: 'contradicts',
-        },
-        {
-          database: 'pubmed',
-          title:
-            'Mobile phone use and brain tumour risk - COSMOS, a prospective',
-          detail: 'Environment International · 2024',
-          stance: 'contradicts',
-        },
-        {
-          database: 'pubmed',
-          title: 'Mobile phone use and glioma risk: A systematic review and',
-          detail: 'PLOS One · 2017',
-          stance: 'inconclusive',
-        },
-      ],
+      title: t('search.headline'),
+      studies: STUDIES,
     },
   },
   {
-    name: 'Revisar un texto',
-    prompt: 'Comprueba este párrafo sobre la dieta sin gluten',
+    name: t('text.name'),
+    prompt: t('text.prompt'),
     tool: 'verify_claim',
-    reply:
-      'No lo publicaría así. Dos de sus tres afirmaciones son falsas. La tercera es dudosa: dejar el gluten antes de las pruebas puede alterar el resultado.',
-    progress: 'Analizando el párrafo',
+    reply: t('text.reply'),
+    progress: t('text.progress'),
     report: {
       credibility: 27,
       verdict: 'fake',
-      headline: 'Dos afirmaciones falsas y una dudosa',
+      headline: t('text.headline'),
       claims: [
-        {
-          text: 'La dieta sin gluten mejora el rendimiento de los deportistas sanos.',
-          verdict: 'fake',
-        },
-        {
-          text: 'La dieta sin gluten reduce el riesgo de infarto en personas que no son celíacas.',
-          verdict: 'fake',
-        },
-        {
-          text: 'Si tienes síntomas, no hace falta ir al médico: puedes dejar el gluten antes de hacerte las pruebas de la celiaquía, porque el resultado del análisis no cambia.',
-          verdict: 'uncertain',
-        },
+        { text: t('text.claim1'), verdict: 'fake' },
+        { text: t('text.claim2'), verdict: 'fake' },
+        { text: t('text.claim3'), verdict: 'uncertain' },
       ],
       sources: 7,
     },

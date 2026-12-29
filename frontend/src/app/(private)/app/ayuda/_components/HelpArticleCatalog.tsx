@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import type { HelpArticle, HelpCategory } from '../helpContent';
 import HelpCategoryIcon from './HelpCategoryIcon';
 
@@ -6,27 +8,22 @@ interface HelpArticleCatalogProps {
   categories: HelpCategory[];
 }
 
-function formatArticleCount(count: number) {
-  return count === 1 ? '1 artículo' : `${count} artículos`;
-}
-
 export default function HelpArticleCatalog({
   articles,
   categories,
 }: HelpArticleCatalogProps) {
+  const t = useTranslations('help');
+
   return (
     <>
       <div className="mt-10 mb-2" id="articulos">
         <div className="mb-1 text-xs font-bold tracking-[0.13em] text-primary uppercase">
-          Artículos
+          {t('articles')}
         </div>
         <h2 className="text-xl font-bold tracking-[-0.02em] text-ink">
-          Guías del centro de ayuda
+          {t('catalogTitle')}
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          Todos los artículos organizados por categoría para consultar pasos,
-          criterios y solución de problemas.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('catalogText')}</p>
       </div>
 
       <div className="mt-4 space-y-5">
@@ -50,7 +47,7 @@ export default function HelpArticleCatalog({
                     {category.title}
                   </h3>
                   <p className="mt-0.5 text-xs font-semibold text-muted">
-                    {formatArticleCount(categoryArticles.length)}
+                    {t('articleCount', { count: categoryArticles.length })}
                   </p>
                 </div>
               </div>

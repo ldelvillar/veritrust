@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import Mcp from './Mcp';
 
 let isSignedIn = false;
@@ -51,7 +52,7 @@ describe('Mcp', () => {
   });
 
   it('moves on to the next example by itself', () => {
-    render(<Mcp />);
+    renderWithIntl(<Mcp />);
     expect(chosen()).toBe('Verificar una frase');
 
     act(() => void vi.advanceTimersByTime(16_000));
@@ -60,7 +61,7 @@ describe('Mcp', () => {
   });
 
   it('stays on the chosen example once paused', () => {
-    render(<Mcp />);
+    renderWithIntl(<Mcp />);
     fireEvent.click(
       screen.getByRole('button', { name: 'Pausar la animación' })
     );
@@ -73,7 +74,7 @@ describe('Mcp', () => {
 
   it('does not play when the visitor asks for less motion', () => {
     isReduced = true;
-    render(<Mcp />);
+    renderWithIntl(<Mcp />);
 
     act(() => void vi.advanceTimersByTime(60_000));
 
@@ -82,7 +83,7 @@ describe('Mcp', () => {
 
   it('shows the result of an example picked with the demo off screen', () => {
     isInView = false;
-    render(<Mcp />);
+    renderWithIntl(<Mcp />);
     fireEvent.click(screen.getByRole('button', { name: 'Buscar estudios' }));
 
     expect(chosen()).toBe('Buscar estudios');
@@ -96,7 +97,7 @@ describe('Mcp', () => {
     [true, '/app/cuenta#mcp'],
   ])('links to the MCP card (signed in: %s)', (signedIn, href) => {
     isSignedIn = signedIn;
-    render(<Mcp />);
+    renderWithIntl(<Mcp />);
 
     expect(
       screen.getByRole('link', { name: 'Conectar mi asistente' })
@@ -104,7 +105,7 @@ describe('Mcp', () => {
   });
 
   it('gives screen readers the whole reply while it is being written', () => {
-    render(<Mcp />);
+    renderWithIntl(<Mcp />);
     act(() => void vi.advanceTimersByTime(1000));
 
     const replies = screen.getAllByText(/^Falso en los dos casos/);
@@ -113,7 +114,7 @@ describe('Mcp', () => {
 
   it('says so when the address cannot be copied', async () => {
     writeText.mockRejectedValueOnce(new Error('denied'));
-    render(<Mcp />);
+    renderWithIntl(<Mcp />);
     await act(async () => {
       fireEvent.click(
         screen.getByRole('button', { name: 'Copiar la dirección del servidor' })
@@ -124,7 +125,7 @@ describe('Mcp', () => {
   });
 
   it('copies the server address', async () => {
-    render(<Mcp />);
+    renderWithIntl(<Mcp />);
     await act(async () => {
       fireEvent.click(
         screen.getByRole('button', { name: 'Copiar la dirección del servidor' })

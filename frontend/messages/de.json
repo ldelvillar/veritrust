@@ -13,7 +13,8 @@
     "delete": "Löschen",
     "retry": "Erneut versuchen",
     "close": "Schließen",
-    "unknownError": "Es ist ein Fehler aufgetreten. Versuchen Sie es erneut."
+    "unknownError": "Es ist ein Fehler aufgetreten. Versuchen Sie es erneut.",
+    "clearSearch": "Suche zurücksetzen"
   },
   "nav": {
     "label": "Hauptnavigation",
@@ -631,7 +632,6 @@
     "loading": "Ihr Verlauf wird geladen…",
     "loadingAnalyses": "Analysen werden geladen…",
     "search": "Nach Titel oder Quelle suchen…",
-    "clearSearch": "Suche zurücksetzen",
     "filterType": "Nach Typ filtern",
     "filterStatus": "Nach Status filtern",
     "filterDate": "Nach Zeitraum filtern",
@@ -875,16 +875,564 @@
         "signIn": "Erstellen Sie das Plugin, installieren Sie es und melden Sie sich mit Ihrem VeriTrust-Konto an."
       },
       "claudeCode": {
-        "run": "Führen Sie {command} aus",
-        "signIn": "Geben Sie in Claude Code {command} ein, wählen Sie VeriTrust und melden Sie sich im Browser mit Ihrem Konto an."
+        "run": "Führen Sie <command></command> aus",
+        "signIn": "Geben Sie in Claude Code <command></command> ein, wählen Sie VeriTrust und melden Sie sich im Browser mit Ihrem Konto an."
       },
       "cursor": {
-        "add": "Fügen Sie den Server zur Datei {file} hinzu: {code}",
+        "add": "Fügen Sie den Server zur Datei <file></file> hinzu: <code></code>",
         "signIn": "Verbinden Sie VeriTrust in den MCP-Einstellungen von Cursor und melden Sie sich im Browser mit Ihrem Konto an."
       },
       "grok": {
         "open": "Öffnen Sie <b>grok.com/connectors</b>, erstellen Sie einen neuen Connector und wählen Sie die Option <em>Custom</em>.",
         "signIn": "Fügen Sie die Serveradresse ein und melden Sie sich mit Ihrem VeriTrust-Konto an."
+      },
+      "text": "Prüfen Sie medizinische Behauptungen in Claude, ChatGPT, Cursor oder Grok, ohne das Gespräch zu verlassen."
+    }
+  },
+  "help": {
+    "metaTitle": "Hilfezentrum",
+    "metaDescription": "Hilfezentrum von VeriTrust mit Anleitung, häufigen Fragen und Support.",
+    "title": "Wie können wir Ihnen helfen?",
+    "intro": "Anleitungen, Quellen und Antworten, damit Sie medizinische Informationen optimal prüfen können.",
+    "explore": "Entdecken",
+    "categoriesTitle": "Nach Kategorie entdecken",
+    "categoriesText": "Sechs Bereiche, von der ersten Analyse bis zur Abrechnung.",
+    "articleCount": "{count, plural, one {# Artikel} other {# Artikel}}",
+    "articles": "Artikel",
+    "catalogTitle": "Anleitungen im Hilfezentrum",
+    "catalogText": "Alle Artikel nach Kategorie, mit Schritten, Kriterien und Problemlösungen.",
+    "start": "Erste Schritte",
+    "stepsTitle": "Ihre erste Analyse in 3 Schritten",
+    "stepsText": "So arbeitet das Multi-Agenten-System mit Ihrem Inhalt.",
+    "faqEyebrow": "Fragen",
+    "faqTitle": "Häufige Fragen",
+    "faqText": "Was wir am häufigsten zu Nutzung, Datenschutz und Berichten gefragt werden.",
+    "contactTitle": "Nicht gefunden, was Sie suchen?",
+    "contactText": "Unser Team antwortet innerhalb von 24 Arbeitsstunden. Schreiben Sie uns oder buchen Sie einen Termin.",
+    "contactSupport": "Support kontaktieren",
+    "bookDemo": "Demo buchen",
+    "category": {
+      "primeros-pasos": {
+        "title": "Erste Schritte",
+        "text": "Starten Sie Ihre erste Analyse in weniger als einer Minute."
+      },
+      "leer-informe": {
+        "title": "Einen Bericht lesen",
+        "text": "Punktzahl, Behauptungen, Urteile und Quellen."
+      },
+      "fuentes-metodologia": {
+        "title": "Quellen und Methodik",
+        "text": "PubMed, Europe PMC, openFDA und CIMA: So prüfen wir jede Angabe."
+      },
+      "cuenta-planes": {
+        "title": "Konto und Tarife",
+        "text": "Ihr Konto, Nutzungslimits und Tarife."
+      },
+      "privacidad-datos": {
+        "title": "Datenschutz und Daten",
+        "text": "Wie wir Ihre Inhalte verarbeiten und schützen."
+      },
+      "solucion-problemas": {
+        "title": "Problemlösung",
+        "text": "Häufige Fehler und ihre Lösung."
+      }
+    },
+    "step": {
+      "content": {
+        "title": "Inhalt angeben",
+        "text": "Fügen Sie einen Text ein, geben Sie einen Link an oder laden Sie ein Dokument hoch (PDF, TXT oder MD). Der Extraktor liest den Inhalt.",
+        "tags": "Text, Link, Datei"
+      },
+      "check": {
+        "title": "Die Agenten prüfen",
+        "text": "Der Extraktor löst die Behauptungen heraus, der Übersetzer vereinheitlicht die klinischen Begriffe, der Rechercheur sucht biomedizinische Belege und bewertet jede Quelle, und der Experte erklärt das Urteil.",
+        "tags": "Extraktor, Übersetzer, Rechercheur, Experte"
+      },
+      "read": {
+        "title": "Bericht lesen",
+        "text": "Sie erhalten eine erklärte Glaubwürdigkeitspunktzahl, Behauptung für Behauptung und mit Quellenangaben.",
+        "tags": "Punktzahl, Behauptungen, Quellen"
+      }
+    },
+    "topic": {
+      "use": "Nutzung",
+      "privacy": "Datenschutz",
+      "report": "Bericht"
+    },
+    "faq": {
+      "advice": {
+        "q": "Ersetzt VeriTrust ärztlichen Rat?",
+        "a": "Nein. VeriTrust ist ein Orientierungswerkzeug, das die Glaubwürdigkeit von Informationen bewertet. Es <b>ersetzt nicht</b> die Diagnose oder den Rat von medizinischem Fachpersonal."
+      },
+      "stored": {
+        "q": "Werden meine analysierten Inhalte gespeichert?",
+        "a": "Ja, sie bleiben in Ihrem Verlauf, bis Sie sie löschen, und werden <b>nicht zum Trainieren von Modellen verwendet</b>. Einzelne Analysen löschen Sie unter „Frühere Analysen“, Ihre gesamte Aktivität unter „Konto und Tarif“."
+      },
+      "score": {
+        "q": "Wie wird die Glaubwürdigkeitspunktzahl berechnet?",
+        "a": "Jede Behauptung wird mit der biomedizinischen Literatur verglichen: Die Quellen, die sie stützen oder ihr widersprechen, bestimmen das Urteil. Die Punktzahl von 0 bis 100 ergibt sich aus dem Urteil der Analyse und dessen Sicherheit (nahe 100 wahr, nahe 0 falsch) und wird bei wenigen Belegen abgeschwächt. Unklare oder teilweise falsche Analysen haben keine Punktzahl. Stattdessen zählt der Bericht, wie viele Behauptungen falsch sind oder nicht bestätigt werden konnten."
+      },
+      "time": {
+        "q": "Wie lange dauert eine Analyse?",
+        "a": "Eine Analyse dauert meist weniger als eine Minute. Lange Texte mit vielen Behauptungen oder solche, die in der Warteschlange stehen, können einige Minuten brauchen."
+      },
+      "images": {
+        "q": "Kann ich Bilder oder Screenshots analysieren?",
+        "a": "Bilder oder Screenshots werden als Datei noch nicht unterstützt. Gültige Formate sind <b>PDF, TXT und MD</b> (bis 10 MB). Bei einem Screenshot kopieren Sie den Text und fügen ihn direkt ein."
+      },
+      "counts": {
+        "q": "Was bedeutet die Zahl der Quellen je Behauptung?",
+        "a": "Jede Behauptung zeigt, wie viele Quellen dagegen oder dafür sprechen oder nicht eindeutig sind. Nicht bewertbare Quellen sind gekennzeichnet. Nur Quellen dafür und dagegen bestimmen das Urteil. Ist eine Behauptung unklar, weil Quellen fehlen, nicht eindeutig sind oder sich widersprechen, steht das im Bericht."
+      }
+    },
+    "article": {
+      "mi-primer-analisis": {
+        "title": "Meine erste Analyse",
+        "text": "Fügen Sie eine medizinische Behauptung ein, geben Sie einen Link an oder laden Sie ein Dokument hoch, prüfen Sie die Lesbarkeit und starten Sie die Analyse in der Hauptansicht.",
+        "tags": "Start, Text, Link"
+      },
+      "elegir-texto-enlace-archivo": {
+        "title": "Text, Link oder Datei wählen",
+        "text": "Verwenden Sie eingefügten Text für kurze Nachrichten, Links für öffentliche Artikel und Dateien für vollständige Dokumente.",
+        "tags": "Text, URL, Datei"
+      },
+      "preparar-documentos-largos": {
+        "title": "Lange Dokumente vorbereiten",
+        "text": "Analysiert werden die ersten 10.000 Zeichen, Quellen werden für bis zu 8 Behauptungen je Analyse gesucht. Teilen Sie lange Berichte in Abschnitte und mischen Sie nicht mehrere medizinische Themen.",
+        "tags": "PDF, TXT, Format"
+      },
+      "analisis-pendiente": {
+        "title": "Was während der Analyse geschieht",
+        "text": "Die Analyse wartet, während die Agenten Behauptungen herauslösen, die Sprache vereinheitlichen und Belege vergleichen, bevor das Ergebnis gespeichert wird.",
+        "tags": "Laufend, Warteschlange, Ablauf"
+      },
+      "estado-de-un-analisis": {
+        "title": "Den Status einer Analyse verstehen",
+        "text": "Laufend heißt, dass noch gearbeitet wird, abgeschlossen zeigt den fertigen Bericht, und fehlgeschlagen heißt, dass Sie den Inhalt prüfen oder es erneut versuchen sollten.",
+        "tags": "Status, Bericht, Fehler"
+      },
+      "guardar-resultados-anteriores": {
+        "title": "Frühere Ergebnisse ansehen",
+        "text": "Im Verlauf finden Sie frühere Analysen, filtern nach Herkunft, sortieren nach Punktzahl und löschen, was Sie nicht mehr brauchen.",
+        "tags": "Verlauf, Filter, Löschen"
+      },
+      "leer-la-puntuacion": {
+        "title": "Die Punktzahl lesen",
+        "text": "Die Punktzahl fasst die Glaubwürdigkeit auf einer Skala von 0 bis 100 zusammen und sollte zusammen mit Urteil und Quellen jeder Behauptung gelesen werden. Unklare oder teilweise falsche Berichte haben keine Punktzahl. Sie zeigen, wie viele Behauptungen falsch oder unbestätigt sind.",
+        "tags": "Punktzahl, Glaubwürdigkeit, Bericht"
+      },
+      "veredicto-verdadera-falsa": {
+        "title": "Das Urteil wahr oder falsch verstehen",
+        "text": "Das Urteil zeigt, wohin die verfügbaren Belege überwiegend weisen. Mischt der Text falsche mit gestützten Behauptungen, ist er „teilweise falsch“. Lesen Sie bei Feinheiten „Kurz gefasst“ und das „Warum“ jeder Behauptung.",
+        "tags": "Urteil, Belege, Kontext"
+      },
+      "nivel-de-confianza": {
+        "title": "Quellen je Behauptung",
+        "text": "Jede Behauptung zeigt, wie viele Quellen dagegen, dafür, nicht eindeutig oder nicht bewertet sind, und jede Quelle nennt ihre Studienart. Die Abdeckung im Bericht sagt, wie viele Behauptungen Quellen haben. Beides misst weder Studienqualität noch medizinische Schwere.",
+        "tags": "Quellen, Studienart, Risiko"
+      },
+      "afirmaciones-detectadas": {
+        "title": "Gefundene Behauptungen",
+        "text": "Jede Behauptung wird einzeln geprüft, um überprüfbare Angaben von Meinungen, allgemeinen Empfehlungen und Sätzen ohne überprüfbaren medizinischen Inhalt zu trennen.",
+        "tags": "Behauptungen, Extraktor, Detail"
+      },
+      "explicacion-recomendaciones": {
+        "title": "Kurz gefasst und Warum",
+        "text": "„Kurz gefasst“ gibt in wenigen Sätzen wieder, was die Quellen sagen, mit Nummern zum Öffnen der Referenz. Das „Warum“ jeder Behauptung erklärt ihr Urteil.",
+        "tags": "Zusammenfassung, Quellen, Erklärung"
+      },
+      "fuentes-medicas": {
+        "title": "Medizinische Quellen",
+        "text": "Jede Behauptung wird in PubMed und Europe PMC gesucht, bei Arzneimitteln auch in openFDA und CIMA (AEMPS, spanische Arzneimittelbehörde). Der Bericht verlinkt jede Quelle.",
+        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+      },
+      "seleccion-de-evidencia": {
+        "title": "Wie wir Belege auswählen",
+        "text": "Je Behauptung werden bis zu 3 Treffer pro Quelle abgerufen. Ein KI-Modell beurteilt, ob jeder sie stützt, ihr widerspricht oder nicht eindeutig ist, und verwirft unpassende. Eine feste Regel bestimmt daraus das Urteil, ohne die Studienqualität zu gewichten. Reichen die Belege nicht, lautet es „Unklar“. Ein Text ist nur „Wahr“, wenn alle Behauptungen es sind. Ließ sich eine nicht prüfen, ist er „Unklar“.",
+        "tags": "Methodik, Belege, Urteil"
+      },
+      "actualizacion-referencias": {
+        "title": "Aktualität der Referenzen",
+        "text": "Ergebnisse können sich durch neue Leitlinien oder Studien ändern. Wiederholen Sie die Analyse, wenn der Inhalt von sehr neuen Belegen abhängt.",
+        "tags": "Aktualisierung, Leitlinien, Studien"
+      },
+      "limites-metodologicos": {
+        "title": "Grenzen der Methode",
+        "text": "Das Werkzeug stellt keine Diagnosen und ersetzt keine medizinische Versorgung. Es kann sich irren, vor allem bei verneinten Behauptungen, und antwortet „Unklar“, wenn die Fachliteratur das Thema nicht behandelt, wie bei vielen Alltagsmythen.",
+        "tags": "Grenzen, Diagnose, Kontext"
+      },
+      "crear-configurar-cuenta": {
+        "title": "Konto erstellen und einrichten",
+        "text": "Registrieren Sie sich und bestätigen Sie Ihre E-Mail-Adresse. Ihre Analysen und Ihr Verlauf gehören zu Ihrem Konto, und nur Sie sehen sie, außer Sie teilen sie mit einem öffentlichen Link.",
+        "tags": "Konto, Profil, Zugang"
+      },
+      "uso-en-equipo": {
+        "title": "VeriTrust im Team nutzen",
+        "text": "Teamkonten gibt es noch nicht. Jede Person nutzt ihr eigenes Konto und ihren eigenen Verlauf. Möchten Sie VeriTrust mit Ihrer Redaktion testen, klicken Sie auf „Demo buchen“.",
+        "tags": "Team, Konto, Demo"
+      },
+      "limites-de-uso": {
+        "title": "Nutzungslimits",
+        "text": "Sie können bis zu 5 Analysen pro Minute starten. Warten Sie bei Überschreitung kurz. Eingefügte Texte dürfen im Gratis-Tarif 3.000 und in Pro 10.000 Zeichen haben. Bei Links werden ebenso viele Zeichen vom Anfang analysiert. Dateien, nur in Pro, dürfen bis zu 10 MB groß sein.",
+        "tags": "Limits, Nutzung, Größe"
+      },
+      "planes-de-pago": {
+        "title": "Kostenpflichtige Tarife",
+        "text": "Der Gratis-Tarif umfasst 10 Analysen pro Monat für Texte und Links und 30 Tage Verlauf. Pro kostet 29 € pro Monat oder 290 € pro Jahr inklusive MwSt. und bietet 300 Analysen pro Monat, Dateien, vollständigen Verlauf mit Dashboard, PDF, CSV, öffentliche Links und MCP. Abonnieren Sie unter „Konto und Tarif“. Der Team-Tarif ist noch im Vorabzugang.",
+        "tags": "Tarif, Pro, Team"
+      },
+      "analisis-del-mes": {
+        "title": "Analysen des Monats",
+        "text": "Jede erfolgreich abgeschlossene Analyse zählt, auch jedes „Erneut analysieren“. Fehlgeschlagene zählen nicht, und eine Wiederholung zählt nur bei Erfolg. Der Zähler erneuert sich am 1. jedes Monats um 00:00 Uhr Madrider Zeit und steht im Seitenmenü.",
+        "tags": "Tarif, Limits, Erneuerung"
+      },
+      "cambiar-cancelar-suscripcion": {
+        "title": "Abonnement ändern oder kündigen",
+        "text": "Klicken Sie unter „Konto und Tarif“ auf „Abonnement verwalten“, um das Zahlungsportal zu öffnen. Dort wechseln Sie zwischen monatlicher und jährlicher Zahlung, aktualisieren Ihre Karte oder kündigen. Nach der Kündigung behalten Sie Pro bis zum Ende des bezahlten Zeitraums und wechseln dann ohne Verlust von Analysen in den Gratis-Tarif.",
+        "tags": "Abonnement, Kündigen, Zahlung"
+      },
+      "facturas": {
+        "title": "Rechnungen",
+        "text": "Jede Zahlung erzeugt eine Rechnung mit ausgewiesener MwSt. Laden Sie sie im Zahlungsportal herunter („Konto und Tarif“ › „Abonnement verwalten“). Haben Sie beim Abschluss Ihre Steuernummer angegeben, steht sie auf der Rechnung.",
+        "tags": "Rechnungen, MwSt., Steuernummer"
+      },
+      "conectar-asistente-ia": {
+        "title": "KI-Assistenten verbinden (MCP)",
+        "text": "Mit Pro nutzen Sie VeriTrust in Claude, ChatGPT, Claude Code, Cursor oder Grok. Unter „Konto und Tarif“ zeigt die Karte „Verbinden Sie Ihren KI-Assistenten“ die Serveradresse und die Schritte. Jede Prüfung oder Belegsuche zählt als eine Analyse Ihres Monatskontingents, und Prüfungen erscheinen im Verlauf.",
+        "tags": "MCP, Pro, Assistenten"
+      },
+      "cerrar-cuenta": {
+        "title": "Konto schließen",
+        "text": "Laden Sie über „Alle meine Daten exportieren“ unter „Konto und Tarif“ herunter, was Sie behalten möchten. Öffnen Sie dann Ihr Profilmenü, gehen Sie zur Kontoverwaltung und löschen Sie das Konto. Analysen, Rückmeldungen und Nutzungsdaten werden gelöscht und ein Pro-Abonnement gekündigt. Sie müssen uns nicht schreiben.",
+        "tags": "Konto, Schließung, Daten"
+      },
+      "contenido-retencion": {
+        "title": "Analysierte Inhalte und Speicherung",
+        "text": "Für den Bericht wird der Inhalt an unseren KI-Anbieter (Mistral AI) gesendet, der ihn nicht zum Trainieren von Modellen verwendet. PubMed, Europe PMC, openFDA und CIMA erhalten nur die Suchbegriffe. Die Analyse bleibt in Ihrem Verlauf, bis Sie sie löschen.",
+        "tags": "Speicherung, Verlauf, Datenschutz"
+      },
+      "eliminar-analisis": {
+        "title": "Analysen löschen",
+        "text": "Im Verlauf können Sie nicht mehr benötigte Analysen löschen. Bestätigen Sie nur, wenn Sie das Ergebnis nicht mehr brauchen.",
+        "tags": "Löschen, Verlauf, Daten"
+      },
+      "datos-sensibles": {
+        "title": "Schutz sensibler Daten",
+        "text": "Vermeiden Sie unnötige persönliche Kennungen und anonymisieren Sie klinische Fälle vor der Analyse, wenn Sie mit sensiblen Daten arbeiten.",
+        "tags": "Anonymisierung, Daten, Sicherheit"
+      },
+      "analisis-lento": {
+        "title": "Die Analyse dauert länger als erwartet",
+        "text": "Lange Texte, viele Behauptungen oder eine volle Warteschlange können das Ergebnis verzögern. Warten Sie einige Minuten, bevor Sie es erneut versuchen.",
+        "tags": "Laufend, Zeit, Warteschlange"
+      },
+      "enlace-no-legible": {
+        "title": "Ein Link lässt sich nicht lesen",
+        "text": "Manche Seiten blockieren das Auslesen oder verlangen eine Anmeldung. Kopieren Sie den relevanten Text oder laden Sie ein Dokument hoch.",
+        "tags": "URL, Auslesen, Zugang"
+      },
+      "archivo-no-soportado": {
+        "title": "Datei wird nicht unterstützt",
+        "text": "Prüfen Sie, ob die Datei eine PDF-, TXT- oder MD-Datei ist und die maximale Größe nicht überschreitet, bevor Sie sie erneut hochladen.",
+        "tags": "Datei, Format, Upload"
+      },
+      "baja-confianza": {
+        "title": "Unklare Behauptungen",
+        "text": "Eine Behauptung bleibt unklar, wenn Quellen fehlen, nicht eindeutig sind oder sich widersprechen. Das kommt oft bei vagen Aussagen oder sehr neuen Themen vor. Ergänzen Sie Kontext und wiederholen Sie die Analyse.",
+        "tags": "Unklar, Belege, Kontext"
+      },
+      "falsos-positivos": {
+        "title": "Falsch positive Ergebnisse",
+        "text": "Wird eine richtige Behauptung als falsch markiert, prüfen Sie, ob Kontext fehlte, Ironie im Spiel war oder der Text mehrere Behauptungen vermischte.",
+        "tags": "Urteil, Kontext, Prüfung"
+      },
+      "errores-autenticacion": {
+        "title": "Anmeldefehler",
+        "text": "Melden Sie sich ab und wieder an und prüfen Sie, ob Ihr Konto noch aktiv ist, wenn beim Laden geschützter Daten Fehler erscheinen.",
+        "tags": "Zugang, Sitzung, Konto"
+      },
+      "limite-tamano": {
+        "title": "Größenlimit",
+        "text": "Kürzen Sie den Inhalt auf die relevanten Abschnitte oder teilen Sie das Dokument, wenn ein Fehler zu Größe, Länge oder Upload erscheint.",
+        "tags": "Limit, Dokument, Upload"
+      },
+      "contactar-soporte-contexto": {
+        "title": "Dem Support Kontext geben",
+        "text": "Nennen Sie Art des Inhalts, ungefähre Uhrzeit, angezeigten Status und Fehlermeldung, damit der Support schnell nachforschen kann.",
+        "tags": "Support, Fehler, Kontext"
+      }
+    }
+  },
+  "helpSearch": {
+    "searchLabel": "Im Hilfezentrum suchen",
+    "searchPlaceholder": "Anleitungen, Fragen und Quellen durchsuchen…",
+    "search": "Suchen",
+    "kindArticle": "Artikel",
+    "kindFaq": "FAQ",
+    "noResults": "Keine Ergebnisse für „{query}“.",
+    "popular": "Beliebt:"
+  },
+  "home": {
+    "hero": {
+      "title": "Der Detektor für medizinische Fehlinformationen, <em>gestützt auf KI</em>",
+      "intro": "Prüfen Sie gründlich, ob ein medizinischer Text stimmt. Unser System analysiert jede Behauptung und erstellt einen Bericht, der sich auf wissenschaftliche Quellen stützt.",
+      "demo": "Demo anfragen",
+      "analyze": "Gratis analysieren"
+    },
+    "imageLabel": "Glaubwürdigkeitsbericht von VeriTrust mit 29 von 100 Punkten und dem Urteil Falsch",
+    "sourcesLabel": "Medizinische Quellen",
+    "sourcesTitle": "Belege zu jeder Behauptung suchen wir in",
+    "appDescription": "Detektor für medizinische Fehlinformationen. Ein KI-System aus mehreren Agenten prüft medizinische Texte, Links und Dokumente und gleicht jede Behauptung mit der wissenschaftlichen Literatur ab.",
+    "capability1": "Medizinische Analyse, Behauptung für Behauptung",
+    "capability2": "Analyse von Texten, Links und PDF-, TXT- und MD-Dateien",
+    "capability3": "Suche in wissenschaftlicher Literatur (PubMed, Europe PMC)",
+    "capability4": "Abfrage von Arzneimittelinformationen (openFDA, CIMA)",
+    "features": {
+      "eyebrow": "Funktionen",
+      "title": "Alles, was Sie für gründliches Prüfen brauchen",
+      "intro": "Für Teams, die es sich nicht leisten können, einen Gesundheitsmythos zu veröffentlichen oder zu verbreiten.",
+      "sources": {
+        "title": "Zitierte wissenschaftliche Quellen",
+        "text": "Jede Behauptung wird mit Artikeln aus PubMed und Europe PMC und offiziellen Arzneimittelinformationen abgeglichen, und der Bericht verlinkt jede Quelle."
+      },
+      "audit": {
+        "title": "Nachprüfbar, Behauptung für Behauptung",
+        "text": "Jede Quelle ist mit genau der Behauptung verknüpft, die sie stützt oder der sie widerspricht. So können Sie das Ergebnis vor Redaktion oder Gremium vertreten."
+      },
+      "privacy": {
+        "title": "Datenschutz von Anfang an",
+        "text": "Inhalte werden vertraulich verarbeitet und nicht zum Trainieren von Modellen verwendet. Verträge zur Auftragsverarbeitung für Institutionen."
+      },
+      "api": {
+        "title": "API und Integration",
+        "text": "Verbinden Sie VeriTrust per API mit Ihrem CMS oder Monitoring. Im Tarif Institution enthalten."
+      },
+      "support": {
+        "title": "Support und Schulung",
+        "text": "Unser Team hilft Ihnen mit Einführungen und Antworten auf Ihre Fragen, das Beste aus VeriTrust herauszuholen."
+      },
+      "mcp": {
+        "title": "MCP-Server",
+        "text": "Verbinden Sie VeriTrust direkt mit Claude, ChatGPT und anderen KI-Assistenten. Prüfen Sie medizinische Behauptungen, ohne Ihren gewohnten Arbeitsablauf zu verlassen."
+      }
+    },
+    "useCases": {
+      "eyebrow": "Einsatzbereiche",
+      "title": "Für alle, die gegen Fehlinformationen kämpfen",
+      "intro": "Von Redaktionen bis zu Gesundheitsbehörden: VeriTrust beschleunigt das Prüfen, ohne an Gründlichkeit zu verlieren.",
+      "press": {
+        "title": "Journalismus und Faktenprüfung",
+        "text": "Prüfen Sie Gesundheitsbehauptungen vor der Veröffentlichung und erhalten Sie einen Bericht mit Quellen, der Ihren Faktencheck stützt.",
+        "item1": "Prüfung in Minuten statt Stunden",
+        "item2": "Bericht als Beleg exportierbar",
+        "item3": "Verlauf aller Analysen"
+      },
+      "health": {
+        "title": "Öffentliche Gesundheit und Institutionen",
+        "text": "Binden Sie VeriTrust per API in Ihr CMS oder Monitoring ein und exportieren Sie Berichte für Ihre Kampagnen.",
+        "item1": "API mit eigenem Schlüssel (Tarif Institution)",
+        "item2": "Nutzung in KI-Assistenten (MCP)",
+        "item3": "Verträge zur Auftragsverarbeitung"
+      }
+    },
+    "ctaTitle": "Stoppen Sie medizinische Fehlinformationen, bevor sie sich verbreiten",
+    "ctaText": "Fragen Sie eine Demo für Ihre Redaktion oder Institution an oder starten Sie jetzt gratis.",
+    "faqTitle": "Alles über den Detektor für medizinische Fehlinformationen",
+    "faqOther": "Noch eine Frage?",
+    "faqWrite": "Schreiben Sie uns",
+    "faq": {
+      "what": {
+        "q": "Was ist ein Detektor für medizinische Fehlinformationen?",
+        "a": "Ein Werkzeug, das Gesundheitsinhalte (Text, Links oder Dokumente) analysiert und ihre Glaubwürdigkeit schätzt, indem es jede Behauptung mit der wissenschaftlichen Literatur abgleicht. <b>VeriTrust</b> nutzt dafür ein KI-System aus mehreren Agenten und nennt die Quellen, damit das Ergebnis nachprüfbar ist."
+      },
+      "how": {
+        "q": "Wie erkennt VeriTrust Gesundheitsmythen?",
+        "a": "Mehrere Agenten arbeiten nacheinander: Ein <b>Extraktor</b> löst die Behauptungen heraus, ein <b>Übersetzer</b> vereinheitlicht Sprache und Fachbegriffe, und ein <b>Rechercheur</b> sucht Belege in PubMed und Europe PMC (bei Arzneimitteln auch in openFDA und CIMA der spanischen Arzneimittelbehörde) und beurteilt, ob jede Quelle die Behauptung stützt oder ihr widerspricht. Eine feste Regel bestimmt daraus das Urteil, und ein <b>Gesundheitsexperte</b> erklärt es."
+      },
+      "formats": {
+        "q": "Welche Formate kann ich analysieren?",
+        "a": "Sie können <b>Text</b> einfügen, einen <b>Link</b> (URL eines Artikels) angeben oder eine <b>Datei</b> hochladen: PDF, TXT oder MD. Der Gratis-Tarif umfasst Text und Links, Dateien gibt es mit Pro. Die Berichte werden vorerst auf <b>Spanisch</b> verfasst."
+      },
+      "accuracy": {
+        "q": "Wie genau ist das Werkzeug?",
+        "a": "Bei 50 Gesundheitsbehauptungen auf Spanisch, die Faktenprüfer und Gesundheitsbehörden bereits geprüft hatten und die wir nicht zum Abstimmen des Systems nutzten, gab VeriTrust in 32 Fällen ein klares Urteil und lag in 29 richtig (91 %). Nie wurde eine falsche Behauptung als wahr eingestuft. Bei den übrigen 18 lautete die Antwort <b>„Unklar“</b>, vor allem bei Hausmitteln, die die Fachliteratur nicht untersucht. Fehler sind möglich: Prüfen Sie die Quellen, bevor Sie ein Ergebnis veröffentlichen oder teilen."
+      },
+      "privacy": {
+        "q": "Sind meine Daten und die meiner Organisation sicher?",
+        "a": "Ja. Die Inhalte dienen nur dazu, Ihren Bericht zu erstellen und im Verlauf anzuzeigen, und werden <b>nicht zum Trainieren von Modellen verwendet</b>. Mit Organisationen schließen wir einen Vertrag zur Auftragsverarbeitung."
+      },
+      "free": {
+        "q": "Gibt es eine kostenlose Version?",
+        "a": "Ja. Der Tarif <b>Gratis</b> umfasst 10 Analysen pro Monat für <b>Texte und Links</b> mit dem vollständigen System, ohne Karte."
+      }
+    }
+  },
+  "homeExample": {
+    "claim1": "Täglich hoch dosiertes Vitamin C verhindert Erkältungen vollständig.",
+    "claim2": "Täglich hoch dosiertes Vitamin C stärkt das Immunsystem ganz ohne Risiko.",
+    "short1": "Verhindert Erkältungen vollständig",
+    "short2": "Stärkt das Immunsystem ganz ohne Risiko",
+    "verdict": "Urteil",
+    "low": "Geringe Glaubwürdigkeit",
+    "contradicted": "Die gefundenen Quellen widersprechen beiden Behauptungen."
+  },
+  "example": {
+    "metaTitle": "Beugt Vitamin C Erkältungen vor? Beispiel",
+    "metaDescription": "Ein echter Bericht von VeriTrust: Er prüft, ob hoch dosiertes Vitamin C Erkältungen verhindert, Behauptung für Behauptung und mit wissenschaftlichen Quellen.",
+    "breadcrumb": "Beispielbericht",
+    "note": "Dies ist eine <b>echte Analyse</b> eines Testtexts durch VeriTrust vom 14. Oktober 2026. Zusammenfassung und Erklärungen sind aus dem Originalbericht angepasst. Berichte werden vorerst auf Spanisch verfasst.",
+    "analyzeMine": "Meinen Inhalt analysieren"
+  },
+  "homeClient": {
+    "sample": {
+      "eyebrow": "Ein echter Bericht",
+      "title": "So zerlegt VeriTrust einen Mythos",
+      "intro": "Wir haben einen verbreiteten Mythos analysiert: „Hoch dosiertes Vitamin C verhindert Erkältungen vollständig und stärkt das Immunsystem ganz ohne Risiko“. Das ist das Ergebnis.",
+      "score": "Erklärte Punktzahl",
+      "scoreText": "29/100 · „Falsch“: Die gefundenen Quellen widersprechen beiden Behauptungen im Text.",
+      "separate": "Jede Behauptung einzeln",
+      "separateText": "Wahr, falsch oder unklar: Jede Behauptung bekommt im selben Text ihr eigenes Urteil.",
+      "sources": "Quellen als Rückhalt",
+      "sourcesText": "Vier wissenschaftliche Artikel, jeder mit der bewerteten Behauptung verknüpft und mit seiner Position.",
+      "full": "Vollständige Analyse ansehen",
+      "report": "Glaubwürdigkeitsbericht",
+      "claims": "Gefundene Behauptungen"
+    },
+    "agent": {
+      "extractor": "Extraktor",
+      "translator": "Übersetzer",
+      "researcher": "Rechercheur",
+      "expert": "Gesundheitsexperte"
+    },
+    "how": {
+      "eyebrow": "So funktioniert es",
+      "title1": "Spezialisierte Agenten,",
+      "title2": "ein verlässliches Urteil",
+      "intro": "Jede Behauptung durchläuft vier Schritte. So wurde der Beispieltext über Vitamin C analysiert.",
+      "step": "Schritt {number}",
+      "extractor": {
+        "title": "Informationsextraktor",
+        "text": "Er liest den Inhalt, löst jede medizinische Behauptung als vollständigen Satz heraus und schreibt die Suchanfrage auf Englisch."
+      },
+      "translator": {
+        "title": "Übersetzer",
+        "text": "Er übersetzt jede Behauptung genau wie geschrieben ins Englische, ohne sie zu korrigieren, denn fast die gesamte biomedizinische Literatur ist auf Englisch."
+      },
+      "researcher": {
+        "title": "Rechercheur",
+        "text": "Er sucht jede Behauptung in PubMed und Europe PMC (und bei Arzneimitteln in openFDA und CIMA). Ein Prüfer verwirft Treffer zu anderen Themen und notiert, ob jede Quelle die Behauptung stützt oder ihr widerspricht."
+      },
+      "expert": {
+        "title": "Gesundheitsexperte",
+        "text": "Eine feste Regel macht aus den Positionen der Quellen das Urteil und die Punktzahl. Der Gesundheitsexperte erklärt jedes Urteil anhand der Zusammenfassungen der Quellen."
+      },
+      "found": "{count, plural, one {# Behauptung gefunden} other {# Behauptungen gefunden}}",
+      "input": "Eingabe · eingefügter Text",
+      "claims": "Behauptungen",
+      "query": "Suche: {query}",
+      "text1": "Täglich hoch dosiertes Vitamin C verhindert Erkältungen vollständig",
+      "text2": "und",
+      "text3": "stärkt das Immunsystem ganz ohne Risiko,",
+      "text4": "so eine aktuelle Studie.",
+      "translated": "{count} / 2 übersetzt",
+      "untouched": "ohne die Behauptung zu korrigieren",
+      "compared": "der Prüfer vergleicht jede Quelle mit der englischen Fassung",
+      "sources": "{count} / 4 Quellen · 12 Treffer",
+      "queries": "Suchanfragen des Extraktors · 2 Datenbanken",
+      "searched": "2 Anfragen · 2 Datenbanken → <b>12 Treffer</b>",
+      "filtered": "der Prüfer verwirft 8 zu anderen Themen → <b>4 Quellen</b>",
+      "coverage": "Abdeckung · 2/2 Behauptungen mit wissenschaftlichen Belegen",
+      "decided": "{count} / 2 entschieden",
+      "rule": "feste Regel · Wahrscheinlichkeit, dass sie falsch ist",
+      "basis1": "0 stützen · 1 widerspricht · 1 nicht eindeutig",
+      "basis2": "0 stützen · 2 widersprechen",
+      "average": "Mittelwert (67 + 75) / 2 = <b>71 % falsch</b>",
+      "credibility": "Glaubwürdigkeit 100 − 71 = <b>29</b>",
+      "excerptTitle": "Bericht · Auszug",
+      "excerpt": "Es gibt keine Belege dafür, dass hoch dosiertes Vitamin C Erkältungen mit Sicherheit verhindert."
+    },
+    "mcp": {
+      "title": "Gesundheitsmythen prüfen, ohne den Assistenten zu verlassen",
+      "intro": "Verbinden Sie jeden MCP-Client mit VeriTrust und überlassen Sie Ihren Agenten die Analysen",
+      "connect": "Meinen Assistenten verbinden",
+      "copyAddress": "Serveradresse kopieren",
+      "examples": "Beispiele",
+      "pause": "Animation anhalten",
+      "play": "Animation abspielen",
+      "worksWith": "Funktioniert mit",
+      "outOf": "von 100",
+      "cited": "{count} Quellen im Bericht zitiert",
+      "extracts": "löst die Behauptungen heraus",
+      "translates": "überträgt sie in klinisches Englisch",
+      "searches": "sucht in PubMed und Europe PMC",
+      "explains": "erklärt das Urteil",
+      "phrase": {
+        "name": "Einen Satz prüfen",
+        "prompt": "Prüfe: Antibiotika heilen Grippe und Erkältungen",
+        "reply": "Beides ist falsch. Grippe und Erkältungen werden von Viren verursacht, und Antibiotika wirken nur gegen Bakterien. Der Bericht zitiert 8 Quellen, darunter eine Cochrane-Übersicht von 2025.",
+        "progress": "Der Satz wird analysiert",
+        "headline": "Antibiotika heilen weder Grippe noch Erkältung",
+        "claim1": "Antibiotika heilen die Grippe.",
+        "claim2": "Antibiotika heilen Erkältungen.",
+        "study": "Metaanalyse · 2025"
+      },
+      "search": {
+        "name": "Studien suchen",
+        "prompt": "Suche Studien dazu, ob Handys Hirntumoren verursachen",
+        "reply": "Ich habe 5 Studien gefunden. Vier widersprechen der Behauptung, eine ist nicht eindeutig. COSMOS (2024) begleitete über 260.000 Menschen und fand keinen Zusammenhang.",
+        "progress": "Studien werden gesucht",
+        "headline": "5 Studien zu Handys und Hirntumoren"
+      },
+      "text": {
+        "name": "Einen Text prüfen",
+        "prompt": "Prüfe diesen Absatz über glutenfreie Ernährung",
+        "reply": "So würde ich ihn nicht veröffentlichen. Zwei der drei Behauptungen sind falsch. Die dritte ist unklar: Wer vor den Tests auf Gluten verzichtet, kann das Ergebnis verfälschen.",
+        "progress": "Der Absatz wird analysiert",
+        "headline": "Zwei falsche Behauptungen und eine unklare",
+        "claim1": "Glutenfreie Ernährung steigert die Leistung gesunder Sportler.",
+        "claim2": "Glutenfreie Ernährung senkt das Herzinfarktrisiko bei Menschen ohne Zöliakie.",
+        "claim3": "Bei Symptomen müssen Sie nicht zum Arzt: Sie können vor dem Zöliakietest auf Gluten verzichten, denn das Testergebnis ändert sich nicht."
+      }
+    },
+    "pricing": {
+      "title": "Gratis starten, bei Bedarf wachsen",
+      "intro": "Preise inklusive MwSt. Der Team-Tarif ist im Vorabzugang: Melden Sie sich an, und wir informieren Sie zum Start.",
+      "audience": "Kundentyp",
+      "individual": "Einzelperson",
+      "teams": "Teams und Unternehmen",
+      "perMonth": "/ Monat",
+      "perPerson": "/ Person / Monat",
+      "freeDesc": "Für Neugierige und erste Prüfungen.",
+      "freeNote": "Testen ohne Karte",
+      "freeCta": "Gratis starten",
+      "proDesc": "Für Journalismus und professionelle Faktenprüfung.",
+      "proNote": "oder {price} pro Jahr (2 Monate gratis)",
+      "proIntro": "Alles aus Gratis, dazu:",
+      "proCta": "Pro werden",
+      "team": {
+        "name": "Team",
+        "desc": "Für Redaktionen, Faktenprüfer und Kommunikationsagenturen.",
+        "note": "oder {price} pro Person und Jahr (2 Monate gratis)",
+        "badge": "2-150 Personen",
+        "intro": "Alles aus Pro, dazu:",
+        "item1": "300 Analysen pro Monat und Person, geteilt",
+        "item2": "Vertrag zur Auftragsverarbeitung",
+        "item3": "Zentrale Verwaltung und Abrechnung",
+        "item4": "Demnächst: gemeinsamer Verlauf und gemeinsames Dashboard",
+        "cta": "Vorabzugang"
+      },
+      "institution": {
+        "name": "Institution",
+        "desc": "Für Gesundheitsorganisationen und Institutionen.",
+        "price": "Individuell",
+        "badge": "20+ Personen",
+        "intro": "Alles aus Team, dazu:",
+        "item1": "Analysevolumen nach Bedarf Ihrer Organisation",
+        "item2": "Begleitung beim Start",
+        "item3": "Bevorzugter Zugang zu neuen Funktionen",
+        "item4": "API-Zugang mit eigenem Schlüssel",
+        "item5": "Demnächst: SSO, Rollenrechte und Ausgabenlimits",
+        "cta": "Sprechen wir"
       }
     }
   }

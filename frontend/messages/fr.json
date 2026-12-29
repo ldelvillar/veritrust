@@ -13,7 +13,8 @@
     "delete": "Supprimer",
     "retry": "Réessayer",
     "close": "Fermer",
-    "unknownError": "Une erreur s’est produite. Réessayez."
+    "unknownError": "Une erreur s’est produite. Réessayez.",
+    "clearSearch": "Effacer la recherche"
   },
   "nav": {
     "label": "Principale",
@@ -631,7 +632,6 @@
     "loading": "Chargement de votre historique…",
     "loadingAnalyses": "Chargement des analyses…",
     "search": "Rechercher par titre ou source…",
-    "clearSearch": "Effacer la recherche",
     "filterType": "Filtrer par type",
     "filterStatus": "Filtrer par statut",
     "filterDate": "Filtrer par période",
@@ -875,16 +875,564 @@
         "signIn": "Créez le plugin, installez-le et connectez-vous avec votre compte VeriTrust."
       },
       "claudeCode": {
-        "run": "Exécutez {command}",
-        "signIn": "Dans Claude Code, saisissez {command}, choisissez VeriTrust et connectez-vous à votre compte dans le navigateur."
+        "run": "Exécutez <command></command>",
+        "signIn": "Dans Claude Code, saisissez <command></command>, choisissez VeriTrust et connectez-vous à votre compte dans le navigateur."
       },
       "cursor": {
-        "add": "Ajoutez le serveur au fichier {file} : {code}",
+        "add": "Ajoutez le serveur au fichier <file></file> : <code></code>",
         "signIn": "Dans les réglages MCP de Cursor, connectez VeriTrust et identifiez-vous avec votre compte dans le navigateur."
       },
       "grok": {
         "open": "Ouvrez <b>grok.com/connectors</b>, créez un connecteur et choisissez l’option <em>Custom</em>.",
         "signIn": "Collez l’adresse du serveur et connectez-vous avec votre compte VeriTrust."
+      },
+      "text": "Vérifiez des affirmations médicales depuis Claude, ChatGPT, Cursor ou Grok sans quitter la conversation."
+    }
+  },
+  "help": {
+    "metaTitle": "Centre d’aide",
+    "metaDescription": "Centre d’aide de VeriTrust : guide d’utilisation, questions fréquentes et assistance.",
+    "title": "Comment pouvons-nous vous aider ?",
+    "intro": "Des guides, des sources et des réponses pour tirer le meilleur parti de la vérification médicale.",
+    "explore": "Explorer",
+    "categoriesTitle": "Explorer par catégorie",
+    "categoriesText": "Six domaines qui couvrent tout, de votre première analyse à la facturation.",
+    "articleCount": "{count, plural, one {# article} other {# articles}}",
+    "articles": "Articles",
+    "catalogTitle": "Guides du centre d’aide",
+    "catalogText": "Tous les articles par catégorie : étapes, critères et résolution de problèmes.",
+    "start": "Commencer",
+    "stepsTitle": "Votre première analyse en 3 étapes",
+    "stepsText": "Voici comment le système multi-agents traite votre contenu.",
+    "faqEyebrow": "Questions",
+    "faqTitle": "Questions fréquentes",
+    "faqText": "Ce qu’on nous demande le plus sur l’utilisation, la confidentialité et les rapports.",
+    "contactTitle": "Vous ne trouvez pas ce que vous cherchez ?",
+    "contactText": "Notre équipe répond en moins de 24 h ouvrées. Écrivez-nous ou réservez une session.",
+    "contactSupport": "Contacter l’assistance",
+    "bookDemo": "Réserver une démo",
+    "category": {
+      "primeros-pasos": {
+        "title": "Premiers pas",
+        "text": "Lancez votre première analyse en moins d’une minute."
+      },
+      "leer-informe": {
+        "title": "Lire un rapport",
+        "text": "Score, affirmations, verdicts et sources."
+      },
+      "fuentes-metodologia": {
+        "title": "Sources et méthode",
+        "text": "PubMed, Europe PMC, openFDA et CIMA : comment nous vérifions chaque donnée."
+      },
+      "cuenta-planes": {
+        "title": "Compte et offres",
+        "text": "Votre compte, les limites d’utilisation et les offres."
+      },
+      "privacidad-datos": {
+        "title": "Confidentialité et données",
+        "text": "Comment nous traitons et protégeons votre contenu."
+      },
+      "solucion-problemas": {
+        "title": "Résolution de problèmes",
+        "text": "Les erreurs fréquentes et leurs solutions."
+      }
+    },
+    "step": {
+      "content": {
+        "title": "Fournissez le contenu",
+        "text": "Collez un texte, saisissez un lien ou envoyez un document (PDF, TXT ou MD). L’extracteur lira son contenu.",
+        "tags": "Texte, Lien, Fichier"
+      },
+      "check": {
+        "title": "Les agents vérifient",
+        "text": "L’Extracteur isole les affirmations, le Traducteur normalise les termes cliniques, l’Enquêteur recherche des preuves biomédicales et évalue chaque source, et l’Expert explique le verdict.",
+        "tags": "Extracteur, Traducteur, Enquêteur, Expert"
+      },
+      "read": {
+        "title": "Lisez votre rapport",
+        "text": "Recevez un score de crédibilité expliqué, affirmation par affirmation et avec ses sources citées.",
+        "tags": "Score, Affirmations, Sources"
+      }
+    },
+    "topic": {
+      "use": "Utilisation",
+      "privacy": "Confidentialité",
+      "report": "Rapport"
+    },
+    "faq": {
+      "advice": {
+        "q": "VeriTrust remplace-t-il un avis médical ?",
+        "a": "Non. VeriTrust est un outil d’orientation qui évalue la crédibilité des informations. Il <b>ne remplace pas</b> le diagnostic ni l’avis d’un professionnel de santé."
+      },
+      "stored": {
+        "q": "Le contenu que j’analyse est-il conservé ?",
+        "a": "Oui : il reste dans votre historique jusqu’à ce que vous le supprimiez et <b>ne sert pas à entraîner des modèles</b>. Vous pouvez supprimer une analyse depuis « Analyses précédentes », ou toute votre activité depuis « Compte et offre »."
+      },
+      "score": {
+        "q": "Comment le score de crédibilité est-il calculé ?",
+        "a": "Chaque affirmation est comparée à la littérature biomédicale : les sources qui la soutiennent ou la contredisent décident de son verdict. Le score de 0 à 100 dépend du verdict de l’analyse et de sa confiance (près de 100, vrai ; près de 0, faux) et il est modéré quand les preuves sont rares. Les analyses incertaines ou partiellement fausses n’ont pas de score : le rapport compte alors les affirmations fausses ou non confirmées."
+      },
+      "time": {
+        "q": "Combien de temps prend une analyse ?",
+        "a": "Une analyse prend en général moins d’une minute. Les textes longs avec beaucoup d’affirmations, ou ceux qui attendent derrière d’autres analyses, peuvent prendre quelques minutes."
+      },
+      "images": {
+        "q": "Puis-je analyser des images ou des captures ?",
+        "a": "Nous n’acceptons pas encore les images ni les captures. Les formats valides sont <b>PDF, TXT et MD</b> (jusqu’à 10 Mo) ; si vous avez une capture, copiez le texte et collez-le."
+      },
+      "counts": {
+        "q": "Que signifie le décompte des sources de chaque affirmation ?",
+        "a": "Chaque affirmation indique combien de ses sources sont contre, pour ou non concluantes ; celles qui n’ont pas pu être évaluées sont signalées. Seules les sources pour et contre décident du verdict. Si une affirmation reste incertaine faute de sources, ou parce qu’elles sont non concluantes ou contradictoires, le rapport le précise."
+      }
+    },
+    "article": {
+      "mi-primer-analisis": {
+        "title": "Ma première analyse",
+        "text": "Collez une affirmation médicale, ajoutez un lien ou envoyez un document, vérifiez que le contenu est lisible et lancez l’analyse depuis la vue principale.",
+        "tags": "Début, Texte, Lien"
+      },
+      "elegir-texto-enlace-archivo": {
+        "title": "Choisir entre texte, lien ou fichier",
+        "text": "Utilisez le texte collé pour les messages courts, les liens pour les articles publics et les fichiers pour analyser des documents entiers.",
+        "tags": "Texte, URL, Fichier"
+      },
+      "preparar-documentos-largos": {
+        "title": "Préparer de longs documents",
+        "text": "Les 10 000 premiers caractères sont analysés et des sources sont cherchées pour 8 affirmations au plus par analyse : divisez les longs rapports par sections et évitez de mélanger plusieurs sujets médicaux.",
+        "tags": "PDF, TXT, Format"
+      },
+      "analisis-pendiente": {
+        "title": "Que se passe-t-il pendant l’analyse",
+        "text": "L’analyse reste en file d’attente pendant que les agents extraient les affirmations, normalisent le langage et comparent les preuves avant d’enregistrer le résultat.",
+        "tags": "En cours, File, Processus"
+      },
+      "estado-de-un-analisis": {
+        "title": "Comprendre le statut d’une analyse",
+        "text": "En cours signifie que le travail continue, terminée affiche le rapport final, et échouée indique qu’il faut revoir le contenu ou réessayer.",
+        "tags": "Statut, Rapport, Erreur"
+      },
+      "guardar-resultados-anteriores": {
+        "title": "Conserver et revoir les résultats",
+        "text": "L’historique vous permet de retrouver vos analyses, de filtrer par origine, de trier par score et de supprimer ce dont vous n’avez plus besoin.",
+        "tags": "Historique, Filtres, Supprimer"
+      },
+      "leer-la-puntuacion": {
+        "title": "Lire le score",
+        "text": "Le score résume la crédibilité du contenu de 0 à 100 et se lit avec le verdict et les sources de chaque affirmation. Les rapports incertains ou partiellement faux n’ont pas de score : ils indiquent combien d’affirmations sont fausses ou non confirmées.",
+        "tags": "Score, Crédibilité, Rapport"
+      },
+      "veredicto-verdadera-falsa": {
+        "title": "Comprendre le verdict vrai ou faux",
+        "text": "Le verdict indique la direction principale des preuves disponibles ; si le texte mêle affirmations fausses et soutenues, il est « partiellement faux ». En cas de nuances, consultez « En résumé » et le « Pourquoi » de chaque affirmation.",
+        "tags": "Verdict, Preuves, Contexte"
+      },
+      "nivel-de-confianza": {
+        "title": "Sources de chaque affirmation",
+        "text": "Chaque affirmation indique combien de sources sont contre, pour, non concluantes ou non évaluées, et chaque source précise son type d’étude ; la couverture des preuves dit combien d’affirmations ont des sources. Ni l’un ni l’autre ne mesure la qualité des études ou la gravité médicale.",
+        "tags": "Sources, Type d’étude, Risque"
+      },
+      "afirmaciones-detectadas": {
+        "title": "Affirmations détectées",
+        "text": "Chaque affirmation est examinée séparément pour distinguer les faits vérifiables des opinions, des conseils généraux et des phrases sans contenu médical vérifiable.",
+        "tags": "Affirmations, Extracteur, Détail"
+      },
+      "explicacion-recomendaciones": {
+        "title": "En résumé et pourquoi",
+        "text": "« En résumé » reprend en quelques phrases ce que disent les sources, avec leur numéro pour ouvrir la référence, et le « Pourquoi » de chaque affirmation explique son verdict.",
+        "tags": "Résumé, Sources, Explication"
+      },
+      "fuentes-medicas": {
+        "title": "Sources médicales",
+        "text": "Chaque affirmation est recherchée dans PubMed et Europe PMC, et aussi dans openFDA et CIMA (AEMPS, l’agence espagnole du médicament) si elle nomme un médicament. Le rapport contient un lien vers chaque source.",
+        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+      },
+      "seleccion-de-evidencia": {
+        "title": "Comment nous choisissons les preuves",
+        "text": "Pour chaque affirmation, jusqu’à 3 résultats sont récupérés par source ; un modèle d’IA juge si chacun la soutient, la contredit ou n’est pas concluant, et écarte ceux qui n’en parlent pas. Une règle fixe décide du verdict, sans pondérer la qualité des études ; si les preuves ne suffisent pas, le verdict est « Incertain ». Un texte n’est « Vrai » que si toutes ses affirmations le sont : si l’une n’a pas pu être vérifiée, il est « Incertain ».",
+        "tags": "Méthode, Preuves, Verdict"
+      },
+      "actualizacion-referencias": {
+        "title": "Mise à jour des références",
+        "text": "Les résultats peuvent changer avec de nouvelles recommandations ou études ; refaites l’analyse si le contenu dépend de preuves très récentes.",
+        "tags": "Mise à jour, Recommandations, Études"
+      },
+      "limites-metodologicos": {
+        "title": "Limites de la méthode",
+        "text": "L’outil ne pose pas de diagnostic et ne remplace pas les soins. Il peut se tromper, surtout avec des affirmations négatives, et répond « Incertain » quand la littérature scientifique n’aborde pas le sujet, comme pour beaucoup d’idées reçues.",
+        "tags": "Limites, Diagnostic, Contexte"
+      },
+      "crear-configurar-cuenta": {
+        "title": "Créer et configurer un compte",
+        "text": "Inscrivez-vous et vérifiez votre e-mail. Vos analyses et votre historique sont liés à votre compte et vous seul pouvez les voir, sauf ceux que vous partagez avec un lien public.",
+        "tags": "Compte, Profil, Accès"
+      },
+      "uso-en-equipo": {
+        "title": "Utiliser VeriTrust en équipe",
+        "text": "Les comptes d’équipe ne sont pas encore disponibles : chacun utilise son compte et son historique. Pour essayer VeriTrust avec votre rédaction, cliquez sur « Réserver une démo ».",
+        "tags": "Équipe, Compte, Démo"
+      },
+      "limites-de-uso": {
+        "title": "Limites d’utilisation",
+        "text": "Vous pouvez lancer 5 analyses par minute au plus ; au-delà, attendez un moment. Les textes collés peuvent avoir 3 000 caractères avec l’offre Gratuite et 10 000 avec Pro, et pour un lien ce sont ces mêmes premiers caractères qui sont analysés. Les fichiers, avec Pro seulement, peuvent atteindre 10 Mo.",
+        "tags": "Limites, Utilisation, Taille"
+      },
+      "planes-de-pago": {
+        "title": "Offres payantes",
+        "text": "L’offre Gratuite comprend 10 analyses de textes et de liens par mois et 30 jours d’historique. Pro coûte 29 € par mois ou 290 € par an, TVA incluse, et ajoute 300 analyses par mois, les fichiers, l’historique complet avec tableau de bord, PDF, CSV, liens publics et MCP. Abonnez-vous depuis « Compte et offre ». L’offre Équipe est encore en accès anticipé.",
+        "tags": "Offre, Pro, Équipe"
+      },
+      "analisis-del-mes": {
+        "title": "Analyses du mois",
+        "text": "Chaque analyse réussie compte, y compris chaque « Analyser à nouveau ». Les échecs ne comptent pas, et relancer une analyse échouée ne compte que si elle aboutit. Le compteur se renouvelle le 1er de chaque mois à 00:00, heure de Madrid, et s’affiche dans le menu latéral.",
+        "tags": "Offre, Limites, Renouvellement"
+      },
+      "cambiar-cancelar-suscripcion": {
+        "title": "Changer ou résilier l’abonnement",
+        "text": "Dans « Compte et offre », cliquez sur « Gérer l’abonnement » pour ouvrir le portail de paiement : passez du mensuel à l’annuel, mettez à jour votre carte ou résiliez. En cas de résiliation, vous gardez Pro jusqu’à la fin de la période payée, puis passez à l’offre Gratuite sans perdre d’analyse.",
+        "tags": "Abonnement, Résilier, Paiement"
+      },
+      "facturas": {
+        "title": "Factures",
+        "text": "Chaque paiement génère une facture avec la TVA détaillée. Téléchargez-les depuis le portail de paiement (« Compte et offre » › « Gérer l’abonnement »). Si vous avez indiqué votre numéro fiscal en vous abonnant, il figure sur la facture.",
+        "tags": "Factures, TVA, Numéro fiscal"
+      },
+      "conectar-asistente-ia": {
+        "title": "Connecter votre assistant IA (MCP)",
+        "text": "Avec l’offre Pro, utilisez VeriTrust depuis Claude, ChatGPT, Claude Code, Cursor ou Grok. Dans « Compte et offre », la carte « Connectez votre assistant IA » donne l’adresse du serveur et les étapes. Chaque vérification ou recherche de preuves compte comme une analyse de votre quota mensuel, et les vérifications apparaissent dans l’historique.",
+        "tags": "MCP, Pro, Assistants"
+      },
+      "cerrar-cuenta": {
+        "title": "Fermer votre compte",
+        "text": "Téléchargez ce que vous voulez garder avec « Exporter toutes mes données », dans « Compte et offre ». Ouvrez ensuite le menu de votre profil, allez dans la gestion du compte et supprimez-le : vos analyses, avis et données d’utilisation sont effacés et votre abonnement Pro est résilié. Inutile de nous écrire.",
+        "tags": "Compte, Fermeture, Données"
+      },
+      "contenido-retencion": {
+        "title": "Contenu analysé et conservation",
+        "text": "Pour créer le rapport, le contenu est envoyé à notre fournisseur d’IA (Mistral AI), qui ne l’utilise pas pour entraîner des modèles ; PubMed, Europe PMC, openFDA et CIMA ne reçoivent que les termes de recherche. L’analyse reste dans votre historique jusqu’à sa suppression.",
+        "tags": "Conservation, Historique, Confidentialité"
+      },
+      "eliminar-analisis": {
+        "title": "Supprimer des analyses",
+        "text": "Depuis l’historique, vous pouvez supprimer les analyses inutiles ; ne confirmez que si vous n’aurez plus besoin du résultat.",
+        "tags": "Supprimer, Historique, Données"
+      },
+      "datos-sensibles": {
+        "title": "Protection des données sensibles",
+        "text": "Évitez les identifiants personnels inutiles et anonymisez les cas cliniques avant de les analyser si vous travaillez avec des données sensibles.",
+        "tags": "Anonymisation, Données, Sécurité"
+      },
+      "analisis-lento": {
+        "title": "L’analyse est plus longue que prévu",
+        "text": "Les textes longs, les documents avec beaucoup d’affirmations ou une file chargée peuvent retarder le résultat ; attendez quelques minutes avant de réessayer.",
+        "tags": "En cours, Temps, File"
+      },
+      "enlace-no-legible": {
+        "title": "Impossible de lire un lien",
+        "text": "Certains sites bloquent l’extraction ou exigent une connexion ; copiez le texte utile ou envoyez un document si le lien ne fonctionne pas.",
+        "tags": "URL, Extraction, Accès"
+      },
+      "archivo-no-soportado": {
+        "title": "Fichier non pris en charge",
+        "text": "Vérifiez que le fichier est un PDF, TXT ou MD et qu’il ne dépasse pas la taille maximale avant de le renvoyer.",
+        "tags": "Fichier, Format, Envoi"
+      },
+      "baja-confianza": {
+        "title": "Affirmations incertaines",
+        "text": "Une affirmation est incertaine quand nous n’avons pas de sources, ou qu’elles sont non concluantes ou contradictoires ; c’est fréquent avec des affirmations vagues ou des sujets très récents. Ajoutez du contexte et refaites l’analyse.",
+        "tags": "Incertain, Preuves, Contexte"
+      },
+      "falsos-positivos": {
+        "title": "Faux positifs",
+        "text": "Si une affirmation correcte est marquée comme fausse, vérifiez s’il manquait du contexte, s’il y avait de l’ironie ou si le texte mêlait plusieurs affirmations.",
+        "tags": "Verdict, Contexte, Révision"
+      },
+      "errores-autenticacion": {
+        "title": "Erreurs de connexion au compte",
+        "text": "Déconnectez-vous, reconnectez-vous et vérifiez que votre compte est toujours actif si l’app affiche des erreurs en chargeant des données protégées.",
+        "tags": "Accès, Session, Compte"
+      },
+      "limite-tamano": {
+        "title": "Limite de taille",
+        "text": "Réduisez le contenu aux parties utiles ou divisez le document si une erreur de taille, de longueur ou d’envoi apparaît.",
+        "tags": "Limite, Document, Envoi"
+      },
+      "contactar-soporte-contexto": {
+        "title": "Contacter l’assistance avec du contexte",
+        "text": "Indiquez le type de contenu, l’heure approximative, le statut affiché et le message d’erreur pour que l’assistance puisse chercher rapidement.",
+        "tags": "Assistance, Erreur, Contexte"
+      }
+    }
+  },
+  "helpSearch": {
+    "searchLabel": "Rechercher dans le centre d’aide",
+    "searchPlaceholder": "Rechercher dans les guides, questions et sources…",
+    "search": "Rechercher",
+    "kindArticle": "Article",
+    "kindFaq": "FAQ",
+    "noResults": "Aucun résultat pour « {query} ».",
+    "popular": "Populaires :"
+  },
+  "home": {
+    "hero": {
+      "title": "Le détecteur de désinformation médicale <em>propulsé par l’IA</em>",
+      "intro": "Vérifiez avec rigueur la véracité de tout texte médical. Notre système analyse chaque affirmation et produit un rapport appuyé sur des sources scientifiques.",
+      "demo": "Demander une démo",
+      "analyze": "Analyser gratuitement"
+    },
+    "imageLabel": "Rapport de crédibilité VeriTrust affichant un score de 29 sur 100 et le verdict Faux",
+    "sourcesLabel": "Sources médicales",
+    "sourcesTitle": "Nous cherchons les preuves de chaque affirmation dans",
+    "appDescription": "Détecteur de désinformation médicale. Un système d’IA multi-agents examine textes, liens et documents médicaux et confronte chaque affirmation à la littérature scientifique.",
+    "capability1": "Analyse médicale affirmation par affirmation",
+    "capability2": "Analyse de textes, de liens et de fichiers PDF, TXT et MD",
+    "capability3": "Recherche dans la littérature scientifique (PubMed, Europe PMC)",
+    "capability4": "Consultation des fiches de médicaments (openFDA, CIMA)",
+    "features": {
+      "eyebrow": "Fonctionnalités",
+      "title": "Tout ce qu’il faut pour vérifier avec rigueur",
+      "intro": "Pensé pour les équipes qui ne peuvent pas se permettre de publier ou de diffuser une fausse information médicale.",
+      "sources": {
+        "title": "Sources scientifiques citées",
+        "text": "Chaque affirmation est confrontée à des articles de PubMed et Europe PMC et aux fiches officielles de médicaments, et le rapport renvoie à chaque source."
+      },
+      "audit": {
+        "title": "Vérifiable affirmation par affirmation",
+        "text": "Chaque source est reliée à l’affirmation précise qu’elle soutient ou contredit, pour défendre le résultat devant un rédacteur en chef ou un comité."
+      },
+      "privacy": {
+        "title": "Confidentialité dès la conception",
+        "text": "Le contenu est traité de façon privée et ne sert pas à entraîner des modèles. Accords de traitement des données pour les institutions."
+      },
+      "api": {
+        "title": "API et intégration",
+        "text": "Connectez VeriTrust par API à votre CMS ou à votre veille. Inclus dans l’offre Institution."
+      },
+      "support": {
+        "title": "Assistance et formation",
+        "text": "Notre équipe vous aide à tirer le meilleur de VeriTrust, avec des séances de prise en main et des réponses à vos questions."
+      },
+      "mcp": {
+        "title": "Serveur MCP",
+        "text": "Connectez VeriTrust directement à Claude, ChatGPT et d’autres assistants IA. Vérifiez des affirmations médicales sans quitter vos outils habituels."
+      }
+    },
+    "useCases": {
+      "eyebrow": "Cas d’usage",
+      "title": "Conçu pour celles et ceux qui combattent la désinformation",
+      "intro": "Des rédactions aux organismes de santé publique, VeriTrust accélère la vérification sans renoncer à la rigueur.",
+      "press": {
+        "title": "Journalistes et fact-checkers",
+        "text": "Vérifiez les affirmations de santé avant de publier et obtenez un rapport avec sources citées qui appuie votre fact-check.",
+        "item1": "Vérification en minutes, pas en heures",
+        "item2": "Rapport exportable comme preuve",
+        "item3": "Historique de toutes vos analyses"
+      },
+      "health": {
+        "title": "Santé publique et institutions",
+        "text": "Intégrez VeriTrust par API à votre CMS ou à votre veille et exportez des rapports pour vos campagnes.",
+        "item1": "API avec votre propre clé (offre Institution)",
+        "item2": "Utilisation depuis des assistants IA (MCP)",
+        "item3": "Accords de traitement des données"
+      }
+    },
+    "ctaTitle": "Arrêtez la désinformation médicale avant qu’elle ne se propage",
+    "ctaText": "Demandez une démo pour votre rédaction ou votre institution, ou commencez à analyser gratuitement dès maintenant.",
+    "faqTitle": "Tout sur le détecteur de désinformation médicale",
+    "faqOther": "Une autre question ?",
+    "faqWrite": "Écrivez-nous",
+    "faq": {
+      "what": {
+        "q": "Qu’est-ce qu’un détecteur de désinformation médicale ?",
+        "a": "C’est un outil qui analyse des contenus de santé (texte, liens ou documents) et estime leur crédibilité en confrontant chaque affirmation à la littérature scientifique. <b>VeriTrust</b> le fait avec un système d’IA multi-agents et cite les sources utilisées, pour que le résultat soit vérifiable."
+      },
+      "how": {
+        "q": "Comment VeriTrust détecte-t-il les fausses informations médicales ?",
+        "a": "Plusieurs agents travaillent à la chaîne : un <b>extracteur</b> isole les affirmations, un <b>traducteur</b> normalise la langue et la terminologie clinique, et un <b>chercheur</b> cherche des preuves dans PubMed et Europe PMC (et dans openFDA et CIMA, de l’agence espagnole du médicament, si un médicament est cité) et juge si chaque source soutient ou contredit l’affirmation. Une règle fixe en déduit le verdict et un <b>expert en santé</b> l’explique."
+      },
+      "formats": {
+        "q": "Quels formats puis-je analyser ?",
+        "a": "Vous pouvez coller du <b>texte</b>, saisir un <b>lien</b> (URL d’un article) ou envoyer un <b>fichier</b> : PDF, TXT ou MD. L’offre Gratuite comprend textes et liens ; les fichiers sont dans l’offre Pro. Pour l’instant, les rapports sont rédigés en <b>espagnol</b>."
+      },
+      "accuracy": {
+        "q": "Quelle est la précision de l’outil ?",
+        "a": "Sur 50 affirmations de santé en espagnol déjà vérifiées par des fact-checkers et des autorités sanitaires, non utilisées pour régler le système, VeriTrust a rendu un verdict ferme pour 32 et a eu raison pour 29 (91 %). Il n’a jamais jugé vraie une affirmation fausse. Pour les 18 autres, il a répondu <b>« Incertain »</b>, surtout pour des remèdes maison que la littérature scientifique n’étudie pas. Il peut se tromper : vérifiez les sources avant de publier ou de diffuser un résultat."
+      },
+      "privacy": {
+        "q": "Mes données et celles de mon organisation sont-elles en sécurité ?",
+        "a": "Oui. Le contenu sert uniquement à créer votre rapport et à l’afficher dans votre historique, et <b>n’est pas utilisé pour entraîner des modèles</b>. Nous signons un accord de traitement des données avec les organisations."
+      },
+      "free": {
+        "q": "Existe-t-il une version gratuite ?",
+        "a": "Oui. L’offre <b>Gratuite</b> comprend 10 analyses de <b>textes et de liens</b> par mois avec le système complet, sans carte bancaire."
+      }
+    }
+  },
+  "homeExample": {
+    "claim1": "La prise quotidienne de vitamine C à forte dose prévient totalement le rhume.",
+    "claim2": "La prise quotidienne de vitamine C à forte dose renforce le système immunitaire sans aucun risque.",
+    "short1": "Prévient totalement le rhume",
+    "short2": "Renforce le système immunitaire sans aucun risque",
+    "verdict": "Verdict",
+    "low": "Crédibilité faible",
+    "contradicted": "Les sources trouvées contredisent les deux affirmations."
+  },
+  "example": {
+    "metaTitle": "La vitamine C prévient-elle le rhume ? Exemple",
+    "metaDescription": "Découvrez un vrai rapport VeriTrust : la vitamine C à forte dose prévient-elle le rhume ? Affirmation par affirmation, avec ses sources scientifiques.",
+    "breadcrumb": "Exemple de rapport",
+    "note": "Voici une <b>vraie analyse</b> de VeriTrust sur un texte d’essai, faite le 14 octobre 2026 ; son résumé et ses explications sont adaptés du rapport original. Pour l’instant, les rapports sont rédigés en espagnol.",
+    "analyzeMine": "Analyser mon contenu"
+  },
+  "homeClient": {
+    "sample": {
+      "eyebrow": "Un vrai rapport",
+      "title": "Voyez comment VeriTrust démonte une idée reçue",
+      "intro": "Nous avons analysé une idée courante : « la vitamine C à forte dose prévient totalement le rhume et renforce le système immunitaire sans aucun risque ». Voici ce que le système a renvoyé.",
+      "score": "Un score expliqué",
+      "scoreText": "29/100 · « Faux » : les sources trouvées contredisent les deux affirmations du texte.",
+      "separate": "Chaque affirmation séparément",
+      "separateText": "Vrai, faux ou incertain : chaque affirmation reçoit son propre verdict dans le même texte.",
+      "sources": "Des sources pour l’appuyer",
+      "sourcesText": "Quatre articles scientifiques, chacun relié à l’affirmation qu’il évalue, avec sa position.",
+      "full": "Voir l’analyse complète",
+      "report": "Rapport de crédibilité",
+      "claims": "Affirmations détectées"
+    },
+    "agent": {
+      "extractor": "Extracteur",
+      "translator": "Traducteur",
+      "researcher": "Chercheur",
+      "expert": "Expert en santé"
+    },
+    "how": {
+      "eyebrow": "Comment ça marche",
+      "title1": "Des agents spécialisés,",
+      "title2": "un verdict fiable",
+      "intro": "Chaque affirmation passe par quatre étapes. Voici comment le texte d’exemple sur la vitamine C a été analysé.",
+      "step": "Étape {number}",
+      "extractor": {
+        "title": "Extracteur d’informations",
+        "text": "Il lit le contenu, isole chaque affirmation médicale en une phrase complète et rédige en anglais la requête de recherche."
+      },
+      "translator": {
+        "title": "Traducteur",
+        "text": "Il traduit chaque affirmation en anglais telle qu’elle est écrite, sans la corriger, car presque toute la littérature biomédicale est en anglais."
+      },
+      "researcher": {
+        "title": "Chercheur",
+        "text": "Il recherche chaque affirmation dans PubMed et Europe PMC (et dans openFDA et CIMA si elle nomme un médicament). Un juge écarte les résultats hors sujet et note si chaque source soutient ou contredit l’affirmation."
+      },
+      "expert": {
+        "title": "Expert en santé",
+        "text": "Une règle fixe transforme les positions des sources en verdict et en score. L’expert en santé explique chaque verdict avec ce que disent les résumés des sources."
+      },
+      "found": "{count, plural, one {# affirmation extraite} other {# affirmations extraites}}",
+      "input": "Entrée · texte collé",
+      "claims": "Affirmations",
+      "query": "requête : {query}",
+      "text1": "La prise quotidienne de vitamine C à forte dose prévient totalement le rhume",
+      "text2": "et",
+      "text3": "renforce le système immunitaire sans aucun risque,",
+      "text4": "selon une étude récente.",
+      "translated": "{count} / 2 traduites",
+      "untouched": "sans corriger l’affirmation",
+      "compared": "le juge compare chaque source à la version anglaise",
+      "sources": "{count} / 4 sources · 12 résultats",
+      "queries": "Requêtes de l’extracteur · 2 bases",
+      "searched": "2 requêtes · 2 bases → <b>12 résultats</b>",
+      "filtered": "le juge en écarte 8 hors sujet → <b>4 sources</b>",
+      "coverage": "couverture des preuves · 2/2 affirmations avec des preuves scientifiques",
+      "decided": "{count} / 2 décidées",
+      "rule": "règle fixe · probabilité qu’elle soit fausse",
+      "basis1": "0 soutient · 1 contredit · 1 non concluante",
+      "basis2": "0 soutient · 2 contredisent",
+      "average": "moyenne (67 + 75) / 2 = <b>71 % fausse</b>",
+      "credibility": "crédibilité 100 − 71 = <b>29</b>",
+      "excerptTitle": "Rapport · extrait",
+      "excerpt": "Aucune preuve ne montre que la vitamine C à forte dose prévienne le rhume de façon absolue."
+    },
+    "mcp": {
+      "title": "Vérifiez les fausses infos médicales sans quitter votre assistant",
+      "intro": "Connectez n’importe quel client MCP à VeriTrust et laissez vos agents gérer vos analyses",
+      "connect": "Connecter mon assistant",
+      "copyAddress": "Copier l’adresse du serveur",
+      "examples": "Exemples",
+      "pause": "Mettre l’animation en pause",
+      "play": "Lancer l’animation",
+      "worksWith": "Fonctionne avec",
+      "outOf": "sur 100",
+      "cited": "{count} sources citées dans le rapport",
+      "extracts": "isole les affirmations",
+      "translates": "passe à l’anglais clinique",
+      "searches": "cherche dans PubMed et Europe PMC",
+      "explains": "explique le verdict",
+      "phrase": {
+        "name": "Vérifier une phrase",
+        "prompt": "Vérifie : les antibiotiques guérissent la grippe et le rhume",
+        "reply": "Faux dans les deux cas. La grippe et le rhume sont viraux et les antibiotiques n’agissent que contre les bactéries. Le rapport cite 8 sources, dont une revue Cochrane de 2025.",
+        "progress": "Analyse de la phrase",
+        "headline": "Les antibiotiques ne guérissent ni la grippe ni le rhume",
+        "claim1": "Les antibiotiques guérissent la grippe.",
+        "claim2": "Les antibiotiques guérissent le rhume.",
+        "study": "Méta-analyse · 2025"
+      },
+      "search": {
+        "name": "Chercher des études",
+        "prompt": "Cherche des études : le portable provoque-t-il le cancer du cerveau ?",
+        "reply": "J’ai trouvé 5 études. Quatre contredisent l’affirmation et une n’est pas concluante. COSMOS (2024) a suivi plus de 260 000 personnes sans trouver de lien.",
+        "progress": "Recherche d’études",
+        "headline": "5 études sur les portables et le cancer du cerveau"
+      },
+      "text": {
+        "name": "Relire un texte",
+        "prompt": "Vérifie ce paragraphe sur le régime sans gluten",
+        "reply": "Je ne le publierais pas ainsi. Deux de ses trois affirmations sont fausses. La troisième est incertaine : arrêter le gluten avant les tests peut fausser le résultat.",
+        "progress": "Analyse du paragraphe",
+        "headline": "Deux affirmations fausses et une incertaine",
+        "claim1": "Le régime sans gluten améliore les performances des sportifs en bonne santé.",
+        "claim2": "Le régime sans gluten réduit le risque d’infarctus chez les personnes non cœliaques.",
+        "claim3": "En cas de symptômes, inutile de voir un médecin : vous pouvez arrêter le gluten avant le dépistage de la maladie cœliaque, car le résultat du test ne change pas."
+      }
+    },
+    "pricing": {
+      "title": "Commencez gratuitement, évoluez selon vos besoins",
+      "intro": "Prix TVA incluse. L’offre Équipe est en accès anticipé : inscrivez-vous et nous vous préviendrons dès son ouverture.",
+      "audience": "Type de client",
+      "individual": "Individuel",
+      "teams": "Équipes et entreprises",
+      "perMonth": "/ mois",
+      "perPerson": "/ personne / mois",
+      "freeDesc": "Pour les curieux et les premières vérifications.",
+      "freeNote": "Sans carte pour essayer",
+      "freeCta": "Commencer gratuitement",
+      "proDesc": "Pour les journalistes et fact-checkers professionnels.",
+      "proNote": "ou {price} par an (2 mois offerts)",
+      "proIntro": "Tout de l’offre Gratuite, et en plus :",
+      "proCta": "Passer à Pro",
+      "team": {
+        "name": "Équipe",
+        "desc": "Pour les rédactions, fact-checkers et agences de communication.",
+        "note": "ou {price} par personne et par an (2 mois offerts)",
+        "badge": "2-150 utilisateurs",
+        "intro": "Tout de l’offre Pro, et en plus :",
+        "item1": "300 analyses par mois et par personne, partagées",
+        "item2": "Accord de traitement des données",
+        "item3": "Administration et facturation centralisées",
+        "item4": "Bientôt : historique et tableau de bord communs à l’équipe",
+        "cta": "Accès anticipé"
+      },
+      "institution": {
+        "name": "Institution",
+        "desc": "Pour les organismes de santé publique et les institutions.",
+        "price": "Sur mesure",
+        "badge": "20+ utilisateurs",
+        "intro": "Tout de l’offre Équipe, et en plus :",
+        "item1": "Volume d’analyses adapté à votre organisation",
+        "item2": "Accompagnement au démarrage",
+        "item3": "Accès prioritaire aux nouveautés",
+        "item4": "Accès API avec votre propre clé",
+        "item5": "Bientôt : SSO, droits par rôle et limites de dépenses",
+        "cta": "Parlons-en"
       }
     }
   }

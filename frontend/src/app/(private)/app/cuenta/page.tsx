@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import type { HistoryPayload } from '@/lib/historyQuery';
 import { fetchJsonServer } from '@/lib/serverApi';
 
 import CuentaClient from './CuentaClient';
 
-export const metadata: Metadata = {
-  title: 'Cuenta y plan',
-  description:
-    'Consulta tu cuenta de VeriTrust, exporta tu historial de análisis y gestiona tus datos personales.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [t, tSidebar] = await Promise.all([
+    getTranslations('account'),
+    getTranslations('sidebar'),
+  ]);
+  return { title: tSidebar('account'), description: t('metaDescription') };
+}
 
 export const dynamic = 'force-dynamic';
 

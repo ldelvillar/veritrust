@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { createTranslator } from 'next-intl';
 import type { ReportView } from '@/components/analysis-result/types';
-import { REPORT as antibiotics } from '../bulos/antibioticos-gripe-resfriado/report';
-import { REPORT as gluten } from '../bulos/dieta-sin-gluten/report';
-import { REPORT as phones } from '../bulos/moviles-cancer/report';
-import { frameAt, SCENES } from './mcpScenes';
+import messages from '../../../../../messages/es.json';
+import { REPORT as antibiotics } from '../(spanish)/bulos/antibioticos-gripe-resfriado/report';
+import { REPORT as gluten } from '../(spanish)/bulos/dieta-sin-gluten/report';
+import { REPORT as phones } from '../(spanish)/bulos/moviles-cancer/report';
+import { buildScenes, frameAt } from './mcpScenes';
 
+const SCENES = buildScenes(
+  createTranslator({ locale: 'es', messages, namespace: 'homeClient.mcp' })
+);
 const [phrase, search, text] = SCENES;
 
-describe('SCENES', () => {
+describe('buildScenes', () => {
   it.each<[string, (typeof SCENES)[number], ReportView]>([
     ['antibiotics', phrase, antibiotics],
     ['gluten', text, gluten],

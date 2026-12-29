@@ -1,22 +1,33 @@
 import type { Metadata } from 'next';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import DocumentIcon from '@/assets/Document';
 import PublicReport from '../_components/PublicReport';
 import JsonLd from '@/components/JsonLd';
 import PublicButton from '@/components/PublicButton';
 import type { ReportView } from '@/components/analysis-result/types';
-import { pageJsonLd, publicMetadata } from '@/lib/seo';
+import type { Locale } from '@/i18n/locales';
+import { pageJsonLd, publicMetadata, siteTexts } from '@/lib/seo';
 
-const PAGE = {
-  path: '/ejemplo',
-  title: '¿La vitamina C previene el resfriado? Ejemplo',
-  description:
-    'Mira un informe real de VeriTrust: analiza si la vitamina C en dosis altas previene el resfriado, afirmación por afirmación y con sus fuentes científicas.',
-};
+interface EjemploPageProps {
+  params: Promise<{ locale: Locale }>;
+}
 
-export const metadata: Metadata = publicMetadata(PAGE);
+async function ejemploPage(locale: Locale) {
+  const t = await getTranslations({ locale, namespace: 'example' });
+  return {
+    path: '/ejemplo',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    site: await siteTexts(locale),
+  };
+}
 
-const jsonLd = pageJsonLd(PAGE, { breadcrumb: 'Informe de ejemplo' });
+export async function generateMetadata({
+  params,
+}: EjemploPageProps): Promise<Metadata> {
+  return publicMetadata(await ejemploPage((await params).locale));
+}
 
 // Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand, its quotes from the real quoting step (source_quotes v3) run on these abstracts and their translations from source_quotes v5 run on those quotes, and its headline, summary and reasons condensed by hand from its original report, since all came later.
 const SAMPLE_REPORT: ReportView = {
@@ -153,7 +164,14 @@ const SAMPLE_REPORT: ReportView = {
   confidence_level: 'medium',
 };
 
-export default function EjemploPage() {
+export default async function EjemploPage({ params }: EjemploPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations('example');
+  const jsonLd = pageJsonLd(await ejemploPage(locale), {
+    breadcrumb: t('breadcrumb'),
+  });
+
   return (
     <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-8 md:px-6 lg:py-10">
       <JsonLd data={jsonLd} />
@@ -164,13 +182,13 @@ export default function EjemploPage() {
             aria-hidden
           />
           <span>
-            Este es un <b className="font-bold text-ink">análisis real</b> de
-            VeriTrust sobre un texto de prueba, hecho el 14 de octubre de 2026;
-            su resumen y sus explicaciones están adaptados del informe original.
+            {t.rich('note', {
+              b: chunks => <b className="font-bold text-ink">{chunks}</b>,
+            })}
           </span>
         </p>
         <PublicButton href="/app/analisis" className="shrink-0">
-          Analizar mi contenido
+          {t('analyzeMine')}
         </PublicButton>
       </div>
 

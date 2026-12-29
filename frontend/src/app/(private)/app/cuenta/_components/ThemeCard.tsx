@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import MonitorIcon from '@/assets/Monitor';
 import MoonIcon from '@/assets/Moon';
 import SunIcon from '@/assets/Sun';
@@ -7,13 +8,14 @@ import WarningIcon from '@/assets/Warning';
 import { useTheme } from '@/hooks/useTheme';
 import { THEMES, type Theme } from '@/lib/theme';
 
-const OPTIONS: Record<Theme, { label: string; Icon: typeof SunIcon }> = {
-  system: { label: 'Sistema', Icon: MonitorIcon },
-  light: { label: 'Claro', Icon: SunIcon },
-  dark: { label: 'Oscuro', Icon: MoonIcon },
+const ICONS: Record<Theme, typeof SunIcon> = {
+  system: MonitorIcon,
+  light: SunIcon,
+  dark: MoonIcon,
 };
 
 export default function ThemeCard() {
+  const t = useTranslations('account.theme');
   const { theme, canSave, setTheme, error } = useTheme();
 
   return (
@@ -25,11 +27,10 @@ export default function ThemeCard() {
         id="cuenta-tema-title"
         className="text-lg font-bold tracking-tight text-ink"
       >
-        Apariencia
+        {t('title')}
       </h2>
       <p id="cuenta-tema-help" className="mt-1 text-sm font-medium text-muted">
-        «Sistema» usa el tema de tu dispositivo. Guardamos tu elección en tu
-        cuenta, así que la verás igual en todos tus dispositivos.
+        {t('text')}
       </p>
 
       <div
@@ -39,7 +40,7 @@ export default function ThemeCard() {
         className="mt-5 grid grid-cols-3 gap-2 rounded-xl border border-line bg-surface-subtle p-1"
       >
         {THEMES.map(option => {
-          const { label, Icon } = OPTIONS[option];
+          const Icon = ICONS[option];
           return (
             <label
               key={option}
@@ -55,7 +56,7 @@ export default function ThemeCard() {
                 className="absolute inset-0 cursor-pointer appearance-none rounded-lg outline-none"
               />
               <Icon className="size-4 shrink-0" aria-hidden />
-              {label}
+              {t(option)}
             </label>
           );
         })}

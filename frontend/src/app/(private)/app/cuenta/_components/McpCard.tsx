@@ -1,129 +1,88 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 
 import CheckIcon from '@/assets/Check';
 import ClipboardIcon from '@/assets/Clipboard';
 import McpIcon from '@/assets/Mcp';
 import Button from '@/components/Button';
 import { MCP_SERVER_URL } from '@/config/mcp';
-import { COPY_LABEL, useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { COPY_TEXT, useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { usePlan } from '@/hooks/usePlan';
+import type { Translator } from '@/i18n/translator';
 
 const TOOLS = [
-  {
-    name: 'verify_claim',
-    description:
-      'Verifica un texto o un enlace y devuelve el veredicto, las afirmaciones y las fuentes.',
-  },
-  {
-    name: 'get_verification',
-    description:
-      'Recupera el resultado de una verificación que sigue en curso.',
-  },
-  {
-    name: 'search_evidence',
-    description:
-      'Busca la evidencia de las afirmaciones de un texto, sin emitir veredicto.',
-  },
-  {
-    name: 'get_evidence',
-    description: 'Recupera el resultado de una búsqueda de evidencia en curso.',
-  },
-];
+  'verify_claim',
+  'get_verification',
+  'search_evidence',
+  'get_evidence',
+] as const;
 
 const CODE_CLASS =
   'rounded-md border border-line bg-surface-subtle px-1.5 py-0.5 font-mono text-xs break-all text-ink';
 
+const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
+const emphasis = (chunks: ReactNode) => <em>{chunks}</em>;
+const code = (text: string) => <code className={CODE_CLASS}>{text}</code>;
+
 function buildClients(
-  serverUrl: string
+  serverUrl: string,
+  t: Translator<'account.mcp'>
 ): { name: string; steps: ReactNode[] }[] {
   return [
     {
-      name: 'Claude (web y escritorio)',
+      name: t('claudeName'),
       steps: [
-        <>
-          Abre <strong>Personalizar → Conectores</strong>, pulsa{' '}
-          <strong>+ Añadir</strong> y elige{' '}
-          <strong>Añadir conector personalizado</strong>.
-        </>,
-        <>
-          Escribe el nombre «VeriTrust», pega la dirección del servidor y
-          confirma.
-        </>,
-        <>
-          Inicia sesión con tu cuenta de VeriTrust cuando se te pida. Después,
-          activa el conector en cada chat desde el botón <strong>+</strong> →{' '}
-          <strong>Conectores</strong>.
-        </>,
+        t.rich('claude.open', { b: strong }),
+        t('claude.paste'),
+        t.rich('claude.signIn', { b: strong }),
       ],
     },
     {
       name: 'ChatGPT',
       steps: [
-        <>
-          En <strong>Plugins</strong>, pulsa <strong>+</strong> y elige{' '}
-          <strong>Añadir servidor MCP personalizado</strong>. Según tu plan de
-          ChatGPT puede que esta opción no esté disponible.
-        </>,
-        <>
-          Pega la dirección del servidor como <em>Server URL</em> y elige la
-          autenticación <strong>OAuth</strong>.
-        </>,
-        <>
-          Crea el plugin, instálalo e inicia sesión con tu cuenta de VeriTrust.
-        </>,
+        t.rich('chatgpt.open', { b: strong }),
+        t.rich('chatgpt.paste', { b: strong, em: emphasis }),
+        t('chatgpt.signIn'),
       ],
     },
     {
       name: 'Claude Code',
       steps: [
-        <>
-          Ejecuta{' '}
-          <code
-            className={CODE_CLASS}
-          >{`claude mcp add --transport http veritrust ${serverUrl}`}</code>
-        </>,
-        <>
-          Dentro de Claude Code, escribe{' '}
-          <code className={CODE_CLASS}>/mcp</code>, elige VeriTrust e inicia
-          sesión con tu cuenta en el navegador.
-        </>,
+        t.rich('claudeCode.run', {
+          command: () =>
+            code(`claude mcp add --transport http veritrust ${serverUrl}`),
+        }),
+        t.rich('claudeCode.signIn', { command: () => code('/mcp') }),
       ],
     },
     {
       name: 'Cursor',
       steps: [
-        <>
-          Añade el servidor al archivo{' '}
-          <code className={CODE_CLASS}>~/.cursor/mcp.json</code>:{' '}
-          <code
-            className={CODE_CLASS}
-          >{`{ "mcpServers": { "veritrust": { "url": "${serverUrl}" } } }`}</code>
-        </>,
-        <>
-          En los ajustes de MCP de Cursor, conecta VeriTrust e inicia sesión con
-          tu cuenta en el navegador.
-        </>,
+        t.rich('cursor.add', {
+          file: () => code('~/.cursor/mcp.json'),
+          code: () =>
+            code(
+              `{ "mcpServers": { "veritrust": { "url": "${serverUrl}" } } }`
+            ),
+        }),
+        t('cursor.signIn'),
       ],
     },
     {
       name: 'Grok',
       steps: [
-        <>
-          Abre <strong>grok.com/connectors</strong>, crea un conector nuevo y
-          elige la opción personalizada (<em>Custom</em>).
-        </>,
-        <>
-          Pega la dirección del servidor e inicia sesión con tu cuenta de
-          VeriTrust.
-        </>,
+        t.rich('grok.open', { b: strong, em: emphasis }),
+        t('grok.signIn'),
       ],
     },
   ];
 }
 
 export default function McpCard() {
+  const t = useTranslations('account.mcp');
+  const tCopy = useTranslations('report.copy');
   const { limits } = usePlan();
   const { state: copyState, copy } = useCopyToClipboard();
 
@@ -147,19 +106,16 @@ export default function McpCard() {
             id="cuenta-mcp-title"
             className="text-lg font-bold tracking-tight text-ink"
           >
-            Conecta tu asistente de IA
+            {t('title')}
           </h2>
-          <p className="mt-1 text-sm font-medium text-muted">
-            Verifica afirmaciones médicas desde Claude, ChatGPT, Cursor o Grok
-            sin salir de la conversación.
-          </p>
+          <p className="mt-1 text-sm font-medium text-muted">{t('text')}</p>
         </div>
       </div>
 
       {limits.mcp ? (
         <>
           <div className="mt-6 border-t border-line pt-6">
-            <p className="text-sm font-bold text-ink">Dirección del servidor</p>
+            <p className="text-sm font-bold text-ink">{t('address')}</p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <code className="min-w-50 flex-1 rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 font-mono text-sm break-all text-ink">
                 {MCP_SERVER_URL}
@@ -170,13 +126,13 @@ export default function McpCard() {
                 ) : (
                   <ClipboardIcon className="size-4" aria-hidden />
                 )}
-                <span aria-live="polite">{COPY_LABEL[copyState]}</span>
+                <span aria-live="polite">{tCopy(COPY_TEXT[copyState])}</span>
               </Button>
             </div>
           </div>
 
           <div className="mt-6 flex flex-col gap-2.5">
-            {buildClients(MCP_SERVER_URL).map(client => (
+            {buildClients(MCP_SERVER_URL, t).map(client => (
               <details
                 key={client.name}
                 className="group rounded-xl border border-line bg-surface-subtle px-4 py-3"
@@ -194,34 +150,34 @@ export default function McpCard() {
           </div>
 
           <div className="mt-6 border-t border-line pt-6">
-            <p className="text-sm font-bold text-ink">
-              Herramientas que ofrece
-            </p>
+            <p className="text-sm font-bold text-ink">{t('tools')}</p>
             <dl className="mt-3 grid gap-3">
               {TOOLS.map(tool => (
-                <div key={tool.name}>
+                <div key={tool}>
                   <dt>
-                    <code className={CODE_CLASS}>{tool.name}</code>
+                    <code className={CODE_CLASS}>{tool}</code>
                   </dt>
                   <dd className="mt-1 text-sm font-medium text-muted">
-                    {tool.description}
+                    {t(`tool.${tool}`)}
                   </dd>
                 </div>
               ))}
             </dl>
-            <p className="mt-4 text-xs font-medium text-muted">
-              Cada verificación o búsqueda de evidencia cuenta como un análisis
-              de tu cuota mensual, y las verificaciones aparecen en tu
-              historial.
-            </p>
+            <p className="mt-4 text-xs font-medium text-muted">{t('quota')}</p>
           </div>
         </>
       ) : (
         <p className="mt-5 rounded-xl bg-surface-subtle px-3.5 py-3 text-sm font-semibold text-muted">
-          Conectar tu asistente es una función del plan Pro.{' '}
-          <a href="#plan" className="text-primary underline underline-offset-2">
-            Ver el plan Pro
-          </a>
+          {t.rich('locked', {
+            a: chunks => (
+              <a
+                href="#plan"
+                className="text-primary underline underline-offset-2"
+              >
+                {chunks}
+              </a>
+            ),
+          })}
         </p>
       )}
     </section>

@@ -1,22 +1,15 @@
 'use client';
 
+import { useFormatter, useTranslations } from 'next-intl';
 import { useUser } from '@clerk/nextjs';
 import CalendarIcon from '@/assets/Calendar';
 import ListIcon from '@/assets/List';
 import LockIcon from '@/assets/Lock';
-import { formatCount } from '@/lib/plan';
+import { usePlanFormat } from '@/hooks/usePlanFormat';
 
 interface AccountSummaryCardProps {
   totalCount: number;
   historyDays: number | null;
-}
-
-function formatMemberSince(date: Date | null): string {
-  if (!date) return '—';
-  return new Intl.DateTimeFormat('es-ES', {
-    month: 'long',
-    year: 'numeric',
-  }).format(date);
 }
 
 function getInitials(name: string | null | undefined, email: string): string {
@@ -34,13 +27,21 @@ export default function AccountSummaryCard({
   totalCount,
   historyDays,
 }: AccountSummaryCardProps) {
+  const t = useTranslations('account.summary');
+  const tDashboard = useTranslations('dashboard');
+  const tSidebar = useTranslations('sidebar');
+  const format = useFormatter();
+  const { formatCount } = usePlanFormat();
   const { user, isLoaded } = useUser();
 
   const fullName = user?.fullName ?? null;
   const email = user?.primaryEmailAddress?.emailAddress ?? '';
-  const memberSince = formatMemberSince(
-    user?.createdAt ? new Date(user.createdAt) : null
-  );
+  const memberSince = user?.createdAt
+    ? format.dateTime(new Date(user.createdAt), {
+        month: 'long',
+        year: 'numeric',
+      })
+    : '—';
   const initials = getInitials(fullName, email);
 
   return (
@@ -54,15 +55,13 @@ export default function AccountSummaryCard({
             id="cuenta-resumen-title"
             className="text-lg font-bold tracking-tight text-ink"
           >
-            Resumen de la cuenta
+            {t('title')}
           </h2>
-          <p className="mt-1 text-sm font-medium text-muted">
-            Tu perfil tal y como lo conoce VeriTrust. Solo de lectura.
-          </p>
+          <p className="mt-1 text-sm font-medium text-muted">{t('text')}</p>
         </div>
         <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-3 py-1.5 text-xs font-bold text-muted sm:inline-flex">
           <LockIcon className="size-3.5 text-faint" aria-hidden />
-          Edítalo desde tu cuenta
+          {t('edit')}
         </span>
       </div>
 
@@ -100,7 +99,7 @@ export default function AccountSummaryCard({
             )}
             <div className="min-w-0">
               <div className="truncate text-lg font-bold tracking-tight text-ink">
-                {fullName ?? 'Mi cuenta'}
+                {fullName ?? tSidebar('myAccount')}
               </div>
               <div className="truncate text-sm text-muted">{email}</div>
             </div>
@@ -113,9 +112,9 @@ export default function AccountSummaryCard({
               </span>
               <div className="min-w-0">
                 <dt className="text-xs font-extrabold tracking-[0.08em] text-faint uppercase">
-                  Miembro desde
+                  {t('since')}
                 </dt>
-                <dd className="mt-0.5 text-base font-bold text-body capitalize">
+                <dd className="mt-0.5 text-base font-bold text-body first-letter:uppercase">
                   {memberSince}
                 </dd>
               </div>
@@ -127,8 +126,8 @@ export default function AccountSummaryCard({
               <div className="min-w-0">
                 <dt className="text-xs font-extrabold tracking-[0.08em] text-faint uppercase">
                   {historyDays === null
-                    ? 'Análisis totales'
-                    : `Análisis (últimos ${historyDays} días)`}
+                    ? tDashboard('total')
+                    : t('lastDays', { days: historyDays })}
                 </dt>
                 <dd className="mt-0.5 text-base font-bold text-body">
                   {formatCount(totalCount)}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useAuth } from '@clerk/nextjs';
 import { useState } from 'react';
 import CheckIcon from '@/assets/Check';
@@ -24,82 +25,86 @@ type Plan = {
   cta: { label: string; href: string; signedOutHref?: string; soft: boolean };
 };
 
-const AUDIENCES: { value: Audience; label: string }[] = [
-  { value: 'individual', label: 'Individual' },
-  { value: 'teams', label: 'Equipos y empresas' },
-];
+const AUDIENCES = ['individual', 'teams'] as const;
 
-const PLANS: Record<Audience, Plan[]> = {
-  individual: [
-    {
-      name: 'Gratis',
-      desc: 'Para curiosos y primeras verificaciones.',
-      price: '0€',
-      unit: '/ mes',
-      note: 'Sin tarjeta para probar',
-      items: FREE_FEATURES,
-      cta: { label: 'Empezar con gratis', href: '/app', soft: true },
-    },
-    {
-      name: 'Pro',
-      desc: 'Para periodistas y verificadores profesionales.',
-      price: PRO_PRICE.month,
-      unit: '/ mes',
-      note: `o ${PRO_PRICE.year} al año (2 meses gratis)`,
-      intro: 'Todo lo de Gratis, y además:',
-      items: PRO_FEATURES,
-      cta: {
-        label: 'Hazte Pro',
-        href: UPGRADE_HREF,
-        // Signed out, Pro goes through sign-up and comes back to the Plan card to subscribe.
-        signedOutHref: signUpThen(UPGRADE_HREF),
-        soft: false,
+const TEAM_PRICE = { month: '35€', year: '350€' };
+
+function usePlans(audience: Audience): Plan[] {
+  const t = useTranslations('homeClient.pricing');
+  const tName = useTranslations('planName');
+  const tFeatures = useTranslations('planFeatures');
+
+  if (audience === 'individual') {
+    return [
+      {
+        name: tName('free'),
+        desc: t('freeDesc'),
+        price: '0€',
+        unit: t('perMonth'),
+        note: t('freeNote'),
+        items: FREE_FEATURES.map(key => tFeatures(`free.${key}`)),
+        cta: { label: t('freeCta'), href: '/app', soft: true },
       },
-    },
-  ],
-  teams: [
+      {
+        name: tName('pro'),
+        desc: t('proDesc'),
+        price: PRO_PRICE.month,
+        unit: t('perMonth'),
+        note: t('proNote', { price: PRO_PRICE.year }),
+        intro: t('proIntro'),
+        items: PRO_FEATURES.map(key => tFeatures(`pro.${key}`)),
+        cta: {
+          label: t('proCta'),
+          href: UPGRADE_HREF,
+          // Signed out, Pro goes through sign-up and comes back to the Plan card to subscribe.
+          signedOutHref: signUpThen(UPGRADE_HREF),
+          soft: false,
+        },
+      },
+    ];
+  }
+
+  return [
     {
-      name: 'Equipo',
-      desc: 'Para redacciones, verificadores y agencias de comunicación.',
-      price: '35€',
-      unit: '/ persona / mes',
-      note: 'o 350€ por persona al año (2 meses gratis)',
-      badge: '2-150 usuarios',
-      intro: 'Todo lo de Pro, y además:',
+      name: t('team.name'),
+      desc: t('team.desc'),
+      price: TEAM_PRICE.month,
+      unit: t('perPerson'),
+      note: t('team.note', { price: TEAM_PRICE.year }),
+      badge: t('team.badge'),
+      intro: t('team.intro'),
       items: [
-        '300 análisis al mes por persona, compartidos',
-        'Acuerdo de tratamiento de datos',
-        'Administración y cobro centralizado',
-        'Próximamente: historial y dashboard comunes del equipo',
+        t('team.item1'),
+        t('team.item2'),
+        t('team.item3'),
+        t('team.item4'),
       ],
-      cta: {
-        label: 'Acceso anticipado',
-        href: '/demo?plan=equipo',
-        soft: false,
-      },
+      cta: { label: t('team.cta'), href: '/demo?plan=equipo', soft: false },
     },
     {
-      name: 'Institución',
-      desc: 'Para organizaciones de salud pública e instituciones.',
-      price: 'A medida',
+      name: t('institution.name'),
+      desc: t('institution.desc'),
+      price: t('institution.price'),
       unit: '',
-      badge: '+20 usuarios',
-      intro: 'Todo lo de Equipo, y además:',
+      badge: t('institution.badge'),
+      intro: t('institution.intro'),
       items: [
-        'Volumen de análisis adaptado a tu organización',
-        'Acompañamiento en la puesta en marcha',
-        'Acceso prioritario a nuevas funcionalidades',
-        'Acceso por API con clave propia',
-        'Próximamente: SSO, permisos por roles y límites de gasto',
+        t('institution.item1'),
+        t('institution.item2'),
+        t('institution.item3'),
+        t('institution.item4'),
+        t('institution.item5'),
       ],
-      cta: { label: 'Hablemos', href: '/demo', soft: true },
+      cta: { label: t('institution.cta'), href: '/demo', soft: true },
     },
-  ],
-};
+  ];
+}
 
 export default function Pricing() {
+  const t = useTranslations('homeClient.pricing');
   const [audience, setAudience] = useState<Audience>('individual');
   const { isSignedIn } = useAuth();
+  const plans = usePlans(audience);
 
   return (
     <section
@@ -114,40 +119,39 @@ export default function Pricing() {
               id="pricing-title"
               className="font-display text-display-sm font-normal tracking-[-0.005em] text-balance text-ink md:text-display-md"
             >
-              Empieza gratis, crece cuando lo necesites
+              {t('title')}
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-body">
-              Precios con IVA incluido. El plan Equipo está en acceso
-              anticipado: apúntate y te avisamos en cuanto abra.
+              {t('intro')}
             </p>
           </div>
           <div
             role="group"
-            aria-label="Tipo de cliente"
+            aria-label={t('audience')}
             className="flex rounded-lg border border-line-strong p-1"
           >
             {AUDIENCES.map(option => {
-              const active = audience === option.value;
+              const active = audience === option;
               return (
                 <button
-                  key={option.value}
+                  key={option}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setAudience(option.value)}
+                  onClick={() => setAudience(option)}
                   className={`cursor-pointer rounded-md px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                     active
                       ? 'bg-primary text-white'
                       : 'text-body hover:text-primary'
                   }`}
                 >
-                  {option.label}
+                  {t(option)}
                 </button>
               );
             })}
           </div>
         </div>
         <div className="grid overflow-hidden rounded-xl border border-line-strong bg-white max-md:divide-y max-md:divide-line-strong md:grid-cols-2 md:divide-x md:divide-line-strong">
-          {PLANS[audience].map(plan => (
+          {plans.map(plan => (
             <article key={plan.name} className="flex flex-col p-6 md:p-10">
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="text-xl font-semibold text-ink">{plan.name}</h3>

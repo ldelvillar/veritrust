@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import LanguageIcon from '@/assets/Language';
@@ -200,48 +201,52 @@ const EXTRACT_STEP = 72;
 
 /** The /ejemplo Analysis text split up, where `claim > 0` marks the segment that feeds a card. */
 const extractSegments = [
-  {
-    claim: 1,
-    text: 'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común',
-  },
-  { claim: 0, text: 'y' },
-  { claim: 2, text: 'refuerza el sistema inmunitario sin ningún riesgo,' },
-  { claim: 0, text: 'según un estudio reciente.' },
-];
-
-const extractWords = extractSegments
-  .flatMap(seg =>
-    seg.text.split(' ').map((word, i, all) => ({
-      word,
-      claim: seg.claim,
-      closes: seg.claim > 0 && i === all.length - 1 ? seg.claim : 0,
-    }))
-  )
-  .map((word, i) => ({ ...word, key: `${i}-${word.word}` }));
-
-const extractSentence = extractSegments.map(seg => seg.text).join(' ');
+  { claim: 1, text: 'text1' },
+  { claim: 0, text: 'text2' },
+  { claim: 2, text: 'text3' },
+  { claim: 0, text: 'text4' },
+] as const;
 
 const extractClaims = [
   {
     id: 'C-01',
-    text: 'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común.',
+    text: 'claim1',
     query: 'vitamin C AND (common cold OR cold prevention) AND high dose',
   },
   {
     id: 'C-02',
-    text: 'El consumo diario de vitamina C en dosis altas refuerza el sistema inmunitario sin ningún riesgo.',
+    text: 'claim2',
     query: 'vitamin C AND immune system AND high dose AND safety',
   },
-];
-
-/** Index of each claim's last word, where its card snaps in on reaching it. */
-const extractHits = extractClaims.map((_, i) =>
-  extractWords.reduce((last, word, k) => (word.closes === i + 1 ? k : last), -1)
-);
+] as const;
 
 function ExtractorArt() {
+  const t = useTranslations('homeClient.how');
+  const tAgent = useTranslations('homeClient.agent');
+  const tExample = useTranslations('homeExample');
+
+  const segments = extractSegments.map(({ claim, text }) => ({
+    claim,
+    text: t(text),
+  }));
+  const extractWords = segments
+    .flatMap(seg =>
+      seg.text.split(' ').map((word, i, all) => ({
+        word,
+        claim: seg.claim,
+        closes: seg.claim > 0 && i === all.length - 1 ? seg.claim : 0,
+      }))
+    )
+    .map((word, i) => ({ ...word, key: `${i}-${word.word}` }));
+  const wordCount = extractWords.length;
+
+  // Index of each claim's last word, where its card snaps in on reaching it.
+  const extractHits = extractClaims.map((_, i) =>
+    extractWords.findIndex(word => word.closes === i + 1)
+  );
+
   const [ref, cycle] = useLoop(EXTRACT_TOTAL);
-  const [state, setState] = useState({ cycle, cursor: extractWords.length });
+  const [state, setState] = useState({ cycle, cursor: wordCount });
 
   useEffect(() => {
     if (cycle === null) return;
@@ -253,7 +258,7 @@ function ExtractorArt() {
           setState(prev => ({
             cycle,
             cursor: Math.min(
-              extractWords.length,
+              wordCount,
               (prev.cycle === cycle ? prev.cursor : 0) + 1
             ),
           })),
@@ -265,7 +270,7 @@ function ExtractorArt() {
       clearTimeout(kickoff);
       clearInterval(walk);
     };
-  }, [cycle]);
+  }, [cycle, wordCount]);
 
   const head = (state.cycle === cycle ? state.cursor : 0) - 1;
   const found = extractHits.filter(k => head >= k).length;
@@ -274,18 +279,14 @@ function ExtractorArt() {
     <Console
       panelRef={ref}
       icon={<ScanIcon className="size-3.75" />}
-      agent="Extractor"
-      tag={
-        found === 0
-          ? 'parsing…'
-          : `${found} ${found === 1 ? 'afirmación extraída' : 'afirmaciones extraídas'}`
-      }
+      agent={tAgent('extractor')}
+      tag={found === 0 ? 'parsing…' : t('found', { count: found })}
       total={EXTRACT_TOTAL}
       cycle={cycle}
     >
       <div className="grid gap-6 p-6 lg:grid-cols-[1fr_300px]">
         <div>
-          <div className={`${DH} mb-3.5`}>Entrada · texto pegado</div>
+          <div className={`${DH} mb-3.5`}>{t('input')}</div>
           <p
             aria-hidden="true"
             className="font-mono text-sm leading-loose tracking-[-0.01em] text-console-dim"
@@ -307,11 +308,11 @@ function ExtractorArt() {
               </span>
             ))}
           </p>
-          <p className="sr-only">{extractSentence}</p>
+          <p className="sr-only">{segments.map(seg => seg.text).join(' ')}</p>
         </div>
 
         <div className="flex flex-col gap-2.5">
-          <div className={DH}>Afirmaciones</div>
+          <div className={DH}>{t('claims')}</div>
           {extractClaims.map((claim, i) => (
             <div
               key={claim.id}
@@ -321,9 +322,11 @@ function ExtractorArt() {
                 {claim.id}
               </div>
               <div className="mt-1.5 text-xs leading-[1.45] font-medium text-console-bright">
-                {claim.text}
+                {tExample(claim.text)}
               </div>
-              <div className={`mt-1.75 ${META}`}>consulta: {claim.query}</div>
+              <div className={`mt-1.75 ${META}`}>
+                {t('query', { query: claim.query })}
+              </div>
             </div>
           ))}
         </div>
@@ -337,6 +340,7 @@ const TRANSLATE_TYPE = 1100;
 const TRANSLATE_STARTS = [500, 2400];
 const TRANSLATE_DONES = TRANSLATE_STARTS.map(ms => ms + TRANSLATE_TYPE);
 
+// The app reads Spanish texts, so the original stays in Spanish in every language.
 const translations = [
   {
     id: 'C-01',
@@ -364,6 +368,7 @@ function TranslationRow({
   return (
     <div className="grid items-center gap-1.5 border-b border-console-line py-3.25 last:border-b-0 lg:grid-cols-[1fr_26px_1fr] lg:gap-3.5">
       <div
+        lang="es"
         className={`font-mono text-xs transition-colors duration-300 ${started ? 'text-console-text' : 'text-console-dim'}`}
       >
         {row.from}
@@ -375,7 +380,10 @@ function TranslationRow({
         →
       </div>
       <div>
-        <div className="min-h-4.75 font-mono text-xs text-console-glow">
+        <div
+          lang="en"
+          className="min-h-4.75 font-mono text-xs text-console-glow"
+        >
           {row.to.slice(0, len)}
           {len < row.to.length && <span aria-hidden="true" className={CARET} />}
         </div>
@@ -385,6 +393,8 @@ function TranslationRow({
 }
 
 function TranslatorArt() {
+  const t = useTranslations('homeClient.how');
+  const tAgent = useTranslations('homeClient.agent');
   const [ref, cycle] = useLoop(TRANSLATE_TOTAL);
   const started = useMarks(cycle, TRANSLATE_STARTS);
   const done = useMarks(cycle, TRANSLATE_DONES);
@@ -393,15 +403,13 @@ function TranslatorArt() {
     <Console
       panelRef={ref}
       icon={<LanguageIcon className="size-3.75" />}
-      agent="Traductor"
-      tag={done === 0 ? 'es → en' : `${done} / 2 traducidas`}
+      agent={tAgent('translator')}
+      tag={done === 0 ? 'es → en' : t('translated', { count: done })}
       total={TRANSLATE_TOTAL}
       cycle={cycle}
     >
       <div className="p-6">
-        <div className={`${DH} mb-3.5`}>
-          ES → EN · sin corregir la afirmación
-        </div>
+        <div className={`${DH} mb-3.5`}>ES → EN · {t('untouched')}</div>
         {translations.map((row, i) => (
           <TranslationRow
             key={row.id}
@@ -413,7 +421,7 @@ function TranslatorArt() {
         <div
           className={`mt-4 font-mono text-xs tracking-[0.06em] text-console-meta transition-opacity duration-500 ${done === translations.length ? 'opacity-100' : 'opacity-0'}`}
         >
-          el juez compara cada fuente con la versión en inglés
+          {t('compared')}
         </div>
       </div>
     </Console>
@@ -433,43 +441,38 @@ const databases = [
   { name: 'pubmed', hits: 6 },
 ];
 
-const investigateLog = [
-  <>
-    2 consultas · 2 bases →{' '}
-    <b className="font-medium text-console-text">12 resultados</b>
-  </>,
-  <>
-    el juez descarta 8 de otro tema →{' '}
-    <b className="font-medium text-console-text">4 fuentes</b>
-  </>,
-];
+const investigateLog = ['searched', 'filtered'] as const;
+
+const strong = (chunks: ReactNode) => (
+  <b className="font-medium text-console-text">{chunks}</b>
+);
 
 const investigateSources = [
   {
     name: 'The Long History of Vitamin C',
     meta: 'C-01 · pubmed · frontiers in immunology · 2020',
-    stance: 'contradice',
+    stance: 'contradicts',
     tone: 'bg-verdict-fake/16 text-verdict-fake-on-dark',
   },
   {
     name: 'Vitamin C in the Prevention and Treatment of the Common Cold',
     meta: 'C-01 · pubmed · american journal of lifestyle medicine · 2016',
-    stance: 'no concluyente',
+    stance: 'inconclusive',
     tone: 'bg-verdict-uncertain/16 text-verdict-uncertain-on-dark',
   },
   {
     name: 'Vitamin C-Beyond Deficiency',
     meta: 'C-02 · europepmc · nutrients · 2026',
-    stance: 'contradice',
+    stance: 'contradicts',
     tone: 'bg-verdict-fake/16 text-verdict-fake-on-dark',
   },
   {
     name: 'High-Dose Intravenous Vitamin C in Critical Illness',
     meta: 'C-02 · europepmc · medical sciences · 2026',
-    stance: 'contradice',
+    stance: 'contradicts',
     tone: 'bg-verdict-fake/16 text-verdict-fake-on-dark',
   },
-];
+] as const;
 
 function QueryLine({
   cycle,
@@ -500,6 +503,9 @@ function QueryLine({
 }
 
 function InvestigatorArt() {
+  const t = useTranslations('homeClient.how');
+  const tAgent = useTranslations('homeClient.agent');
+  const tStance = useTranslations('report.stance');
   const [ref, cycle] = useLoop(INVESTIGATE_TOTAL);
   const querying = useMarks(cycle, INVESTIGATE_STARTS);
   const hits = useMarks(cycle, INVESTIGATE_DBS);
@@ -510,13 +516,13 @@ function InvestigatorArt() {
     <Console
       panelRef={ref}
       icon={<Magnifier className="size-3.75" />}
-      agent="Investigador"
-      tag={found === 0 ? 'query…' : `${found} / 4 fuentes · 12 resultados`}
+      agent={tAgent('researcher')}
+      tag={found === 0 ? 'query…' : t('sources', { count: found })}
       total={INVESTIGATE_TOTAL}
       cycle={cycle}
     >
       <div className="p-6">
-        <div className={`${DH} mb-3.5`}>Consultas del extractor · 2 bases</div>
+        <div className={`${DH} mb-3.5`}>{t('queries')}</div>
 
         <div className="flex items-start gap-2.75 rounded-xl border border-console-edge bg-console-panel px-3.5 py-2.75">
           <span
@@ -554,7 +560,9 @@ function InvestigatorArt() {
 
         <div className="mt-3.5 min-h-4.75 font-mono text-xs leading-[1.9] text-console-dim">
           {logs > 0 &&
-            investigateLog[Math.min(logs, investigateLog.length) - 1]}
+            t.rich(investigateLog[Math.min(logs, investigateLog.length) - 1], {
+              b: strong,
+            })}
         </div>
 
         <div className="mt-2 flex flex-col">
@@ -572,7 +580,7 @@ function InvestigatorArt() {
               <span
                 className={`${PILL} justify-self-start whitespace-nowrap ${source.tone}`}
               >
-                {source.stance}
+                {tStance(source.stance)}
               </span>
             </div>
           ))}
@@ -582,7 +590,7 @@ function InvestigatorArt() {
           className={`mt-4.5 transition-opacity duration-500 ${found === investigateSources.length ? 'opacity-100' : 'opacity-0'}`}
         >
           <small className="font-mono text-xs tracking-[0.07em] text-console-meta uppercase">
-            cobertura de evidencia · 2/2 afirmaciones con evidencia científica
+            {t('coverage')}
           </small>
         </div>
       </div>
@@ -602,52 +610,50 @@ const EXPERT_TYPE = 2600;
 const judgements = [
   {
     id: 'C-01',
-    text: 'Previene por completo el resfriado común',
-    basis: '0 respaldan · 1 contradice · 1 no concluyente',
-    verdict: 'falso',
+    text: 'short1',
+    basis: 'basis1',
     weight: '67 %',
     tone: 'bg-verdict-fake/16 text-verdict-fake-on-dark',
   },
   {
     id: 'C-02',
-    text: 'Refuerza el sistema inmunitario sin ningún riesgo',
-    basis: '0 respaldan · 2 contradicen',
-    verdict: 'falso',
+    text: 'short2',
+    basis: 'basis2',
     weight: '75 %',
     tone: 'bg-verdict-fake/16 text-verdict-fake-on-dark',
   },
-];
-
-const EXPERT_EXCERPT =
-  'No hay evidencia que respalde que la vitamina C en dosis altas prevenga el resfriado común de manera absoluta.';
+] as const;
 
 function HealthExpertArt() {
+  const t = useTranslations('homeClient.how');
+  const tAgent = useTranslations('homeClient.agent');
+  const tExample = useTranslations('homeExample');
+  const tVerdict = useTranslations('verdict');
+  const excerpt = t('excerpt');
   const [ref, cycle] = useLoop(EXPERT_TOTAL);
   const judged = useMarks(cycle, EXPERT_ROWS);
   const calc = useMarks(cycle, EXPERT_CALC);
   const writing = useMarks(cycle, EXPERT_WRITE);
   const score = useCount(cycle, EXPERT_SCORE, calc > 0, EXPERT_COUNT);
-  const len = useTyped(cycle, EXPERT_EXCERPT, writing > 0, EXPERT_TYPE);
+  const len = useTyped(cycle, excerpt, writing > 0, EXPERT_TYPE);
 
   return (
     <Console
       panelRef={ref}
       icon={<MedicalCrossIcon className="size-3.75" />}
-      agent="Experto en salud"
+      agent={tAgent('expert')}
       tag={
         calc > 1
-          ? `${EXPERT_SCORE} / 100 · falso`
+          ? `${EXPERT_SCORE} / 100 · ${tVerdict('fake')}`
           : judged === 0
             ? 'scoring…'
-            : `${judged} / 2 decididas`
+            : t('decided', { count: judged })
       }
       total={EXPERT_TOTAL}
       cycle={cycle}
     >
       <div className="p-6">
-        <div className={`${DH} mb-3.5`}>
-          regla fija · probabilidad de que sea falsa
-        </div>
+        <div className={`${DH} mb-3.5`}>{t('rule')}</div>
 
         {judgements.map((row, i) => (
           <div
@@ -658,13 +664,15 @@ function HealthExpertArt() {
               {row.id}
             </span>
             <span className="col-start-2 row-start-1 text-xs leading-[1.4] text-console-bright">
-              {row.text}
-              <em className={`mt-1 block not-italic ${META}`}>{row.basis}</em>
+              {tExample(row.text)}
+              <em className={`mt-1 block not-italic ${META}`}>
+                {t(row.basis)}
+              </em>
             </span>
             <span
               className={`${PILL} col-start-2 row-start-2 justify-self-start lg:col-start-3 lg:row-start-1 lg:justify-self-stretch ${row.tone}`}
             >
-              {row.verdict}
+              {tVerdict('fake')}
             </span>
             <span className="col-start-2 row-start-2 justify-self-end text-right font-mono text-xs text-console-mint tabular-nums lg:col-start-4 lg:row-start-1">
               {row.weight}
@@ -676,11 +684,9 @@ function HealthExpertArt() {
           className={`grid items-center gap-3.5 border-t border-console-line pt-4.5 transition-opacity duration-500 lg:grid-cols-[1fr_auto] lg:gap-4.5 ${calc > 0 ? 'opacity-100' : 'opacity-0'}`}
         >
           <div className="font-mono text-xs leading-[1.8] text-console-meta">
-            media (67 + 75) / 2 ={' '}
-            <b className="font-medium text-console-text">71 % falsa</b>
+            {t.rich('average', { b: strong })}
             <br />
-            credibilidad 100 − 71 ={' '}
-            <b className="font-medium text-console-text">{EXPERT_SCORE}</b>
+            {t.rich('credibility', { b: strong })}
           </div>
           <div className="lg:text-right">
             <div className="font-mono text-4xl leading-none font-bold tracking-[-0.02em] text-verdict-fake-on-dark tabular-nums">
@@ -690,7 +696,7 @@ function HealthExpertArt() {
               </small>
             </div>
             <span className="mt-2 inline-block rounded-full bg-verdict-fake/16 px-2.5 py-1 font-mono text-xs font-bold tracking-[0.08em] text-verdict-fake-on-dark uppercase">
-              falso · credibilidad baja
+              {tVerdict('fake')} · {tExample('low')}
             </span>
           </div>
         </div>
@@ -698,10 +704,10 @@ function HealthExpertArt() {
         <div
           className={`mt-4.5 border-t border-console-line pt-4.5 transition-opacity duration-500 ${writing > 0 ? 'opacity-100' : 'opacity-0'}`}
         >
-          <div className={`${DH} mb-2.5`}>Informe · extracto</div>
+          <div className={`${DH} mb-2.5`}>{t('excerptTitle')}</div>
           <p className="min-h-10 text-xs leading-[1.6] text-console-bright">
-            {EXPERT_EXCERPT.slice(0, len)}
-            {writing > 0 && len < EXPERT_EXCERPT.length && (
+            {excerpt.slice(0, len)}
+            {writing > 0 && len < excerpt.length && (
               <span aria-hidden="true" className={CARET} />
             )}
           </p>
@@ -712,33 +718,14 @@ function HealthExpertArt() {
 }
 
 const steps = [
-  {
-    n: '01',
-    title: 'Extractor de información',
-    body: 'Lee el contenido, aísla cada afirmación médica como una frase completa y escribe en inglés la consulta con la que se buscará.',
-    Art: ExtractorArt,
-  },
-  {
-    n: '02',
-    title: 'Traductor',
-    body: 'Traduce cada afirmación al inglés tal como está escrita, sin corregirla, porque casi toda la literatura biomédica está en inglés.',
-    Art: TranslatorArt,
-  },
-  {
-    n: '03',
-    title: 'Investigador',
-    body: 'Busca cada afirmación en PubMed y Europe PMC (y en openFDA y CIMA si nombra un fármaco). Un juez descarta los resultados que tratan de otro tema y anota si cada fuente respalda o contradice la afirmación.',
-    Art: InvestigatorArt,
-  },
-  {
-    n: '04',
-    title: 'Experto en salud',
-    body: 'Una regla fija convierte las posturas de las fuentes en el veredicto y la puntuación. El experto en salud explica cada veredicto con lo que dicen los resúmenes de las fuentes.',
-    Art: HealthExpertArt,
-  },
-];
+  { n: '01', id: 'extractor', Art: ExtractorArt },
+  { n: '02', id: 'translator', Art: TranslatorArt },
+  { n: '03', id: 'researcher', Art: InvestigatorArt },
+  { n: '04', id: 'expert', Art: HealthExpertArt },
+] as const;
 
 export default function HowItWorks() {
+  const t = useTranslations('homeClient.how');
   const panels = useRef<(HTMLElement | null)[]>([]);
   const [revealed, setRevealed] = useState(() => steps.map(() => false));
   const [active, setActive] = useState(0);
@@ -770,19 +757,18 @@ export default function HowItWorks() {
       >
         <aside className="flex flex-col justify-center pt-15 lg:sticky lg:top-18 lg:h-[calc(100vh-72px)] lg:pt-24 lg:pb-10">
           <span className="text-sm font-extrabold tracking-[0.12em] text-primary uppercase">
-            Cómo funciona
+            {t('eyebrow')}
           </span>
           <h2
             id="how-title"
             className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md"
           >
-            Agentes especializados,
+            {t('title1')}
             <br />
-            un veredicto fiable
+            {t('title2')}
           </h2>
           <p className="max-w-105 text-base leading-[1.65] text-muted">
-            Cada afirmación pasa por cuatro pasos. Así se analizó el texto sobre
-            la vitamina C del ejemplo.
+            {t('intro')}
           </p>
           <div
             aria-hidden="true"
@@ -801,7 +787,7 @@ export default function HowItWorks() {
                 <span
                   className={`text-base font-semibold transition-colors duration-300 ${active === i ? 'text-ink' : 'text-faint'}`}
                 >
-                  {step.title}
+                  {t(`${step.id}.title`)}
                 </span>
               </div>
             ))}
@@ -820,16 +806,16 @@ export default function HowItWorks() {
               <div className={rv(revealed[i])}>
                 <div className="mb-3.5 flex items-center gap-3 text-xs font-extrabold tracking-[0.12em] text-primary uppercase">
                   <span className="h-[1.5px] w-6.5 bg-primary" />
-                  Paso {step.n}
+                  {t('step', { number: step.n })}
                 </div>
                 <h3 className="text-2xl font-semibold tracking-[-0.01em] text-ink">
-                  {step.title}
+                  {t(`${step.id}.title`)}
                 </h3>
               </div>
               <p
                 className={`${rv(revealed[i], 'delay-60')} mt-3 mb-6.5 max-w-140 text-base leading-[1.65] text-muted`}
               >
-                {step.body}
+                {t(`${step.id}.text`)}
               </p>
               <div className={rv(revealed[i], 'delay-140')}>
                 <step.Art />

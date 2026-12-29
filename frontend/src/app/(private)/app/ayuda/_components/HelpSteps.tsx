@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import type { HelpStep } from '../helpContent';
 
 interface HelpStepsProps {
@@ -5,18 +7,18 @@ interface HelpStepsProps {
 }
 
 export default function HelpSteps({ steps }: HelpStepsProps) {
+  const t = useTranslations('help');
+
   return (
     <>
       <div className="mt-10 mb-2">
         <div className="mb-1 text-xs font-bold tracking-[0.13em] text-primary uppercase">
-          Empezar
+          {t('start')}
         </div>
         <h2 className="text-xl font-bold tracking-[-0.02em] text-ink">
-          Tu primer análisis en 3 pasos
+          {t('stepsTitle')}
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          Así trabaja el sistema multiagente con el contenido que le aportas.
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('stepsText')}</p>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">

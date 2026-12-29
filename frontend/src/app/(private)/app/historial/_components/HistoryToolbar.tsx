@@ -56,6 +56,7 @@ export default function HistoryToolbar({
   disabled = false,
 }: HistoryToolbarProps) {
   const t = useTranslations('history');
+  const tCommon = useTranslations('common');
   const tType = useTranslations('analysis.type');
   const tStatus = useTranslations('status');
 
@@ -101,7 +102,7 @@ export default function HistoryToolbar({
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            aria-label={t('clearSearch')}
+            aria-label={tCommon('clearSearch')}
             className="grid size-6 shrink-0 place-items-center rounded-lg transition hover:bg-primary/8 hover:text-body"
           >
             <CrossIcon className="size-3.75" />

@@ -1,10 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
 
 import PageHeader from '@/components/PageHeader';
 import { ApiError, fetchBlobWithAuth } from '@/lib/apiClient';
+import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAllAnalysesDeletion } from '@/hooks/useAllAnalysesDeletion';
 import { usePlan } from '@/hooks/usePlan';
 
@@ -12,6 +14,7 @@ import AccountSummaryCard from './_components/AccountSummaryCard';
 import ExportDataCard from './_components/ExportDataCard';
 import DangerZoneCard from './_components/DangerZoneCard';
 import DeleteAllDialog from './_components/DeleteAllDialog';
+import LanguageCard from './_components/LanguageCard';
 import McpCard from './_components/McpCard';
 import PlanCard from './_components/PlanCard';
 import ThemeCard from './_components/ThemeCard';
@@ -23,10 +26,10 @@ interface CuentaClientProps {
 // Full export for any Plan (GDPR art. 20), including the analyses the History hides.
 const EXPORT_ALL_PATH = '/account/export';
 
-const EXPORT_FALLBACK_ERROR =
-  'No se pudieron exportar tus datos. Inténtalo de nuevo.';
-
 export default function CuentaClient({ initialCount }: CuentaClientProps) {
+  const t = useTranslations('account');
+  const tSidebar = useTranslations('sidebar');
+  const errorMessage = useErrorMessage();
   const { getToken } = useAuth();
 
   const [count, setCount] = useState(initialCount);
@@ -51,12 +54,12 @@ export default function CuentaClient({ initialCount }: CuentaClientProps) {
       URL.revokeObjectURL(url);
     } catch (err) {
       setExportError(
-        err instanceof ApiError ? err.message : EXPORT_FALLBACK_ERROR
+        err instanceof ApiError ? errorMessage(err) : t('exportFailed')
       );
     } finally {
       setIsExporting(false);
     }
-  }, [getToken]);
+  }, [getToken, errorMessage, t]);
 
   const {
     removeAll,
@@ -96,9 +99,9 @@ export default function CuentaClient({ initialCount }: CuentaClientProps) {
     <>
       <div className="mb-7">
         <PageHeader
-          eyebrow="Datos"
-          title="Cuenta y plan"
-          subtitle="Consulta tu cuenta y gestiona tus datos personales. Tienes control total sobre la información que VeriTrust guarda sobre ti."
+          eyebrow={t('eyebrow')}
+          title={tSidebar('account')}
+          subtitle={t('subtitle')}
         />
       </div>
 
@@ -108,6 +111,8 @@ export default function CuentaClient({ initialCount }: CuentaClientProps) {
         <McpCard />
 
         <AccountSummaryCard totalCount={count} historyDays={historyDays} />
+
+        <LanguageCard />
 
         <ThemeCard />
 
