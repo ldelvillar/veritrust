@@ -2,22 +2,26 @@ import Link from 'next/link';
 import type { ComponentProps, ReactNode, Ref } from 'react';
 
 export type PublicButtonVariant = 'primary' | 'light' | 'outline' | 'soft';
-export type PublicButtonSize = 'md' | 'lg';
+export type PublicButtonSize = 'md' | 'lg' | 'card';
 
 const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border cursor-pointer font-semibold no-underline transition-colors duration-150 [&_svg]:size-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50';
+
+const caps =
+  'rounded-xs uppercase tracking-[0.09em] font-bold text-xs [&_svg]:size-3.5';
 
 const sizes: Record<PublicButtonSize, string> = {
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-5.5 py-3 text-base',
+  md: `${caps} px-5 py-2`,
+  lg: `${caps} px-[22px] py-[9px]`,
+  card: 'h-12 rounded-md px-5.5 text-base font-semibold',
 };
 
 const variants: Record<PublicButtonVariant, string> = {
-  primary: 'border-transparent bg-primary text-white hover:bg-primary-strong',
-  light:
-    'border-transparent bg-white text-primary-strong hover:bg-surface-subtle',
-  outline: 'border-white/45 text-white hover:border-white hover:bg-white/12',
-  soft: 'bg-white text-body border-line-strong hover:border-primary hover:text-primary-strong',
+  primary: 'bg-primary text-white hover:bg-primary-strong',
+  light: 'bg-white text-primary-strong hover:bg-surface-subtle',
+  outline:
+    'border border-white/45 text-white hover:border-white hover:bg-white/12',
+  soft: 'bg-white text-body border border-line-strong hover:border-primary hover:text-primary-strong',
 };
 
 const cx = (...classes: (string | undefined | false)[]) =>

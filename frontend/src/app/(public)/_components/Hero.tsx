@@ -1,159 +1,118 @@
-import { Fragment } from 'react';
-import Link from 'next/link';
 import Arrow from '@/assets/Arrow';
 import PublicButton from '@/components/PublicButton';
-import {
-  getStanceInfo,
-  VERDICT_LABEL,
-} from '@/components/analysis-result/format';
-import { annotate } from '@/lib/claimSpans';
-import { groupSourcesByClaim, stanceForClaim } from '@/lib/evidence';
-import { SAMPLE_REPORT } from '../_data/sampleReport';
 import { container } from './container';
 
-const { segments } = annotate(SAMPLE_REPORT.input_text, SAMPLE_REPORT.claims);
-
-/** Each claim of the sample report with the quoted source that settles it. */
-const notes = groupSourcesByClaim(
-  SAMPLE_REPORT.claims,
-  SAMPLE_REPORT.sources
-).groups.map(({ claim, sources }, i) => {
-  const source = sources.find(candidate => candidate.quote_es);
-  return {
-    n: i + 1,
-    verdict: claim.verdict,
-    source,
-    stance: source && getStanceInfo(stanceForClaim(source, i))?.text,
-  };
-});
-
-/** The analysed text with every claim underlined and numbered, like a corrected proof. */
-function MarkedText() {
-  return (
-    <p className="font-display text-display-sm text-ink md:text-display-md lg:text-display-lg lg:leading-tight">
-      {segments.map(segment =>
-        segment.claim === undefined ? (
-          segment.text
-        ) : (
-          <Fragment key={segment.claim}>
-            <mark
-              className="animate-underline bg-transparent text-ink"
-              style={{ animationDelay: `${300 + segment.claim * 700}ms` }}
-            >
-              {segment.text}
-            </mark>
-            <sup className="top-0 ml-1 align-super font-sans text-sm font-semibold text-verdict-fake-ink">
-              {segment.claim + 1}
-            </sup>
-          </Fragment>
-        )
-      )}
-    </p>
-  );
-}
+// The two claims of the real Analysis /ejemplo shows, with one of their Sources.
+const claims = [
+  {
+    n: '01',
+    text: 'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común.',
+    source: 'Frontiers in Immunology 2020',
+  },
+  {
+    n: '02',
+    text: 'El consumo diario de vitamina C en dosis altas refuerza el sistema inmunitario sin ningún riesgo.',
+    source: 'Nutrients 2026',
+  },
+];
 
 export default function Hero() {
   return (
-    <>
-      <section className="bg-primary pt-14 pb-36 text-white md:pt-20 md:pb-44">
-        <div
-          className={`${container} grid items-end gap-x-16 gap-y-7 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]`}
-        >
-          <h1 className="font-display text-display-md font-normal tracking-[-0.01em] text-balance text-white md:text-display-lg">
-            Detecta la desinformación médica, afirmación por afirmación
-          </h1>
-          <div>
-            <p className="max-w-130 text-lg leading-relaxed text-white/90">
-              Pega un texto o un enlace. VeriTrust busca cada afirmación en la
-              literatura científica y te dice si es verdadera, falsa o dudosa,
-              con las fuentes a la vista.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <PublicButton href="/demo" variant="light" size="lg">
-                Solicitar demo
-              </PublicButton>
-              <PublicButton href="/app/analisis" variant="outline" size="lg">
-                Analizar gratis
-              </PublicButton>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        aria-label="Ejemplo de análisis"
-        className={`${container} -mt-24 md:-mt-28`}
+    <section className="relative overflow-hidden bg-primary py-18.5 pb-24 text-white">
+      <div
+        className={`${container} relative z-2 grid items-center gap-14 md:grid-cols-[1.05fr_0.95fr]`}
       >
-        <div className="grid overflow-hidden rounded-xl border border-line-strong bg-white lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <div className="flex flex-col justify-between gap-10 p-6 md:p-9">
-            <div>
-              <p className="mb-5 text-sm text-muted">
-                Texto analizado el 14 de octubre de 2026
-              </p>
-              <MarkedText />
+        <div>
+          <h1 className="mt-5 mb-5 pr-1 font-display text-display-sm font-normal tracking-[-0.01em] text-white sm:text-display-md md:text-display-lg">
+            El detector de desinformación médica{' '}
+            <em className="pr-1 italic">impulsado por IA</em>
+          </h1>
+          <p className="max-w-140 text-lg leading-relaxed font-normal text-white/90">
+            Comprueba la veracidad de cualquier texto médico de forma rigurosa.
+            Nuestro sistema analiza cada afirmación y genera un informe
+            respaldado por fuentes científicas.
+          </p>
+          <div className="mt-9 mb-6 flex flex-wrap gap-3.5">
+            <PublicButton href="/demo" variant="light" size="lg">
+              Solicitar demo
+            </PublicButton>
+            <PublicButton href="/app/analisis" variant="outline" size="lg">
+              Analizar gratis <Arrow className="size-4 rotate-270" />
+            </PublicButton>
+          </div>
+        </div>
+
+        <div className="relative">
+          <div
+            role="img"
+            aria-label="Captura del informe de credibilidad de VeriTrust mostrando una puntuación de 29 sobre 100 con veredicto Falso"
+            className="transform-[rotate(0.6deg)] overflow-hidden rounded-2xl bg-white text-body shadow-[0_24px_60px_rgba(18,33,31,0.16)]"
+          >
+            <div
+              aria-hidden
+              className="flex items-center gap-1.75 border-b border-line bg-surface-subtle px-4 py-3.5"
+            >
+              <i className="size-2.75 rounded-full bg-verdict-fake-soft" />
+              <i className="size-2.75 rounded-full bg-verdict-uncertain-soft" />
+              <i className="size-2.75 rounded-full bg-verdict-real-soft" />
+              <span className="ml-2.5 font-mono text-xs text-faint">
+                https://veritrust.es/analizar
+              </span>
             </div>
-            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-              <p className="flex items-end gap-4">
-                <b className="font-display text-7xl leading-[0.8] font-normal text-verdict-fake-ink">
-                  {SAMPLE_REPORT.credibility}
-                </b>
-                <span className="text-sm leading-snug text-muted">
-                  <span className="block text-base font-semibold text-verdict-fake-ink">
-                    {VERDICT_LABEL.fake}
+            <div className="px-7 pt-7.5 pb-6.5">
+              <div className="flex items-start justify-between gap-5">
+                <div>
+                  <span className="text-xs font-extrabold tracking-[0.08em] text-verdict-fake-ink uppercase">
+                    Veredicto · Falso
                   </span>
-                  Credibilidad sobre 100
-                </span>
+                  <h4 className="mt-1.5 font-display text-display-sm font-normal tracking-[-0.01em] text-ink">
+                    Credibilidad baja
+                  </h4>
+                </div>
+                <div className="shrink-0 text-right">
+                  <b className="block font-display text-display-lg leading-[0.85] font-normal text-verdict-fake-ink">
+                    29
+                  </b>
+                  <small className="font-mono text-xs tracking-[0.08em] text-faint">
+                    / 100
+                  </small>
+                </div>
+              </div>
+              <p className="mt-3 max-w-[44ch] text-sm leading-[1.55] text-muted">
+                Las fuentes recuperadas contradicen las dos afirmaciones.
               </p>
-              <Link
-                href="/ejemplo"
-                className="inline-flex items-center gap-2 text-base font-semibold text-primary underline decoration-primary/30 underline-offset-4 transition-colors hover:decoration-primary"
-              >
-                Ver el informe completo
-                <Arrow className="size-4 rotate-270" />
-              </Link>
+              <div className="my-5 h-px bg-line" />
+              <div>
+                {claims.map(claim => (
+                  <div
+                    key={claim.n}
+                    className="grid grid-cols-[26px_1fr] gap-3 border-t border-line py-3.25 first:border-t-0"
+                  >
+                    <span className="pt-0.5 font-mono text-xs text-faint">
+                      {claim.n}
+                    </span>
+                    <div>
+                      <p className="text-sm leading-[1.4] font-medium text-ink">
+                        {claim.text}
+                      </p>
+                      <p className="mt-1.5 flex items-center gap-2 font-mono text-xs tracking-[0.06em] uppercase">
+                        <span
+                          aria-hidden
+                          className="size-1.5 rounded-full bg-verdict-fake"
+                        />
+                        <span className="mt-1 inline-block text-xs font-extrabold tracking-[0.04em] text-verdict-fake-ink">
+                          Falso
+                        </span>
+                        <span className="text-faint">{claim.source}</span>
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-
-          <ol className="flex flex-col divide-y divide-line-strong border-line-strong bg-surface-subtle max-lg:border-t lg:border-l">
-            {notes.map(note => (
-              <li
-                key={note.n}
-                className="flex flex-1 gap-4 p-6 md:px-8 md:py-7"
-              >
-                <span
-                  aria-hidden="true"
-                  className="w-3 shrink-0 text-base font-semibold text-verdict-fake-ink"
-                >
-                  {note.n}
-                </span>
-                {note.source && (
-                  <div>
-                    <p className="text-base font-semibold text-verdict-fake-ink">
-                      {VERDICT_LABEL[note.verdict]}
-                    </p>
-                    <blockquote className="mt-1.5 text-sm leading-relaxed text-body">
-                      «{note.source.quote_es}»
-                    </blockquote>
-                    <p className="mt-3 text-sm leading-snug text-muted">
-                      <a
-                        lang="en"
-                        href={note.source.url ?? undefined}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-line-strong underline-offset-3 transition-colors hover:text-primary hover:decoration-primary"
-                      >
-                        {note.source.title}
-                      </a>{' '}
-                      {note.source.year}. {note.stance} la afirmación.
-                      Traducción automática del inglés.
-                    </p>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ol>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

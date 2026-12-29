@@ -7,7 +7,7 @@ import PublicButton from '@/components/PublicButton';
 import { SIGN_UP_URL } from '@/config/auth';
 import { FREE_FEATURES, PRO_FEATURES, PRO_PRICE } from '@/config/plans';
 import { UPGRADE_HREF } from '@/lib/plan';
-import { container, sectionSpacing, sectionTitle } from './container';
+import { container } from './container';
 
 type Audience = 'individual' | 'teams';
 
@@ -16,7 +16,7 @@ type Plan = {
   desc: string;
   price: string;
   unit: string;
-  yearly?: string;
+  note?: string;
   badge?: string;
   intro?: string;
   items: string[];
@@ -36,6 +36,7 @@ const PLANS: Record<Audience, Plan[]> = {
       desc: 'Para curiosos y primeras verificaciones.',
       price: '0€',
       unit: '/ mes',
+      note: 'Sin tarjeta para probar',
       items: FREE_FEATURES,
       cta: { label: 'Empezar con gratis', href: '/app', soft: true },
     },
@@ -44,7 +45,7 @@ const PLANS: Record<Audience, Plan[]> = {
       desc: 'Para periodistas y verificadores profesionales.',
       price: PRO_PRICE.month,
       unit: '/ mes',
-      yearly: `o ${PRO_PRICE.year} al año (2 meses gratis)`,
+      note: `o ${PRO_PRICE.year} al año (2 meses gratis)`,
       intro: 'Todo lo de Gratis, y además:',
       items: PRO_FEATURES,
       cta: {
@@ -62,7 +63,7 @@ const PLANS: Record<Audience, Plan[]> = {
       desc: 'Para redacciones, verificadores y agencias de comunicación.',
       price: '35€',
       unit: '/ persona / mes',
-      yearly: 'o 350€ por persona al año (2 meses gratis)',
+      note: 'o 350€ por persona al año (2 meses gratis)',
       badge: '2-150 usuarios',
       intro: 'Todo lo de Pro, y además:',
       items: [
@@ -104,17 +105,20 @@ export default function Pricing() {
     <section
       id="precios"
       aria-labelledby="pricing-title"
-      className={`bg-surface ${sectionSpacing}`}
+      className="py-24 max-md:py-18"
     >
       <div className={container}>
         <div className="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
           <div className="max-w-160">
-            <h2 id="pricing-title" className={sectionTitle}>
-              Gratis para probar, Pro para trabajar
+            <h2
+              id="pricing-title"
+              className="font-display text-display-sm font-normal tracking-[-0.005em] text-balance text-ink md:text-display-md"
+            >
+              Empieza gratis, crece cuando lo necesites
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-body">
-              Sin tarjeta para probar y precios con IVA incluido. El plan Equipo
-              está en acceso anticipado: apúntate y te avisamos en cuanto abra.
+              Precios con IVA incluido. El plan Equipo está en acceso
+              anticipado: apúntate y te avisamos en cuanto abra.
             </p>
           </div>
           <div
@@ -163,7 +167,7 @@ export default function Pricing() {
                 )}
               </div>
               <p className="mt-1 mb-6 text-sm text-muted md:min-h-5">
-                {plan.yearly}
+                {plan.note}
               </p>
               <PublicButton
                 href={
@@ -172,7 +176,7 @@ export default function Pricing() {
                     : (plan.cta.signedOutHref ?? plan.cta.href)
                 }
                 variant={plan.cta.soft ? 'soft' : 'primary'}
-                size="lg"
+                size="card"
                 className="w-full"
               >
                 {plan.cta.label}

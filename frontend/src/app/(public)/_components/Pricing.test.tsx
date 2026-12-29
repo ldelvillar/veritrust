@@ -34,6 +34,15 @@ describe('Pricing', () => {
     expect(screen.queryByText('Equipo')).toBeNull();
   });
 
+  it('says in the free card that trying needs no payment card', () => {
+    render(<Pricing />);
+
+    const free = screen.getByRole('heading', { name: 'Gratis' });
+    expect(free.closest('article')).toHaveTextContent(
+      'Sin tarjeta para probar'
+    );
+  });
+
   it('switches to the team and enterprise plans', () => {
     render(<Pricing />);
 
