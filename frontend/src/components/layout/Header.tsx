@@ -10,6 +10,7 @@ import Wordmark from '@/components/Wordmark';
 const navLinks = [
   { href: '/#como-funciona', label: 'Cómo funciona' },
   { href: '/ejemplo', label: 'Ejemplo' },
+  { href: '/bulos', label: 'Bulos' },
   { href: '/#casos', label: 'Casos de uso' },
   { href: '/#precios', label: 'Precios' },
 ];
@@ -61,7 +62,7 @@ export default function Header() {
           <Wordmark className="text-2xl" />
         </Link>
 
-        <div className="mx-auto hidden items-center gap-1 md:flex">
+        <div className="mx-auto hidden items-center gap-1 lg:flex">
           {navLinks.map(link => (
             <Link
               key={link.href}
@@ -73,7 +74,7 @@ export default function Header() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-3.5 md:flex">
+        <div className="hidden items-center gap-3.5 lg:flex">
           <Show when="signed-out">
             <SignInButton forceRedirectUrl="/app/analisis">
               <button className="cursor-pointer px-2.5 py-2 text-xs font-semibold tracking-[0.05em] text-body uppercase transition hover:text-primary">
@@ -94,7 +95,7 @@ export default function Header() {
 
         <button
           type="button"
-          className="ml-auto inline-flex items-center justify-center rounded-md border border-border px-3 py-2 text-sm font-medium transition hover:bg-surface md:hidden"
+          className="ml-auto inline-flex items-center justify-center rounded-md border border-border px-3 py-2 text-sm font-medium transition hover:bg-surface lg:hidden"
           aria-expanded={isMenuOpen}
           aria-controls="mobile-nav"
           aria-label="Abrir menú de navegación"
@@ -107,7 +108,7 @@ export default function Header() {
       {isMenuOpen && (
         <div
           id="mobile-nav"
-          className="fixed inset-0 z-70 flex h-dvh min-h-screen flex-col overflow-y-auto bg-white px-4 pt-6 pb-6 md:hidden"
+          className="fixed inset-0 z-70 flex h-dvh min-h-screen flex-col overflow-y-auto bg-white px-4 pt-6 pb-6 lg:hidden"
         >
           <div className="mb-5 flex items-center justify-between border-b border-border pb-4">
             <Link
