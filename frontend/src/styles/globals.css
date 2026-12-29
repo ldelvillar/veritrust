@@ -91,7 +91,7 @@
   --color-verdict-fake-g1: #e2607a;
   --color-verdict-fake-g2: #d23c5d;
 
-  /* Dark console of the agent mockups in «Cómo funciona»: surfaces, hairlines and text scale */
+  /* Dark console of the agent mockups in «Cómo funciona» and the MCP section: surfaces, hairlines and text scale */
   --color-console-panel: #0d3336;
   --color-console-label: #bcd3d0;
   --color-console-tag: #9ec5c2;
@@ -313,6 +313,26 @@ html {
   animation: typingDot 1.2s ease-in-out infinite;
 }
 
+/* Call travelling from the assistant to VeriTrust in the landing's MCP section. */
+@keyframes mcpTravel {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 1.5rem);
+    opacity: 0;
+  }
+}
+
+.animate-mcp-travel {
+  animation: mcpTravel 1.1s linear infinite;
+}
+
 /* Jump target in the report: a ring that fades, or holds still under reduced motion, until the class goes. */
 @keyframes flash {
   from {
@@ -342,7 +362,8 @@ html {
   .skeleton,
   .animate-thinking,
   .animate-pulse-ring::after,
-  .animate-typing-dot {
+  .animate-typing-dot,
+  .animate-caret {
     animation: none;
   }
 }
