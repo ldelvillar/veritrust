@@ -11,11 +11,16 @@ let user:
     }
   | undefined;
 
+// Like Clerk, a finished save leaves the hook a user that holds it.
+async function save({ unsafeMetadata }: { unsafeMetadata: object }) {
+  user = { unsafeMetadata: { ...unsafeMetadata }, updateMetadata };
+}
+
 vi.mock('@clerk/nextjs', () => ({ useUser: () => ({ user }) }));
 
 describe('useThemeState', () => {
   beforeEach(() => {
-    updateMetadata.mockReset().mockResolvedValue(undefined);
+    updateMetadata.mockReset().mockImplementation(save);
     user = { unsafeMetadata: {}, updateMetadata };
   });
 
@@ -42,20 +47,21 @@ describe('useThemeState', () => {
 
   it('shows a choice before it is saved in the account', async () => {
     let finish = () => {};
-    updateMetadata.mockReturnValue(
-      new Promise<void>(resolve => (finish = resolve))
-    );
+    updateMetadata.mockImplementation(async arg => {
+      await new Promise<void>(resolve => (finish = resolve));
+      await save(arg);
+    });
     const { result } = renderHook(() => useThemeState('system'));
 
-    let save: Promise<void> | undefined;
-    act(() => {
-      save = result.current.setTheme('dark');
+    let saving: Promise<void> | undefined;
+    await act(async () => {
+      saving = result.current.setTheme('dark');
     });
     expect(result.current.theme).toBe('dark');
 
     await act(async () => {
       finish();
-      await save;
+      await saving;
     });
     expect(updateMetadata).toHaveBeenCalledExactlyOnceWith({
       unsafeMetadata: { theme: 'dark' },
@@ -76,9 +82,10 @@ describe('useThemeState', () => {
 
   it('saves one choice at a time and ends with the last one', async () => {
     const releases: (() => void)[] = [];
-    updateMetadata.mockImplementation(
-      () => new Promise<void>(resolve => releases.push(resolve))
-    );
+    updateMetadata.mockImplementation(async arg => {
+      await new Promise<void>(resolve => releases.push(resolve));
+      await save(arg);
+    });
     const { result } = renderHook(() => useThemeState('system'));
 
     let saves: Promise<void>[] = [];
@@ -104,5 +111,38 @@ describe('useThemeState', () => {
       { unsafeMetadata: { theme: 'system' } },
     ]);
     expect(result.current.theme).toBe('system');
+  });
+
+  it('follows a later change made on another device', async () => {
+    const { result, rerender } = renderHook(() => useThemeState('system'));
+    await act(() => result.current.setTheme('dark'));
+
+    user = { unsafeMetadata: { theme: 'light' }, updateMetadata };
+    rerender();
+    expect(result.current.theme).toBe('light');
+  });
+
+  it('does not blame the last choice for an earlier failed save of the same theme', async () => {
+    let fail = () => {};
+    updateMetadata.mockImplementationOnce(
+      () => new Promise<void>((_, reject) => (fail = () => reject(new Error())))
+    );
+    const { result } = renderHook(() => useThemeState('system'));
+
+    let saves: Promise<void>[] = [];
+    await act(async () => {
+      saves = [result.current.setTheme('dark')];
+    });
+    act(() => {
+      saves.push(result.current.setTheme('light'));
+      saves.push(result.current.setTheme('dark'));
+    });
+    await act(async () => {
+      fail();
+      await Promise.all(saves);
+    });
+
+    expect(result.current.theme).toBe('dark');
+    expect(result.current.error).toBeNull();
   });
 });

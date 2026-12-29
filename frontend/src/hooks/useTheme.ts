@@ -26,10 +26,10 @@ export const ThemeContext = createContext<ThemeState | null>(null);
 
 export function useThemeState(initialTheme: Theme): ThemeState {
   const { user } = useUser();
-  // Shown at once, and kept until its save fails.
+  // Shown at once, until the account holds it or its save fails.
   const [chosen, setChosen] = useState<Theme | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const lastChosen = useRef<Theme | null>(null);
+  const lastChoice = useRef(0);
   const saves = useRef(Promise.resolve());
 
   const setTheme = useCallback(
@@ -37,17 +37,16 @@ export function useThemeState(initialTheme: Theme): ThemeState {
       if (!user) return Promise.resolve();
       setError(null);
       setChosen(theme);
-      lastChosen.current = theme;
+      const choice = ++lastChoice.current;
       // One save at a time, so the account ends with the last choice.
       saves.current = saves.current.then(async () => {
-        if (lastChosen.current !== theme) return;
+        if (lastChoice.current !== choice) return;
         try {
           await user.updateMetadata({ unsafeMetadata: { theme } });
         } catch {
-          if (lastChosen.current !== theme) return;
-          setChosen(null);
-          setError(SAVE_ERROR);
+          if (lastChoice.current === choice) setError(SAVE_ERROR);
         }
+        if (lastChoice.current === choice) setChosen(null);
       });
       return saves.current;
     },

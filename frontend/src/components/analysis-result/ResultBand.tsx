@@ -96,7 +96,7 @@ function PanelHeader({
         ariaLabel={help}
         trigger={<QuestionIcon className="size-4.25" aria-hidden="true" />}
         buttonClassName="grid size-7 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-        panelClassName="absolute top-full right-0 z-10 mt-2.25 w-65 rounded-xl bg-ink-deep px-3.5 py-3 text-left text-xs leading-normal font-medium text-surface-subtle shadow-[0_14px_34px_rgba(0,0,0,.32)] ring-1 ring-white/10 transition-opacity before:absolute before:right-3.25 before:bottom-full before:border-[7px] before:border-transparent before:border-b-ink-deep before:content-['']"
+        panelClassName="absolute top-full right-0 z-10 mt-2.25 w-65 rounded-xl bg-ink-deep px-3.5 py-3 text-left text-xs leading-normal font-medium text-white shadow-[0_14px_34px_rgba(0,0,0,.32)] ring-1 ring-white/10 transition-opacity before:absolute before:right-3.25 before:bottom-full before:border-[7px] before:border-transparent before:border-b-ink-deep before:content-['']"
       >
         {children}
       </Tooltip>
