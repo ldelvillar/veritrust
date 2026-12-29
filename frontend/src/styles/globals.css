@@ -362,7 +362,8 @@ html {
   .skeleton,
   .animate-thinking,
   .animate-pulse-ring::after,
-  .animate-typing-dot {
+  .animate-typing-dot,
+  .animate-caret {
     animation: none;
   }
 }

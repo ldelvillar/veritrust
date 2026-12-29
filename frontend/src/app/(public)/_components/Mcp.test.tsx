@@ -103,6 +103,14 @@ describe('Mcp', () => {
     ).toHaveAttribute('href', href);
   });
 
+  it('gives screen readers the whole reply while it is being written', () => {
+    render(<Mcp />);
+    act(() => void vi.advanceTimersByTime(1000));
+
+    const replies = screen.getAllByText(/^Falso en los dos casos/);
+    expect(replies.some(reply => !reply.closest('[aria-hidden]'))).toBe(true);
+  });
+
   it('says so when the address cannot be copied', async () => {
     writeText.mockRejectedValueOnce(new Error('denied'));
     render(<Mcp />);

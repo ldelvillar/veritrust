@@ -335,7 +335,11 @@ export default function Mcp() {
               <ClaudeIcon className="size-5" aria-hidden />
               Claude
             </p>
-            <div className="grid flex-1 grid-cols-1">
+            <div className="sr-only">
+              <p>{scene.prompt}</p>
+              <p>{scene.reply}</p>
+            </div>
+            <div aria-hidden className="grid flex-1 grid-cols-1">
               {SCENES.map((other, i) => (
                 <div key={other.name} className={shown(i)}>
                   <Conversation
@@ -353,7 +357,9 @@ export default function Mcp() {
               <span className="flex min-w-0 justify-end overflow-hidden whitespace-pre">
                 {scene.prompt.slice(0, frame.typed ?? 0)}
               </span>
-              <span className="animate-caret ml-0.5 h-4.5 w-2 shrink-0 bg-verdict-real-on-dark motion-reduce:animate-none" />
+              <span
+                className={`ml-0.5 h-4.5 w-2 shrink-0 bg-verdict-real-on-dark ${isPlaying ? 'animate-caret' : ''}`}
+              />
             </div>
           </div>
 

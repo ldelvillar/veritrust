@@ -91,6 +91,49 @@ function buildClients(
         </>,
       ],
     },
+    {
+      name: 'Cursor',
+      steps: [
+        <>
+          Añade el servidor al archivo{' '}
+          <code className={CODE_CLASS}>~/.cursor/mcp.json</code>:{' '}
+          <code
+            className={CODE_CLASS}
+          >{`{ "mcpServers": { "veritrust": { "url": "${serverUrl}" } } }`}</code>
+        </>,
+        <>
+          En los ajustes de MCP de Cursor, conecta VeriTrust e inicia sesión con
+          tu cuenta en el navegador.
+        </>,
+      ],
+    },
+    {
+      name: 'Grok',
+      steps: [
+        <>
+          Abre <strong>grok.com/connectors</strong>, crea un conector nuevo y
+          elige la opción personalizada (<em>Custom</em>).
+        </>,
+        <>
+          Pega la dirección del servidor e inicia sesión con tu cuenta de
+          VeriTrust.
+        </>,
+      ],
+    },
+    {
+      name: 'Gemini',
+      steps: [
+        <>
+          En la web de Gemini, abre los ajustes, entra en las aplicaciones
+          conectadas y añade una personalizada (<em>Custom apps</em>). Según tu
+          cuenta y tu país puede que esta opción no esté disponible.
+        </>,
+        <>
+          Pega la dirección del servidor e inicia sesión con tu cuenta de
+          VeriTrust.
+        </>,
+      ],
+    },
   ];
 }
 
@@ -121,8 +164,8 @@ export default function McpCard() {
             Conecta tu asistente de IA
           </h2>
           <p className="mt-1 text-sm font-medium text-muted">
-            Verifica afirmaciones médicas desde Claude, ChatGPT o Claude Code
-            sin salir de la conversación.
+            Verifica afirmaciones médicas desde Claude, ChatGPT, Cursor, Grok o
+            Gemini sin salir de la conversación.
           </p>
         </div>
       </div>
