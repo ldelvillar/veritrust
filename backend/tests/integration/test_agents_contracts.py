@@ -813,6 +813,11 @@ _ONLY = "La curcumina se encuentra solo en la cúrcuma."
     [
         ((_CURRY, _ONLY), (_CURRY, _ONLY), (True, True)),
         ((_CURRY, _ONLY), ("«la cúrcuma da su  color al curry»", _ONLY), (True, True)),
+        (
+            (_CURRY, 'El "ayuno" baja la glucosa un 30 %'),
+            (_CURRY, "El «ayuno» baja la glucosa un 30%"),
+            (True, True),
+        ),
         ((_CURRY, _ONLY), (_ONLY, _CURRY), (False, False)),
         ((_CURRY, _ONLY), (_CURRY, _CURRY), (True, False)),
         ((_CURRY, _ONLY), ("Afirmación 1", ""), (False, False)),
@@ -823,6 +828,7 @@ _ONLY = "La curcumina se encuentra solo en la cúrcuma."
     ids=[
         "exact",
         "other-spacing-and-quotes",
+        "other-inner-quotes",
         "swapped",
         "repeated",
         "number-only-or-empty",

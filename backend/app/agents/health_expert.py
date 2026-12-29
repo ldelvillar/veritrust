@@ -2,6 +2,7 @@
 
 import logging
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import replace
 from functools import lru_cache
@@ -250,9 +251,10 @@ def _headline(raw: str) -> str | None:
     return headline
 
 
-def _plain(text: str) -> str:
-    """A text without the spacing, case, quotes or final period that a faithful copy may change."""
-    return " ".join(text.casefold().split()).strip(" .\"'«»“”")
+def _words(text: str) -> list[str]:
+    """The words, figures and comparison signs of a text in order, which a faithful copy keeps whatever its case, quotes or spacing."""
+    normal = unicodedata.normalize("NFKC", text).casefold()
+    return re.findall(r"\w+|[<>≤≥=+]", normal)
 
 
 def _report(
@@ -275,7 +277,7 @@ def _report(
     # The model may order the reasons its own way, so one counts only after an exact copy of its claim, unless there is a single claim.
     reasons = tuple(
         (_clean(reason) or None)
-        if len(claims) == 1 or _plain(copy) == _plain(_neutralize_delimiters(claim))
+        if len(claims) == 1 or _words(copy) == _words(_neutralize_delimiters(claim))
         else None
         for claim, copy, reason in zip(
             claims, copies, REPORT.in_order(answer, len(claims)), strict=True
