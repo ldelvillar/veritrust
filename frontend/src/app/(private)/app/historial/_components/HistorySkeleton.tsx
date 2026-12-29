@@ -1,6 +1,9 @@
 import { useTranslations } from 'next-intl';
 import PageHeader from '@/components/PageHeader';
 
+// Skeleton rows with the same silhouette as a result card.
+export function SkeletonRows({ count }: { count: number }) {
+  return (
     <div className="flex flex-col gap-3">
       {Array.from({ length: count }).map((_, i) => (
         <div
