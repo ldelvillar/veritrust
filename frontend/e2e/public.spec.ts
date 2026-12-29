@@ -71,3 +71,51 @@ test('the demo request form confirms the request', async ({ page }) => {
     page.getByRole('heading', { name: '¡Solicitud recibida!' })
   ).toBeVisible();
 });
+
+test('every page in the sitemap describes itself to search engines and social networks', async ({
+  page,
+  request,
+}) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
+  expect(urls.length).toBeGreaterThan(0);
+
+  const titles = new Set<string>();
+  const descriptions = new Set<string>();
+  const images = new Set<string>();
+  for (const url of urls) {
+    await page.goto(new URL(url).pathname, { waitUntil: 'domcontentloaded' });
+    const title = await page.title();
+    const meta = (selector: string) =>
+      page.locator(`head meta[${selector}]`).getAttribute('content');
+
+    titles.add(title);
+    descriptions.add((await meta('name="description"')) ?? '');
+
+    const canonical = page.locator('head link[rel="canonical"]');
+    await expect(canonical, url).toHaveAttribute('href', url);
+    expect(await meta('property="og:url"'), url).toBe(url);
+    expect(await meta('property="og:title"'), url).toBe(title);
+    expect(await meta('name="robots"'), url).not.toContain('noindex');
+
+    images.add(new URL((await meta('property="og:image"'))!).pathname);
+
+    await expect(page.getByRole('heading', { level: 1 }), url).toHaveCount(1);
+
+    // Every node that structured data points to must be defined on the same page.
+    const jsonLd = await page
+      .locator('script[type="application/ld+json"]')
+      .textContent();
+    const nodes: { '@id': string }[] = JSON.parse(jsonLd!)['@graph'];
+    const defined = nodes.map(node => node['@id']);
+    const referenced = [...jsonLd!.matchAll(/\{"@id":"([^"]+)"\}/g)];
+    expect(defined, url).toEqual(
+      expect.arrayContaining(referenced.map(match => match[1]))
+    );
+  }
+  for (const image of images) {
+    expect((await request.get(image)).status(), image).toBe(200);
+  }
+  expect(titles.size).toBe(urls.length);
+  expect(descriptions.size).toBe(urls.length);
+});

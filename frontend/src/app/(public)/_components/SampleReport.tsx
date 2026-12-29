@@ -109,9 +109,9 @@ export default function SampleReport() {
                 <span className="text-xs font-extrabold tracking-[0.06em] text-verdict-fake-ink uppercase">
                   Falso
                 </span>
-                <h4 className="my-1.5 text-2xl font-semibold text-ink">
+                <p className="my-1.5 text-2xl font-semibold text-ink">
                   Credibilidad baja
-                </h4>
+                </p>
                 <p className="text-sm leading-snug text-muted">
                   Las fuentes recuperadas contradicen las dos afirmaciones.
                 </p>

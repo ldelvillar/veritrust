@@ -6,6 +6,7 @@ import '@/env/server';
 import { SITE_CONFIG } from '@/config/site';
 import { AFTER_AUTH_URL, SIGN_IN_URL, SIGN_UP_URL } from '@/config/auth';
 import { clerkLocalization } from '@/config/clerk';
+import { socialMetadata } from '@/lib/seo';
 import '@/styles/globals.css';
 
 const onest = Onest({
@@ -29,34 +30,16 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_CONFIG.name}`,
   },
   description: SITE_CONFIG.seo.defaultDescription,
-  openGraph: {
-    title: SITE_CONFIG.seo.defaultTitle,
-    description: SITE_CONFIG.seo.defaultDescription,
-    siteName: SITE_CONFIG.name,
-    type: 'website',
-    url: new URL(SITE_CONFIG.domain),
-    locale: 'es_ES',
-    images: [
-      {
-        url: SITE_CONFIG.seo.defaultImage,
-        width: SITE_CONFIG.seo.defaultImageWidth,
-        height: SITE_CONFIG.seo.defaultImageHeight,
-        alt: SITE_CONFIG.seo.defaultImageAlt,
-      },
+  ...socialMetadata(
+    SITE_CONFIG.seo.defaultTitle,
+    SITE_CONFIG.seo.defaultDescription
+  ),
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/images/logo-192x192.png', sizes: '192x192', type: 'image/png' },
     ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: SITE_CONFIG.seo.defaultTitle,
-    description: SITE_CONFIG.seo.defaultDescription,
-    images: [
-      {
-        url: SITE_CONFIG.seo.defaultImage,
-        width: SITE_CONFIG.seo.defaultImageWidth,
-        height: SITE_CONFIG.seo.defaultImageHeight,
-        alt: SITE_CONFIG.seo.defaultImageAlt,
-      },
-    ],
+    apple: { url: '/images/logo-180x180.png', sizes: '180x180' },
   },
 };
 

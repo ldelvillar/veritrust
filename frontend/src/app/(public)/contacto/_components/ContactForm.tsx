@@ -115,9 +115,9 @@ export default function ContactForm() {
         </div>
       ) : (
         <>
-          <h3 className="font-display text-2xl leading-[1.1] font-normal tracking-[-0.005em] text-ink">
+          <h2 className="font-display text-2xl leading-[1.1] font-normal tracking-[-0.005em] text-ink">
             Envíanos un <em className="italic">mensaje</em>
-          </h3>
+          </h2>
           <p className="mt-1.5 mb-6 text-sm leading-snug text-muted">
             Rellena el formulario y te responderemos en menos de 24&nbsp;h
             laborables.

@@ -2,14 +2,21 @@ import type { Metadata } from 'next';
 
 import DocumentIcon from '@/assets/Document';
 import AnalysisResult from '@/components/AnalysisResult';
+import JsonLd from '@/components/JsonLd';
 import PublicButton from '@/components/PublicButton';
 import type { ReportView } from '@/components/analysis-result/types';
+import { pageJsonLd, publicMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Informe de ejemplo',
+const PAGE = {
+  path: '/ejemplo',
+  title: '¿La vitamina C previene el resfriado? Ejemplo',
   description:
-    'Análisis real de VeriTrust sobre un texto de prueba, para ver cómo se presenta un informe de credibilidad.',
+    'Mira un informe real de VeriTrust: analiza si la vitamina C en dosis altas previene el resfriado, afirmación por afirmación y con sus fuentes científicas.',
 };
+
+export const metadata: Metadata = publicMetadata(PAGE);
+
+const jsonLd = pageJsonLd(PAGE, { breadcrumb: 'Informe de ejemplo' });
 
 // Real Analysis from 14 Oct 2026, copied from the API, with its title, databases and study types added by hand, its quotes from the real quoting step (source_quotes v3) run on these abstracts and their translations from source_quotes v5 run on those quotes, and its headline, summary and reasons condensed by hand from its original report, since all came later.
 const SAMPLE_REPORT: ReportView = {
@@ -149,6 +156,7 @@ const SAMPLE_REPORT: ReportView = {
 export default function EjemploPage() {
   return (
     <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-8 md:px-6 lg:py-10">
+      <JsonLd data={jsonLd} />
       <div className="mx-auto mb-6 flex w-full max-w-4xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/15 bg-primary/8 px-5 py-4">
         <p className="flex items-center gap-2.5 text-sm font-semibold text-body">
           <DocumentIcon

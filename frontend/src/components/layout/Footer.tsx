@@ -8,6 +8,7 @@ const columns = [
       { label: 'Cómo funciona', href: '/#como-funciona' },
       { label: 'Características', href: '/#features' },
       { label: 'Precios', href: '/#precios' },
+      { label: 'Informe de ejemplo', href: '/ejemplo' },
       { label: 'Analizar', href: '/app/analisis' },
     ],
   },
@@ -57,9 +58,9 @@ export default function Footer() {
 
           {columns.map(column => (
             <div key={column.title}>
-              <h5 className="mb-4 text-sm font-bold tracking-[0.06em] text-white uppercase">
+              <p className="mb-4 text-sm font-bold tracking-[0.06em] text-white uppercase">
                 {column.title}
-              </h5>
+              </p>
               {column.links.map(link =>
                 link.href.startsWith('mailto:') ? (
                   <a

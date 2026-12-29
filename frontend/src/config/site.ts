@@ -12,14 +12,17 @@ export const SITE_CONFIG = {
   },
 
   seo: {
-    defaultTitle: 'Detector de Desinformación Médica con IA | VeriTrust',
+    defaultTitle: 'Detector de desinformación médica con IA | VeriTrust',
     defaultDescription:
-      'Detector de desinformación médica con IA. VeriTrust verifica afirmaciones médicas una a una y cita la literatura científica en que se basa (PubMed, Europe PMC).',
+      'Comprueba bulos y noticias de salud con IA. VeriTrust verifica cada afirmación de un texto o enlace y cita sus fuentes científicas. Empieza gratis.',
     appDescription:
-      'Detector inteligente de desinformación médica. Utiliza un sistema multiagente de IA para examinar textos, enlaces y documentos médicos, comparando afirmaciones directas con literatura científica de forma automática y transparente.',
-    defaultImage: '/images/logo-1200x654.png',
-    defaultImageWidth: 1200,
-    defaultImageHeight: 654,
-    defaultImageAlt: 'Logo de VeriTrust',
+      'Detector de desinformación médica. Utiliza un sistema multiagente de IA para examinar textos, enlaces y documentos médicos, y contrasta cada afirmación con la literatura científica.',
+    image: {
+      url: '/images/og-1200x630.png',
+      width: 1200,
+      height: 630,
+      alt: 'VeriTrust, detector de desinformación médica con IA',
+    },
+    logo: { url: '/images/logo-512x512.png', size: 512 },
   },
 } as const;
