@@ -46,6 +46,8 @@ interface ResultProps {
   pollError?: string | null;
   onRetryPoll?: () => void;
   isPublic?: boolean;
+  // h2 when the report sits inside a page with its own title.
+  titleLevel?: 'h1' | 'h2';
   pdfLocked?: boolean;
 }
 
@@ -58,6 +60,7 @@ export default function AnalysisResult({
   pollError,
   onRetryPoll,
   isPublic = false,
+  titleLevel,
   pdfLocked = false,
 }: ResultProps) {
   const deleteButton = reportActions && (
@@ -155,6 +158,7 @@ export default function AnalysisResult({
     <div className="flex w-full flex-col gap-8">
       <ReportTitleBar
         title={result.title || 'Resultado del análisis'}
+        titleLevel={titleLevel}
         actions={menuActions}
         onShare={reportActions?.onShare}
         bleed={!isPublic}

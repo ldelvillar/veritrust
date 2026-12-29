@@ -9,6 +9,10 @@ const columns = [
       { label: 'Características', href: '/#features' },
       { label: 'Precios', href: '/#precios' },
       { label: 'Informe de ejemplo', href: '/ejemplo' },
+      {
+        label: 'Azúcar e hiperactividad',
+        href: '/bulos/azucar-hiperactividad',
+      },
       { label: 'Analizar', href: '/app/analisis' },
     ],
   },
