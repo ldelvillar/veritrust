@@ -59,7 +59,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
           subtitle="Actividad, credibilidad y riesgos detectados en el conjunto de tus análisis."
           actions={<RangeSelector value={range} onChange={setRange} />}
         />
-        <div className="flex flex-col items-center gap-4 rounded-2xl border border-line bg-white px-8 py-16 text-center shadow-sm">
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-line bg-card px-8 py-16 text-center shadow-sm">
           <div className="grid size-14 place-items-center rounded-2xl bg-danger-soft text-danger-ink">
             <WarningIcon className="size-7" />
           </div>
@@ -164,7 +164,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
       <VerdictDistributionCard distribution={dashboard.verdict_distribution} />
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.62fr_1fr]">
-        <section className="flex flex-col rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
+        <section className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg leading-tight font-bold tracking-[-0.015em] text-ink">

@@ -136,7 +136,7 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
               cx={q.x.toFixed(1)}
               cy={q.y.toFixed(1)}
               r={3.4}
-              fill="#fff"
+              fill="var(--color-card)"
               stroke="var(--color-primary)"
               strokeWidth={2.4}
             />

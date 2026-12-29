@@ -121,7 +121,7 @@ export default function HelpSearch({
           event.preventDefault();
           navigateToFirstResult();
         }}
-        className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-[0_14px_34px_rgba(10,43,46,.24)] sm:gap-3 sm:px-4.5"
+        className="flex items-center gap-2 rounded-2xl bg-card px-3 py-2 shadow-[0_14px_34px_rgba(10,43,46,.24)] sm:gap-3 sm:px-4.5"
       >
         <label htmlFor="help-search" className="sr-only">
           Buscar en el centro de ayuda
@@ -161,7 +161,7 @@ export default function HelpSearch({
       </form>
 
       {trimmedQuery.length > 0 && (
-        <div className="mt-3 overflow-hidden rounded-2xl border border-white/70 bg-white text-ink shadow-[0_16px_34px_rgba(10,43,46,.2)]">
+        <div className="mt-3 overflow-hidden rounded-2xl border border-card/70 bg-card text-ink shadow-[0_16px_34px_rgba(10,43,46,.2)]">
           {results.length > 0 ? (
             <div className="max-h-80 overflow-y-auto">
               {results.map(result => (

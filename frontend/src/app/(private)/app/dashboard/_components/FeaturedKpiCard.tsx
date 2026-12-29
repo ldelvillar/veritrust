@@ -27,7 +27,7 @@ export default function FeaturedKpiCard({
   hint,
 }: FeaturedKpiCardProps) {
   return (
-    <article className="relative flex items-center gap-5 rounded-2xl border border-line bg-white p-5.5 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_40px_rgba(18,33,31,.16)]">
+    <article className="relative flex items-center gap-5 rounded-2xl border border-line bg-card p-5.5 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_40px_rgba(18,33,31,.16)]">
       <div
         className="grid size-11.5 shrink-0 place-items-center rounded-xl"
         style={{ background: tint, color }}

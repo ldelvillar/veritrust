@@ -58,7 +58,7 @@ export default function ShareDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4"
       onClick={() => {
         if (!isSharing) onClose();
       }}
@@ -69,7 +69,7 @@ export default function ShareDialog({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         onClick={event => event.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-border bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl"
       >
         <div className="flex items-start gap-4">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">

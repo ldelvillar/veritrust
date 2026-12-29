@@ -46,7 +46,7 @@ export default function AccountSummaryCard({
   return (
     <section
       aria-labelledby="cuenta-resumen-title"
-      className="rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] md:p-7"
+      className="rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] md:p-7"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -93,7 +93,7 @@ export default function AccountSummaryCard({
             ) : (
               <span
                 aria-hidden
-                className="grid size-14 shrink-0 place-items-center rounded-full bg-primary text-xl font-bold text-white"
+                className="grid size-14 shrink-0 place-items-center rounded-full bg-primary-fill text-xl font-bold text-white"
               >
                 {initials}
               </span>
@@ -108,7 +108,7 @@ export default function AccountSummaryCard({
 
           <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-line pt-6 sm:grid-cols-2">
             <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-subtle px-4 py-3.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-white text-accent">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-card text-accent">
                 <CalendarIcon className="size-4.5" aria-hidden />
               </span>
               <div className="min-w-0">
@@ -121,7 +121,7 @@ export default function AccountSummaryCard({
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-subtle px-4 py-3.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-white text-accent">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-card text-accent">
                 <ListIcon className="size-4.5" aria-hidden />
               </span>
               <div className="min-w-0">

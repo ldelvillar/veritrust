@@ -170,7 +170,7 @@ function Notice({
       role={role}
       className={`flex items-start gap-3.5 rounded-xl border px-4 py-3.5 ${NOTICE_TONE[tone]}`}
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-card">
         <Icon className="size-4.5" />
       </span>
       <div className="min-w-0 flex-1">
@@ -195,7 +195,7 @@ function SubmittedContent({
   'sourceType' | 'inputText' | 'inputUrl' | 'fileFilename'
 >) {
   const bubble =
-    'self-end border border-line bg-white rounded-tl-3xl rounded-tr-3xl rounded-br-md rounded-bl-3xl';
+    'self-end border border-line bg-card rounded-tl-3xl rounded-tr-3xl rounded-br-md rounded-bl-3xl';
 
   if (sourceType === 'url' && inputUrl) {
     return (
@@ -329,7 +329,7 @@ export default function PendingAnalysis({
         <div className="flex items-start gap-3.5">
           <div
             aria-hidden="true"
-            className="animate-pulse-ring relative isolate grid size-8.5 shrink-0 place-items-center rounded-xl bg-primary text-white"
+            className="animate-pulse-ring relative isolate grid size-8.5 shrink-0 place-items-center rounded-xl bg-primary-fill text-white"
           >
             <ShieldIcon className="size-4.5" />
           </div>
@@ -470,7 +470,7 @@ export default function PendingAnalysis({
         </div>
       </div>
 
-      <div className="sticky bottom-6 mt-8 flex flex-wrap items-center gap-3 rounded-3xl border border-line-strong bg-white py-3.5 pr-3.5 pl-5 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.08)]">
+      <div className="sticky bottom-6 mt-8 flex flex-wrap items-center gap-3 rounded-3xl border border-line-strong bg-card py-3.5 pr-3.5 pl-5 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.08)]">
         <div className="min-w-0 flex-[1_1_300px]">
           <p className="text-sm font-semibold text-ink">
             El informe aparecerá aquí en cuanto termine el análisis

@@ -3,6 +3,16 @@ import type { ComponentProps } from 'react';
 
 type ClerkAppearance = NonNullable<ComponentProps<typeof SignIn>['appearance']>;
 
+const sharedVariables = {
+  colorForeground: 'var(--color-ink)',
+  colorMutedForeground: 'var(--color-muted)',
+  colorInput: 'var(--color-surface-subtle)',
+  colorInputForeground: 'var(--color-ink)',
+  colorDanger: 'var(--color-danger)',
+  colorSuccess: 'var(--color-success)',
+  colorPrimary: 'var(--color-primary)',
+};
+
 export const clerkAppearance: ClerkAppearance = {
   options: {
     socialButtonsVariant: 'blockButton',
@@ -11,16 +21,10 @@ export const clerkAppearance: ClerkAppearance = {
     showOptionalFields: true,
   },
   variables: {
-    colorPrimary: 'var(--color-primary)',
-    colorForeground: 'var(--color-ink)',
-    colorMutedForeground: 'var(--color-muted)',
+    ...sharedVariables,
     colorBackground: 'white',
-    colorInput: 'var(--color-surface-subtle)',
-    colorInputForeground: 'var(--color-ink)',
     colorBorder: 'var(--color-line-strong)',
     colorRing: 'var(--color-primary-soft-strong)',
-    colorDanger: 'var(--color-danger)',
-    colorSuccess: 'var(--color-success)',
     borderRadius: '2px',
   },
   elements: {
@@ -43,3 +47,14 @@ export const clerkAppearance: ClerkAppearance = {
     footerActionLink: 'font-semibold text-primary hover:text-primary-strong',
   },
 };
+
+// Clerk's menus and dialogs inside the app, whose colours follow its theme.
+export const clerkAppAppearance = {
+  variables: {
+    ...sharedVariables,
+    colorPrimaryForeground: 'var(--color-card)',
+    colorMuted: 'var(--color-surface-subtle)',
+    colorBackground: 'var(--color-card)',
+    colorNeutral: 'var(--color-ink)',
+  },
+} satisfies ClerkAppearance;

@@ -23,7 +23,7 @@ export default function HelpSteps({ steps }: HelpStepsProps) {
         {steps.map(step => (
           <div
             key={step.n}
-            className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5.5 shadow-sm"
+            className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-5.5 shadow-sm"
           >
             <div className="grid size-8.5 place-items-center rounded-lg bg-primary-soft text-base font-bold text-accent">
               {step.n}

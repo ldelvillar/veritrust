@@ -98,7 +98,7 @@ export default function PdfDocument({ file, className }: PdfDocumentProps) {
           </div>
 
           {numPages > 1 && (
-            <div className="flex items-center justify-center gap-4 border-t border-line bg-white px-4 py-2.5">
+            <div className="flex items-center justify-center gap-4 border-t border-line bg-card px-4 py-2.5">
               <button
                 type="button"
                 onClick={() => setPage(value => Math.max(1, value - 1))}

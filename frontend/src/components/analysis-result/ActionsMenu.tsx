@@ -71,7 +71,7 @@ export default function ActionsMenu({
       <ul
         id={panelId}
         hidden={!open}
-        className="absolute top-full left-0 z-30 mt-2 w-56 rounded-xl border border-line bg-white p-1.5 shadow-lg"
+        className="absolute top-full left-0 z-30 mt-2 w-56 rounded-xl border border-line bg-card p-1.5 shadow-lg"
       >
         {actions.map(action => {
           const content = (

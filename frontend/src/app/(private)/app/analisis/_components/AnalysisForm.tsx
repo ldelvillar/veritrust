@@ -215,7 +215,7 @@ export default function AnalysisForm({
       <div
         role="tablist"
         aria-label="Método de entrada del contenido"
-        className="absolute bottom-3.5 left-3.5 inline-flex gap-0.75 rounded-xl border border-line bg-white p-1 shadow-[0_2px_8px_rgba(12,79,82,.12)]"
+        className="absolute bottom-3.5 left-3.5 inline-flex gap-0.75 rounded-xl border border-line bg-card p-1 shadow-[0_2px_8px_rgba(12,79,82,.12)]"
       >
         {tabs.map(({ id, label, Icon }) => (
           <button
@@ -246,7 +246,7 @@ export default function AnalysisForm({
       <button
         type="submit"
         disabled={isLoading || !canRun}
-        className="absolute right-3.5 bottom-3.5 flex size-10 items-center justify-center rounded-lg bg-primary text-white transition-colors hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-50"
+        className="absolute right-3.5 bottom-3.5 flex size-10 items-center justify-center rounded-lg bg-primary-fill text-white transition-colors hover:bg-primary-fill-strong disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isLoading ? (
           <Spinner className="size-4.5 animate-spin" />
@@ -272,7 +272,7 @@ export default function AnalysisForm({
             <label htmlFor="analysis-text" className="sr-only">
               Pega el texto o la afirmación a verificar
             </label>
-            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_var(--color-primary-soft)]">
+            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:shadow-[0_0_0_4px_var(--color-primary-soft)]">
               <textarea
                 id="analysis-text"
                 name="text"
@@ -299,7 +299,7 @@ export default function AnalysisForm({
             <label htmlFor="analysis-url" className="sr-only">
               Introduce la URL del artículo
             </label>
-            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_var(--color-primary-soft)]">
+            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:shadow-[0_0_0_4px_var(--color-primary-soft)]">
               <div className="flex items-center py-5">
                 <span className="pr-1 pl-4 text-sm font-bold text-muted">
                   https://
@@ -383,7 +383,7 @@ export default function AnalysisForm({
                       .map(t => (
                         <span
                           key={t}
-                          className="rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-bold tracking-wide text-muted"
+                          className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-bold tracking-wide text-muted"
                         >
                           {t}
                         </span>
@@ -456,14 +456,14 @@ export default function AnalysisForm({
           <button
             type="button"
             onClick={() => setFormData({ ...formData, text: EXAMPLE_TEXT_1 })}
-            className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong"
+            className="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong"
           >
             Vitamina C y resfriado
           </button>
           <button
             type="button"
             onClick={() => setFormData({ ...formData, text: EXAMPLE_TEXT_2 })}
-            className="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong"
+            className="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong"
           >
             Sol y vitamina D
           </button>

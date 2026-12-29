@@ -273,7 +273,7 @@ export default function HistoryResultsTable({
   // Matches on other pages, so this page was emptied by a delete, an unpin or a stale link.
   if (!isLoading && !errorMessage && history.length === 0 && totalCount > 0) {
     return (
-      <div className="rounded-2xl border border-line bg-white shadow-sm">
+      <div className="rounded-2xl border border-line bg-card shadow-sm">
         <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
           <h3 className="text-lg font-bold tracking-tight text-ink">
             Esta página ya no tiene análisis
@@ -297,7 +297,7 @@ export default function HistoryResultsTable({
 
   if (!isLoading && !errorMessage && history.length === 0) {
     return (
-      <div className="rounded-2xl border border-line bg-white shadow-sm">
+      <div className="rounded-2xl border border-line bg-card shadow-sm">
         <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
           <div className="flex size-15 items-center justify-center rounded-2xl bg-primary-soft text-primary">
             {hasActiveFilters ? (
@@ -434,7 +434,7 @@ export default function HistoryResultsTable({
             return (
               <li
                 key={item.analysis_id}
-                className="group relative flex flex-wrap items-center gap-3.5 overflow-hidden rounded-2xl border border-line bg-white py-4 pr-4 pl-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md sm:flex-nowrap sm:gap-4.5 sm:py-4.5 sm:pr-5.5 sm:pl-6"
+                className="group relative flex flex-wrap items-center gap-3.5 overflow-hidden rounded-2xl border border-line bg-card py-4 pr-4 pl-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md sm:flex-nowrap sm:gap-4.5 sm:py-4.5 sm:pr-5.5 sm:pl-6"
               >
                 <div
                   className="absolute inset-y-0 left-0 w-1"
@@ -597,7 +597,7 @@ export default function HistoryResultsTable({
               onClick={() => onPageChange(safePage - 1)}
               disabled={paginationDisabled || safePage === 1}
               aria-label="Página anterior"
-              className="flex size-9.5 items-center justify-center rounded-lg border border-line-strong bg-white text-sm font-bold text-muted transition hover:enabled:border-primary hover:enabled:text-primary disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex size-9.5 items-center justify-center rounded-lg border border-line-strong bg-card text-sm font-bold text-muted transition hover:enabled:border-primary hover:enabled:text-primary disabled:cursor-not-allowed disabled:opacity-45"
             >
               ‹
             </button>
@@ -613,8 +613,8 @@ export default function HistoryResultsTable({
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex size-9.5 items-center justify-center rounded-lg text-sm font-bold transition ${
                     isActive
-                      ? 'bg-primary text-white shadow-[0_6px_16px_rgba(12,79,82,.3)]'
-                      : 'border border-line-strong bg-white text-muted hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-45'
+                      ? 'bg-primary-fill text-white shadow-[0_6px_16px_rgba(12,79,82,.3)]'
+                      : 'border border-line-strong bg-card text-muted hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-45'
                   }`}
                 >
                   {page}
@@ -627,7 +627,7 @@ export default function HistoryResultsTable({
               onClick={() => onPageChange(safePage + 1)}
               disabled={paginationDisabled || safePage === totalPages}
               aria-label="Página siguiente"
-              className="flex size-9.5 items-center justify-center rounded-lg border border-line-strong bg-white text-sm font-bold text-muted transition hover:enabled:border-primary hover:enabled:text-primary disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex size-9.5 items-center justify-center rounded-lg border border-line-strong bg-card text-sm font-bold text-muted transition hover:enabled:border-primary hover:enabled:text-primary disabled:cursor-not-allowed disabled:opacity-45"
             >
               ›
             </button>

@@ -10,7 +10,7 @@ export function SkeletonRows({ count = 5 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="relative flex items-center gap-4.5 overflow-hidden rounded-2xl border border-line bg-white py-4.5 pr-5.5 pl-6 shadow-sm"
+          className="relative flex items-center gap-4.5 overflow-hidden rounded-2xl border border-line bg-card py-4.5 pr-5.5 pl-6 shadow-sm"
         >
           <span
             className="absolute inset-y-0 left-0 w-1 bg-line-strong"
@@ -53,7 +53,7 @@ export default function HistorySkeleton() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="relative overflow-hidden rounded-2xl border border-line bg-white p-[18px_20px_20px] shadow-sm"
+            className="relative overflow-hidden rounded-2xl border border-line bg-card p-[18px_20px_20px] shadow-sm"
           >
             <div className="skeleton mb-3.5 h-7.5 w-11.5 rounded-lg" />
             <div className="skeleton h-3.25 w-[72%] rounded-md" />
