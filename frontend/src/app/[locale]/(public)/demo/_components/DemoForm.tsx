@@ -1,7 +1,8 @@
 'use client';
 
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+
 import BuildingIcon from '@/assets/Building';
 import CheckIcon from '@/assets/Check';
 import InstitutionIcon from '@/assets/Institution';
@@ -9,6 +10,7 @@ import NewspaperIcon from '@/assets/Newspaper';
 import ShieldIcon from '@/assets/Shield';
 import Spinner from '@/assets/Spinner';
 import WarningIcon from '@/assets/Warning';
+import LocaleLink from '@/components/LocaleLink';
 import PublicButton from '@/components/PublicButton';
 import { useContactSubmission } from '@/hooks/useContactSubmission';
 
@@ -18,8 +20,8 @@ type Values = {
   org: string;
   cargo: string;
   perfil: string;
-  volumen: string;
-  equipo: string;
+  volumen: Volume | '';
+  equipo: TeamSize | '';
   mensaje: string;
   consent: boolean;
 };
@@ -29,18 +31,21 @@ type FieldErrors = Partial<Record<RequiredKey, boolean>>;
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
-const volumenOpts = [
-  'Menos de 100 análisis / mes',
-  '100 – 500 análisis / mes',
-  '500 – 2.000 análisis / mes',
-  'Más de 2.000 análisis / mes',
-];
-const equipoOpts = [
-  '1 – 5 personas',
-  '6 – 20 personas',
-  '21 – 100 personas',
-  'Más de 100 personas',
-];
+// The team reads the answers in Spanish, whatever language the form is in.
+const VOLUMES = {
+  under100: 'Menos de 100 análisis / mes',
+  to500: '100 – 500 análisis / mes',
+  to2000: '500 – 2.000 análisis / mes',
+  over2000: 'Más de 2.000 análisis / mes',
+} as const;
+const TEAM_SIZES = {
+  to5: '1 – 5 personas',
+  to20: '6 – 20 personas',
+  to100: '21 – 100 personas',
+  over100: 'Más de 100 personas',
+} as const;
+type Volume = keyof typeof VOLUMES;
+type TeamSize = keyof typeof TEAM_SIZES;
 
 const inputBase =
   'w-full rounded-xs border px-3.5 py-3.25 text-sm text-body transition placeholder:text-faint focus:border-primary focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-primary-soft';
@@ -56,9 +61,6 @@ function fieldClass(invalid: boolean) {
 const labelClass = 'flex items-center gap-1.5 text-sm font-bold text-body';
 const errClass = 'text-xs font-semibold text-danger-ink';
 const reqMark = <span className="text-primary">*</span>;
-const optMark = (
-  <span className="text-xs font-semibold text-faint">(opcional)</span>
-);
 
 // The Equipo plan's «Acceso anticipado» button arrives with ?plan=equipo.
 const PLAN_INTEREST: Record<string, string> = {
@@ -69,21 +71,32 @@ const perfiles = [
   {
     value: 'periodismo',
     label: 'Periodismo / verificación',
+    key: 'journalism',
     Icon: NewspaperIcon,
   },
-  { value: 'salud-publica', label: 'Salud pública', Icon: BuildingIcon },
-  { value: 'institucion', label: 'Institución / otra', Icon: InstitutionIcon },
-];
+  {
+    value: 'salud-publica',
+    label: 'Salud pública',
+    key: 'publicHealth',
+    Icon: BuildingIcon,
+  },
+  {
+    value: 'institucion',
+    label: 'Institución / otra',
+    key: 'institution',
+    Icon: InstitutionIcon,
+  },
+] as const;
 
-function ChevronSelect({
+function ChevronSelect<T extends string>({
   id,
   value,
   onChange,
   children,
 }: {
   id: string;
-  value: string;
-  onChange: (v: string) => void;
+  value: T;
+  onChange: (v: T) => void;
   children: React.ReactNode;
 }) {
   return (
@@ -92,7 +105,7 @@ function ChevronSelect({
         id={id}
         name={id}
         value={value}
-        onChange={e => onChange(e.target.value)}
+        onChange={e => onChange(e.target.value as T)}
         className={`${fieldClass(false)} cursor-pointer appearance-none pr-10`}
       >
         {children}
@@ -113,6 +126,12 @@ function ChevronSelect({
 }
 
 export default function DemoForm() {
+  const t = useTranslations();
+  const optMark = (
+    <span className="text-xs font-semibold text-faint">
+      {t('demoForm.optional')}
+    </span>
+  );
   const [values, setValues] = useState<Values>({
     nombre: '',
     email: '',
@@ -158,8 +177,8 @@ export default function DemoForm() {
       Perfil: perfilLabel,
     };
     if (values.cargo.trim()) metadata.Cargo = values.cargo.trim();
-    if (values.volumen) metadata.Volumen = values.volumen;
-    if (values.equipo) metadata.Equipo = values.equipo;
+    if (values.volumen) metadata.Volumen = VOLUMES[values.volumen];
+    if (values.equipo) metadata.Equipo = TEAM_SIZES[values.equipo];
     const plan = new URLSearchParams(window.location.search).get('plan');
     if (plan && Object.hasOwn(PLAN_INTEREST, plan))
       metadata.Interés = PLAN_INTEREST[plan];
@@ -187,19 +206,17 @@ export default function DemoForm() {
             <CheckIcon className="size-9.5" strokeWidth={2.2} />
           </div>
           <h2 className="mb-3 font-display text-display-sm font-normal tracking-[-0.005em] text-ink">
-            ¡Solicitud recibida!
+            {t('demoForm.sentTitle')}
           </h2>
           <p className="mb-6.5 max-w-107.5 text-base leading-relaxed text-muted">
-            {firstName ? `Gracias, ${firstName}` : 'Gracias'}. Un especialista
-            de VeriTrust te escribirá en menos de 24&nbsp;h laborables para
-            agendar tu demo.
+            {t('demoForm.sentText', { name: firstName })}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <PublicButton href="/app/analisis" size="lg">
-              Mientras tanto, analiza gratis →
+              {t('demoForm.tryMeanwhile')}
             </PublicButton>
             <PublicButton href="/" variant="soft" size="lg">
-              Volver al inicio
+              {t('common.backHome')}
             </PublicButton>
           </div>
         </div>
@@ -210,77 +227,80 @@ export default function DemoForm() {
   return (
     <div className="px-6.5 py-8.5 md:px-11.5 md:py-11">
       <span className="text-xs font-extrabold tracking-[0.12em] text-accent uppercase">
-        Cuéntanos sobre ti
+        {t('demoForm.eyebrow')}
       </span>
       <h2 className="mt-2.5 mb-2 font-display text-3xl leading-[1.1] font-normal tracking-[-0.005em] text-ink md:text-display-sm">
-        Reserva tu <em className="italic">demo</em>
+        {t.rich('demoForm.title', {
+          em: chunks => <em className="italic">{chunks}</em>,
+        })}
       </h2>
       <p className="mb-7.5 text-base leading-snug text-muted">
-        Un especialista te contactará en menos de 24&nbsp;h laborables para
-        agendar una sesión.
+        {t('demoForm.intro')}
       </p>
 
       <form noValidate onSubmit={handleSubmit}>
         <div className="grid gap-x-5 gap-y-4.5 md:grid-cols-2">
           <div className="flex flex-col gap-2">
             <label htmlFor="nombre" className={labelClass}>
-              Nombre {reqMark}
+              {t('contactForm.name')} {reqMark}
             </label>
             <input
               id="nombre"
               type="text"
-              placeholder="Tu nombre"
+              placeholder={t('contactForm.namePlaceholder')}
               value={values.nombre}
               onChange={e => update('nombre', e.target.value)}
               className={fieldClass(!!errors.nombre)}
             />
             {errors.nombre && (
-              <span className={errClass}>Indica tu nombre.</span>
+              <span className={errClass}>{t('contactForm.nameError')}</span>
             )}
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className={labelClass}>
-              Email profesional {reqMark}
+              {t('demoForm.workEmail')} {reqMark}
             </label>
             <input
               id="email"
               type="email"
-              placeholder="tu.email@medio.es"
+              placeholder={t('demoForm.workEmailPlaceholder')}
               value={values.email}
               onChange={e => update('email', e.target.value)}
               className={fieldClass(!!errors.email)}
             />
             {errors.email && (
-              <span className={errClass}>Introduce un email válido.</span>
+              <span className={errClass}>{t('contactForm.emailError')}</span>
             )}
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="org" className={labelClass}>
-              Organización {reqMark}
+              {t('demoForm.organization')} {reqMark}
             </label>
             <input
               id="org"
               type="text"
-              placeholder="Nombre de tu medio o institución"
+              placeholder={t('demoForm.organizationPlaceholder')}
               value={values.org}
               onChange={e => update('org', e.target.value)}
               className={fieldClass(!!errors.org)}
             />
             {errors.org && (
-              <span className={errClass}>Indica tu organización.</span>
+              <span className={errClass}>
+                {t('demoForm.organizationError')}
+              </span>
             )}
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="cargo" className={labelClass}>
-              Cargo {optMark}
+              {t('demoForm.role')} {optMark}
             </label>
             <input
               id="cargo"
               type="text"
-              placeholder="Editor/a, responsable de comunicación…"
+              placeholder={t('demoForm.rolePlaceholder')}
               value={values.cargo}
               onChange={e => update('cargo', e.target.value)}
               className={fieldClass(false)}
@@ -289,14 +309,14 @@ export default function DemoForm() {
 
           <div className="flex flex-col gap-2 md:col-span-2">
             <label className={labelClass}>
-              ¿Cuál describe mejor tu equipo? {reqMark}
+              {t('demoForm.profile')} {reqMark}
             </label>
             <div
               role="radiogroup"
-              aria-label="Tipo de equipo"
+              aria-label={t('demoForm.profileLabel')}
               className="flex flex-wrap gap-2.5"
             >
-              {perfiles.map(({ value, label, Icon }) => {
+              {perfiles.map(({ value, key, Icon }) => {
                 const active = values.perfil === value;
                 return (
                   <label key={value} className="cursor-pointer">
@@ -318,56 +338,60 @@ export default function DemoForm() {
                       <Icon
                         className={`size-4 ${active ? 'text-primary' : 'text-faint'}`}
                       />
-                      {label}
+                      {t(`demoForm.profiles.${key}`)}
                     </span>
                   </label>
                 );
               })}
             </div>
             {errors.perfil && (
-              <span className={errClass}>Selecciona una opción.</span>
+              <span className={errClass}>{t('demoForm.profileError')}</span>
             )}
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="volumen" className={labelClass}>
-              Volumen estimado {optMark}
+              {t('demoForm.volume')} {optMark}
             </label>
             <ChevronSelect
               id="volumen"
               value={values.volumen}
               onChange={v => update('volumen', v)}
             >
-              <option value="">Selecciona…</option>
-              {volumenOpts.map(o => (
-                <option key={o}>{o}</option>
+              <option value="">{t('demoForm.select')}</option>
+              {(Object.keys(VOLUMES) as Volume[]).map(o => (
+                <option key={o} value={o}>
+                  {t(`demoForm.volumes.${o}`)}
+                </option>
               ))}
             </ChevronSelect>
           </div>
 
           <div className="flex flex-col gap-2">
             <label htmlFor="equipo" className={labelClass}>
-              Tamaño del equipo {optMark}
+              {t('demoForm.teamSize')} {optMark}
             </label>
             <ChevronSelect
               id="equipo"
               value={values.equipo}
               onChange={v => update('equipo', v)}
             >
-              <option value="">Selecciona…</option>
-              {equipoOpts.map(o => (
-                <option key={o}>{o}</option>
+              <option value="">{t('demoForm.select')}</option>
+              {(Object.keys(TEAM_SIZES) as TeamSize[]).map(o => (
+                <option key={o} value={o}>
+                  {t(`demoForm.teamSizes.${o}`)}
+                </option>
               ))}
             </ChevronSelect>
           </div>
 
           <div className="flex flex-col gap-2 md:col-span-2">
             <label htmlFor="mensaje" className={labelClass}>
-              ¿Qué quieres resolver con VeriTrust? {optMark}
+              {t('demoForm.message')} {optMark}
             </label>
             <textarea
               id="mensaje"
-              placeholder="Cuéntanos tu caso: tipo de contenido, idiomas, integración por API…"
+              placeholder={t('demoForm.messagePlaceholder')}
               value={values.mensaje}
               onChange={e => update('mensaje', e.target.value)}
               className={`${fieldClass(false)} min-h-29.5 resize-y leading-relaxed`}
@@ -387,20 +411,21 @@ export default function DemoForm() {
                 htmlFor="consent"
                 className="text-xs leading-snug font-medium text-muted"
               >
-                Acepto que VeriTrust trate mis datos para contactarme sobre la
-                demo, de acuerdo con la{' '}
-                <Link
-                  href="/politica-de-privacidad"
-                  className="font-bold text-accent underline underline-offset-2"
-                >
-                  Política de privacidad
-                </Link>
-                .
+                {t.rich('demoForm.consent', {
+                  link: chunks => (
+                    <LocaleLink
+                      href="/politica-de-privacidad"
+                      className="font-bold text-accent underline underline-offset-2"
+                    >
+                      {chunks}
+                    </LocaleLink>
+                  ),
+                })}
               </label>
             </div>
             {errors.consent && (
               <span className={`mt-2 block ${errClass}`}>
-                Debes aceptar para continuar.
+                {t('contactForm.consentError')}
               </span>
             )}
           </div>
@@ -421,15 +446,15 @@ export default function DemoForm() {
             {isLoading ? (
               <>
                 <Spinner className="size-5 animate-spin" />
-                Enviando…
+                {t('contactForm.sending')}
               </>
             ) : (
-              'Solicitar demo'
+              t('demoForm.submit')
             )}
           </PublicButton>
           <span className="flex items-center gap-1.75 text-xs text-muted">
             <ShieldIcon className="size-3.75 text-faint" strokeWidth={2.1} />
-            Sin compromiso · respondemos en 24&nbsp;h
+            {t('demoForm.noCommitment')}
           </span>
         </div>
       </form>

@@ -1,5 +1,4 @@
 import type { SignIn } from '@clerk/nextjs';
-import { esES } from '@clerk/localizations';
 import type { ComponentProps } from 'react';
 
 type ClerkAppearance = NonNullable<ComponentProps<typeof SignIn>['appearance']>;
@@ -42,35 +41,5 @@ export const clerkAppearance: ClerkAppearance = {
     otpCodeFieldInput: 'rounded-xs',
     footer: 'bg-surface-subtle',
     footerActionLink: 'font-semibold text-primary hover:text-primary-strong',
-  },
-};
-
-export const clerkLocalization: typeof esES = {
-  ...esES,
-  formFieldLabel__emailAddress: 'Dirección de correo electrónico',
-  formFieldLabel__lastName: 'Apellidos',
-  formFieldInputPlaceholder__emailAddress: 'Introduce tu correo electrónico',
-  formFieldInputPlaceholder__firstName: 'Nombre',
-  formFieldInputPlaceholder__lastName: 'Apellidos',
-  formFieldInputPlaceholder__password: 'Introduce tu contraseña',
-  formFieldInputPlaceholder__signUpPassword: 'Introduce tu contraseña',
-  signIn: {
-    ...esES.signIn,
-    start: {
-      ...esES.signIn?.start,
-      title: 'Iniciar sesión en {{applicationName}}',
-      subtitle: '¡Bienvenido de nuevo! Por favor inicia sesión para continuar',
-      actionText: '¿No tienes una cuenta?',
-      actionLink: 'Regístrate',
-    },
-  },
-  signUp: {
-    ...esES.signUp,
-    start: {
-      ...esES.signUp?.start,
-      subtitle: '¡Bienvenido! Por favor completa los datos para comenzar.',
-      subtitleCombined:
-        '¡Bienvenido! Por favor completa los datos para comenzar.',
-    },
   },
 };

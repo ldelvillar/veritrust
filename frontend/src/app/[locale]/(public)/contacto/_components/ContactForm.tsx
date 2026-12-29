@@ -1,31 +1,36 @@
 'use client';
 
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+
 import CheckIcon from '@/assets/Check';
 import ShieldIcon from '@/assets/Shield';
 import Spinner from '@/assets/Spinner';
 import WarningIcon from '@/assets/Warning';
+import LocaleLink from '@/components/LocaleLink';
 import PublicButton from '@/components/PublicButton';
 import { useContactSubmission } from '@/hooks/useContactSubmission';
 
 type Values = {
   nombre: string;
   email: string;
-  asunto: string;
+  asunto: Reason | '';
   mensaje: string;
   consent: boolean;
 };
 
 type FieldErrors = Partial<Record<keyof Values, boolean>>;
 
-const motivos = [
-  'Consulta general',
-  'Soporte técnico',
-  'Ventas / planes',
-  'Prensa',
-  'Alianza / colaboración',
-];
+// The team reads the reason in Spanish, whatever language the form is in.
+const REASONS = {
+  general: 'Consulta general',
+  support: 'Soporte técnico',
+  sales: 'Ventas / planes',
+  press: 'Prensa',
+  partnership: 'Alianza / colaboración',
+} as const;
+
+type Reason = keyof typeof REASONS;
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -45,6 +50,7 @@ const errClass = 'text-xs font-semibold text-danger-ink';
 const reqMark = <span className="text-primary">*</span>;
 
 export default function ContactForm() {
+  const t = useTranslations();
   const [values, setValues] = useState<Values>({
     nombre: '',
     email: '',
@@ -83,7 +89,7 @@ export default function ContactForm() {
       type: 'contact',
       name: values.nombre.trim(),
       email: values.email.trim(),
-      subject: values.asunto,
+      subject: REASONS[values.asunto as Reason],
       message: values.mensaje.trim(),
     });
     if (!ok) return;
@@ -103,79 +109,87 @@ export default function ContactForm() {
             <CheckIcon className="size-9.5" strokeWidth={2.2} />
           </div>
           <h2 className="mb-3 font-display text-display-sm font-normal tracking-[-0.005em] text-ink">
-            Mensaje enviado
+            {t('contactForm.sentTitle')}
           </h2>
           <p className="mb-6.5 max-w-107.5 text-base leading-relaxed text-muted">
-            {firstName ? `Gracias, ${firstName}` : 'Gracias por escribirnos'}.
-            Nuestro equipo te responderá en menos de 24&nbsp;h laborables.
+            {t('contactForm.sentText', { name: firstName })}
           </p>
           <PublicButton href="/" size="lg">
-            Volver al inicio
+            {t('common.backHome')}
           </PublicButton>
         </div>
       ) : (
         <>
           <h2 className="font-display text-2xl leading-[1.1] font-normal tracking-[-0.005em] text-ink">
-            Envíanos un <em className="italic">mensaje</em>
+            {t.rich('contactForm.title', {
+              em: chunks => <em className="italic">{chunks}</em>,
+            })}
           </h2>
           <p className="mt-1.5 mb-6 text-sm leading-snug text-muted">
-            Rellena el formulario y te responderemos en menos de 24&nbsp;h
-            laborables.
+            {t('contactForm.intro')}
           </p>
 
           <form noValidate onSubmit={handleSubmit}>
             <div className="grid gap-x-5 gap-y-4.5 md:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <label htmlFor="nombre" className={labelClass}>
-                  Nombre {reqMark}
+                  {t('contactForm.name')} {reqMark}
                 </label>
                 <input
                   id="nombre"
                   name="nombre"
                   type="text"
-                  placeholder="Tu nombre"
+                  placeholder={t('contactForm.namePlaceholder')}
                   value={values.nombre}
                   onChange={e => update('nombre', e.target.value)}
                   className={fieldClass(!!errors.nombre)}
                 />
                 {errors.nombre && (
-                  <span className={errClass}>Indica tu nombre.</span>
+                  <span className={errClass}>{t('contactForm.nameError')}</span>
                 )}
               </div>
 
               <div className="flex flex-col gap-2">
                 <label htmlFor="email" className={labelClass}>
-                  Email {reqMark}
+                  {t('contactForm.email')} {reqMark}
                 </label>
                 <input
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="tu@email.com"
+                  placeholder={t('contactForm.emailPlaceholder')}
                   value={values.email}
                   onChange={e => update('email', e.target.value)}
                   className={fieldClass(!!errors.email)}
                 />
                 {errors.email && (
-                  <span className={errClass}>Introduce un email válido.</span>
+                  <span className={errClass}>
+                    {t('contactForm.emailError')}
+                  </span>
                 )}
               </div>
 
               <div className="flex flex-col gap-2 md:col-span-2">
                 <label htmlFor="asunto" className={labelClass}>
-                  Motivo {reqMark}
+                  {t('contactForm.reason')} {reqMark}
                 </label>
                 <div className="relative">
                   <select
                     id="asunto"
                     name="asunto"
                     value={values.asunto}
-                    onChange={e => update('asunto', e.target.value)}
+                    onChange={e =>
+                      update('asunto', e.target.value as Values['asunto'])
+                    }
                     className={`${fieldClass(!!errors.asunto)} cursor-pointer appearance-none pr-10`}
                   >
-                    <option value="">Selecciona un motivo…</option>
-                    {motivos.map(m => (
-                      <option key={m}>{m}</option>
+                    <option value="">
+                      {t('contactForm.reasonPlaceholder')}
+                    </option>
+                    {(Object.keys(REASONS) as Reason[]).map(reason => (
+                      <option key={reason} value={reason}>
+                        {t(`contactForm.reasons.${reason}`)}
+                      </option>
                     ))}
                   </select>
                   <svg
@@ -191,24 +205,28 @@ export default function ContactForm() {
                   </svg>
                 </div>
                 {errors.asunto && (
-                  <span className={errClass}>Selecciona un motivo.</span>
+                  <span className={errClass}>
+                    {t('contactForm.reasonError')}
+                  </span>
                 )}
               </div>
 
               <div className="flex flex-col gap-2 md:col-span-2">
                 <label htmlFor="mensaje" className={labelClass}>
-                  Mensaje {reqMark}
+                  {t('contactForm.message')} {reqMark}
                 </label>
                 <textarea
                   id="mensaje"
                   name="mensaje"
-                  placeholder="¿En qué podemos ayudarte?"
+                  placeholder={t('contactForm.messagePlaceholder')}
                   value={values.mensaje}
                   onChange={e => update('mensaje', e.target.value)}
                   className={`${fieldClass(!!errors.mensaje)} min-h-29.5 resize-y leading-relaxed`}
                 />
                 {errors.mensaje && (
-                  <span className={errClass}>Escribe tu mensaje.</span>
+                  <span className={errClass}>
+                    {t('contactForm.messageError')}
+                  </span>
                 )}
               </div>
 
@@ -226,19 +244,21 @@ export default function ContactForm() {
                     htmlFor="consent"
                     className="text-xs leading-snug font-medium text-muted"
                   >
-                    Acepto la{' '}
-                    <Link
-                      href="/politica-de-privacidad"
-                      className="font-bold text-accent underline underline-offset-2"
-                    >
-                      Política de privacidad
-                    </Link>{' '}
-                    y el tratamiento de mis datos para responder a mi consulta.
+                    {t.rich('contactForm.consent', {
+                      link: chunks => (
+                        <LocaleLink
+                          href="/politica-de-privacidad"
+                          className="font-bold text-accent underline underline-offset-2"
+                        >
+                          {chunks}
+                        </LocaleLink>
+                      ),
+                    })}
                   </label>
                 </div>
                 {errors.consent && (
                   <span className={`mt-2 block ${errClass}`}>
-                    Debes aceptar para continuar.
+                    {t('contactForm.consentError')}
                   </span>
                 )}
               </div>
@@ -259,10 +279,10 @@ export default function ContactForm() {
                 {isLoading ? (
                   <>
                     <Spinner className="size-5 animate-spin" />
-                    Enviando…
+                    {t('contactForm.sending')}
                   </>
                 ) : (
-                  'Enviar mensaje'
+                  t('contactForm.submit')
                 )}
               </PublicButton>
               <span className="flex items-center gap-1.75 text-xs text-muted">
@@ -270,7 +290,7 @@ export default function ContactForm() {
                   className="size-3.75 text-faint"
                   strokeWidth={2.1}
                 />
-                Tus datos están seguros
+                {t('contactForm.safe')}
               </span>
             </div>
           </form>

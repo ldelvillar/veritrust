@@ -1,25 +1,27 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 
+import LocaleLink from '@/components/LocaleLink';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import PublicButton from '@/components/PublicButton';
-import BackButton from './_components/BackButton';
+import BackButton from '@/app/_components/BackButton';
 
-export const metadata: Metadata = {
-  title: 'Página no encontrada (404)',
-  description:
-    'La página que buscas no existe o ha cambiado de dirección. Vuelve al inicio de VeriTrust o analiza un contenido médico gratis.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('notFound');
+  return { title: t('metaTitle'), description: t('metaDescription') };
+}
 
 const shortcuts = [
-  { label: 'Cómo funciona', href: '/#como-funciona' },
-  { label: 'Precios', href: '/#precios' },
-  { label: 'Casos de uso', href: '/#casos' },
-  { label: 'Contacto', href: '/contacto' },
-];
+  { key: 'howItWorks', href: '/#como-funciona' },
+  { key: 'pricing', href: '/#precios' },
+  { key: 'useCases', href: '/#casos' },
+  { key: 'contact', href: '/contacto' },
+] as const;
 
 export default function NotFoundPage() {
+  const t = useTranslations();
   return (
     <div className="relative flex min-h-screen flex-col bg-surface-subtle bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(227,238,237,0.5),rgba(255,255,255,0.9))]">
       <Header />
@@ -39,39 +41,39 @@ export default function NotFoundPage() {
           <div className="mx-auto w-full max-w-345 px-5 md:px-8">
             <div className="relative z-2 max-w-190">
               <div className="text-sm font-extrabold tracking-[0.12em] text-white/62 uppercase">
-                Error 404 · Página no encontrada
+                {t('notFound.eyebrow')}
               </div>
               <h1
                 id="nf-title"
                 className="mt-4.5 font-display text-display-lg font-normal tracking-[-0.012em] text-balance text-white max-[900px]:text-display-md max-[600px]:text-display-sm"
               >
-                Esta dirección{' '}
-                <em className="italic">no ha pasado la verificación</em>
+                {t.rich('notFound.title', {
+                  em: chunks => <em className="italic">{chunks}</em>,
+                })}
               </h1>
               <p className="mt-5 max-w-140 text-lg leading-relaxed text-white/86">
-                El enlace que has seguido no existe, ha cambiado de sitio o se
-                copió incompleto. El resto de VeriTrust sigue en pie.
+                {t('notFound.text')}
               </p>
 
               <div className="mt-9 mb-7.5 flex flex-wrap gap-3.5">
                 <PublicButton href="/" variant="light" size="lg">
-                  Ir al inicio
+                  {t('notFound.goHome')}
                 </PublicButton>
                 <BackButton />
               </div>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-white/16 pt-6.5">
                 <b className="text-xs font-extrabold tracking-[0.11em] text-white/50 uppercase">
-                  O ve directamente a
+                  {t('notFound.shortcuts')}
                 </b>
                 {shortcuts.map(shortcut => (
-                  <Link
-                    key={shortcut.label}
+                  <LocaleLink
+                    key={shortcut.key}
                     href={shortcut.href}
                     className="text-sm font-semibold text-white/90 transition hover:text-white hover:underline hover:underline-offset-[3px]"
                   >
-                    {shortcut.label}
-                  </Link>
+                    {t(`nav.${shortcut.key}`)}
+                  </LocaleLink>
                 ))}
               </div>
             </div>

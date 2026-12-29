@@ -8,7 +8,7 @@ import {
   EmailLink,
   legalLinkClass,
   legalListClass,
-} from '../_components/legal';
+} from '../../_components/legal';
 
 const PAGE = {
   path: '/terminos-y-condiciones',

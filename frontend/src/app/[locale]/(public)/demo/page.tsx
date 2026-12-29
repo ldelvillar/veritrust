@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import Arrow from '@/assets/Arrow';
 import CodeIcon from '@/assets/Code';
@@ -8,59 +8,59 @@ import ShieldIcon from '@/assets/Shield';
 import UploadIcon from '@/assets/Upload';
 import DemoForm from './_components/DemoForm';
 import JsonLd from '@/components/JsonLd';
+import LocaleLink from '@/components/LocaleLink';
 import { SITE_CONFIG } from '@/config/site';
-import { pageJsonLd, publicMetadata } from '@/lib/seo';
+import type { Locale } from '@/i18n/locales';
+import { pageJsonLd, publicMetadata, siteTexts } from '@/lib/seo';
 
-const PAGE = {
-  path: '/demo',
-  title: 'Demo para redacciones e instituciones',
-  description:
-    'Solicita una demo de VeriTrust, el detector de desinformación médica con IA. Te mostramos cómo verificar afirmaciones médicas en tu redacción o institución.',
-};
+interface DemoPageProps {
+  params: Promise<{ locale: Locale }>;
+}
 
-export const metadata: Metadata = publicMetadata(PAGE);
+async function demoPage(locale: Locale) {
+  const t = await getTranslations({ locale, namespace: 'demo' });
+  return {
+    path: '/demo',
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    site: await siteTexts(locale),
+  };
+}
+
+export async function generateMetadata({
+  params,
+}: DemoPageProps): Promise<Metadata> {
+  return publicMetadata(await demoPage((await params).locale));
+}
 
 const container = 'mx-auto w-full max-w-345 px-5 md:px-8';
 
 const benefits = [
-  {
-    Icon: ScanIcon,
-    title: 'El sistema multiagente en vivo',
-    desc: 'Cómo el extractor, el traductor, el investigador y el experto en salud llegan a un veredicto.',
-  },
-  {
-    Icon: CodeIcon,
-    title: 'Integración por API',
-    desc: 'Cómo conectar VeriTrust a tu CMS o flujo de monitorización.',
-  },
-  {
-    Icon: UploadIcon,
-    title: 'Informes y exportación',
-    desc: 'El formato de informe que respaldará tu fact-check o tu campaña.',
-  },
-  {
-    Icon: ShieldIcon,
-    title: 'Privacidad y cumplimiento',
-    desc: 'Cómo tratamos tus datos y el acuerdo de tratamiento que firmamos con cada organización.',
-  },
-];
+  { Icon: ScanIcon, title: 'agentsTitle', desc: 'agentsText' },
+  { Icon: CodeIcon, title: 'apiTitle', desc: 'apiText' },
+  { Icon: UploadIcon, title: 'reportsTitle', desc: 'reportsText' },
+  { Icon: ShieldIcon, title: 'privacyTitle', desc: 'privacyText' },
+] as const;
 
-const jsonLd = pageJsonLd(PAGE, {
-  type: 'ContactPage',
-  breadcrumb: 'Solicitar demo',
-  page: {
-    mainEntity: {
-      '@type': 'ContactPoint',
-      contactType: 'sales',
-      email: SITE_CONFIG.email,
-      telephone: SITE_CONFIG.phone,
-      name: 'Ventas y Demostraciones VeriTrust',
-      availableLanguage: ['Spanish', 'English'],
+export default async function DemoPage({ params }: DemoPageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations();
+  const jsonLd = pageJsonLd(await demoPage(locale), {
+    type: 'ContactPage',
+    breadcrumb: t('footer.requestDemo'),
+    page: {
+      mainEntity: {
+        '@type': 'ContactPoint',
+        contactType: 'sales',
+        email: SITE_CONFIG.email,
+        telephone: SITE_CONFIG.phone,
+        name: `${t('contact.salesTitle')} VeriTrust`,
+        availableLanguage: ['Spanish', 'English'],
+      },
     },
-  },
-});
+  });
 
-export default function DemoPage() {
   return (
     <>
       <JsonLd data={jsonLd} />
@@ -69,11 +69,12 @@ export default function DemoPage() {
         <div className="pointer-events-none absolute -top-45 -right-40 size-130 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.16),transparent_62%)]" />
         <div className="relative z-2 mx-auto max-w-180 px-5">
           <h1 className="mt-5 mb-4 font-display text-display-sm font-normal tracking-[-0.01em] text-white md:text-display-md">
-            Solicita una <em className="pr-1 italic">demo</em> de VeriTrust
+            {t.rich('demo.title', {
+              em: chunks => <em className="pr-1 italic">{chunks}</em>,
+            })}
           </h1>
           <p className="mx-auto max-w-150 text-lg leading-relaxed text-white/90">
-            Te mostramos cómo verificar afirmaciones médicas con el sistema
-            multiagente, adaptado al flujo de tu redacción o institución.
+            {t('demo.intro')}
           </p>
         </div>
       </section>
@@ -86,10 +87,10 @@ export default function DemoPage() {
             <div className="pointer-events-none absolute -right-30 -bottom-30 size-80 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.14),transparent_62%)]" />
             <div className="relative z-2">
               <h2 className="mb-2 font-display text-2xl font-normal text-white">
-                Qué verás en la demo
+                {t('demo.asideTitle')}
               </h2>
               <p className="mb-7 text-sm leading-relaxed text-white/70">
-                30 minutos, en directo, con tus propios ejemplos de contenido.
+                {t('demo.asideText')}
               </p>
               <ul className="flex flex-col gap-5">
                 {benefits.map(({ Icon, title, desc }) => (
@@ -99,10 +100,10 @@ export default function DemoPage() {
                     </span>
                     <div>
                       <h3 className="mb-0.75 text-base font-bold text-white">
-                        {title}
+                        {t(`demo.${title}`)}
                       </h3>
                       <p className="text-sm leading-snug text-white/66">
-                        {desc}
+                        {t(`demo.${desc}`)}
                       </p>
                     </div>
                   </li>
@@ -111,14 +112,14 @@ export default function DemoPage() {
 
               <div className="mt-8 border-t border-white/[0.14] pt-7">
                 <p className="text-sm leading-relaxed text-white/70">
-                  ¿Prefieres verlo antes?
+                  {t('demo.preferFirst')}
                 </p>
-                <Link
+                <LocaleLink
                   href="/ejemplo"
                   className="mt-1.5 inline-flex items-center gap-1.5 text-base font-bold text-white underline-offset-4 hover:underline"
                 >
-                  Mira un análisis real <Arrow className="size-4 rotate-270" />
-                </Link>
+                  {t('demo.seeReal')} <Arrow className="size-4 rotate-270" />
+                </LocaleLink>
               </div>
             </div>
           </aside>

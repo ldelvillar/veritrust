@@ -7,7 +7,7 @@ import {
   EmailLink,
   legalLinkClass,
   legalListClass,
-} from '../_components/legal';
+} from '../../_components/legal';
 
 const PAGE = {
   path: '/politica-de-privacidad',

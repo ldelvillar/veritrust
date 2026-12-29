@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import DemoForm from './DemoForm';
 
 const submit = vi.fn().mockResolvedValue(true);
@@ -38,7 +39,7 @@ describe('DemoForm', () => {
 
   it('marks a lead that came from the Equipo early access button', async () => {
     window.history.pushState({}, '', '/demo?plan=equipo');
-    render(<DemoForm />);
+    renderWithIntl(<DemoForm />);
 
     fillAndSubmit();
 
@@ -52,7 +53,7 @@ describe('DemoForm', () => {
     'leaves %s unmarked',
     async url => {
       window.history.pushState({}, '', url);
-      render(<DemoForm />);
+      renderWithIntl(<DemoForm />);
 
       fillAndSubmit();
 

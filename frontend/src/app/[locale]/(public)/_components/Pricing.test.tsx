@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import Pricing from './Pricing';
 
 let isSignedIn = false;
@@ -21,7 +22,7 @@ describe('Pricing', () => {
   });
 
   it('shows the individual plans with the yearly price in the Pro card', () => {
-    render(<Pricing />);
+    renderWithIntl(<Pricing />);
 
     expect(screen.getByRole('button', { name: 'Individual' })).toHaveAttribute(
       'aria-pressed',
@@ -35,7 +36,7 @@ describe('Pricing', () => {
   });
 
   it('says in the free card that trying needs no payment card', () => {
-    render(<Pricing />);
+    renderWithIntl(<Pricing />);
 
     const free = screen.getByRole('heading', { name: 'Gratis' });
     expect(free.closest('article')).toHaveTextContent(
@@ -44,7 +45,7 @@ describe('Pricing', () => {
   });
 
   it('switches to the team and enterprise plans', () => {
-    render(<Pricing />);
+    renderWithIntl(<Pricing />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Equipos y empresas' }));
 
@@ -57,7 +58,7 @@ describe('Pricing', () => {
   });
 
   it('sends a signed-out visitor to sign up and back to the plan card', () => {
-    render(<Pricing />);
+    renderWithIntl(<Pricing />);
 
     expect(screen.getByRole('link', { name: 'Hazte Pro' })).toHaveAttribute(
       'href',
@@ -67,7 +68,7 @@ describe('Pricing', () => {
 
   it('sends a signed-in user straight to the plan card', () => {
     isSignedIn = true;
-    render(<Pricing />);
+    renderWithIntl(<Pricing />);
 
     expect(screen.getByRole('link', { name: 'Hazte Pro' })).toHaveAttribute(
       'href',

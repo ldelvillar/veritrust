@@ -119,3 +119,38 @@ test('every page in the sitemap describes itself to search engines and social ne
   expect(titles.size).toBe(urls.length);
   expect(descriptions.size).toBe(urls.length);
 });
+
+test('changing the language keeps the visitor on the page and reaches sign-in', async ({
+  page,
+}) => {
+  await page.goto('/contacto');
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('combobox', { name: 'Idioma' })
+    .selectOption('Deutsch');
+
+  await expect(page).toHaveURL(/\/de\/contacto$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(
+    page.getByRole('heading', { name: 'Sprechen wir miteinander' })
+  ).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'Hauptnavigation' })
+    .getByRole('button', { name: 'Anmelden' })
+    .click();
+  await expect(page).toHaveURL(/\/iniciar-sesion/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+});
+
+test('a page that exists only in Spanish leads to the home page in another language', async ({
+  page,
+}) => {
+  await page.goto('/bulos');
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('combobox', { name: 'Idioma' })
+    .selectOption('English');
+
+  await expect(page).toHaveURL(/\/en$/);
+});
