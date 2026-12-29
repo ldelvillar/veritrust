@@ -65,9 +65,9 @@ export default function Hero() {
                   <span className="text-xs font-extrabold tracking-[0.08em] text-verdict-fake-ink uppercase">
                     Veredicto · Falso
                   </span>
-                  <h4 className="mt-1.5 font-display text-display-sm font-normal tracking-[-0.01em] text-ink">
+                  <p className="mt-1.5 font-display text-display-sm font-normal tracking-[-0.01em] text-ink">
                     Credibilidad baja
-                  </h4>
+                  </p>
                 </div>
                 <div className="shrink-0 text-right">
                   <b className="block font-display text-display-lg leading-[0.85] font-normal text-verdict-fake-ink">

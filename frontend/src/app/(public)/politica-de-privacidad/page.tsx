@@ -1,46 +1,29 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import JsonLd from '@/components/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
+import { pageJsonLd, publicMetadata } from '@/lib/seo';
 import {
   EmailLink,
   legalLinkClass,
   legalListClass,
 } from '../_components/legal';
 
-export const metadata: Metadata = {
-  title: 'Política de Privacidad',
-  alternates: { canonical: '/politica-de-privacidad' },
+const PAGE = {
+  path: '/politica-de-privacidad',
+  title: 'Política de privacidad',
   description:
-    'Conoce como VeriTrust recopila, utiliza y protege los datos personales de sus usuarios.',
+    'Conoce cómo VeriTrust recopila, utiliza y protege los datos personales de sus usuarios.',
 };
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  '@id': `${SITE_CONFIG.domain}/politica-de-privacidad/#webpage`,
-  url: `${SITE_CONFIG.domain}/politica-de-privacidad`,
-  name: 'Política de Privacidad | VeriTrust',
-  description:
-    'Conoce como VeriTrust recopila, utiliza y protege los datos personales de sus usuarios.',
-  isPartOf: {
-    '@id': `${SITE_CONFIG.domain}/#website`,
-  },
-  mainEntity: {
-    '@type': 'WebPageElement',
-    '@id': `${SITE_CONFIG.domain}/politica-de-privacidad/#content`,
-  },
-  publisher: {
-    '@id': `${SITE_CONFIG.domain}/#organization`,
-  },
-};
+export const metadata: Metadata = publicMetadata(PAGE);
+
+const jsonLd = pageJsonLd(PAGE);
 
 export default function PoliticaDePrivacidadPage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <section className="animate-fade-in mx-auto w-full max-w-4xl px-4 py-12 md:py-16">
         <h1 className="text-4xl font-extrabold tracking-tight text-ink md:text-5xl">
           Política de privacidad

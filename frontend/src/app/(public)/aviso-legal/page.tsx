@@ -1,42 +1,29 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import JsonLd from '@/components/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
+import { pageJsonLd, publicMetadata } from '@/lib/seo';
 import {
   EmailLink,
   legalLinkClass,
   legalListClass,
 } from '../_components/legal';
 
-export const metadata: Metadata = {
-  title: 'Aviso Legal',
-  alternates: { canonical: '/aviso-legal' },
+const PAGE = {
+  path: '/aviso-legal',
+  title: 'Aviso legal',
   description:
     'Consulta el aviso legal de VeriTrust con la información del titular, condiciones de uso y responsabilidades.',
 };
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'AboutPage',
-  '@id': `${SITE_CONFIG.domain}/aviso-legal/#webpage`,
-  url: `${SITE_CONFIG.domain}/aviso-legal`,
-  name: 'Aviso Legal | VeriTrust',
-  description:
-    'Consulta el aviso legal de VeriTrust con la información del titular, condiciones de uso y responsabilidades.',
-  isPartOf: {
-    '@id': `${SITE_CONFIG.domain}/#website`,
-  },
-  publisher: {
-    '@id': `${SITE_CONFIG.domain}/#organization`,
-  },
-};
+export const metadata: Metadata = publicMetadata(PAGE);
+
+const jsonLd = pageJsonLd(PAGE);
 
 export default function AvisoLegalPage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <section className="animate-fade-in mx-auto w-full max-w-4xl px-4 py-12 md:py-16">
         <h1 className="text-4xl font-extrabold tracking-tight text-ink md:text-5xl">
           Aviso legal

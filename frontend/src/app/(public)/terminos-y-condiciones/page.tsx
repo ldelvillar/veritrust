@@ -1,43 +1,30 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FREE_FEATURES, PRO_FEATURES, PRO_PRICE } from '@/config/plans';
+import JsonLd from '@/components/JsonLd';
 import { SITE_CONFIG } from '@/config/site';
+import { pageJsonLd, publicMetadata } from '@/lib/seo';
 import {
   EmailLink,
   legalLinkClass,
   legalListClass,
 } from '../_components/legal';
 
-export const metadata: Metadata = {
-  title: 'Términos y Condiciones',
-  alternates: { canonical: '/terminos-y-condiciones' },
+const PAGE = {
+  path: '/terminos-y-condiciones',
+  title: 'Términos y condiciones',
   description:
     'Revisa los términos y condiciones de uso de la plataforma VeriTrust y de contratación del plan Pro.',
 };
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'AboutPage',
-  '@id': `${SITE_CONFIG.domain}/terminos-y-condiciones/#webpage`,
-  url: `${SITE_CONFIG.domain}/terminos-y-condiciones`,
-  name: 'Términos y Condiciones | VeriTrust',
-  description:
-    'Revisa los términos y condiciones de uso de la plataforma VeriTrust y de contratación del plan Pro.',
-  isPartOf: {
-    '@id': `${SITE_CONFIG.domain}/#website`,
-  },
-  publisher: {
-    '@id': `${SITE_CONFIG.domain}/#organization`,
-  },
-};
+export const metadata: Metadata = publicMetadata(PAGE);
+
+const jsonLd = pageJsonLd(PAGE);
 
 export default function TerminosYCondicionesPage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <section className="animate-fade-in mx-auto w-full max-w-4xl px-4 py-12 md:py-16">
         <h1 className="text-4xl font-extrabold tracking-tight text-ink md:text-5xl">
           Términos y condiciones
