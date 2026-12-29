@@ -1,20 +1,17 @@
+import { useTranslations } from 'next-intl';
 import { VERDICT_META } from '@/components/analysis-result/format';
 import type { Verdict } from '@/components/analysis-result/types';
 import type { DashboardPayload } from './types';
 
-// Plural labels of each category, with the color from the shared Verdict token.
-const VERDICT_SEGMENTS: { key: Verdict; label: string }[] = [
-  { key: 'real', label: 'Verdaderos' },
-  { key: 'uncertain', label: 'Dudosos' },
-  { key: 'mixed', label: 'Parcialmente falsos' },
-  { key: 'fake', label: 'Falsos' },
-];
+const VERDICTS: Verdict[] = ['real', 'uncertain', 'mixed', 'fake'];
 
 export default function VerdictDistributionCard({
   distribution,
 }: {
   distribution: DashboardPayload['verdict_distribution'];
 }) {
+  const t = useTranslations('dashboard');
+  const tPlural = useTranslations('verdictPlural');
   const total =
     distribution.real +
     distribution.uncertain +
@@ -27,14 +24,14 @@ export default function VerdictDistributionCard({
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg leading-tight font-bold tracking-[-0.015em] text-ink">
-            Distribución de veredictos
+            {t('verdicts')}
           </h2>
           <p className="mt-1 text-sm leading-snug text-muted">
-            Reparto de tus análisis completados por veracidad.
+            {t('verdictsText')}
           </p>
         </div>
         <span className="shrink-0 rounded-full border border-primary-soft-strong bg-surface px-2.75 py-1.5 text-xs font-bold text-accent">
-          {total} análisis
+          {t('analysisCount', { count: total })}
         </span>
       </div>
 
@@ -42,13 +39,13 @@ export default function VerdictDistributionCard({
         className="mb-5 flex h-3.5 gap-0.5 overflow-hidden rounded-full"
         style={{ background: 'var(--color-surface)' }}
       >
-        {VERDICT_SEGMENTS.map(v => {
-          const count = distribution[v.key];
+        {VERDICTS.map(verdict => {
+          const count = distribution[verdict];
           if (count === 0) return null;
           return (
             <div
-              key={v.key}
-              className={VERDICT_META[v.key].solid}
+              key={verdict}
+              className={VERDICT_META[verdict].solid}
               style={{ flex: count }}
             />
           );
@@ -56,19 +53,21 @@ export default function VerdictDistributionCard({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        {VERDICT_SEGMENTS.map(v => {
-          const count = distribution[v.key];
+        {VERDICTS.map(verdict => {
+          const count = distribution[verdict];
           const pct = Math.round((count / safeTotal) * 100);
           return (
             <div
-              key={v.key}
+              key={verdict}
               className="rounded-xl border border-line bg-surface-subtle/60 p-3.5"
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`size-2.75 shrink-0 rounded-sm ${VERDICT_META[v.key].solid}`}
+                  className={`size-2.75 shrink-0 rounded-sm ${VERDICT_META[verdict].solid}`}
                 />
-                <span className="text-sm font-bold text-muted">{v.label}</span>
+                <span className="text-sm font-bold text-muted">
+                  {tPlural(verdict)}
+                </span>
               </div>
               <div className="mt-2 flex items-baseline gap-1.5">
                 <span className="text-2xl leading-none font-bold tracking-tight text-ink">

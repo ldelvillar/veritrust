@@ -1,3 +1,5 @@
+import { useFormatter, useTranslations } from 'next-intl';
+
 interface TrendPoint {
   date: string;
   total: number;
@@ -5,6 +7,8 @@ interface TrendPoint {
 }
 
 export default function TrendChart({ data }: { data: TrendPoint[] }) {
+  const t = useTranslations('dashboard');
+  const format = useFormatter();
   const W = 720,
     H = 270,
     padL = 16,
@@ -14,7 +18,7 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
-  const maxN = Math.max(1, ...data.map(t => t.total));
+  const maxN = Math.max(1, ...data.map(point => point.total));
   const niceMax = Math.ceil(maxN / 4) * 4;
   const slot = plotW / (data.length || 1);
   const barW = slot * 0.4;
@@ -23,13 +27,13 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
   const labelStep = Math.max(1, Math.ceil(data.length / 12));
 
   // A day without Credibility breaks the line instead of sinking it to 0.
-  const linePts = data.flatMap((t, i) =>
-    t.average_credibility === null
+  const linePts = data.flatMap((point, i) =>
+    point.average_credibility === null
       ? []
       : [
           {
             x: padL + i * slot + slot / 2,
-            y: padT + (1 - t.average_credibility / 100) * plotH,
+            y: padT + (1 - point.average_credibility / 100) * plotH,
             move: i === 0 || data[i - 1].average_credibility === null,
           },
         ]
@@ -42,7 +46,7 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
     <svg
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label="Tendencia de análisis"
+      aria-label={t('trendLabel')}
       className="w-full overflow-visible"
       style={{ display: 'block', height: 'auto' }}
     >
@@ -80,18 +84,18 @@ export default function TrendChart({ data }: { data: TrendPoint[] }) {
         );
       })}
 
-      {data.map((t, i) => {
-        const h = (t.total / niceMax) * plotH;
+      {data.map((point, i) => {
+        const h = (point.total / niceMax) * plotH;
         const x = padL + i * slot + slot / 2 - barW / 2;
         const y = padT + plotH - h;
-        const label = new Date(t.date).toLocaleDateString('es-ES', {
+        const label = format.dateTime(new Date(point.date), {
           day: 'numeric',
           month: 'numeric',
         });
         const showLabel = i % labelStep === 0 || i === data.length - 1;
         return (
           <g
-            key={t.date}
+            key={point.date}
             className="cursor-pointer"
             style={{ transition: '.16s' }}
           >

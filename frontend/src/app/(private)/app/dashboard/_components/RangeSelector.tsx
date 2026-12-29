@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import CalendarIcon from '@/assets/Calendar';
 
 export type DashboardRange = '7d' | '14d' | '30d' | '90d';
@@ -20,10 +21,12 @@ export default function RangeSelector({
   value: DashboardRange;
   onChange: (range: DashboardRange) => void;
 }) {
+  const t = useTranslations('dashboard');
+
   return (
     <div
       role="tablist"
-      aria-label="Rango de fechas"
+      aria-label={t('dateRange')}
       className="flex w-full items-center gap-0.75 rounded-xl border border-line bg-surface p-1 sm:w-auto sm:pl-2.75"
     >
       <CalendarIcon
@@ -45,7 +48,7 @@ export default function RangeSelector({
                 : 'text-muted hover:text-body'
             }`}
           >
-            {range}
+            {t('rangeShort', { days: RANGE_DAYS[range] })}
           </button>
         );
       })}

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { ApiError } from '@/lib/apiClient';
 import { fetchJsonServer } from '@/lib/serverApi';
@@ -7,11 +8,13 @@ import type { paths } from '@/types/api';
 
 import AnalisisClient, { HiddenAnalysis } from './AnalisisClient';
 
-export const metadata: Metadata = {
-  title: 'Resultado del análisis',
-  description:
-    'Resultado del análisis, incluyendo veredicto global, puntuación, resumen de las fuentes y el porqué de cada afirmación.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [t, tReport] = await Promise.all([
+    getTranslations('analysis'),
+    getTranslations('report'),
+  ]);
+  return { title: tReport('resultTitle'), description: t('metaDescription') };
+}
 
 export const dynamic = 'force-dynamic';
 

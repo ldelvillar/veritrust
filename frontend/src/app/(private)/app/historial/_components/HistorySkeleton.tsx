@@ -1,11 +1,6 @@
+import { useTranslations } from 'next-intl';
 import PageHeader from '@/components/PageHeader';
 
-const HISTORY_SUBTITLE =
-  'Revisa, filtra y gestiona tus informes de credibilidad previos.';
-
-// Skeleton rows with the same silhouette as a result card.
-export function SkeletonRows({ count = 5 }: { count?: number }) {
-  return (
     <div className="flex flex-col gap-3">
       {Array.from({ length: count }).map((_, i) => (
         <div
@@ -31,13 +26,15 @@ export function SkeletonRows({ count = 5 }: { count?: number }) {
 }
 
 export default function HistorySkeleton() {
+  const t = useTranslations('history');
+
   return (
     <div>
       <div className="mb-6">
         <PageHeader
-          eyebrow="Historial"
-          title="Análisis anteriores"
-          subtitle={HISTORY_SUBTITLE}
+          eyebrow={t('eyebrow')}
+          title={t('title')}
+          subtitle={t('subtitle')}
         />
       </div>
 
@@ -46,7 +43,7 @@ export default function HistorySkeleton() {
           className="size-4.5 shrink-0 animate-spin rounded-full border-[2.5px] border-primary/20 border-t-primary"
           aria-hidden
         />
-        <span>Cargando tu historial…</span>
+        <span>{t('loading')}</span>
       </div>
 
       <div className="mb-5.5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">

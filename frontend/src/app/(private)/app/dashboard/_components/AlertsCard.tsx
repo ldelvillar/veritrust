@@ -1,6 +1,6 @@
+import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import ArrowRightIcon from '@/assets/ArrowRight';
-import { VERDICT_LABEL } from '@/components/analysis-result/format';
 import { historyPagePath } from '@/lib/historyQuery';
 import type { DashboardAlertItem } from './types';
 
@@ -17,7 +17,6 @@ const ALERT_STYLES = {
       color: 'var(--color-verdict-fake-ink)',
       background: 'var(--color-verdict-fake-soft)',
     },
-    label: VERDICT_LABEL.fake,
   },
   mixed: {
     card: {
@@ -30,7 +29,6 @@ const ALERT_STYLES = {
       color: 'var(--color-verdict-mixed-ink)',
       background: 'var(--color-verdict-mixed-soft)',
     },
-    label: VERDICT_LABEL.mixed,
   },
 };
 
@@ -41,37 +39,37 @@ export default function AlertsCard({
   items: DashboardAlertItem[];
   total: number;
 }) {
+  const t = useTranslations('dashboard');
+  const tVerdict = useTranslations('verdict');
+  const format = useFormatter();
+
   return (
     <section className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg leading-tight font-bold tracking-[-0.015em] text-ink">
-            Alertas recientes
+            {t('recentAlerts')}
           </h2>
           <p className="mt-1 text-sm leading-snug text-muted">
-            Últimos análisis en los que se detectaron afirmaciones falsas.
+            {t('recentAlertsText')}
           </p>
         </div>
         {total > 0 && (
           <span className="shrink-0 rounded-full border border-primary-soft-strong bg-surface px-2.75 py-1.5 text-xs font-bold text-accent">
-            {total} {total === 1 ? 'alerta' : 'alertas'}
+            {t('alertCount', { count: total })}
           </span>
         )}
       </div>
 
       {items.length === 0 ? (
-        <p className="text-sm font-medium text-muted">
-          No hay alertas por ahora.
-        </p>
+        <p className="text-sm font-medium text-muted">{t('noAlerts')}</p>
       ) : (
         <>
           <div className="flex flex-col gap-3">
             {items.map(item => {
-              const style =
-                item.verdict === 'mixed'
-                  ? ALERT_STYLES.mixed
-                  : ALERT_STYLES.fake;
-              const date = new Date(item.created_at).toLocaleString('es-ES', {
+              const verdict = item.verdict === 'mixed' ? 'mixed' : 'fake';
+              const style = ALERT_STYLES[verdict];
+              const date = format.dateTime(new Date(item.created_at), {
                 day: 'numeric',
                 month: 'short',
                 hour: '2-digit',
@@ -107,7 +105,7 @@ export default function AlertsCard({
                         className="rounded-md px-2.25 py-0.75 text-xs font-bold tracking-[.05em] uppercase"
                         style={style.verdict}
                       >
-                        {style.label}
+                        {tVerdict(verdict)}
                       </span>
                       <span className="text-xs font-semibold text-muted">
                         {date}
@@ -128,13 +126,14 @@ export default function AlertsCard({
               href={historyPagePath({ verdict: 'fake' })}
               className="inline-flex items-center gap-2 text-sm font-semibold text-accent"
             >
-              Ver falsos <ArrowRightIcon className="size-4" strokeWidth={2.1} />
+              {t('seeFake')}{' '}
+              <ArrowRightIcon className="size-4" strokeWidth={2.1} />
             </Link>
             <Link
               href={historyPagePath({ verdict: 'mixed' })}
               className="inline-flex items-center gap-2 text-sm font-semibold text-accent"
             >
-              Ver parcialmente falsos{' '}
+              {t('seeMixed')}{' '}
               <ArrowRightIcon className="size-4" strokeWidth={2.1} />
             </Link>
           </div>

@@ -2,16 +2,17 @@
 
 import { useCallback, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
+import { useTranslations } from 'next-intl';
 
-import { ApiError, fetchBlobWithAuth } from '@/lib/apiClient';
+import { fetchBlobWithAuth, ApiError } from '@/lib/apiClient';
+import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { refreshPlanOnPlanError } from '@/lib/planCache';
 
 const EXPORT_FILENAME = 'historial-veritrust.csv';
 
-const EXPORT_FALLBACK_ERROR =
-  'No se pudo exportar el historial. Inténtalo de nuevo.';
-
 export function useHistoryExport(path: string) {
+  const t = useTranslations('history');
+  const errorMessage = useErrorMessage();
   const { getToken } = useAuth();
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,11 +32,11 @@ export function useHistoryExport(path: string) {
       URL.revokeObjectURL(url);
     } catch (err) {
       refreshPlanOnPlanError(err);
-      setError(err instanceof ApiError ? err.message : EXPORT_FALLBACK_ERROR);
+      setError(err instanceof ApiError ? errorMessage(err) : t('exportFailed'));
     } finally {
       setIsExporting(false);
     }
-  }, [getToken, path]);
+  }, [getToken, path, errorMessage, t]);
 
   return { runExport, isExporting, error };
 }

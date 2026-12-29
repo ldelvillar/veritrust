@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import DocumentIcon from '@/assets/Document';
 import GridIcon from '@/assets/Dashboard';
 import PlusBoxIcon from '@/assets/PlusBox';
@@ -5,16 +6,20 @@ import Button from '@/components/Button';
 import PageHeader from '@/components/PageHeader';
 
 export default function EmptyState() {
+  const t = useTranslations('dashboard');
+  const tHistory = useTranslations('history');
+  const tSidebar = useTranslations('sidebar');
+
   return (
     <div className="flex w-full flex-col gap-5">
       <PageHeader
-        eyebrow="Panorama general"
-        title="Dashboard"
-        subtitle="Actividad, credibilidad y riesgos detectados en los últimos días."
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        subtitle={t('subtitle')}
         actions={
           <Button href="/app/analisis" size="lg">
             <PlusBoxIcon className="size-4.5" />
-            Nuevo análisis
+            {tSidebar('new')}
           </Button>
         }
       />
@@ -42,25 +47,23 @@ export default function EmptyState() {
           </div>
 
           <p className="mb-3.5 text-xs font-extrabold tracking-[0.14em] text-accent uppercase">
-            Sin datos todavía
+            {t('emptyEyebrow')}
           </p>
           <h2 className="mb-3 text-[clamp(22px,2.6vw,27px)] leading-tight font-bold tracking-[-0.025em] text-balance text-ink">
-            Aún no hay nada que medir
+            {t('emptyTitle')}
           </h2>
           <p className="mx-auto mb-7.5 max-w-120 text-base leading-relaxed font-medium text-pretty text-muted">
-            Tu dashboard cobra vida con tu primer análisis. A medida que
-            verifiques contenido, aquí verás tu volumen, la tasa de fiabilidad y
-            las alertas de baja credibilidad.
+            {t('emptyText')}
           </p>
 
           <div className="flex flex-wrap justify-center gap-3">
             <Button href="/app/analisis" size="lg">
               <PlusBoxIcon className="size-4.5" />
-              Analizar mi primer contenido
+              {tHistory('analyzeFirst')}
             </Button>
             <Button href="/ejemplo" variant="soft" size="lg" target="_blank">
               <DocumentIcon className="size-4.5" />
-              Ver una demostración
+              {t('seeDemo')}
             </Button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import Spinner from '@/assets/Spinner';
 import DownloadIcon from '@/assets/Download';
@@ -15,6 +16,7 @@ import Button from '@/components/Button';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import PageHeader from '@/components/PageHeader';
 import UpgradePrompt, { ProLockedButton } from '@/components/UpgradePrompt';
+import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useAnalysisDeletion } from '@/hooks/useAnalysisDeletion';
 import { useHistoryExport } from '@/hooks/useHistoryExport';
@@ -33,6 +35,11 @@ interface HistorialClientProps {
 }
 
 export default function HistorialClient({ initialData }: HistorialClientProps) {
+  const t = useTranslations('history');
+  const tDeletion = useTranslations('deletion');
+  const tSidebar = useTranslations('sidebar');
+  const tAnalysis = useTranslations('analysis');
+  const errorMessage = useErrorMessage();
   const { limits } = usePlan();
   const toolsLocked = limits?.history_tools === false;
   const exportLocked = limits?.csv_export === false;
@@ -159,9 +166,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
   const windowNote =
     historyDays !== null ? (
       <UpgradePrompt variant="inline" className="mb-4">
-        Mostrando los últimos {historyDays} días. El historial completo, la
-        búsqueda, los filtros por tipo, estado, fecha y veredicto, la ordenación
-        y la exportación a CSV son del plan Pro.
+        {t('windowNote', { days: historyDays })}
       </UpgradePrompt>
     ) : null;
 
@@ -174,13 +179,13 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
       <>
         <div className="mb-6">
           <PageHeader
-            eyebrow="Historial"
-            title="Análisis anteriores"
-            subtitle="Revisa, filtra y gestiona tus informes de credibilidad previos."
+            eyebrow={t('eyebrow')}
+            title={t('title')}
+            subtitle={t('subtitle')}
             actions={
               <Button href="/app/analisis">
                 <PlusBoxIcon className="size-4.5" aria-hidden />
-                Nuevo análisis
+                {tSidebar('new')}
               </Button>
             }
           />
@@ -188,24 +193,18 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         <HistoryStatePanel
           variant="violet"
           icon={<HistoryIcon className="size-9.5" />}
-          eyebrow="Historial vacío"
-          title="Aún no has analizado nada"
-          lead={
-            <>
-              Cuando verifiques tu primer contenido, su informe de credibilidad
-              aparecerá aquí, listo para revisar, filtrar y exportar cuando lo
-              necesites.
-            </>
-          }
+          eyebrow={t('emptyEyebrow')}
+          title={t('emptyTitle')}
+          lead={t('emptyLead')}
           actions={
             <>
               <Button href="/app/analisis" size="lg">
                 <PlusBoxIcon className="size-4.5" aria-hidden />
-                Analizar mi primer contenido
+                {t('analyzeFirst')}
               </Button>
               <Button href="/ejemplo" variant="soft" size="lg" target="_blank">
                 <DocumentIcon className="size-4.5" aria-hidden />
-                Ver un informe de ejemplo
+                {t('seeSample')}
               </Button>
             </>
           }
@@ -219,18 +218,18 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
     <>
       <div className="mb-6">
         <PageHeader
-          eyebrow="Historial"
-          title="Análisis anteriores"
-          subtitle="Revisa, filtra y gestiona tus informes de credibilidad previos."
+          eyebrow={t('eyebrow')}
+          title={t('title')}
+          subtitle={t('subtitle')}
           actions={
             <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
               <div className="flex flex-1 flex-col items-end gap-1 sm:flex-none">
                 {exportLocked ? (
                   <ProLockedButton
-                    title="Exportar a CSV es una función del plan Pro"
+                    title={t('exportLocked')}
                     className="w-full sm:w-auto"
                   >
-                    Exportar todo
+                    {t('export')}
                   </ProLockedButton>
                 ) : (
                   <Button
@@ -245,7 +244,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
                     ) : (
                       <DownloadIcon className="size-4" aria-hidden />
                     )}
-                    {isExporting ? 'Exportando…' : 'Exportar todo'}
+                    {isExporting ? t('exporting') : t('export')}
                   </Button>
                 )}
                 {exportError ? (
@@ -257,13 +256,13 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
                   </p>
                 ) : !canExport ? (
                   <p className="text-xs font-semibold text-muted">
-                    Solo se exportan análisis completados
+                    {t('exportOnlyDone')}
                   </p>
                 ) : null}
               </div>
               <Button href="/app/analisis" className="flex-1 sm:flex-none">
                 <PlusBoxIcon className="size-4.5" aria-hidden />
-                Nuevo análisis
+                {tSidebar('new')}
               </Button>
             </div>
           }
@@ -297,12 +296,12 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3.5">
         <div className="text-sm font-semibold text-muted">
           {fetchError ? null : totalCount > 0 ? (
-            <>
-              <b className="font-bold text-ink">{totalCount}</b> análisis
-              {hasActiveFilters ? ' que coinciden' : ''}
-            </>
+            t.rich(hasActiveFilters ? 'countMatching' : 'count', {
+              count: totalCount,
+              b: chunks => <b className="font-bold text-ink">{chunks}</b>,
+            })
           ) : isLoading ? null : (
-            <span>Ningún análisis coincide</span>
+            <span>{t('noneMatch')}</span>
           )}
         </div>
         {hasActiveFilters ? (
@@ -312,7 +311,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
             className="inline-flex items-center gap-1.75 rounded-lg bg-primary/8 px-3 py-1.5 text-sm font-semibold text-primary transition hover:bg-primary/15"
           >
             <CrossIcon className="size-3.5" aria-hidden />
-            Limpiar filtros
+            {t('clearFilters')}
           </button>
         ) : null}
       </div>
@@ -329,9 +328,7 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         currentPage={effectivePage}
         pageSize={PAGE_SIZE}
         isLoading={isLoading}
-        errorMessage={
-          fetchError ? fetchError.message || 'Error desconocido.' : null
-        }
+        errorMessage={fetchError ? errorMessage(fetchError) : null}
         onRetry={fetchHistory}
         onPageChange={setPage}
         onDelete={handleDeleteRequest}
@@ -344,9 +341,8 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
 
       <ConfirmDialog
         open={pendingDelete !== null}
-        title="¿Eliminar este análisis?"
-        description="Esta acción no se puede deshacer."
-        confirmLabel="Eliminar"
+        title={tDeletion('title')}
+        description={tAnalysis('irreversible')}
         isConfirming={isDeleting}
         errorMessage={deleteError}
         onConfirm={handleDeleteConfirm}

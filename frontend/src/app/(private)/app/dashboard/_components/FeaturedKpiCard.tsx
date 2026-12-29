@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import ChevronDownIcon from '@/assets/ChevronDown';
 import ChevronUpIcon from '@/assets/ChevronUp';
 import InfoHint from './InfoHint';
@@ -26,6 +27,7 @@ export default function FeaturedKpiCard({
   spark,
   hint,
 }: FeaturedKpiCardProps) {
+  const t = useTranslations('dashboard');
   return (
     <article className="relative flex items-center gap-5 rounded-2xl border border-line bg-card p-5.5 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_40px_rgba(18,33,31,.16)]">
       <div
@@ -61,7 +63,7 @@ export default function FeaturedKpiCard({
                 <ChevronDownIcon className="size-3" />
               )}
               {delta.value}
-              <span style={{ fontWeight: 600, opacity: 0.8 }}>sem.</span>
+              <span style={{ fontWeight: 600, opacity: 0.8 }}>{t('week')}</span>
             </span>
           )}
         </div>

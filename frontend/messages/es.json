@@ -680,7 +680,9 @@
     "pinAnalysis": "Fijar análisis",
     "unpinAnalysis": "Desfijar análisis",
     "deleteAnalysis": "Eliminar análisis",
-    "showing": "Mostrando {from}–{to} de {total} registros"
+    "showing": "Mostrando {from}–{to} de {total} registros",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente"
   },
   "verdictPlural": {
     "all": "Análisis totales",

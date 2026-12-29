@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { HistoryPayload, VerdictFilter } from '@/lib/historyQuery';
 
 type VerdictCounts = HistoryPayload['verdict_counts'];
@@ -5,23 +6,19 @@ type VerdictCounts = HistoryPayload['verdict_counts'];
 const STAT_CARDS = [
   {
     toneKey: 'all',
-    label: 'Análisis totales',
     verdictValue: 'all' as VerdictFilter,
   },
-  { toneKey: 'ok', label: 'Verdaderos', verdictValue: 'real' as VerdictFilter },
+  { toneKey: 'ok', verdictValue: 'real' as VerdictFilter },
   {
     toneKey: 'warn',
-    label: 'Dudosos',
     verdictValue: 'uncertain' as VerdictFilter,
   },
   {
     toneKey: 'partial',
-    label: 'Parcialmente falsos',
     verdictValue: 'mixed' as VerdictFilter,
   },
   {
     toneKey: 'bad',
-    label: 'Falsos',
     verdictValue: 'fake' as VerdictFilter,
   },
 ];
@@ -75,6 +72,7 @@ export default function HistoryStatCards({
   verdictCounts,
   onSelect,
 }: HistoryStatCardsProps) {
+  const t = useTranslations('verdictPlural');
   return (
     <div className="mb-5.5 grid grid-cols-2 gap-3.5 lg:grid-cols-5">
       {STAT_CARDS.map(card => {
@@ -109,7 +107,7 @@ export default function HistoryStatCards({
               {count}
             </div>
             <div className="mt-2 text-xs font-bold text-muted">
-              {card.label}
+              {t(card.verdictValue)}
             </div>
             <span
               className={`absolute inset-x-0 bottom-0 transition-all ${isActive ? 'h-1' : 'h-0.75'}`}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import PageHeader from '@/components/PageHeader';
 import UpgradePrompt from '@/components/UpgradePrompt';
@@ -7,9 +8,10 @@ import type { paths } from '@/types/api';
 
 import DashboardClient from './DashboardClient';
 
-export const metadata: Metadata = {
-  title: 'Dashboard',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('dashboard');
+  return { title: t('title') };
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +19,7 @@ type DashboardPayload =
   paths['/dashboard/summary']['get']['responses']['200']['content']['application/json'];
 
 export default async function DashboardPage() {
+  const t = await getTranslations('dashboard');
   const plan = await fetchPlanServer();
   // Without a dashboard in the Plan the API is not called, so the user sees the invitation, not a 403.
   const initialData = plan.limits.dashboard
@@ -30,14 +33,12 @@ export default async function DashboardPage() {
       ) : (
         <>
           <PageHeader
-            eyebrow="Panorama general"
-            title="Dashboard"
-            subtitle="Actividad, credibilidad y riesgos detectados en el conjunto de tus análisis."
+            eyebrow={t('eyebrow')}
+            title={t('title')}
+            subtitle={t('subtitle')}
           />
-          <UpgradePrompt title="El dashboard es del plan Pro" className="py-12">
-            Sigue tu volumen de análisis, la tasa de contenido fiable, las
-            fuentes y dominios más frecuentes y las alertas de baja
-            credibilidad.
+          <UpgradePrompt title={t('lockedTitle')} className="py-12">
+            {t('lockedText')}
           </UpgradePrompt>
         </>
       )}

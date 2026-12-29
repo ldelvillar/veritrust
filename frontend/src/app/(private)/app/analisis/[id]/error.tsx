@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import WarningIcon from '@/assets/Warning';
@@ -11,6 +12,8 @@ interface ErrorProps {
 }
 
 export default function AnalisisError({ error, reset }: ErrorProps) {
+  const t = useTranslations('analysis');
+  const tCommon = useTranslations('common');
   const router = useRouter();
 
   useEffect(() => {
@@ -25,23 +28,20 @@ export default function AnalisisError({ error, reset }: ErrorProps) {
         </div>
         <div>
           <h2 className="mb-2 text-2xl font-bold text-ink">
-            No se pudo cargar el análisis
+            {t('errorTitle')}
           </h2>
-          <p className="text-base text-body">
-            No hemos podido cargar este análisis. Puede ser un problema temporal
-            de conexión; inténtalo de nuevo.
-          </p>
+          <p className="text-base text-body">{t('errorText')}</p>
         </div>
         <div className="mt-3 flex gap-3">
           <Button onClick={reset} size="lg">
-            Reintentar
+            {tCommon('retry')}
           </Button>
           <Button
             variant="soft"
             size="lg"
             onClick={() => router.replace('/app/historial')}
           >
-            Volver al historial
+            {t('backToHistory')}
           </Button>
         </div>
       </div>

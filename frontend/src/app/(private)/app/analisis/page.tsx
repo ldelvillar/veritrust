@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { fetchPublicJsonServer } from '@/lib/serverApi';
 import type { paths } from '@/types/api';
 
 import AnalysisForm from './_components/AnalysisForm';
 
-export const metadata: Metadata = {
-  title: 'Nuevo Análisis',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('analysis');
+  return { title: t('metaNew') };
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +26,7 @@ async function loadLimits(): Promise<ClientConfig | null> {
 }
 
 export default async function AnalisisPage() {
+  const t = await getTranslations('analysis');
   const limits = await loadLimits();
 
   return (
@@ -39,9 +42,10 @@ export default async function AnalisisPage() {
 
       <div className="relative mb-5.5 max-w-150 text-center">
         <h1 className="font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
-          Antes de compartirlo,
-          <br />
-          <em className="italic">compruébalo</em>.
+          {t.rich('heading', {
+            br: () => <br />,
+            em: chunks => <em className="italic">{chunks}</em>,
+          })}
         </h1>
       </div>
 

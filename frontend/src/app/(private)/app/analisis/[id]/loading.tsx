@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { PAGE_BLEED } from '@/components/analysis-result/ReportTitleBar';
 
 // Shimmering skeleton bar, whose height and radius each caller sets.
@@ -6,13 +7,15 @@ function Bone({ className }: { className: string }) {
 }
 
 export default function Loading() {
+  const t = useTranslations('analysis');
+
   return (
     <div
       role="status"
       aria-busy="true"
       className="flex flex-1 flex-col px-4 py-8 md:py-10"
     >
-      <span className="sr-only">Cargando análisis...</span>
+      <span className="sr-only">{t('loading')}</span>
       {/* Same frame as page.tsx and AnalysisResult, so nothing jumps when the report arrives. */}
       <div
         className={`${PAGE_BLEED} mb-8 flex items-center justify-between gap-4 border-b border-line py-3`}

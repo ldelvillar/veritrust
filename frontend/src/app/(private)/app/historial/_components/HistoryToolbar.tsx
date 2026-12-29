@@ -1,10 +1,10 @@
+import { useTranslations } from 'next-intl';
 import CalendarIcon from '@/assets/Calendar';
 import CrossIcon from '@/assets/Cross';
 import FunnelIcon from '@/assets/Funnel';
 import Magnifier from '@/assets/Magnifier';
 import SortIcon from '@/assets/Sort';
 import ThumbtackIcon from '@/assets/Thumbtack';
-import { STATUS_LABEL } from '@/components/analysis-result/format';
 import type {
   DateRangeFilter,
   PinnedFilter,
@@ -14,38 +14,13 @@ import type {
 } from '@/lib/historyQuery';
 import FilterSelect from './FilterSelect';
 
-const SOURCE_TYPE_OPTIONS = [
-  { value: 'all' as SourceTypeFilter, label: 'Todos los tipos' },
-  { value: 'text' as SourceTypeFilter, label: 'Texto' },
-  { value: 'url' as SourceTypeFilter, label: 'Enlace' },
-  { value: 'file' as SourceTypeFilter, label: 'Archivo' },
-];
-
-const STATUS_OPTIONS = [
-  { value: 'all' as StatusFilter, label: 'Todos los estados' },
-  { value: 'done' as StatusFilter, label: STATUS_LABEL.done },
-  { value: 'pending' as StatusFilter, label: STATUS_LABEL.pending },
-  { value: 'failed' as StatusFilter, label: STATUS_LABEL.failed },
-];
-
-const DATE_RANGE_OPTIONS = [
-  { value: 'all' as DateRangeFilter, label: 'Todo el periodo' },
-  { value: '7d' as DateRangeFilter, label: 'Últimos 7 días' },
-  { value: '30d' as DateRangeFilter, label: 'Últimos 30 días' },
-  { value: '90d' as DateRangeFilter, label: 'Últimos 90 días' },
-];
-
-const PINNED_OPTIONS = [
-  { value: 'all' as PinnedFilter, label: 'Fijados y sin fijar' },
-  { value: 'pinned' as PinnedFilter, label: 'Fijados' },
-  { value: 'unpinned' as PinnedFilter, label: 'Sin fijar' },
-];
-
-const SORT_OPTIONS = [
-  { value: 'recent' as SortOrder, label: 'Más recientes' },
-  { value: 'oldest' as SortOrder, label: 'Más antiguos' },
-  { value: 'credibility_high' as SortOrder, label: 'Mayor credibilidad' },
-  { value: 'credibility_low' as SortOrder, label: 'Menor credibilidad' },
+const SOURCE_TYPES: SourceTypeFilter[] = ['all', 'text', 'url', 'file'];
+const STATUSES: StatusFilter[] = ['all', 'done', 'pending', 'failed'];
+const SORT_ORDERS: SortOrder[] = [
+  'recent',
+  'oldest',
+  'credibility_high',
+  'credibility_low',
 ];
 
 interface HistoryToolbarProps {
@@ -80,6 +55,34 @@ export default function HistoryToolbar({
   onSortChange,
   disabled = false,
 }: HistoryToolbarProps) {
+  const t = useTranslations('history');
+  const tType = useTranslations('analysis.type');
+  const tStatus = useTranslations('status');
+
+  const sourceTypeOptions = SOURCE_TYPES.map(value => ({
+    value,
+    label: value === 'all' ? t('allTypes') : tType(value),
+  }));
+  const statusOptions = STATUSES.map(value => ({
+    value,
+    label: value === 'all' ? t('allStatuses') : tStatus(value),
+  }));
+  const dateRangeOptions: { value: DateRangeFilter; label: string }[] = [
+    { value: 'all', label: t('allDates') },
+    { value: '7d', label: t('lastDays', { days: 7 }) },
+    { value: '30d', label: t('lastDays', { days: 30 }) },
+    { value: '90d', label: t('lastDays', { days: 90 }) },
+  ];
+  const pinnedOptions: { value: PinnedFilter; label: string }[] = [
+    { value: 'all', label: t('pinnedAll') },
+    { value: 'pinned', label: t('pinned') },
+    { value: 'unpinned', label: t('unpinned') },
+  ];
+  const sortOptions = SORT_ORDERS.map(value => ({
+    value,
+    label: t(`sortBy.${value}`),
+  }));
+
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2.5 md:gap-3">
       <label
@@ -91,14 +94,14 @@ export default function HistoryToolbar({
           value={searchQuery}
           onChange={e => onSearchChange(e.target.value)}
           disabled={disabled}
-          placeholder="Buscar por título o fuente…"
+          placeholder={t('search')}
           className="min-w-0 flex-1 border-none bg-transparent text-sm text-ink outline-none placeholder:text-faint disabled:cursor-not-allowed"
         />
         {searchQuery ? (
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            aria-label="Limpiar búsqueda"
+            aria-label={t('clearSearch')}
             className="grid size-6 shrink-0 place-items-center rounded-lg transition hover:bg-primary/8 hover:text-body"
           >
             <CrossIcon className="size-3.75" />
@@ -109,9 +112,9 @@ export default function HistoryToolbar({
       <FilterSelect
         value={sourceTypeFilter}
         onChange={onSourceTypeChange}
-        options={SOURCE_TYPE_OPTIONS}
+        options={sourceTypeOptions}
         icon={<FunnelIcon className="size-4" aria-hidden />}
-        ariaLabel="Filtrar por tipo"
+        ariaLabel={t('filterType')}
         className="flex-[1_1_100%] sm:flex-none"
         disabled={disabled}
       />
@@ -119,9 +122,9 @@ export default function HistoryToolbar({
       <FilterSelect
         value={statusFilter}
         onChange={onStatusChange}
-        options={STATUS_OPTIONS}
+        options={statusOptions}
         icon={<FunnelIcon className="size-4" aria-hidden />}
-        ariaLabel="Filtrar por estado"
+        ariaLabel={t('filterStatus')}
         className="flex-[1_1_100%] sm:flex-none"
         disabled={disabled}
       />
@@ -129,9 +132,9 @@ export default function HistoryToolbar({
       <FilterSelect
         value={dateRangeFilter}
         onChange={onDateRangeChange}
-        options={DATE_RANGE_OPTIONS}
+        options={dateRangeOptions}
         icon={<CalendarIcon className="size-4" aria-hidden />}
-        ariaLabel="Filtrar por rango de fechas"
+        ariaLabel={t('filterDate')}
         className="flex-[1_1_100%] sm:flex-none"
         disabled={disabled}
       />
@@ -140,18 +143,18 @@ export default function HistoryToolbar({
       <FilterSelect
         value={pinnedFilter}
         onChange={onPinnedChange}
-        options={PINNED_OPTIONS}
+        options={pinnedOptions}
         icon={<ThumbtackIcon className="size-4" aria-hidden />}
-        ariaLabel="Filtrar por fijados"
+        ariaLabel={t('filterPinned')}
         className="flex-[1_1_100%] sm:flex-none"
       />
 
       <FilterSelect
         value={sortOrder}
         onChange={onSortChange}
-        options={SORT_OPTIONS}
+        options={sortOptions}
         icon={<SortIcon className="size-4" aria-hidden />}
-        ariaLabel="Ordenar"
+        ariaLabel={t('sort')}
         className="flex-[1_1_100%] sm:flex-none"
         disabled={disabled}
       />

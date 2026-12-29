@@ -680,7 +680,9 @@
     "pinAnalysis": "Fest analysen",
     "unpinAnalysis": "Løsne analysen",
     "deleteAnalysis": "Slett analysen",
-    "showing": "Viser {from}–{to} av {total}"
+    "showing": "Viser {from}–{to} av {total}",
+    "previousPage": "Forrige side",
+    "nextPage": "Neste side"
   },
   "verdictPlural": {
     "all": "Analyser totalt",

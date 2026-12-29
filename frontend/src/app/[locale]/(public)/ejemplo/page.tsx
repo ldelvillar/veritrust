@@ -174,7 +174,7 @@ export default function EjemploPage() {
         </PublicButton>
       </div>
 
-      <PublicReport result={SAMPLE_REPORT} isPublic={true} />
+      <PublicReport result={SAMPLE_REPORT} />
     </section>
   );
 }

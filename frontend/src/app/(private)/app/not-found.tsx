@@ -1,8 +1,11 @@
+import { useTranslations } from 'next-intl';
 import Button from '@/components/Button';
 import NewIcon from '@/assets/New';
 import HistoryIcon from '@/assets/History';
 
 export default function AppNotFound() {
+  const t = useTranslations('appNotFound');
+  const tDashboard = useTranslations('dashboard');
   const radius = 78;
   const circumference = 2 * Math.PI * radius;
   const dash = 14;
@@ -48,33 +51,32 @@ export default function AppNotFound() {
             </div>
             <div className="text-center">
               <div className="text-xs font-extrabold tracking-[0.12em] text-faint uppercase">
-                Credibilidad
+                {tDashboard('trendCredibility')}
               </div>
               <div className="mt-0.75 text-sm font-bold text-body">
-                Sin datos
+                {t('noData')}
               </div>
             </div>
           </div>
           <div className="min-w-0 flex-1 px-5.5 py-6.5 min-[1180px]:px-9.5 min-[1180px]:pt-9.5 min-[1180px]:pb-8.5">
             <h1 className="mb-2.5 font-display text-3xl leading-[1.1] font-normal tracking-[-0.015em] text-balance text-ink min-[1180px]:text-display-md">
-              No hay nada que analizar en esta dirección
+              {t('title')}
             </h1>
             <p className="mb-6.5 max-w-[38ch] text-sm leading-relaxed text-muted">
-              La página que has abierto no existe, ha cambiado de sitio o el
-              enlace se copió incompleto.
+              {t('text')}
             </p>
             <div className="flex flex-wrap gap-2.5">
               <Button href="/app/analisis" size="lg">
-                <NewIcon /> Analizar contenido
+                <NewIcon /> {t('analyze')}
               </Button>
               <Button href="/app/historial" variant="soft" size="lg">
-                <HistoryIcon /> Ver mis análisis
+                <HistoryIcon /> {t('myAnalyses')}
               </Button>
             </div>
           </div>
         </div>
         <p className="mt-8.5 text-xs font-bold tracking-[0.11em] text-faint uppercase">
-          Error 404 · Recurso no encontrado
+          {t('footer')}
         </p>
       </div>
     </div>

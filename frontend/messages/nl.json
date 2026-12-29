@@ -680,7 +680,9 @@
     "pinAnalysis": "Analyse vastzetten",
     "unpinAnalysis": "Analyse losmaken",
     "deleteAnalysis": "Analyse verwijderen",
-    "showing": "{from}–{to} van {total}"
+    "showing": "{from}–{to} van {total}",
+    "previousPage": "Vorige pagina",
+    "nextPage": "Volgende pagina"
   },
   "verdictPlural": {
     "all": "Totaal aantal analyses",

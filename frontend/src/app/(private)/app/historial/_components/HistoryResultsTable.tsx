@@ -1,3 +1,4 @@
+import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import Spinner from '@/assets/Spinner';
 import ArrowRightIcon from '@/assets/ArrowRight';
@@ -17,12 +18,11 @@ import {
   formatCoverage,
   getAnalysisTitle,
   getStatusKey,
-  STATUS_LABEL,
-  VERDICT_LABEL,
   type AnalysisStatusKey,
 } from '@/components/analysis-result/format';
 import HistoryStatePanel from './HistoryStatePanel';
 import { SkeletonRows } from './HistorySkeleton';
+import type { Translator } from '@/i18n/translator';
 import type { HistoryItem } from '@/lib/historyQuery';
 
 interface HistoryResultsTableProps {
@@ -50,74 +50,55 @@ const TONE_CONFIG = {
     ring: 'var(--color-verdict-real)',
     textColor: 'var(--color-verdict-real-ink)',
     bgColor: 'var(--color-verdict-real-soft)',
-    label: VERDICT_LABEL.real,
   },
   warn: {
     rail: 'linear-gradient(180deg,var(--color-verdict-uncertain-g1),var(--color-verdict-uncertain-g2))',
     ring: 'var(--color-verdict-uncertain)',
     textColor: 'var(--color-verdict-uncertain-ink)',
     bgColor: 'var(--color-verdict-uncertain-soft)',
-    label: VERDICT_LABEL.uncertain,
   },
   partial: {
     rail: 'linear-gradient(180deg,var(--color-verdict-mixed-g1),var(--color-verdict-mixed-g2))',
     ring: 'var(--color-verdict-mixed)',
     textColor: 'var(--color-verdict-mixed-ink)',
     bgColor: 'var(--color-verdict-mixed-soft)',
-    label: VERDICT_LABEL.mixed,
   },
   bad: {
     rail: 'linear-gradient(180deg,var(--color-verdict-fake-g1),var(--color-verdict-fake-g2))',
     ring: 'var(--color-verdict-fake)',
     textColor: 'var(--color-verdict-fake-ink)',
     bgColor: 'var(--color-verdict-fake-soft)',
-    label: VERDICT_LABEL.fake,
   },
 } satisfies Record<Tone, object>;
 
 const TYPE_META = {
   text: {
-    label: 'Texto',
     tint: 'var(--color-primary-soft)',
     color: 'var(--color-primary)',
     Icon: TypeIcon,
   },
   url: {
-    label: 'Enlace',
     tint: 'var(--color-primary-soft)',
     color: 'var(--color-accent)',
     Icon: GlobeIcon,
   },
   file: {
-    label: 'Archivo',
     tint: 'var(--color-primary-soft)',
     color: 'var(--color-primary-strong)',
     Icon: DocumentIcon,
   },
 } as const;
 
-// The worker reports the real stage, translated here to a compact label.
-const STAGE_LABEL: Record<NonNullable<HistoryItem['stage']>, string> = {
-  preparing: 'Preparando el contenido',
-  extractor: 'Extrayendo afirmaciones',
-  translator: 'Traduciendo al inglés clínico',
-  investigator: 'Buscando evidencia',
-  health_expert: 'Evaluando y redactando',
-};
-
 const STATUS_BADGES = {
   pending: {
-    text: STATUS_LABEL.pending,
     textColor: 'var(--color-primary)',
     bgColor: 'var(--color-primary-soft)',
   },
   failed_no_claims: {
-    text: STATUS_LABEL.failed_no_claims,
     textColor: 'var(--color-muted)',
     bgColor: 'var(--color-surface)',
   },
   failed: {
-    text: STATUS_LABEL.failed,
     textColor: 'var(--color-danger-ink)',
     bgColor: 'var(--color-danger-soft)',
   },
@@ -136,19 +117,24 @@ function toneFromItem(item: HistoryItem): Tone | null {
   return TONE_BY_VERDICT[item.verdict];
 }
 
-function getSource(item: HistoryItem): string {
+function getSource(
+  item: HistoryItem,
+  t: Translator<'history'>,
+  linkLabel: string
+): string {
   if (item.source_type === 'file')
-    return item.file_filename ?? 'Carga de archivo';
-  if (item.source_type === 'text') return 'Texto pegado';
-  if (!item.input_url) return 'Enlace';
+    return item.file_filename ?? t('source.file');
+  if (item.source_type === 'text') return t('source.text');
+  if (!item.input_url) return linkLabel;
   try {
     return new URL(item.input_url).hostname;
   } catch {
-    return 'Enlace';
+    return linkLabel;
   }
 }
 
 function CredibilityGauge({ score, tone }: { score: number; tone: Tone }) {
+  const t = useTranslations('history');
   const r = 19;
   const circumference = 2 * Math.PI * r;
   const offset = circumference * (1 - score / 100);
@@ -156,7 +142,7 @@ function CredibilityGauge({ score, tone }: { score: number; tone: Tone }) {
   return (
     <div
       className="relative size-12.5 shrink-0"
-      aria-label={`Credibilidad: ${score}/100`}
+      aria-label={t('credibility', { score })}
     >
       <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
         <circle
@@ -270,25 +256,33 @@ export default function HistoryResultsTable({
   hasActiveFilters,
   onClearFilters,
 }: HistoryResultsTableProps) {
+  const t = useTranslations('history');
+  const tCommon = useTranslations('common');
+  const tType = useTranslations('analysis.type');
+  const tStatus = useTranslations('status');
+  const tVerdict = useTranslations('verdict');
+  const tReport = useTranslations('report');
+  const tSidebar = useTranslations('sidebar');
+  const tNotFound = useTranslations('appNotFound');
+  const format = useFormatter();
+
   // Matches on other pages, so this page was emptied by a delete, an unpin or a stale link.
   if (!isLoading && !errorMessage && history.length === 0 && totalCount > 0) {
     return (
       <div className="rounded-2xl border border-line bg-card shadow-sm">
         <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
           <h3 className="text-lg font-bold tracking-tight text-ink">
-            Esta página ya no tiene análisis
+            {t('pageEmpty')}
           </h3>
           <p className="mt-1.5 max-w-sm text-sm font-medium text-muted">
-            {hasActiveFilters
-              ? 'Los análisis que coinciden están en páginas anteriores.'
-              : 'Tus análisis están en páginas anteriores.'}
+            {hasActiveFilters ? t('pageEmptyMatching') : t('pageEmptyText')}
           </p>
           <Button
             variant="soft"
             onClick={() => onPageChange(Math.ceil(totalCount / pageSize))}
             className="mt-4.5"
           >
-            Ir a la última página
+            {t('lastPage')}
           </Button>
         </div>
       </div>
@@ -307,20 +301,18 @@ export default function HistoryResultsTable({
             )}
           </div>
           <h3 className="mt-4.5 text-lg font-bold tracking-tight text-ink">
-            {hasActiveFilters ? 'Sin resultados' : 'Aún no has analizado nada'}
+            {hasActiveFilters ? t('noResults') : t('emptyTitle')}
           </h3>
           <p className="mt-1.5 max-w-sm text-sm font-medium text-muted">
-            {hasActiveFilters
-              ? 'No hay análisis que coincidan con los filtros seleccionados.'
-              : 'Cuando verifiques tu primer contenido médico, tus informes aparecerán aquí para que puedas consultarlos y gestionarlos.'}
+            {hasActiveFilters ? t('noResultsText') : t('emptyText')}
           </p>
           {hasActiveFilters ? (
             <Button variant="soft" onClick={onClearFilters} className="mt-4.5">
-              Limpiar filtros
+              {t('clearFilters')}
             </Button>
           ) : (
             <Button href="/app/analisis" className="mt-4.5">
-              Analizar contenido
+              {tNotFound('analyze')}
             </Button>
           )}
         </div>
@@ -346,7 +338,7 @@ export default function HistoryResultsTable({
               className="size-4.5 shrink-0 animate-spin rounded-full border-[2.5px] border-primary/20 border-t-primary"
               aria-hidden
             />
-            <span>Cargando análisis…</span>
+            <span>{t('loadingAnalyses')}</span>
           </div>
           <SkeletonRows count={6} />
         </div>
@@ -354,20 +346,16 @@ export default function HistoryResultsTable({
         <HistoryStatePanel
           variant="red"
           icon={<Warning className="size-9.5" />}
-          eyebrow="Error de conexión"
-          title="No se pudo cargar tu historial"
-          lead={
-            <>
-              No hemos podido recuperar tus informes guardados en este momento.
-              Tus análisis siguen <b className="font-bold text-body">a salvo</b>
-              ; solo es un problema temporal de conexión con el servidor.
-            </>
-          }
+          eyebrow={t('errorEyebrow')}
+          title={t('errorTitle')}
+          lead={t.rich('errorLead', {
+            b: chunks => <b className="font-bold text-body">{chunks}</b>,
+          })}
           actions={
             onRetry && (
               <Button onClick={onRetry} size="lg">
                 <RefreshIcon className="size-4.5" aria-hidden />
-                Reintentar
+                {tCommon('retry')}
               </Button>
             )
           }
@@ -393,7 +381,7 @@ export default function HistoryResultsTable({
             const statusKey = getStatusKey(item);
             const stageLabel =
               statusKey === 'pending' && item.stage
-                ? STAGE_LABEL[item.stage]
+                ? t(`stage.${item.stage}`)
                 : null;
 
             const railStyle = toneCfg
@@ -405,14 +393,14 @@ export default function HistoryResultsTable({
             const statusBadgeCfg = statusKey ? STATUS_BADGES[statusKey] : null;
             const detailLabel =
               statusKey === 'pending'
-                ? 'Ver estado'
+                ? t('seeStatus')
                 : statusKey
-                  ? 'Ver detalle'
-                  : 'Ver informe';
+                  ? t('seeDetail')
+                  : t('seeReport');
 
-            const badgeText = statusBadgeCfg
-              ? statusBadgeCfg.text
-              : (toneCfg?.label ?? VERDICT_LABEL.uncertain);
+            const badgeText = statusKey
+              ? tStatus(statusKey)
+              : tVerdict(item.verdict);
             const badgeTextColor = statusBadgeCfg
               ? statusBadgeCfg.textColor
               : (toneCfg?.textColor ?? 'var(--color-muted)');
@@ -420,16 +408,13 @@ export default function HistoryResultsTable({
               ? statusBadgeCfg.bgColor
               : (toneCfg?.bgColor ?? 'var(--color-surface)');
 
-            const formattedDate = new Date(item.created_at).toLocaleString(
-              'es-ES',
-              {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              }
-            );
+            const formattedDate = format.dateTime(new Date(item.created_at), {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            });
 
             return (
               <li
@@ -465,12 +450,12 @@ export default function HistoryResultsTable({
                       <SourceIcon width={13} height={13} />
                     </span>
                     <span className="text-xs font-bold text-body">
-                      {typeMeta.label}
+                      {tType(item.source_type)}
                     </span>
                     {item.origin === 'mcp' && (
                       <span
                         className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-bold tracking-[.03em] text-muted uppercase"
-                        title="Análisis lanzado desde un asistente de IA conectado por MCP"
+                        title={t('mcpTitle')}
                       >
                         MCP
                       </span>
@@ -491,26 +476,32 @@ export default function HistoryResultsTable({
                           />
                           <span className="inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-muted">
                             <BookIcon className="size-3.25" />
-                            {formatCoverage(item.evidence_coverage)} cobertura
+                            {t('coverage', {
+                              percent: formatCoverage(item.evidence_coverage),
+                            })}
                           </span>
                         </>
                       )}
                     {item.share_token && (
                       <span
                         className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold tracking-[.03em] text-primary uppercase"
-                        title="Este informe tiene un enlace público activo"
+                        title={t('sharedTitle')}
                       >
                         <GlobeIcon className="size-3" />
-                        Compartido
+                        {t('shared')}
                       </span>
                     )}
                   </div>
                   <p className="text-base font-semibold text-pretty text-ink transition-colors group-hover:text-primary sm:truncate sm:text-left">
-                    {getAnalysisTitle(item)}
+                    {getAnalysisTitle(item, tReport('untitled'))}
                   </p>
                   <p className="mt-1 text-xs font-semibold text-muted sm:truncate">
-                    Fuente:{' '}
-                    <b className="font-bold text-body">{getSource(item)}</b>
+                    {t.rich('sourceLine', {
+                      source: getSource(item, t, tType('url')),
+                      b: chunks => (
+                        <b className="font-bold text-body">{chunks}</b>
+                      ),
+                    })}
                   </p>
                   {stageLabel && (
                     <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
@@ -551,9 +542,9 @@ export default function HistoryResultsTable({
                         pinningIds?.has(item.analysis_id) || undefined
                       }
                       aria-label={
-                        item.pinned ? 'Desfijar análisis' : 'Fijar análisis'
+                        item.pinned ? t('unpinAnalysis') : t('pinAnalysis')
                       }
-                      title={item.pinned ? 'Desfijar' : 'Fijar'}
+                      title={item.pinned ? tSidebar('unpin') : tSidebar('pin')}
                       className={`flex size-8.5 items-center justify-center rounded-lg transition hover:bg-primary/8 hover:text-primary focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50 ${
                         item.pinned ? 'text-primary' : 'text-faint'
                       }`}
@@ -568,7 +559,7 @@ export default function HistoryResultsTable({
                       type="button"
                       onClick={() => onDelete(item)}
                       disabled={isDeleting}
-                      aria-label="Eliminar análisis"
+                      aria-label={t('deleteAnalysis')}
                       className="flex size-8.5 items-center justify-center rounded-lg text-faint transition hover:bg-danger-soft hover:text-danger-ink focus:ring-2 focus:ring-danger-soft focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isDeleting ? (
@@ -588,7 +579,11 @@ export default function HistoryResultsTable({
       {!isLoading && !errorMessage && (
         <div className="mt-1 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm font-semibold text-muted">
-            {`Mostrando ${startRecord}–${endRecord} de ${totalCount} registros`}
+            {t('showing', {
+              from: startRecord,
+              to: endRecord,
+              total: totalCount,
+            })}
           </p>
 
           <div className="flex items-center gap-1.5">
@@ -596,7 +591,7 @@ export default function HistoryResultsTable({
               type="button"
               onClick={() => onPageChange(safePage - 1)}
               disabled={paginationDisabled || safePage === 1}
-              aria-label="Página anterior"
+              aria-label={t('previousPage')}
               className="flex size-9.5 items-center justify-center rounded-lg border border-line-strong bg-card text-sm font-bold text-muted transition hover:enabled:border-primary hover:enabled:text-primary disabled:cursor-not-allowed disabled:opacity-45"
             >
               ‹
@@ -626,7 +621,7 @@ export default function HistoryResultsTable({
               type="button"
               onClick={() => onPageChange(safePage + 1)}
               disabled={paginationDisabled || safePage === totalPages}
-              aria-label="Página siguiente"
+              aria-label={t('nextPage')}
               className="flex size-9.5 items-center justify-center rounded-lg border border-line-strong bg-card text-sm font-bold text-muted transition hover:enabled:border-primary hover:enabled:text-primary disabled:cursor-not-allowed disabled:opacity-45"
             >
               ›

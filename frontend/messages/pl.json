@@ -680,7 +680,9 @@
     "pinAnalysis": "Przypnij analizę",
     "unpinAnalysis": "Odepnij analizę",
     "deleteAnalysis": "Usuń analizę",
-    "showing": "{from}–{to} z {total}"
+    "showing": "{from}–{to} z {total}",
+    "previousPage": "Poprzednia strona",
+    "nextPage": "Następna strona"
   },
   "verdictPlural": {
     "all": "Wszystkie analizy",

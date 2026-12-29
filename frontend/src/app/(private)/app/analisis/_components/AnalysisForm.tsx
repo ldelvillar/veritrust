@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import ArrowIcon from '@/assets/Arrow';
@@ -14,7 +15,7 @@ import PdfViewer from '@/components/PdfViewer';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { useAnalysisSubmission } from '@/hooks/useAnalysisSubmission';
 import { usePlan } from '@/hooks/usePlan';
-import { formatCount, formatPlanDate } from '@/lib/plan';
+import { usePlanFormat } from '@/hooks/usePlanFormat';
 import type { components, paths } from '@/types/api';
 
 type ClientConfig =
@@ -36,11 +37,6 @@ const isLikelyUrl = (value: string): boolean => {
   }
 };
 
-const EXAMPLE_TEXT_1 =
-  'El consumo diario de vitamina C en dosis altas previene por completo el resfriado común y refuerza el sistema inmunitario sin ningún riesgo, según un estudio reciente.';
-const EXAMPLE_TEXT_2 =
-  'Tomar el sol 20 minutos al día sin protección es suficiente para obtener toda la vitamina D que el cuerpo necesita.';
-
 // '.pdf' becomes 'PDF' for the accepted-type labels.
 const suffixLabel = (suffix: string): string =>
   suffix.replace('.', '').toUpperCase();
@@ -53,6 +49,8 @@ export default function AnalysisForm({
 }: {
   limits: ClientConfig | null;
 }) {
+  const t = useTranslations('analysis');
+  const { formatCount, formatDate } = usePlanFormat();
   const { submit, submitFile, isLoading, error, setError } =
     useAnalysisSubmission();
   const { plan, limits: planLimits, usage } = usePlan();
@@ -88,9 +86,7 @@ export default function AnalysisForm({
 
   const applyFile = (file: File) => {
     if (limits && file.size > limits.max_file_bytes) {
-      setError(
-        `El archivo es demasiado grande. El tamaño máximo permitido es ${megabytes(limits.max_file_bytes)}.`
-      );
+      setError(t('fileTooLarge', { size: megabytes(limits.max_file_bytes) }));
       return;
     }
     setError(null);
@@ -135,7 +131,7 @@ export default function AnalysisForm({
 
     if (inputMethod === 'file') {
       if (!selectedFile) {
-        setError('Por favor, selecciona un archivo primero.');
+        setError(t('needFile'));
         return;
       }
       // Every file (PDF/TXT/MD) is uploaded as is, and the backend extracts the text and stores the binary.
@@ -145,13 +141,11 @@ export default function AnalysisForm({
 
     if (inputMethod === 'url') {
       if (!formData.url.trim()) {
-        setError('Por favor, introduce una URL.');
+        setError(t('needUrl'));
         return;
       }
       if (!isLikelyUrl(formData.url)) {
-        setError(
-          'Introduce un enlace válido, por ejemplo www.medio.es/salud/articulo.'
-        );
+        setError(t('badUrl'));
         return;
       }
       const fullUrl = formData.url.startsWith('http')
@@ -162,7 +156,7 @@ export default function AnalysisForm({
     }
 
     if (!formData.text.trim()) {
-      setError('Por favor, introduce un texto.');
+      setError(t('needText'));
       return;
     }
     await submit({ text: formData.text, source_type: 'text' });
@@ -188,9 +182,9 @@ export default function AnalysisForm({
       (inputMethod === 'file' && !!selectedFile && !filesLocked));
 
   const tabs = [
-    { id: 'text' as const, label: 'Texto', Icon: TypeIcon },
-    { id: 'url' as const, label: 'Enlace', Icon: GlobeIcon },
-    { id: 'file' as const, label: 'Archivo', Icon: DocumentIcon },
+    { id: 'text' as const, label: t('type.text'), Icon: TypeIcon },
+    { id: 'url' as const, label: t('type.url'), Icon: GlobeIcon },
+    { id: 'file' as const, label: t('type.file'), Icon: DocumentIcon },
   ];
 
   // Stable ids to associate each tab with its panel (tablist semantics).
@@ -214,7 +208,7 @@ export default function AnalysisForm({
     <>
       <div
         role="tablist"
-        aria-label="Método de entrada del contenido"
+        aria-label={t('inputMethod')}
         className="absolute bottom-3.5 left-3.5 inline-flex gap-0.75 rounded-xl border border-line bg-card p-1 shadow-[0_2px_8px_rgba(12,79,82,.12)]"
       >
         {tabs.map(({ id, label, Icon }) => (
@@ -238,7 +232,10 @@ export default function AnalysisForm({
             <Icon className="size-3.75" />
             <span>{label}</span>
             {id === 'file' && filesLocked && (
-              <LockIcon className="size-3 text-faint" aria-label="Plan Pro" />
+              <LockIcon
+                className="size-3 text-faint"
+                aria-label={t('proPlan')}
+              />
             )}
           </button>
         ))}
@@ -251,10 +248,7 @@ export default function AnalysisForm({
         {isLoading ? (
           <Spinner className="size-4.5 animate-spin" />
         ) : (
-          <ArrowIcon
-            className="size-4.5 rotate-180"
-            aria-label="Analizar credibilidad"
-          />
+          <ArrowIcon className="size-4.5 rotate-180" aria-label={t('submit')} />
         )}
       </button>
     </>
@@ -270,7 +264,7 @@ export default function AnalysisForm({
         {inputMethod === 'text' && (
           <div role="tabpanel" id={panelId} aria-labelledby={tabId('text')}>
             <label htmlFor="analysis-text" className="sr-only">
-              Pega el texto o la afirmación a verificar
+              {t('textLabel')}
             </label>
             <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:shadow-[0_0_0_4px_var(--color-primary-soft)]">
               <textarea
@@ -279,14 +273,15 @@ export default function AnalysisForm({
                 ref={textareaRef}
                 disabled={isLoading}
                 className="max-h-37.5 min-h-22.5 w-full resize-none overflow-auto border-0 bg-transparent p-4 font-[inherit] text-base leading-relaxed font-medium text-body placeholder:text-faint focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-                placeholder="Ej.: «Beber agua con limón en ayunas elimina las toxinas y previene el cáncer.»"
+                placeholder={t('textPlaceholder')}
                 value={formData.text}
                 onChange={handleChange}
               />
               {isTextTooLong && maxChars !== undefined && (
                 <p className="px-4 pb-2 text-xs font-semibold text-danger-ink">
-                  El texto supera el máximo de {formatCount(maxChars)}{' '}
-                  caracteres{isFree ? ' del plan Gratis' : ''}.
+                  {t(isFree ? 'textTooLongFree' : 'textTooLong', {
+                    max: formatCount(maxChars),
+                  })}
                 </p>
               )}
               {controls}
@@ -297,7 +292,7 @@ export default function AnalysisForm({
         {inputMethod === 'url' && (
           <div role="tabpanel" id={panelId} aria-labelledby={tabId('url')}>
             <label htmlFor="analysis-url" className="sr-only">
-              Introduce la URL del artículo
+              {t('urlLabel')}
             </label>
             <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:shadow-[0_0_0_4px_var(--color-primary-soft)]">
               <div className="flex items-center py-5">
@@ -310,7 +305,7 @@ export default function AnalysisForm({
                   type="text"
                   disabled={isLoading}
                   className="flex-1 border-none bg-transparent py-1.5 pr-4 pl-1 font-[inherit] text-base text-body placeholder:text-faint focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
-                  placeholder="www.medio.es/salud/articulo-a-verificar"
+                  placeholder={t('urlPlaceholder')}
                   value={formData.url}
                   onChange={handleChange}
                   aria-invalid={showUrlHint}
@@ -322,14 +317,14 @@ export default function AnalysisForm({
                   id={urlHintId}
                   className="px-4 pb-2 text-xs font-semibold text-faint"
                 >
-                  Escribe un dominio completo, p. ej. medio.es
+                  {t('urlHint')}
                 </p>
               )}
               {isFree && planLimits && (
                 <p className="px-4 pb-2 text-xs font-semibold text-faint">
-                  Con el plan Gratis se analizan los primeros{' '}
-                  {formatCount(planLimits.max_input_chars)} caracteres de la
-                  página.
+                  {t('urlFree', {
+                    max: formatCount(planLimits.max_input_chars),
+                  })}
                 </p>
               )}
               {controls}
@@ -342,11 +337,10 @@ export default function AnalysisForm({
             <div className="relative pb-17">
               {filesLocked ? (
                 <UpgradePrompt
-                  title="Analiza archivos con Pro"
+                  title={t('filesLockedTitle')}
                   className="min-h-45 justify-center"
                 >
-                  Sube documentos PDF, TXT o MD y verifícalos igual que un
-                  texto. Disponible en el plan Pro.
+                  {t('filesLockedText')}
                 </UpgradePrompt>
               ) : (
                 <label
@@ -365,18 +359,23 @@ export default function AnalysisForm({
                   </div>
                   {selectedFile ? (
                     <p className="text-base font-semibold text-ink">
-                      <span className="text-primary">{selectedFile.name}</span>{' '}
-                      · listo para analizar
+                      {t.rich('fileReady', {
+                        file: selectedFile.name,
+                        name: chunks => (
+                          <span className="text-primary">{chunks}</span>
+                        ),
+                      })}
                     </p>
                   ) : (
                     <p className="text-base font-semibold text-ink">
-                      Arrastra un archivo aquí o{' '}
-                      <span className="text-primary">búscalo</span>
+                      {t.rich('dropFile', {
+                        b: chunks => (
+                          <span className="text-primary">{chunks}</span>
+                        ),
+                      })}
                     </p>
                   )}
-                  <p className="mt-1.5 text-sm text-muted">
-                    Documentos PDF o texto plano (.txt o .md).
-                  </p>
+                  <p className="mt-1.5 text-sm text-muted">{t('fileTypes')}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                     {(limits?.allowed_file_suffixes ?? [])
                       .map(suffixLabel)
@@ -390,7 +389,9 @@ export default function AnalysisForm({
                       ))}
                     {limits && (
                       <span className="text-xs font-bold text-faint">
-                        máx. {megabytes(limits.max_file_bytes)}
+                        {t('fileMax', {
+                          size: megabytes(limits.max_file_bytes),
+                        })}
                       </span>
                     )}
                   </div>
@@ -411,7 +412,7 @@ export default function AnalysisForm({
               <div className="mt-4">
                 <div className="mb-2 flex items-center gap-2 text-sm font-bold text-body">
                   <DocumentIcon className="size-3.75 text-muted" />
-                  Vista previa del PDF
+                  {t('pdfPreview')}
                 </div>
                 <PdfViewer file={selectedFile} />
               </div>
@@ -422,9 +423,8 @@ export default function AnalysisForm({
         {isExhausted && usage && (
           <div className="mt-4">
             {isFree ? (
-              <UpgradePrompt title="Has usado tus análisis de este mes">
-                Se renuevan el {formatPlanDate(usage.resets_at)}, o pásate a Pro
-                para seguir analizando ahora.
+              <UpgradePrompt title={t('exhaustedTitle')}>
+                {t('exhaustedFree', { date: formatDate(usage.resets_at) })}
               </UpgradePrompt>
             ) : (
               <p
@@ -432,8 +432,7 @@ export default function AnalysisForm({
                 className="flex items-center gap-2 rounded-xl border border-warning/30 bg-warning-soft p-4 text-sm font-semibold text-warning-ink"
               >
                 <WarningIcon className="size-5 shrink-0" />
-                Has usado todos los análisis de este mes. Se renuevan el{' '}
-                {formatPlanDate(usage.resets_at)}.
+                {t('exhausted', { date: formatDate(usage.resets_at) })}
               </p>
             )}
           </div>
@@ -452,20 +451,20 @@ export default function AnalysisForm({
 
       {inputMethod === 'text' && (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-          <span className="text-xs font-bold text-faint">Prueba:</span>
+          <span className="text-xs font-bold text-faint">{t('try')}</span>
           <button
             type="button"
-            onClick={() => setFormData({ ...formData, text: EXAMPLE_TEXT_1 })}
+            onClick={() => setFormData({ ...formData, text: t('example1') })}
             className="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong"
           >
-            Vitamina C y resfriado
+            {t('example1Name')}
           </button>
           <button
             type="button"
-            onClick={() => setFormData({ ...formData, text: EXAMPLE_TEXT_2 })}
+            onClick={() => setFormData({ ...formData, text: t('example2') })}
             className="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong"
           >
-            Sol y vitamina D
+            {t('example2Name')}
           </button>
         </div>
       )}

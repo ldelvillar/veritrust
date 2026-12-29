@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import ArrowRightIcon from '@/assets/ArrowRight';
 import RefreshIcon from '@/assets/Refresh';
@@ -15,6 +16,9 @@ interface ErrorProps {
 }
 
 export default function HistorialError({ error, reset }: ErrorProps) {
+  const t = useTranslations('history');
+  const tCommon = useTranslations('common');
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -23,33 +27,29 @@ export default function HistorialError({ error, reset }: ErrorProps) {
     <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-8 md:px-6 lg:py-10">
       <div className="mb-6">
         <PageHeader
-          eyebrow="Historial"
-          title="Análisis anteriores"
-          subtitle="Revisa, filtra y gestiona tus informes de credibilidad previos."
+          eyebrow={t('eyebrow')}
+          title={t('title')}
+          subtitle={t('subtitle')}
         />
       </div>
 
       <HistoryStatePanel
         variant="red"
         icon={<Warning className="size-9.5" />}
-        eyebrow="Error de conexión"
-        title="No se pudo cargar tu historial"
-        lead={
-          <>
-            No hemos podido recuperar tus informes guardados en este momento.
-            Tus análisis siguen <b className="font-bold text-body">a salvo</b>;
-            solo es un problema temporal de conexión con el servidor.
-          </>
-        }
+        eyebrow={t('errorEyebrow')}
+        title={t('errorTitle')}
+        lead={t.rich('errorLead', {
+          b: chunks => <b className="font-bold text-body">{chunks}</b>,
+        })}
         actions={
           <>
             <Button onClick={reset} size="lg">
               <RefreshIcon className="size-4.5" aria-hidden />
-              Reintentar
+              {tCommon('retry')}
             </Button>
             <Button href="/app/analisis" variant="soft" size="lg">
               <ArrowRightIcon className="size-4.5" aria-hidden />
-              Ir a nuevo análisis
+              {t('goToNew')}
             </Button>
           </>
         }
@@ -59,9 +59,7 @@ export default function HistorialError({ error, reset }: ErrorProps) {
               className="size-1.75 shrink-0 rounded-full bg-danger"
               aria-hidden
             />
-            <span className="truncate">
-              No se pudo contactar con el servicio de historial
-            </span>
+            <span className="truncate">{t('errorService')}</span>
           </div>
         }
       />

@@ -1,13 +1,11 @@
+import { useTranslations } from 'next-intl';
 import type { components } from '@/types/api';
 import type { DashboardPayload } from './types';
 
-const SOURCE_META: Record<
-  components['schemas']['SourceType'],
-  { label: string; color: string }
-> = {
-  text: { label: 'Texto', color: 'var(--color-primary)' },
-  url: { label: 'Enlace', color: 'var(--color-accent)' },
-  file: { label: 'Archivo', color: 'var(--color-primary-strong)' },
+const SOURCE_COLOR: Record<components['schemas']['SourceType'], string> = {
+  text: 'var(--color-primary)',
+  url: 'var(--color-accent)',
+  file: 'var(--color-primary-strong)',
 };
 
 export default function SourcesCard({
@@ -17,6 +15,8 @@ export default function SourcesCard({
   items: DashboardPayload['source_breakdown'];
   averageCredibility: DashboardPayload['kpis']['average_credibility'];
 }) {
+  const t = useTranslations('dashboard');
+  const tType = useTranslations('analysis.type');
   const total = items.reduce((a, s) => a + s.total, 0) || 1;
 
   return (
@@ -24,24 +24,24 @@ export default function SourcesCard({
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg leading-tight font-bold tracking-[-0.015em] text-ink">
-            Fuentes
+            {t('sources')}
           </h2>
           <p className="mt-1 text-sm leading-snug text-muted">
-            Reparto por tipo de entrada.
+            {t('sourcesText')}
           </p>
         </div>
         <span className="shrink-0 rounded-full border border-primary-soft-strong bg-surface px-2.75 py-1.5 text-xs font-bold text-accent">
-          {total} análisis
+          {t('analysisCount', { count: total })}
         </span>
       </div>
 
       <div className="mb-5 flex h-3.5 gap-0.5 overflow-hidden rounded-full">
         {items.map(s => {
-          const meta = SOURCE_META[s.source_type];
+          const color = SOURCE_COLOR[s.source_type];
           return (
             <div
               key={s.source_type}
-              style={{ flex: s.total, background: meta.color }}
+              style={{ flex: s.total, background: color }}
             />
           );
         })}
@@ -49,7 +49,7 @@ export default function SourcesCard({
 
       <div className="flex flex-col">
         {items.map(s => {
-          const meta = SOURCE_META[s.source_type];
+          const color = SOURCE_COLOR[s.source_type];
           return (
             <div
               key={s.source_type}
@@ -57,10 +57,10 @@ export default function SourcesCard({
             >
               <span
                 className="size-2.75 shrink-0 rounded-sm"
-                style={{ background: meta.color }}
+                style={{ background: color }}
               />
               <span className="shrink-0 text-sm font-bold text-ink">
-                {meta.label}
+                {tType(s.source_type)}
               </span>
               <div
                 className="h-2 flex-1 overflow-hidden rounded-full"
@@ -70,7 +70,7 @@ export default function SourcesCard({
                   className="h-full rounded-full"
                   style={{
                     width: `${(s.total / total) * 100}%`,
-                    background: meta.color,
+                    background: color,
                   }}
                 />
               </div>
@@ -85,7 +85,7 @@ export default function SourcesCard({
       {items.length > 0 && (
         <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
           <span className="text-xs font-semibold text-muted">
-            Credibilidad media
+            {t('average')}
           </span>
           <span className="text-sm font-bold text-ink">
             {averageCredibility === null

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import ArrowRightIcon from '@/assets/ArrowRight';
 import RefreshIcon from '@/assets/Refresh';
@@ -13,6 +14,10 @@ interface ErrorProps {
 }
 
 export default function DashboardError({ error, reset }: ErrorProps) {
+  const t = useTranslations('dashboard');
+  const tCommon = useTranslations('common');
+  const tPending = useTranslations('pending');
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -20,9 +25,9 @@ export default function DashboardError({ error, reset }: ErrorProps) {
   return (
     <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-8 md:px-6 lg:py-10">
       <PageHeader
-        eyebrow="Panorama general"
-        title="Dashboard"
-        subtitle="Actividad, credibilidad y riesgos detectados en los últimos días."
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        subtitle={t('subtitle')}
       />
 
       <div className="relative overflow-hidden rounded-3xl border border-line bg-card px-10 py-20 text-center shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] max-md:px-6 max-md:py-15">
@@ -45,25 +50,25 @@ export default function DashboardError({ error, reset }: ErrorProps) {
           </div>
 
           <p className="mb-3.5 text-xs font-extrabold tracking-[0.14em] text-danger-ink uppercase">
-            Error al cargar las métricas
+            {t('errorEyebrow')}
           </p>
           <h2 className="mb-3 text-[clamp(22px,2.6vw,27px)] leading-tight font-bold tracking-[-0.025em] text-balance text-ink">
-            No se pudo cargar tu dashboard
+            {t('errorTitle')}
           </h2>
           <p className="mx-auto mb-7.5 max-w-120 text-base leading-relaxed font-medium text-pretty text-muted">
-            No hemos podido calcular tus métricas de actividad en este momento.
-            Tus análisis siguen <b className="font-bold text-body">a salvo</b>;
-            solo es un problema temporal de conexión con el servidor.
+            {t.rich('errorLead', {
+              b: chunks => <b className="font-bold text-body">{chunks}</b>,
+            })}
           </p>
 
           <div className="flex flex-wrap justify-center gap-3">
             <Button onClick={reset} size="lg">
               <RefreshIcon className="size-4.5" aria-hidden />
-              Reintentar
+              {tCommon('retry')}
             </Button>
             <Button href="/app/historial" variant="soft" size="lg">
               <ArrowRightIcon className="size-4.5" aria-hidden />
-              Ir al historial
+              {tPending('goToHistory')}
             </Button>
           </div>
 
@@ -72,9 +77,7 @@ export default function DashboardError({ error, reset }: ErrorProps) {
               className="size-1.75 shrink-0 rounded-full bg-danger"
               aria-hidden
             />
-            <span className="truncate">
-              No se pudo contactar con el servicio de métricas
-            </span>
+            <span className="truncate">{t('errorService')}</span>
           </div>
         </div>
       </div>

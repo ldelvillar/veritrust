@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { INITIAL_HISTORY_PATH, type HistoryPayload } from '@/lib/historyQuery';
 import { fetchJsonServer } from '@/lib/serverApi';
 
 import HistorialClient from './HistorialClient';
 
-export const metadata: Metadata = {
-  title: 'Historial de Análisis',
-  description:
-    'Revisa tu historial de análisis realizados en VeriTrust, con detalles de cada análisis y resultados obtenidos.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('history');
+  return { title: t('metaTitle'), description: t('metaDescription') };
+}
 
 export const dynamic = 'force-dynamic';
 

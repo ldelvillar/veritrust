@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AnalysisResult from '@/components/AnalysisResult';
@@ -13,9 +14,10 @@ import { useAnalysisReanalysis } from '@/hooks/useAnalysisReanalysis';
 import { useAnalysisRetry } from '@/hooks/useAnalysisRetry';
 import { useAnalysisShare } from '@/hooks/useAnalysisShare';
 import { useCompletionNotification } from '@/hooks/useCompletionNotification';
+import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { usePlan } from '@/hooks/usePlan';
+import { usePlanFormat } from '@/hooks/usePlanFormat';
 import UpgradePrompt from '@/components/UpgradePrompt';
-import { formatPlanDate, type PlanUsage } from '@/lib/plan';
 import type { paths } from '@/types/api';
 
 type AnalysisDetail =
@@ -30,38 +32,27 @@ interface AnalisisClientProps {
 
 // An Analysis older than the Plan's History window, still stored but hidden.
 export function HiddenAnalysis() {
+  const t = useTranslations('analysis');
   const days = usePlan().limits?.history_days ?? null;
   return (
     <UpgradePrompt
-      title={
-        days === null
-          ? 'Este análisis no está en tu historial visible'
-          : `Este análisis tiene más de ${days} días`
-      }
+      title={days === null ? t('hiddenTitle') : t('hiddenTitleDays', { days })}
       className="mx-auto w-full max-w-2xl py-12"
     >
-      {days !== null &&
-        `Con el plan Gratis ves los análisis de los últimos ${days} días. `}
-      No se ha borrado nada: con Pro recuperas todo tu historial.
+      {days === null ? t('hiddenText') : t('hiddenTextDays', { days })}
     </UpgradePrompt>
   );
-}
-
-const REANALYZE_DESCRIPTION =
-  'Se generará un informe nuevo con la evidencia médica más reciente. El resultado actual se reemplazará y esta acción no se puede deshacer.';
-
-// A Reanalyze uses one Allowance unit if it ends done, and the dialog says so.
-function reanalyzeDescription(usage: PlanUsage | null): string {
-  if (!usage) return REANALYZE_DESCRIPTION;
-  if (usage.remaining === 0)
-    return `${REANALYZE_DESCRIPTION} No te quedan análisis este mes; se renuevan el ${formatPlanDate(usage.resets_at)}.`;
-  return `${REANALYZE_DESCRIPTION} Usará uno de los ${usage.remaining} análisis que te quedan este mes.`;
 }
 
 export default function AnalisisClient({
   id,
   initialData,
 }: AnalisisClientProps) {
+  const t = useTranslations('analysis');
+  const tDeletion = useTranslations('deletion');
+  const tReport = useTranslations('report');
+  const errorMessage = useErrorMessage();
+  const { formatDate } = usePlanFormat();
   const router = useRouter();
   const { limits, usage } = usePlan();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -120,8 +111,8 @@ export default function AnalisisClient({
   const pollErrorMessage =
     current.status === 'pending' && pollError
       ? pollError instanceof ApiError
-        ? pollError.message
-        : 'Sin conexión con el servidor. Seguiremos reintentando automáticamente.'
+        ? errorMessage(pollError)
+        : t('pollError')
       : null;
   // Notify when the Analysis finishes with the tab in the background.
   useCompletionNotification(id, current.status);
@@ -133,9 +124,9 @@ export default function AnalisisClient({
     const tabTitle = isHidden
       ? null
       : current.status === 'pending'
-        ? 'Analizando...'
+        ? t('tabPending')
         : current.status === 'failed'
-          ? 'Análisis fallido'
+          ? t('tabFailed')
           : current.title;
     if (!tabTitle) return;
     const originalTitle = document.title;
@@ -145,7 +136,15 @@ export default function AnalisisClient({
       // The next route may already have set its own title, which must survive.
       if (document.title === ownTitle) document.title = originalTitle;
     };
-  }, [isHidden, current.status, current.title]);
+  }, [isHidden, current.status, current.title, t]);
+
+  // A Reanalyze uses one Allowance unit if it ends done, and the dialog says so.
+  const usageText = !usage
+    ? ''
+    : usage.remaining === 0
+      ? t('reanalyzeNoneLeft', { date: formatDate(usage.resets_at) })
+      : t('reanalyzeUsesOne', { count: usage.remaining });
+  const reanalyzeText = `${t('reanalyzeText')} ${usageText}`.trim();
 
   // origin is '' during SSR, and the dialog only renders after interaction (client).
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -236,9 +235,8 @@ export default function AnalisisClient({
 
       <ConfirmDialog
         open={confirmOpen}
-        title="¿Eliminar este análisis?"
-        description="Esta acción no se puede deshacer."
-        confirmLabel="Eliminar"
+        title={tDeletion('title')}
+        description={t('irreversible')}
         isConfirming={isDeleting}
         errorMessage={deleteError}
         onConfirm={handleDeleteConfirm}
@@ -247,10 +245,10 @@ export default function AnalisisClient({
 
       <ConfirmDialog
         open={reanalyzeOpen}
-        title="¿Volver a analizar este contenido?"
-        description={reanalyzeDescription(usage)}
+        title={t('reanalyzeTitle')}
+        description={reanalyzeText}
         confirmDisabled={usage?.remaining === 0}
-        confirmLabel="Volver a analizar"
+        confirmLabel={tReport('reanalyze')}
         isConfirming={isReanalyzing}
         errorMessage={reanalyzeError}
         onConfirm={handleReanalyzeConfirm}

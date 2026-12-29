@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import PageHeader from '@/components/PageHeader';
 
 function Sk({ className }: { className: string }) {
@@ -5,23 +6,19 @@ function Sk({ className }: { className: string }) {
 }
 
 export default function Loading() {
+  const t = useTranslations('dashboard');
   return (
     <section className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 px-4 py-8 md:px-6 lg:py-10">
       <PageHeader
-        eyebrow="Panorama general"
-        title="Dashboard"
-        subtitle="Actividad, credibilidad y riesgos detectados en los últimos días."
+        eyebrow={t('eyebrow')}
+        title={t('title')}
+        subtitle={t('subtitle')}
         actions={<Sk className="h-11 w-47 rounded-xl" />}
       />
 
       <div className="flex items-center gap-2.5 text-sm font-semibold text-muted">
         <span className="size-4.5 shrink-0 animate-spin rounded-full border-[2.5px] border-line-strong border-t-accent" />
-        <span>
-          Calculando tus métricas…{' '}
-          <b className="font-bold text-body">
-            agregando los análisis del periodo
-          </b>
-        </span>
+        <span>{t('loading')}</span>
       </div>
 
       <div className="flex flex-col gap-4">

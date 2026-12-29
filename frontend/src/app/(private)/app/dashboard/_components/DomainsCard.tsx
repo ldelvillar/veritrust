@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { DashboardPayload } from './types';
 
 export default function DomainsCard({
@@ -5,23 +6,22 @@ export default function DomainsCard({
 }: {
   items: DashboardPayload['domain_breakdown'];
 }) {
+  const t = useTranslations('dashboard');
   const maxCount = Math.max(1, ...items.map(d => d.total));
 
   return (
     <section className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
       <div className="mb-5">
         <h2 className="text-lg leading-tight font-bold tracking-[-0.015em] text-ink">
-          Dominios frecuentes
+          {t('domains')}
         </h2>
         <p className="mt-1 text-sm leading-snug text-muted">
-          Top de enlaces analizados por frecuencia.
+          {t('domainsText')}
         </p>
       </div>
 
       {items.length === 0 ? (
-        <p className="text-sm font-medium text-muted">
-          No hay dominios registrados todavía.
-        </p>
+        <p className="text-sm font-medium text-muted">{t('noDomains')}</p>
       ) : (
         <div className="flex flex-col">
           {items.map(item => {
@@ -41,7 +41,7 @@ export default function DomainsCard({
                       {item.domain}
                     </span>
                     <span className="shrink-0 text-xs font-semibold text-faint">
-                      · {item.total} análisis
+                      · {t('analysisCount', { count: item.total })}
                     </span>
                   </div>
                   <div
@@ -60,9 +60,7 @@ export default function DomainsCard({
                 <span
                   className="shrink-0 rounded-full bg-surface px-2.75 py-1.25 text-xs font-bold text-ink"
                   title={
-                    credibility === null
-                      ? 'Sin credibilidad: ninguno de sus análisis es verdadero ni falso'
-                      : 'Credibilidad media'
+                    credibility === null ? t('noDomainScore') : t('average')
                   }
                 >
                   {credibility === null ? '—' : `${Math.round(credibility)}%`}
