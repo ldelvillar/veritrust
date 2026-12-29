@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import SourcesCard from './SourcesCard';
 
 describe('SourcesCard', () => {
   it('shows the average credibility it receives instead of recomputing it', () => {
-    render(
+    renderWithIntl(
       <SourcesCard
         items={[
           { source_type: 'text', total: 1, average_credibility: 90 },
@@ -18,7 +19,7 @@ describe('SourcesCard', () => {
   });
 
   it('shows no average credibility when every analysis is uncertain', () => {
-    render(
+    renderWithIntl(
       <SourcesCard
         items={[{ source_type: 'text', total: 2, average_credibility: null }]}
         averageCredibility={null}

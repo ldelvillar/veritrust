@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { NumberedSource } from '@/lib/evidence';
+import { renderWithIntl } from '@/test/intl';
 import References from './References';
 
 const reference: NumberedSource = {
@@ -20,7 +21,7 @@ const reference: NumberedSource = {
 
 describe('References', () => {
   it('lists a searched database without results and leaves out one never searched', () => {
-    render(
+    renderWithIntl(
       <References
         references={[reference]}
         searchedDatabases={['pubmed', 'openfda']}
@@ -42,7 +43,9 @@ describe('References', () => {
   });
 
   it('lists the searched databases when no Source is shown', () => {
-    render(<References references={[]} searchedDatabases={['pubmed']} />);
+    renderWithIntl(
+      <References references={[]} searchedDatabases={['pubmed']} />
+    );
 
     expect(
       screen.getByText('· 0 fuentes · 1 base consultada')

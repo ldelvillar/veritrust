@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import AlertsCard from './AlertsCard';
 import type { DashboardAlertItem } from './types';
 
@@ -25,7 +26,7 @@ function alert(overrides: Partial<DashboardAlertItem>): DashboardAlertItem {
 
 describe('AlertsCard', () => {
   it('shows a false alert with its Credibility', () => {
-    render(<AlertsCard items={[alert({})]} total={1} />);
+    renderWithIntl(<AlertsCard items={[alert({})]} total={1} />);
 
     expect(screen.getByText('Lejía diluida y COVID')).toBeInTheDocument();
     expect(screen.getByText('Falso')).toBeInTheDocument();
@@ -33,7 +34,7 @@ describe('AlertsCard', () => {
   });
 
   it('shows a partly false alert with no Credibility instead of zero', () => {
-    render(
+    renderWithIntl(
       <AlertsCard
         items={[
           alert({

@@ -35,7 +35,7 @@ export default function PoliticaDePrivacidadPage() {
           (LOPDGDD).
         </p>
         <p className="mt-2 text-sm text-muted">
-          Última actualización: 22 de diciembre de 2026
+          Última actualización: 29 de diciembre de 2026
         </p>
 
         <div className="mt-10 space-y-10">
@@ -61,9 +61,9 @@ export default function PoliticaDePrivacidadPage() {
               <li>
                 Datos de cuenta: tu nombre, tu correo electrónico, tu
                 identificador de usuario y los datos de inicio de sesión, que
-                gestiona nuestro proveedor de autenticación, además de tus
-                claves de API y las conexiones que autorices desde asistentes de
-                IA.
+                gestiona nuestro proveedor de autenticación, además del idioma y
+                el tema que elijas, tus claves de API y las conexiones que
+                autorices desde asistentes de IA.
               </li>
               <li>
                 Contenido que envías para analizar: textos, enlaces y el texto
@@ -302,10 +302,10 @@ export default function PoliticaDePrivacidadPage() {
             <h2 className="text-2xl font-bold text-ink">9. Cookies</h2>
             <p className="mt-3 text-base leading-7 text-body">
               Solo usamos las cookies técnicas imprescindibles para iniciar y
-              mantener tu sesión de forma segura, que gestiona Clerk. No usamos
-              cookies de análisis ni de publicidad. La página de pago de Stripe
-              usa sus propias cookies para procesar el pago y prevenir el
-              fraude.
+              mantener tu sesión de forma segura, que gestiona Clerk, y una que
+              recuerda el idioma que eliges durante un año. No usamos cookies de
+              análisis ni de publicidad. La página de pago de Stripe usa sus
+              propias cookies para procesar el pago y prevenir el fraude.
             </p>
           </section>
 

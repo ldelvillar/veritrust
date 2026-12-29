@@ -116,7 +116,7 @@ test.describe('on the Free plan', () => {
     await page.getByRole('option', { name: 'Fijados', exact: true }).click();
 
     await expect(page).toHaveURL(/pinned=pinned/);
-    await expect(page.getByText('1 análisis que coinciden')).toBeVisible();
+    await expect(page.getByText('1 análisis que coincide')).toBeVisible();
 
     // Past the menu's limit a pin lives only here, so the History row unpins it too.
     await page.getByRole('button', { name: 'Desfijar análisis' }).click();

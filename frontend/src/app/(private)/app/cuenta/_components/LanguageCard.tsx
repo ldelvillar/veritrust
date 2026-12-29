@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -13,10 +14,13 @@ export default function LanguageCard() {
   const t = useTranslations('account.language');
   const tCommon = useTranslations('common');
   const locale = useLocale();
+  const router = useRouter();
   const { user } = useUser();
-  // Shown at once, until the page reloads in it or its save fails.
+  // Shown at once, until the page is in it or its save fails.
   const [chosen, setChosen] = useState<Locale | null>(null);
   const [failed, setFailed] = useState(false);
+
+  const isChanging = chosen !== null && chosen !== locale;
 
   const change = async (language: Locale) => {
     if (!user) return;
@@ -31,7 +35,7 @@ export default function LanguageCard() {
     }
     // The cookie keeps the sign-in pages in the same language.
     saveLocaleCookie(language);
-    window.location.reload();
+    router.refresh();
   };
 
   return (
@@ -57,7 +61,7 @@ export default function LanguageCard() {
           aria-labelledby="cuenta-idioma-title"
           aria-describedby="cuenta-idioma-help"
           value={chosen ?? locale}
-          disabled={!user || chosen !== null}
+          disabled={!user || isChanging}
           onChange={event => void change(event.target.value as Locale)}
           className="w-full cursor-pointer appearance-none rounded-xl border border-line-strong bg-surface-subtle py-2.5 pr-10 pl-3.5 text-sm font-bold text-ink transition focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/10 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         >

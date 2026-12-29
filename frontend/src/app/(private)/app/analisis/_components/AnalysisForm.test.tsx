@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlanResponse } from '@/lib/plan';
+import { renderWithIntl } from '@/test/intl';
 import AnalysisForm from './AnalysisForm';
 
 const submit = vi.fn();
@@ -88,7 +89,7 @@ beforeEach(() => {
 
 describe('AnalysisForm URL validation', () => {
   it('blocks a link without a real domain', () => {
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeUrl('hola');
 
     expect(screen.getByRole('button', { name: RUN_BUTTON })).toBeDisabled();
@@ -100,7 +101,7 @@ describe('AnalysisForm URL validation', () => {
   });
 
   it('accepts a link with a real domain', () => {
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeUrl('www.medio.es/salud/articulo');
 
     expect(screen.getByRole('button', { name: RUN_BUTTON })).toBeEnabled();
@@ -108,7 +109,7 @@ describe('AnalysisForm URL validation', () => {
   });
 
   it('does not submit an invalid link on Enter', () => {
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeUrl('hola');
     fireEvent.keyDown(screen.getByLabelText(URL_LABEL), { key: 'Enter' });
 
@@ -116,7 +117,7 @@ describe('AnalysisForm URL validation', () => {
   });
 
   it('submits a valid link on Enter', () => {
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeUrl('www.medio.es/salud/articulo');
     fireEvent.keyDown(screen.getByLabelText(URL_LABEL), { key: 'Enter' });
 
@@ -129,28 +130,28 @@ describe('AnalysisForm URL validation', () => {
 
 describe('AnalysisForm text limits from GET /config', () => {
   it('blocks text shorter than the minimum the API publishes', () => {
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeText('corto');
 
     expect(screen.getByRole('button', { name: RUN_BUTTON })).toBeDisabled();
   });
 
   it('accepts text once it clears the published minimum', () => {
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeText('La vitamina C previene el resfriado');
 
     expect(screen.getByRole('button', { name: RUN_BUTTON })).toBeEnabled();
   });
 
   it('blocks text longer than the maximum the API publishes', () => {
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeText('a'.repeat(LIMITS.max_input_text_length + 1));
 
     expect(screen.getByRole('button', { name: RUN_BUTTON })).toBeDisabled();
   });
 
   it('defers to the server when the limits could not be loaded', () => {
-    render(<AnalysisForm limits={null} />);
+    renderWithIntl(<AnalysisForm limits={null} />);
     typeText('corto');
 
     // Without limits the length is not prevalidated, so the submit goes through and the API decides.
@@ -162,7 +163,7 @@ describe('AnalysisForm text limits from GET /config', () => {
 describe('AnalysisForm limits from the Plan', () => {
   it('caps pasted text at the Free plan maximum, below the schema one', () => {
     plan = freePlan(5);
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeText('a'.repeat(3001));
 
     expect(screen.getByRole('button', { name: RUN_BUTTON })).toBeDisabled();
@@ -173,7 +174,7 @@ describe('AnalysisForm limits from the Plan', () => {
 
   it('shows the upsell instead of the file picker on the Free plan', () => {
     plan = freePlan(5);
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     fireEvent.click(screen.getByRole('tab', { name: /Archivo/ }));
 
     expect(screen.getByText('Analiza archivos con Pro')).toBeInTheDocument();
@@ -182,7 +183,7 @@ describe('AnalysisForm limits from the Plan', () => {
 
   it('tells a Free user how much of a page is analysed', () => {
     plan = freePlan(5);
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Enlace' }));
 
     expect(
@@ -192,7 +193,7 @@ describe('AnalysisForm limits from the Plan', () => {
 
   it('blocks submitting once the Allowance is used up', () => {
     plan = freePlan(0);
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeText('La vitamina C previene el resfriado');
 
     expect(screen.getByRole('button', { name: RUN_BUTTON })).toBeDisabled();
@@ -206,7 +207,7 @@ describe('AnalysisForm limits from the Plan', () => {
 
   it('does not submit on Enter once the Allowance is used up', () => {
     plan = freePlan(0);
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeText('La vitamina C previene el resfriado');
     fireEvent.keyDown(screen.getByLabelText(TEXT_LABEL), { key: 'Enter' });
 
@@ -215,7 +216,7 @@ describe('AnalysisForm limits from the Plan', () => {
 
   it('does not submit on Enter a text over the plan maximum', () => {
     plan = freePlan(5);
-    render(<AnalysisForm limits={LIMITS} />);
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
     typeText('a'.repeat(3001));
     fireEvent.keyDown(screen.getByLabelText(TEXT_LABEL), { key: 'Enter' });
 

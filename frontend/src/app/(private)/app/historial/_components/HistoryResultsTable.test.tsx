@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import HistoryResultsTable from './HistoryResultsTable';
 
 vi.mock('next/link', () => ({
@@ -35,7 +36,7 @@ function renderRow(
   onTogglePin = () => {},
   pinningIds: ReadonlySet<string> = new Set()
 ) {
-  render(
+  renderWithIntl(
     <HistoryResultsTable
       history={[item]}
       totalCount={1}
@@ -73,7 +74,7 @@ describe('HistoryResultsTable', () => {
     hasActiveFilters: boolean,
     onPageChange = () => {}
   ) {
-    render(
+    renderWithIntl(
       <HistoryResultsTable
         history={[]}
         totalCount={21}

@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { IntlWrapper } from '@/test/intl';
 import { useCompletionNotification } from './useCompletionNotification';
 
 class MockNotification {
@@ -26,6 +27,7 @@ const setVisibility = (state: DocumentVisibilityState) =>
 const renderForStatus = (status: string) =>
   renderHook(({ s }) => useCompletionNotification('abc', s), {
     initialProps: { s: status },
+    wrapper: IntlWrapper,
   });
 
 describe('useCompletionNotification', () => {

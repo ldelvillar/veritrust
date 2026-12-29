@@ -1,10 +1,10 @@
-import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import TrendChart from './TrendChart';
 
 describe('TrendChart', () => {
   it('breaks the credibility line on days without credibility', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <TrendChart
         data={[
           { date: '2026-09-01', total: 1, average_credibility: 50 },

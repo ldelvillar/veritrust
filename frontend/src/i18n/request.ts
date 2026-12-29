@@ -1,14 +1,15 @@
-import { currentUser } from '@clerk/nextjs/server';
 import { cookies } from 'next/headers';
 import { unstable_rethrow } from 'next/navigation';
 import { getRequestConfig } from 'next-intl/server';
+
+import { fetchAccountPreferences } from '@/lib/accountPreferences';
 
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE } from './locales';
 
 // Language saved in the account, or nothing if there is none or Clerk does not answer.
 async function accountLocale(): Promise<unknown> {
   try {
-    return (await currentUser())?.unsafeMetadata.language;
+    return (await fetchAccountPreferences())?.language;
   } catch (err) {
     unstable_rethrow(err);
     return undefined;

@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { IntlWrapper } from '@/test/intl';
 import { useThemeState } from './useTheme';
 
 const updateMetadata = vi.fn();
@@ -26,7 +27,9 @@ describe('useThemeState', () => {
 
   it('keeps the server theme until Clerk loads, then follows the account', () => {
     user = undefined;
-    const { result, rerender } = renderHook(() => useThemeState('light'));
+    const { result, rerender } = renderHook(() => useThemeState('light'), {
+      wrapper: IntlWrapper,
+    });
     expect(result.current.theme).toBe('light');
     expect(result.current.canSave).toBe(false);
 
@@ -45,7 +48,9 @@ describe('useThemeState', () => {
     'follows the system when the account holds %j',
     unsafeMetadata => {
       user = { unsafeMetadata, updateMetadata };
-      const { result } = renderHook(() => useThemeState('dark'));
+      const { result } = renderHook(() => useThemeState('dark'), {
+        wrapper: IntlWrapper,
+      });
       expect(result.current.theme).toBe('system');
     }
   );
@@ -56,7 +61,9 @@ describe('useThemeState', () => {
       await new Promise<void>(resolve => (finish = resolve));
       await save(arg);
     });
-    const { result } = renderHook(() => useThemeState('system'));
+    const { result } = renderHook(() => useThemeState('system'), {
+      wrapper: IntlWrapper,
+    });
 
     let saving: Promise<void> | undefined;
     await act(async () => {
@@ -77,7 +84,9 @@ describe('useThemeState', () => {
   it('goes back to the account theme and says so when the save fails', async () => {
     user = { unsafeMetadata: { theme: 'light' }, updateMetadata };
     updateMetadata.mockRejectedValue(new Error('offline'));
-    const { result } = renderHook(() => useThemeState('light'));
+    const { result } = renderHook(() => useThemeState('light'), {
+      wrapper: IntlWrapper,
+    });
 
     await act(() => result.current.setTheme('dark'));
 
@@ -91,7 +100,9 @@ describe('useThemeState', () => {
       await new Promise<void>(resolve => releases.push(resolve));
       await save(arg);
     });
-    const { result } = renderHook(() => useThemeState('system'));
+    const { result } = renderHook(() => useThemeState('system'), {
+      wrapper: IntlWrapper,
+    });
 
     let saves: Promise<void>[] = [];
     await act(async () => {
@@ -119,7 +130,9 @@ describe('useThemeState', () => {
   });
 
   it('follows a later change made on another device', async () => {
-    const { result, rerender } = renderHook(() => useThemeState('system'));
+    const { result, rerender } = renderHook(() => useThemeState('system'), {
+      wrapper: IntlWrapper,
+    });
     await act(() => result.current.setTheme('dark'));
 
     user = { unsafeMetadata: { theme: 'light' }, updateMetadata };
@@ -132,7 +145,9 @@ describe('useThemeState', () => {
     updateMetadata.mockImplementationOnce(
       () => new Promise<void>((_, reject) => (fail = () => reject(new Error())))
     );
-    const { result } = renderHook(() => useThemeState('system'));
+    const { result } = renderHook(() => useThemeState('system'), {
+      wrapper: IntlWrapper,
+    });
 
     let saves: Promise<void>[] = [];
     await act(async () => {

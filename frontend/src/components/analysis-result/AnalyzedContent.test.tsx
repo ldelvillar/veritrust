@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchBlobWithAuth } from '@/lib/apiClient';
 import { annotate } from '@/lib/claimSpans';
+import { renderWithIntl } from '@/test/intl';
 import AnalyzedContent from './AnalyzedContent';
 import JumpLink from './JumpLink';
 import type { ClaimType, ReportView } from './types';
@@ -53,7 +54,7 @@ function renderContent(
 ) {
   const result = { ...report, claims, ...overrides };
   const { segments } = annotate(result.input_text ?? '', claims);
-  return render(
+  return renderWithIntl(
     <AnalyzedContent result={result} isPublic={isPublic} segments={segments} />
   );
 }
@@ -240,7 +241,7 @@ describe('AnalyzedContent', () => {
       'matchMedia',
       vi.fn(() => ({ matches: false }))
     );
-    render(<JumpLink to="claim-0-text">Ver en el texto</JumpLink>);
+    renderWithIntl(<JumpLink to="claim-0-text">Ver en el texto</JumpLink>);
 
     fireEvent.click(screen.getByRole('link', { name: 'Ver en el texto' }));
 

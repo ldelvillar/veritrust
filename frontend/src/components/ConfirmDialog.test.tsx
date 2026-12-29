@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import ConfirmDialog from './ConfirmDialog';
 
 const baseProps = {
@@ -12,12 +13,12 @@ const baseProps = {
 
 describe('ConfirmDialog', () => {
   it('renders nothing when closed', () => {
-    render(<ConfirmDialog open={false} {...baseProps} />);
+    renderWithIntl(<ConfirmDialog open={false} {...baseProps} />);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('renders title and description when open', () => {
-    render(<ConfirmDialog open {...baseProps} />);
+    renderWithIntl(<ConfirmDialog open {...baseProps} />);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('¿Eliminar este análisis?')).toBeInTheDocument();
     expect(
@@ -27,27 +28,27 @@ describe('ConfirmDialog', () => {
 
   it('calls onConfirm when the confirm button is clicked', async () => {
     const onConfirm = vi.fn();
-    render(<ConfirmDialog open {...baseProps} onConfirm={onConfirm} />);
+    renderWithIntl(<ConfirmDialog open {...baseProps} onConfirm={onConfirm} />);
     await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
   it('calls onCancel when the cancel button is clicked', async () => {
     const onCancel = vi.fn();
-    render(<ConfirmDialog open {...baseProps} onCancel={onCancel} />);
+    renderWithIntl(<ConfirmDialog open {...baseProps} onCancel={onCancel} />);
     await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
   it('calls onCancel when Escape is pressed', async () => {
     const onCancel = vi.fn();
-    render(<ConfirmDialog open {...baseProps} onCancel={onCancel} />);
+    renderWithIntl(<ConfirmDialog open {...baseProps} onCancel={onCancel} />);
     await userEvent.keyboard('{Escape}');
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
   it('disables actions and shows the error message while confirming', () => {
-    render(
+    renderWithIntl(
       <ConfirmDialog
         open
         {...baseProps}

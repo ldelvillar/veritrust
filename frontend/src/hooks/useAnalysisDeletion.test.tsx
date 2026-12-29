@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { refreshHistory } from '@/lib/historyCache';
 import { ApiError, fetchJsonWithAuth } from '@/lib/apiClient';
+import { IntlWrapper } from '@/test/intl';
 import { useAnalysisDeletion } from './useAnalysisDeletion';
 
 vi.mock('@clerk/nextjs', () => ({
@@ -32,7 +33,9 @@ describe('useAnalysisDeletion', () => {
       analysis_id: 'abc',
     });
 
-    const { result } = renderHook(() => useAnalysisDeletion());
+    const { result } = renderHook(() => useAnalysisDeletion(), {
+      wrapper: IntlWrapper,
+    });
 
     await act(async () => {
       await result.current.remove('abc');
@@ -44,7 +47,9 @@ describe('useAnalysisDeletion', () => {
   it('leaves the pending indicator alone when the delete fails', async () => {
     mockedFetch.mockRejectedValueOnce(new Error('network down'));
 
-    const { result } = renderHook(() => useAnalysisDeletion());
+    const { result } = renderHook(() => useAnalysisDeletion(), {
+      wrapper: IntlWrapper,
+    });
 
     await act(async () => {
       await result.current.remove('abc');
@@ -59,7 +64,9 @@ describe('useAnalysisDeletion', () => {
       analysis_id: 'abc',
     });
 
-    const { result } = renderHook(() => useAnalysisDeletion());
+    const { result } = renderHook(() => useAnalysisDeletion(), {
+      wrapper: IntlWrapper,
+    });
 
     let outcome: boolean | undefined;
     await act(async () => {
@@ -80,7 +87,9 @@ describe('useAnalysisDeletion', () => {
       new ApiError('Análisis no encontrado.', 'ANALYSIS_NOT_FOUND', 404)
     );
 
-    const { result } = renderHook(() => useAnalysisDeletion());
+    const { result } = renderHook(() => useAnalysisDeletion(), {
+      wrapper: IntlWrapper,
+    });
 
     let outcome: boolean | undefined;
     await act(async () => {

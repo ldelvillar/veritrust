@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import DomainsCard from './DomainsCard';
 
 describe('DomainsCard', () => {
   it('shows a domain’s average credibility as a number', () => {
-    render(
+    renderWithIntl(
       <DomainsCard
         items={[{ domain: 'a.com', total: 2, average_credibility: 82.4 }]}
       />
@@ -14,7 +15,7 @@ describe('DomainsCard', () => {
   });
 
   it('shows no credibility for a domain whose analyses are all uncertain', () => {
-    render(
+    renderWithIntl(
       <DomainsCard
         items={[{ domain: 'a.com', total: 2, average_credibility: null }]}
       />

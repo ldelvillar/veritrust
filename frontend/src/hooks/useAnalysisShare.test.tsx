@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, fetchJsonWithAuth } from '@/lib/apiClient';
 import { refreshHistoryLists } from '@/lib/historyCache';
+import { IntlWrapper } from '@/test/intl';
 import { useAnalysisShare } from './useAnalysisShare';
 
 vi.mock('@clerk/nextjs', () => ({
@@ -32,7 +33,9 @@ describe('useAnalysisShare', () => {
       share_token: 'tok_abc',
     });
 
-    const { result } = renderHook(() => useAnalysisShare());
+    const { result } = renderHook(() => useAnalysisShare(), {
+      wrapper: IntlWrapper,
+    });
 
     let token: string | null | undefined;
     await act(async () => {
@@ -57,7 +60,9 @@ describe('useAnalysisShare', () => {
       )
     );
 
-    const { result } = renderHook(() => useAnalysisShare());
+    const { result } = renderHook(() => useAnalysisShare(), {
+      wrapper: IntlWrapper,
+    });
 
     let token: string | null | undefined;
     await act(async () => {
@@ -76,7 +81,9 @@ describe('useAnalysisShare', () => {
       analysis_id: 'abc',
     });
 
-    const { result } = renderHook(() => useAnalysisShare());
+    const { result } = renderHook(() => useAnalysisShare(), {
+      wrapper: IntlWrapper,
+    });
 
     let outcome: boolean | undefined;
     await act(async () => {

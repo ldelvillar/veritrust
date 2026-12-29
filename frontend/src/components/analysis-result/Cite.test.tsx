@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { NumberedSource } from '@/lib/evidence';
+import { renderWithIntl } from '@/test/intl';
 import Cite from './Cite';
 
 const reference: NumberedSource = {
@@ -42,7 +43,7 @@ describe('Cite', () => {
   });
 
   it('opens its source in a new tab and is described by its card', () => {
-    render(<Cite reference={reference} />);
+    renderWithIntl(<Cite reference={reference} />);
 
     const link = screen.getByRole('link', {
       name: 'Fuente 2: Cochrane Database Syst Rev, 2013 (se abre en una pestaña nueva)',
@@ -54,7 +55,7 @@ describe('Cite', () => {
 
   describe('opening on hover or focus', () => {
     it('shows the source and its stance on focus', async () => {
-      render(<Cite reference={reference} stance="contradicts" />);
+      renderWithIntl(<Cite reference={reference} stance="contradicts" />);
 
       await userEvent.tab();
 
@@ -64,7 +65,7 @@ describe('Cite', () => {
     });
 
     it('shows no stance when it has none', async () => {
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
 
       await userEvent.hover(screen.getByRole('link'));
 
@@ -75,7 +76,7 @@ describe('Cite', () => {
   describe('staying while the pointer or focus is on it', () => {
     it('closes a moment after the pointer leaves, unless it comes back', () => {
       vi.useFakeTimers();
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
       const cite = screen.getByRole('link').parentElement!;
       const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
@@ -93,7 +94,7 @@ describe('Cite', () => {
     });
 
     it('stays while the pointer rests on the number after focus leaves', async () => {
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
 
       await userEvent.hover(screen.getByRole('link'));
       await userEvent.tab();
@@ -103,7 +104,7 @@ describe('Cite', () => {
     });
 
     it('stays while the pointer is on the card after focus leaves', async () => {
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
 
       await userEvent.tab();
       await userEvent.hover(card()!);
@@ -115,7 +116,7 @@ describe('Cite', () => {
 
   describe('dismissing with Escape until pointer and focus leave', () => {
     it('closes a card opened by hover', async () => {
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
 
       await userEvent.hover(screen.getByRole('link'));
       await userEvent.keyboard('{Escape}');
@@ -124,7 +125,7 @@ describe('Cite', () => {
     });
 
     it('keeps a card closed while focus stays, and opens it on the next focus', async () => {
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
 
       await userEvent.tab();
       await userEvent.keyboard('{Escape}');
@@ -137,7 +138,7 @@ describe('Cite', () => {
 
     it('opens on focus that arrives while the dismissed hover is still leaving', () => {
       vi.useFakeTimers();
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
       const link = screen.getByRole('link');
 
       fireEvent.mouseEnter(link.parentElement!);
@@ -150,7 +151,7 @@ describe('Cite', () => {
     });
 
     it('opens on focus that arrives while the pointer still rests on the cite', async () => {
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
       const link = screen.getByRole('link');
 
       await userEvent.hover(link);
@@ -161,7 +162,7 @@ describe('Cite', () => {
     });
 
     it('ignores Escape while its card is off screen', async () => {
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
       const link = screen.getByRole('link');
 
       await userEvent.tab();
@@ -177,7 +178,7 @@ describe('Cite', () => {
 
   describe('showing one card at a time', () => {
     const renderTwo = () => {
-      render(
+      renderWithIntl(
         <>
           <Cite reference={reference} />
           <Cite reference={{ ...reference, number: 3 }} />
@@ -223,7 +224,7 @@ describe('Cite', () => {
 
     it('keeps the focused card through quick moves across other cites', () => {
       vi.useFakeTimers();
-      render(
+      renderWithIntl(
         <>
           <Cite reference={{ ...reference, number: 1 }} />
           <Cite reference={{ ...reference, number: 2 }} />
@@ -246,7 +247,7 @@ describe('Cite', () => {
   describe('following its cite while it is visible', () => {
     it('does not count another cite card over it as covering its cite', () => {
       vi.useFakeTimers();
-      render(
+      renderWithIntl(
         <>
           <Cite reference={reference} />
           <Cite reference={{ ...reference, number: 3 }} />
@@ -281,7 +282,7 @@ describe('Cite', () => {
     });
 
     it('stays open while the page scrolls', async () => {
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
 
       await userEvent.hover(screen.getByRole('link'));
       fireEvent.scroll(window);
@@ -290,7 +291,7 @@ describe('Cite', () => {
     });
 
     it('hides while its cite is off screen and comes back after', async () => {
-      render(<Cite reference={reference} />);
+      renderWithIntl(<Cite reference={reference} />);
       const link = screen.getByRole('link');
 
       await userEvent.tab();

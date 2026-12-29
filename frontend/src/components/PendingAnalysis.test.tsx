@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import PendingAnalysis from './PendingAnalysis';
 
 vi.mock('next/link', () => ({
@@ -14,7 +15,9 @@ const minutesAgoIso = (minutes: number) =>
 
 describe('PendingAnalysis', () => {
   it('shows the elapsed time and no escape hatch before the analysis is overdue', () => {
-    render(<PendingAnalysis createdAt={minutesAgoIso(1)} stage="extractor" />);
+    renderWithIntl(
+      <PendingAnalysis createdAt={minutesAgoIso(1)} stage="extractor" />
+    );
 
     expect(screen.getByText('1:00')).toBeInTheDocument();
     expect(screen.queryByText('Está tardando más de lo habitual')).toBeNull();
@@ -22,7 +25,9 @@ describe('PendingAnalysis', () => {
   });
 
   it('lists only the steps reached so far and counts the rest', () => {
-    render(<PendingAnalysis createdAt={minutesAgoIso(1)} stage="translator" />);
+    renderWithIntl(
+      <PendingAnalysis createdAt={minutesAgoIso(1)} stage="translator" />
+    );
 
     expect(screen.getByText('Agente Traductor')).toBeInTheDocument();
     expect(screen.queryByText('Agente Investigador')).toBeNull();
@@ -32,7 +37,7 @@ describe('PendingAnalysis', () => {
   });
 
   it('renders the page actions in the bottom bar', () => {
-    render(
+    renderWithIntl(
       <PendingAnalysis
         createdAt={minutesAgoIso(1)}
         stage="extractor"
@@ -50,7 +55,7 @@ describe('PendingAnalysis', () => {
   });
 
   it('surfaces an escape hatch once the analysis is overdue', () => {
-    render(
+    renderWithIntl(
       <PendingAnalysis createdAt={minutesAgoIso(5)} stage="investigator" />
     );
 

@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import TrashIcon from '@/assets/Trash';
+import { renderWithIntl } from '@/test/intl';
 import ActionsMenu from './ActionsMenu';
 
 const open = () =>
@@ -11,7 +12,7 @@ const deleteItem = () => screen.queryByRole('button', { name: 'Eliminar' });
 describe('ActionsMenu', () => {
   it('runs the chosen action and closes', async () => {
     const onSelect = vi.fn();
-    render(
+    renderWithIntl(
       <ActionsMenu
         actions={[{ label: 'Eliminar', Icon: TrashIcon, onSelect }]}
       />
@@ -25,7 +26,7 @@ describe('ActionsMenu', () => {
   });
 
   it('closes on Escape and gives focus back to its button', async () => {
-    render(
+    renderWithIntl(
       <ActionsMenu
         actions={[{ label: 'Eliminar', Icon: TrashIcon, onSelect: vi.fn() }]}
       />
@@ -39,7 +40,7 @@ describe('ActionsMenu', () => {
   });
 
   it('closes on a click outside it', async () => {
-    render(
+    renderWithIntl(
       <ActionsMenu
         actions={[{ label: 'Eliminar', Icon: TrashIcon, onSelect: vi.fn() }]}
       />
@@ -52,7 +53,7 @@ describe('ActionsMenu', () => {
   });
 
   it('renders a link action as a link', async () => {
-    render(
+    renderWithIntl(
       <ActionsMenu
         actions={[{ label: 'Exportar PDF', Icon: TrashIcon, href: '/precios' }]}
       />

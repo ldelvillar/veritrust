@@ -159,7 +159,7 @@ describe('claim copy text', () => {
         'Por qué: Un ensayo encontró mejora y otro no.',
         '',
         'Fuentes:',
-        '[1] Study 1. Journal, 2020 (ensayo aleatorizado). https://doi.org/10.1000/1',
+        '[1] Study 1. Journal, 2020 (Ensayo aleatorizado). https://doi.org/10.1000/1',
         '[3] Study 3. Europe PMC. https://doi.org/10.1000/3',
         '',
         'Verificado con VeriTrust',
