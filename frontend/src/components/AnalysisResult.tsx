@@ -1,7 +1,6 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import DownloadIcon from '@/assets/Download';
 import LockIcon from '@/assets/Lock';
 import RefreshIcon from '@/assets/Refresh';
@@ -64,7 +63,6 @@ export default function AnalysisResult({
 }: ResultProps) {
   const t = useTranslations('report');
   const format = useFormatter();
-  const timeZone = useViewerTimeZone();
   const deleteButton = reportActions && (
     <Button variant="danger" onClick={reportActions.onDelete}>
       <TrashIcon className="size-4" />
@@ -115,11 +113,11 @@ export default function AnalysisResult({
   }));
   // Export opens the browser's print dialog, where the user saves the report as a PDF.
   const handleExport = () => {
+    // In Madrid's zone, the app's default, like the date in the printed header.
     const formattedDate = format.dateTime(new Date(result.created_at), {
       day: 'numeric',
       month: 'numeric',
       year: 'numeric',
-      timeZone,
     });
     const originalTitle = document.title;
     document.title = t('documentTitle', { date: formattedDate });

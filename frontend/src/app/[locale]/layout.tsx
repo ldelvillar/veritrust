@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 
 import Document from '@/app/_components/Document';
-import RememberLocale from '@/app/_components/RememberLocale';
 import { siteMetadata } from '@/app/siteMetadata';
 import { DEFAULT_LOCALE, isLocale, LOCALES } from '@/i18n/locales';
 import { pickClientMessages } from '@/i18n/clientMessages';
@@ -37,7 +36,6 @@ export default async function LocaleLayout({
       locale={locale}
       messages={pickClientMessages(await getMessages())}
     >
-      <RememberLocale locale={locale} />
       {children}
     </Document>
   );

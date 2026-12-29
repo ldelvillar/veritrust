@@ -155,20 +155,22 @@ test('a page that exists only in Spanish leads to the home page in another langu
   await expect(page).toHaveURL(/\/en$/);
 });
 
-test('reading a page that exists only in Spanish keeps the chosen language', async ({
-  page,
-}) => {
-  await page.goto('/en');
-  await expect
-    .poll(async () =>
-      (await page.context().cookies()).find(c => c.name === 'veritrust-locale')
-    )
-    .toMatchObject({ value: 'en' });
+for (const path of ['/bulos', '/missing', '/missing.html']) {
+  test(`opening ${path} keeps the chosen language`, async ({ page }) => {
+    await page.goto('/en');
+    await expect
+      .poll(async () =>
+        (await page.context().cookies()).find(
+          c => c.name === 'veritrust-locale'
+        )
+      )
+      .toMatchObject({ value: 'en' });
 
-  await page.goto('/bulos', { waitUntil: 'networkidle' });
-  const cookies = await page.context().cookies();
-  expect(cookies.find(c => c.name === 'veritrust-locale')?.value).toBe('en');
-});
+    await page.goto(path, { waitUntil: 'networkidle' });
+    const cookies = await page.context().cookies();
+    expect(cookies.find(c => c.name === 'veritrust-locale')?.value).toBe('en');
+  });
+}
 
 for (const path of ['/sw.js', '/missing.png', '/missing.js/contacto']) {
   test(`${path} answers not found instead of failing`, async ({ request }) => {
