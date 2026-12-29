@@ -59,14 +59,6 @@ export const MYTHS = {
     name: 'Crujirse los nudillos y artritis',
     published: '2026-12-29',
   },
-  cremaSolar: {
-    path: '/bulos/crema-solar-cancer-vitamina-d',
-    title: 'Crema solar: ¿causa cáncer o falta de vitamina D?',
-    description:
-      'La crema solar no se asocia con más cáncer de piel, aunque usarla a diario puede bajar algo la vitamina D. Y broncearse en cabina no protege del melanoma.',
-    name: 'Crema solar, cáncer y vitamina D',
-    published: '2026-12-29',
-  },
   dietaSinGluten: {
     path: '/bulos/dieta-sin-gluten',
     title: 'Dieta sin gluten sin ser celíaco: ¿sirve de algo?',

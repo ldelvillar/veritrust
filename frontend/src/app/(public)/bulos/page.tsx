@@ -41,6 +41,18 @@ export default function BulosPage() {
         ))}
       </ul>
 
+      <p className="mt-6 leading-relaxed text-body">
+        El{' '}
+        <Link
+          href="/ejemplo"
+          className="font-medium text-primary underline underline-offset-2 hover:text-primary-strong"
+        >
+          informe de ejemplo
+        </Link>{' '}
+        analiza otra afirmación muy repetida: que la vitamina C previene el
+        resfriado.
+      </p>
+
       <div className="mt-12 text-center">
         <AnalyzeCta />
       </div>
