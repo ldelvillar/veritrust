@@ -39,7 +39,7 @@ export default function HelpArticleCatalog({
             <section
               key={category.title}
               id={category.slug}
-              className="rounded-2xl border border-line bg-white p-5.5 shadow-sm"
+              className="rounded-2xl border border-line bg-card p-5.5 shadow-sm"
             >
               <div className="mb-4 flex flex-wrap items-center gap-3">
                 <div className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
@@ -60,7 +60,7 @@ export default function HelpArticleCatalog({
                   <article
                     key={article.id}
                     id={article.id}
-                    className="scroll-mt-24 rounded-xl border border-line bg-surface-subtle p-4 transition hover:border-line-strong hover:bg-white"
+                    className="scroll-mt-24 rounded-xl border border-line bg-surface-subtle p-4 transition hover:border-line-strong hover:bg-card"
                   >
                     <h4 className="text-sm leading-snug font-bold text-ink">
                       {article.title}
@@ -72,7 +72,7 @@ export default function HelpArticleCatalog({
                       {article.tags.map(tag => (
                         <span
                           key={tag}
-                          className="rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-bold text-muted"
+                          className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-bold text-muted"
                         >
                           {tag}
                         </span>

@@ -13,7 +13,7 @@ export default function SourcesCard({
   caption: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-white p-6 shadow-sm">
+    <div className="rounded-xl border border-line bg-card p-6 shadow-sm">
       <h3 className="flex items-center gap-2 text-base font-bold text-ink">
         <BookIcon className="size-4.5 text-primary" />
         {title}

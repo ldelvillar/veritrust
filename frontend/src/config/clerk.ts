@@ -45,6 +45,23 @@ export const clerkAppearance: ClerkAppearance = {
   },
 };
 
+// Clerk's menus and dialogs inside the app, whose colours follow its theme.
+export const clerkAppAppearance = {
+  variables: {
+    colorPrimary: 'var(--color-primary)',
+    colorPrimaryForeground: 'var(--color-card)',
+    colorForeground: 'var(--color-ink)',
+    colorMuted: 'var(--color-surface-subtle)',
+    colorMutedForeground: 'var(--color-muted)',
+    colorBackground: 'var(--color-card)',
+    colorInput: 'var(--color-surface-subtle)',
+    colorInputForeground: 'var(--color-ink)',
+    colorNeutral: 'var(--color-ink)',
+    colorDanger: 'var(--color-danger)',
+    colorSuccess: 'var(--color-success)',
+  },
+} satisfies ClerkAppearance;
+
 export const clerkLocalization: typeof esES = {
   ...esES,
   formFieldLabel__emailAddress: 'Dirección de correo electrónico',

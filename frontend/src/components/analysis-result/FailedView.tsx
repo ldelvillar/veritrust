@@ -39,7 +39,7 @@ export default function FailedView({
   // Not a system failure, since the content had no medical claims to check.
   if (errorCode === 'NO_MEDICAL_CLAIMS') {
     return (
-      <div className="flex w-full flex-col items-center gap-4 rounded-xl border border-line bg-white p-10 text-center shadow-sm">
+      <div className="flex w-full flex-col items-center gap-4 rounded-xl border border-line bg-card p-10 text-center shadow-sm">
         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
           <Magnifier className="size-7" />
         </div>

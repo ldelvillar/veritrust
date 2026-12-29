@@ -225,7 +225,7 @@ export default function AnalyzedContent({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-2xl border border-line bg-white shadow-sm print:break-inside-avoid print:[box-decoration-break:clone] print:shadow-none"
+      className="rounded-2xl border border-line bg-card shadow-sm print:break-inside-avoid print:[box-decoration-break:clone] print:shadow-none"
     >
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-6 py-4 md:px-8 print:break-inside-avoid print:break-after-avoid">
         <div className="min-w-0">
@@ -310,7 +310,7 @@ export default function AnalyzedContent({
           {clamped && (
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white to-transparent print:hidden"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-card to-transparent print:hidden"
             />
           )}
         </div>

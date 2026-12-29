@@ -20,6 +20,7 @@ import MenuAnalyses, {
 } from '@/components/layout/MenuAnalyses';
 import PlanMeter from '@/components/layout/PlanMeter';
 import { getAnalysisTitle } from '@/components/analysis-result/format';
+import { clerkAppAppearance } from '@/config/clerk';
 import Wordmark from '@/components/Wordmark';
 import { useAnalysisDeletion } from '@/hooks/useAnalysisDeletion';
 import { useAnalysisPin } from '@/hooks/useAnalysisPin';
@@ -261,8 +262,12 @@ function SidebarContent({
           >
             {/* API keys are issued by hand to each Institución client, not self-served. */}
             <UserButton
-              userProfileProps={{ apiKeysProps: { hide: true } }}
+              userProfileProps={{
+                apiKeysProps: { hide: true },
+                appearance: clerkAppAppearance,
+              }}
               appearance={{
+                ...clerkAppAppearance,
                 elements: {
                   avatarBox: 'size-9',
                   rootBox: collapsed ? undefined : 'static!',
@@ -443,7 +448,7 @@ export default function Sidebar() {
   return (
     <>
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-line bg-white pt-2 pb-2 transition-all duration-300 md:flex print:hidden ${collapsed ? 'w-16 items-center px-0' : 'w-66.5 px-1.5'}`}
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-line bg-card pt-2 pb-2 transition-all duration-300 md:flex print:hidden ${collapsed ? 'w-16 items-center px-0' : 'w-66.5 px-1.5'}`}
       >
         <SidebarContent
           lists={lists}
@@ -453,7 +458,7 @@ export default function Sidebar() {
         />
       </aside>
 
-      <div className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur-sm md:hidden print:hidden">
+      <div className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-card/90 px-4 backdrop-blur-sm md:hidden print:hidden">
         <button
           type="button"
           aria-label="Abrir menú"
@@ -491,7 +496,7 @@ export default function Sidebar() {
             onClick={close}
             aria-hidden="true"
           />
-          <aside className="absolute top-0 left-0 flex h-full w-70 max-w-[85%] flex-col overflow-y-auto border-r border-line bg-white px-4.5 pt-6.5 pb-5.5">
+          <aside className="absolute top-0 left-0 flex h-full w-70 max-w-[85%] flex-col overflow-y-auto border-r border-line bg-card px-4.5 pt-6.5 pb-5.5">
             <SidebarContent lists={lists} onNavigate={close} />
           </aside>
         </div>

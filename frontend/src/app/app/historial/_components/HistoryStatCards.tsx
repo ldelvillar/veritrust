@@ -92,7 +92,7 @@ export default function HistoryStatCards({
             onClick={() => onSelect?.(card.verdictValue)}
             disabled={!onSelect}
             aria-pressed={isActive}
-            className={`relative overflow-hidden rounded-2xl border bg-white p-[18px_20px_20px] text-left shadow-sm transition-all enabled:hover:-translate-y-0.5 enabled:hover:shadow-md disabled:cursor-default ${
+            className={`relative overflow-hidden rounded-2xl border bg-card p-[18px_20px_20px] text-left shadow-sm transition-all enabled:hover:-translate-y-0.5 enabled:hover:shadow-md disabled:cursor-default ${
               isActive ? 'border-transparent' : 'border-line'
             } ${card.verdictValue === 'all' ? 'col-span-2 lg:col-span-1' : ''}`}
             style={

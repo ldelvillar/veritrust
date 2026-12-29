@@ -141,7 +141,7 @@ function RowMenu({
       onKeyDown={handleKeyDown}
       onBlur={handleBlur}
       style={{ top: position.top, left: position.left }}
-      className={`fixed z-60 min-w-46 rounded-xl border border-line bg-white p-1.5 shadow-xl ${
+      className={`fixed z-60 min-w-46 rounded-xl border border-line bg-card p-1.5 shadow-xl ${
         position.up
           ? '-translate-x-full -translate-y-full'
           : '-translate-x-full'

@@ -52,7 +52,7 @@ function DeleteAllDialogInner({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4"
       onClick={() => {
         if (!isConfirming) onCancel();
       }}
@@ -63,7 +63,7 @@ function DeleteAllDialogInner({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         onClick={event => event.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-border bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl"
       >
         <div className="flex items-start gap-4">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-soft">
@@ -109,7 +109,7 @@ function DeleteAllDialogInner({
             spellCheck={false}
             aria-label={`Escribe ${CONFIRM_PHRASE} para confirmar la eliminación total`}
             placeholder={CONFIRM_PHRASE}
-            className="w-full rounded-xl border border-line-strong bg-surface-subtle px-3.5 py-2.5 text-sm font-semibold tracking-wide text-ink transition outline-none placeholder:font-semibold placeholder:tracking-wide placeholder:text-faint focus:border-danger focus:bg-white focus:ring-4 focus:ring-danger/15 disabled:opacity-50"
+            className="w-full rounded-xl border border-line-strong bg-surface-subtle px-3.5 py-2.5 text-sm font-semibold tracking-wide text-ink transition outline-none placeholder:font-semibold placeholder:tracking-wide placeholder:text-faint focus:border-danger focus:bg-card focus:ring-4 focus:ring-danger/15 disabled:opacity-50"
           />
         </label>
 
@@ -127,7 +127,7 @@ function DeleteAllDialogInner({
             type="button"
             onClick={onCancel}
             disabled={isConfirming}
-            className="rounded-xl border border-border bg-white px-4 py-2 text-sm font-bold text-body transition hover:bg-surface-subtle focus:ring-2 focus:ring-line focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold text-body transition hover:bg-surface-subtle focus:ring-2 focus:ring-line focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -136,7 +136,7 @@ function DeleteAllDialogInner({
             onClick={onConfirm}
             disabled={isConfirming || !matches}
             aria-busy={isConfirming}
-            className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-bold text-white transition hover:bg-danger-ink focus:ring-2 focus:ring-danger/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-bold text-white transition hover:bg-danger-strong focus:ring-2 focus:ring-danger/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isConfirming ? (
               <Spinner className="size-4 animate-spin text-white" />

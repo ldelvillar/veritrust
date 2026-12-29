@@ -19,7 +19,7 @@ export default function EmptyState() {
         }
       />
 
-      <div className="relative overflow-hidden rounded-3xl border border-line bg-white px-10 py-20 text-center shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] max-md:px-6 max-md:py-15">
+      <div className="relative overflow-hidden rounded-3xl border border-line bg-card px-10 py-20 text-center shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)] max-md:px-6 max-md:py-15">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -35,7 +35,7 @@ export default function EmptyState() {
 
         <div className="relative z-1 flex flex-col items-center">
           <div className="relative mb-6.5">
-            <div className="grid size-21 place-items-center rounded-3xl bg-linear-to-br from-primary to-accent text-white shadow-[0_14px_30px_rgba(12,79,82,.34)]">
+            <div className="grid size-21 place-items-center rounded-3xl bg-linear-to-br from-primary-fill-strong to-primary-fill text-white shadow-[0_14px_30px_rgba(12,79,82,.34)]">
               <GridIcon className="size-9.5" />
             </div>
             <div className="pointer-events-none absolute -inset-3.5 -z-1 rounded-4xl bg-[radial-gradient(circle,rgba(12,79,82,.22),transparent_68%)]" />

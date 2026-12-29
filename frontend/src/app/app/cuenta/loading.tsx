@@ -7,9 +7,9 @@ export default function Loading() {
         <div className="mt-3 h-3 w-full max-w-md rounded bg-surface" />
       </div>
       <div className="flex animate-pulse flex-col gap-5">
-        <div className="h-56 rounded-2xl border border-line bg-white" />
-        <div className="h-40 rounded-2xl border border-line bg-white" />
-        <div className="h-40 rounded-2xl border border-danger/30 bg-white" />
+        <div className="h-56 rounded-2xl border border-line bg-card" />
+        <div className="h-40 rounded-2xl border border-line bg-card" />
+        <div className="h-40 rounded-2xl border border-danger/30 bg-card" />
       </div>
     </section>
   );

@@ -32,7 +32,7 @@ export default function References({
   return (
     <details
       ref={details}
-      className="group rounded-2xl border border-line bg-white"
+      className="group rounded-2xl border border-line bg-card"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-6 py-4 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none print:break-after-avoid [&::-webkit-details-marker]:hidden">
         <span className="text-sm font-bold text-ink">

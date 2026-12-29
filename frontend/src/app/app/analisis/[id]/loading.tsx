@@ -48,18 +48,18 @@ export default function Loading() {
         </div>
 
         <div className="flex flex-col gap-8" aria-hidden="true">
-          <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-3 rounded-xl border border-line bg-card p-6 shadow-sm">
             <Bone className="h-4.5 w-45 rounded-md" />
             <Bone className="h-3 w-35 rounded-md" />
             <Bone className="mt-1.5 h-65 w-full rounded-lg" />
           </div>
-          <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-3 rounded-xl border border-line bg-card p-6 shadow-sm">
             <Bone className="h-4.5 w-50 rounded-md" />
             {['w-[96%]', 'w-[92%]', 'w-[98%]', 'w-[70%]'].map(width => (
               <Bone key={width} className={`h-3 rounded-md ${width}`} />
             ))}
           </div>
-          <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-3 rounded-xl border border-line bg-card p-6 shadow-sm">
             <Bone className="h-4.5 w-55 rounded-md" />
             {[0, 1, 2].map(key => (
               <div

@@ -20,7 +20,7 @@ export default function SourcesCard({
   const total = items.reduce((a, s) => a + s.total, 0) || 1;
 
   return (
-    <section className="flex flex-col rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
+    <section className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg leading-tight font-bold tracking-[-0.015em] text-ink">

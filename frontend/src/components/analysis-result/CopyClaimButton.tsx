@@ -5,7 +5,7 @@ import ClipboardIcon from '@/assets/Clipboard';
 import { COPY_LABEL, useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 
 const STATE_CLASS = {
-  idle: 'border-line-strong bg-white text-primary hover:border-primary',
+  idle: 'border-line-strong bg-card text-primary hover:border-primary',
   copied: 'border-success-soft bg-success-soft text-success-ink',
   error: 'border-danger/30 bg-danger-soft text-danger-ink',
 };
