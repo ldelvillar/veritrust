@@ -1,6 +1,7 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
+import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import DownloadIcon from '@/assets/Download';
 import LockIcon from '@/assets/Lock';
 import RefreshIcon from '@/assets/Refresh';
@@ -63,6 +64,7 @@ export default function AnalysisResult({
 }: ResultProps) {
   const t = useTranslations('report');
   const format = useFormatter();
+  const timeZone = useViewerTimeZone();
   const deleteButton = reportActions && (
     <Button variant="danger" onClick={reportActions.onDelete}>
       <TrashIcon className="size-4" />
@@ -117,6 +119,7 @@ export default function AnalysisResult({
       day: 'numeric',
       month: 'numeric',
       year: 'numeric',
+      timeZone,
     });
     const originalTitle = document.title;
     document.title = t('documentTitle', { date: formattedDate });

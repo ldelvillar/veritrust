@@ -101,7 +101,8 @@
     "sending": "Sending…",
     "safe": "Your data is safe",
     "sentTitle": "Message sent",
-    "sentText": "Thank you, {name}. Our team will reply within 24 working hours."
+    "sentText": "Thank you, {name}. Our team will reply within 24 working hours.",
+    "messageTooLong": "The message can’t be longer than {max, number} characters."
   },
   "demo": {
     "metaTitle": "Demo for newsrooms and institutions",

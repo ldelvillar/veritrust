@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import Spinner from '@/assets/Spinner';
+import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import ArrowRightIcon from '@/assets/ArrowRight';
 import Warning from '@/assets/Warning';
 import ThumbtackIcon from '@/assets/Thumbtack';
@@ -265,6 +266,7 @@ export default function HistoryResultsTable({
   const tSidebar = useTranslations('sidebar');
   const tNotFound = useTranslations('appNotFound');
   const format = useFormatter();
+  const timeZone = useViewerTimeZone();
 
   // Matches on other pages, so this page was emptied by a delete, an unpin or a stale link.
   if (!isLoading && !errorMessage && history.length === 0 && totalCount > 0) {
@@ -414,6 +416,7 @@ export default function HistoryResultsTable({
               year: 'numeric',
               hour: '2-digit',
               minute: '2-digit',
+              timeZone,
             });
 
             return (

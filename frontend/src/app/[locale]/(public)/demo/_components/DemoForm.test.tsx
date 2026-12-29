@@ -49,6 +49,25 @@ describe('DemoForm', () => {
     });
   });
 
+  it('asks for a shorter message instead of sending one the API refuses', async () => {
+    renderWithIntl(<DemoForm />);
+    const message = screen.getByLabelText(/Qué quieres resolver/);
+
+    fireEvent.change(message, { target: { value: 'a'.repeat(5001) } });
+    fillAndSubmit();
+
+    expect(
+      await screen.findByText(
+        'El mensaje no puede superar los 5000 caracteres.'
+      )
+    ).toBeInTheDocument();
+    expect(submit).not.toHaveBeenCalled();
+
+    fireEvent.change(message, { target: { value: 'a'.repeat(5000) } });
+    fireEvent.submit(screen.getByRole('button', { name: /Solicitar/ }));
+    await waitFor(() => expect(submit).toHaveBeenCalledOnce());
+  });
+
   it.each(['/demo', '/demo?plan=pro', '/demo?plan=toString'])(
     'leaves %s unmarked',
     async url => {

@@ -101,7 +101,8 @@
     "sending": "Sender…",
     "safe": "Dine oplysninger er i sikkerhed",
     "sentTitle": "Beskeden er sendt",
-    "sentText": "Tak, {name}. Vores team svarer dig inden for 24 arbejdstimer."
+    "sentText": "Tak, {name}. Vores team svarer dig inden for 24 arbejdstimer.",
+    "messageTooLong": "Beskeden må højst være på {max, number} tegn."
   },
   "demo": {
     "metaTitle": "Demo til redaktioner og institutioner",

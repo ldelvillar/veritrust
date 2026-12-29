@@ -12,6 +12,7 @@ import Spinner from '@/assets/Spinner';
 import WarningIcon from '@/assets/Warning';
 import LocaleLink from '@/components/LocaleLink';
 import PublicButton from '@/components/PublicButton';
+import { CONTACT_LIMITS } from '@/config/contact';
 import { useContactSubmission } from '@/hooks/useContactSubmission';
 
 type Values = {
@@ -26,8 +27,8 @@ type Values = {
   consent: boolean;
 };
 
-type RequiredKey = 'nombre' | 'email' | 'org' | 'perfil' | 'consent';
-type FieldErrors = Partial<Record<RequiredKey, boolean>>;
+type CheckedKey = 'nombre' | 'email' | 'org' | 'perfil' | 'mensaje' | 'consent';
+type FieldErrors = Partial<Record<CheckedKey, boolean>>;
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -153,7 +154,7 @@ export default function DemoForm() {
     setErrors(prev => {
       if (!(key in prev)) return prev;
       const next = { ...prev };
-      delete next[key as RequiredKey];
+      delete next[key as CheckedKey];
       return next;
     });
   };
@@ -165,6 +166,8 @@ export default function DemoForm() {
     if (!EMAIL_RE.test(values.email)) next.email = true;
     if (!values.org.trim()) next.org = true;
     if (!values.perfil) next.perfil = true;
+    if (values.mensaje.trim().length > CONTACT_LIMITS.message)
+      next.mensaje = true;
     if (!values.consent) next.consent = true;
 
     setErrors(next);
@@ -249,6 +252,7 @@ export default function DemoForm() {
               type="text"
               placeholder={t('contactForm.namePlaceholder')}
               value={values.nombre}
+              maxLength={CONTACT_LIMITS.name}
               onChange={e => update('nombre', e.target.value)}
               className={fieldClass(!!errors.nombre)}
             />
@@ -266,6 +270,7 @@ export default function DemoForm() {
               type="email"
               placeholder={t('demoForm.workEmailPlaceholder')}
               value={values.email}
+              maxLength={CONTACT_LIMITS.email}
               onChange={e => update('email', e.target.value)}
               className={fieldClass(!!errors.email)}
             />
@@ -283,6 +288,7 @@ export default function DemoForm() {
               type="text"
               placeholder={t('demoForm.organizationPlaceholder')}
               value={values.org}
+              maxLength={CONTACT_LIMITS.subject}
               onChange={e => update('org', e.target.value)}
               className={fieldClass(!!errors.org)}
             />
@@ -302,6 +308,7 @@ export default function DemoForm() {
               type="text"
               placeholder={t('demoForm.rolePlaceholder')}
               value={values.cargo}
+              maxLength={CONTACT_LIMITS.metadata}
               onChange={e => update('cargo', e.target.value)}
               className={fieldClass(false)}
             />
@@ -394,8 +401,15 @@ export default function DemoForm() {
               placeholder={t('demoForm.messagePlaceholder')}
               value={values.mensaje}
               onChange={e => update('mensaje', e.target.value)}
-              className={`${fieldClass(false)} min-h-29.5 resize-y leading-relaxed`}
+              className={`${fieldClass(!!errors.mensaje)} min-h-29.5 resize-y leading-relaxed`}
             />
+            {errors.mensaje && (
+              <span className={errClass}>
+                {t('contactForm.messageTooLong', {
+                  max: CONTACT_LIMITS.message,
+                })}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-col gap-2 md:col-span-2">

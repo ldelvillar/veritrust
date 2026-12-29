@@ -1,5 +1,6 @@
-import Link from 'next/link';
 import type { ComponentProps, ReactNode, Ref } from 'react';
+
+import LocaleLink from '@/components/LocaleLink';
 
 export type ButtonVariant =
   'primary' | 'ghost' | 'light' | 'outline' | 'soft' | 'danger';
@@ -42,8 +43,8 @@ type ButtonAsButton = CommonProps &
   };
 
 type ButtonAsLink = CommonProps &
-  Omit<ComponentProps<typeof Link>, keyof CommonProps> & {
-    href: ComponentProps<typeof Link>['href'];
+  Omit<ComponentProps<typeof LocaleLink>, keyof CommonProps> & {
+    href: ComponentProps<typeof LocaleLink>['href'];
     ref?: Ref<HTMLAnchorElement>;
   };
 
@@ -63,9 +64,9 @@ export default function Button({
 
   if (props.href !== undefined) {
     return (
-      <Link className={classes} {...props}>
+      <LocaleLink className={classes} {...props}>
         {children}
-      </Link>
+      </LocaleLink>
     );
   }
 

@@ -9,10 +9,12 @@ import { isSpanishOnly } from '@/i18n/paths';
 import { saveLocaleCookie } from '@/i18n/localeCookie';
 import { LOCALE_NAMES, LOCALES, type Locale } from '@/i18n/locales';
 
-/** Address of the page being read in another language, or its home page if it isn't translated. */
+/** Address of the page being read in another language, with its query and hash, or the home page if it isn't translated. */
 function pathIn(locale: Locale, current: Locale, pathname: string): string {
   const path = pathname.replace(new RegExp(`^/${current}(?=/|$)`), '') || '/';
-  return getPathname({ locale, href: isSpanishOnly(path) ? '/' : path });
+  if (isSpanishOnly(path)) return getPathname({ locale, href: '/' });
+  const { search, hash } = window.location;
+  return `${getPathname({ locale, href: path })}${search}${hash}`;
 }
 
 export default function LocalePicker({ className = '' }) {

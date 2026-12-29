@@ -6,6 +6,7 @@ import { AFTER_AUTH_URL, SIGN_IN_URL, SIGN_UP_URL } from '@/config/auth';
 import { clerkLocalizations } from '@/config/clerkLocalizations';
 import { clientEnv } from '@/env/client';
 import '@/env/server';
+import { getPathname } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/locales';
 import '@/styles/globals.css';
 
@@ -55,6 +56,7 @@ export default function Document({
           signUpUrl={SIGN_UP_URL}
           signInFallbackRedirectUrl={AFTER_AUTH_URL}
           signUpFallbackRedirectUrl={AFTER_AUTH_URL}
+          afterSignOutUrl={getPathname({ locale, href: '/' })}
         >
           <NextIntlClientProvider locale={locale} messages={messages}>
             {children}

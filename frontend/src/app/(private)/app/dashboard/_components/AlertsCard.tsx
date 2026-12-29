@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import ArrowRightIcon from '@/assets/ArrowRight';
 import { historyPagePath } from '@/lib/historyQuery';
 import type { DashboardAlertItem } from './types';
@@ -42,6 +43,7 @@ export default function AlertsCard({
   const t = useTranslations('dashboard');
   const tVerdict = useTranslations('verdict');
   const format = useFormatter();
+  const timeZone = useViewerTimeZone();
 
   return (
     <section className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
@@ -74,6 +76,7 @@ export default function AlertsCard({
                 month: 'short',
                 hour: '2-digit',
                 minute: '2-digit',
+                timeZone,
               });
               return (
                 <Link

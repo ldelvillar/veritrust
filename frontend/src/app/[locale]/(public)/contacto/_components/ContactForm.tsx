@@ -9,6 +9,7 @@ import Spinner from '@/assets/Spinner';
 import WarningIcon from '@/assets/Warning';
 import LocaleLink from '@/components/LocaleLink';
 import PublicButton from '@/components/PublicButton';
+import { CONTACT_LIMITS } from '@/config/contact';
 import { useContactSubmission } from '@/hooks/useContactSubmission';
 
 type Values = {
@@ -73,13 +74,15 @@ export default function ContactForm() {
     });
   };
 
+  const messageTooLong = values.mensaje.trim().length > CONTACT_LIMITS.message;
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const next: FieldErrors = {};
     if (!values.nombre.trim()) next.nombre = true;
     if (!EMAIL_RE.test(values.email)) next.email = true;
     if (!values.asunto) next.asunto = true;
-    if (!values.mensaje.trim()) next.mensaje = true;
+    if (!values.mensaje.trim() || messageTooLong) next.mensaje = true;
     if (!values.consent) next.consent = true;
 
     setErrors(next);
@@ -141,6 +144,7 @@ export default function ContactForm() {
                   type="text"
                   placeholder={t('contactForm.namePlaceholder')}
                   value={values.nombre}
+                  maxLength={CONTACT_LIMITS.name}
                   onChange={e => update('nombre', e.target.value)}
                   className={fieldClass(!!errors.nombre)}
                 />
@@ -159,6 +163,7 @@ export default function ContactForm() {
                   type="email"
                   placeholder={t('contactForm.emailPlaceholder')}
                   value={values.email}
+                  maxLength={CONTACT_LIMITS.email}
                   onChange={e => update('email', e.target.value)}
                   className={fieldClass(!!errors.email)}
                 />
@@ -225,7 +230,11 @@ export default function ContactForm() {
                 />
                 {errors.mensaje && (
                   <span className={errClass}>
-                    {t('contactForm.messageError')}
+                    {messageTooLong
+                      ? t('contactForm.messageTooLong', {
+                          max: CONTACT_LIMITS.message,
+                        })
+                      : t('contactForm.messageError')}
                   </span>
                 )}
               </div>

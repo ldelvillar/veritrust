@@ -101,7 +101,8 @@
     "sending": "Versturen…",
     "safe": "Je gegevens zijn veilig",
     "sentTitle": "Bericht verstuurd",
-    "sentText": "Bedankt, {name}. Ons team antwoordt binnen 24 werkuren."
+    "sentText": "Bedankt, {name}. Ons team antwoordt binnen 24 werkuren.",
+    "messageTooLong": "Het bericht mag niet langer zijn dan {max, number} tekens."
   },
   "demo": {
     "metaTitle": "Demo voor redacties en instellingen",

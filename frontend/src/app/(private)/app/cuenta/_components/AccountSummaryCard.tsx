@@ -6,6 +6,7 @@ import CalendarIcon from '@/assets/Calendar';
 import ListIcon from '@/assets/List';
 import LockIcon from '@/assets/Lock';
 import { usePlanFormat } from '@/hooks/usePlanFormat';
+import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 
 interface AccountSummaryCardProps {
   totalCount: number;
@@ -31,6 +32,7 @@ export default function AccountSummaryCard({
   const tDashboard = useTranslations('dashboard');
   const tSidebar = useTranslations('sidebar');
   const format = useFormatter();
+  const timeZone = useViewerTimeZone();
   const { formatCount } = usePlanFormat();
   const { user, isLoaded } = useUser();
 
@@ -40,6 +42,7 @@ export default function AccountSummaryCard({
     ? format.dateTime(new Date(user.createdAt), {
         month: 'long',
         year: 'numeric',
+        timeZone,
       })
     : '—';
   const initials = getInitials(fullName, email);

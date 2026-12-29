@@ -101,7 +101,8 @@
     "sending": "Wysyłanie…",
     "safe": "Twoje dane są bezpieczne",
     "sentTitle": "Wiadomość wysłana",
-    "sentText": "Dziękujemy, {name}. Nasz zespół odpowie w ciągu 24 godzin roboczych."
+    "sentText": "Dziękujemy, {name}. Nasz zespół odpowie w ciągu 24 godzin roboczych.",
+    "messageTooLong": "Wiadomość nie może przekraczać {max, number} znaków."
   },
   "demo": {
     "metaTitle": "Prezentacja dla redakcji i instytucji",

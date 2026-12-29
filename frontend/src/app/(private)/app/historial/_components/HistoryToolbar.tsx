@@ -23,6 +23,9 @@ const SORT_ORDERS: SortOrder[] = [
   'credibility_low',
 ];
 
+// The API's own limit for a search.
+const MAX_SEARCH_LENGTH = 200;
+
 interface HistoryToolbarProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
@@ -93,6 +96,7 @@ export default function HistoryToolbar({
         <input
           type="text"
           value={searchQuery}
+          maxLength={MAX_SEARCH_LENGTH}
           onChange={e => onSearchChange(e.target.value)}
           disabled={disabled}
           placeholder={t('search')}

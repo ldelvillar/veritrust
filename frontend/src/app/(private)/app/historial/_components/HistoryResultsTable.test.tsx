@@ -54,6 +54,13 @@ function renderRow(
 }
 
 describe('HistoryResultsTable', () => {
+  // The test zone is America/Mexico_City (UTC-6), set in vitest.config.ts.
+  it("dates each analysis in the viewer's own zone", () => {
+    renderRow(doneItem({ created_at: '2026-09-02T02:30:00Z' }));
+
+    expect(screen.getByText(/1 sept 2026, 20:30/)).toBeInTheDocument();
+  });
+
   it.each([
     { pinned: false, action: 'Fijar análisis' },
     { pinned: true, action: 'Desfijar análisis' },

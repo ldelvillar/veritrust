@@ -101,7 +101,8 @@
     "sending": "Invio in corso…",
     "safe": "I tuoi dati sono al sicuro",
     "sentTitle": "Messaggio inviato",
-    "sentText": "Grazie, {name}. Il nostro team ti risponderà entro 24 ore lavorative."
+    "sentText": "Grazie, {name}. Il nostro team ti risponderà entro 24 ore lavorative.",
+    "messageTooLong": "Il messaggio non può superare i {max, number} caratteri."
   },
   "demo": {
     "metaTitle": "Demo per redazioni e istituzioni",

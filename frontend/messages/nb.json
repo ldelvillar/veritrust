@@ -101,7 +101,8 @@
     "sending": "Sender…",
     "safe": "Opplysningene dine er trygge",
     "sentTitle": "Meldingen er sendt",
-    "sentText": "Takk, {name}. Teamet vårt svarer deg innen 24 arbeidstimer."
+    "sentText": "Takk, {name}. Teamet vårt svarer deg innen 24 arbeidstimer.",
+    "messageTooLong": "Meldingen kan ikke være lengre enn {max, number} tegn."
   },
   "demo": {
     "metaTitle": "Demo for redaksjoner og institusjoner",

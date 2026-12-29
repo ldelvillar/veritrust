@@ -101,7 +101,8 @@
     "sending": "Skickar…",
     "safe": "Dina uppgifter är säkra",
     "sentTitle": "Meddelandet har skickats",
-    "sentText": "Tack, {name}. Vårt team svarar inom 24 arbetstimmar."
+    "sentText": "Tack, {name}. Vårt team svarar inom 24 arbetstimmar.",
+    "messageTooLong": "Meddelandet får innehålla högst {max, number} tecken."
   },
   "demo": {
     "metaTitle": "Demo för redaktioner och institutioner",

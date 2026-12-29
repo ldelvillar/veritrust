@@ -123,13 +123,13 @@ test('every page in the sitemap describes itself to search engines and social ne
 test('changing the language keeps the visitor on the page and reaches sign-in', async ({
   page,
 }) => {
-  await page.goto('/contacto');
+  await page.goto('/contacto?origen=correo#formulario');
   await page
     .getByRole('navigation', { name: 'Principal' })
     .getByRole('combobox', { name: 'Idioma' })
     .selectOption('Deutsch');
 
-  await expect(page).toHaveURL(/\/de\/contacto$/);
+  await expect(page).toHaveURL(/\/de\/contacto\?origen=correo#formulario$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'de');
   await expect(
     page.getByRole('heading', { name: 'Sprechen wir miteinander' })
@@ -154,3 +154,24 @@ test('a page that exists only in Spanish leads to the home page in another langu
 
   await expect(page).toHaveURL(/\/en$/);
 });
+
+test('reading a page that exists only in Spanish keeps the chosen language', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  await expect
+    .poll(async () =>
+      (await page.context().cookies()).find(c => c.name === 'veritrust-locale')
+    )
+    .toMatchObject({ value: 'en' });
+
+  await page.goto('/bulos', { waitUntil: 'networkidle' });
+  const cookies = await page.context().cookies();
+  expect(cookies.find(c => c.name === 'veritrust-locale')?.value).toBe('en');
+});
+
+for (const path of ['/sw.js', '/missing.png', '/missing.js/contacto']) {
+  test(`${path} answers not found instead of failing`, async ({ request }) => {
+    expect((await request.get(path)).status()).toBe(404);
+  });
+}

@@ -101,7 +101,8 @@
     "sending": "Wird gesendet…",
     "safe": "Ihre Daten sind sicher",
     "sentTitle": "Nachricht gesendet",
-    "sentText": "Vielen Dank, {name}. Unser Team antwortet Ihnen innerhalb von 24 Arbeitsstunden."
+    "sentText": "Vielen Dank, {name}. Unser Team antwortet Ihnen innerhalb von 24 Arbeitsstunden.",
+    "messageTooLong": "Die Nachricht darf höchstens {max, number} Zeichen lang sein."
   },
   "demo": {
     "metaTitle": "Demo für Redaktionen und Institutionen",
