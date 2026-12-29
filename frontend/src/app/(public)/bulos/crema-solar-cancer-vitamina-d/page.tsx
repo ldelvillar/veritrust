@@ -27,6 +27,11 @@ export default function CremaSolarCancerVitaminaDPage() {
             generó, sin retoques.
           </p>
           <p>
+            En la primera afirmación, el informe cuenta como favorable una
+            revisión de 2026 que en realidad trata de cremas caseras. Lo que
+            dice es que protegen poco, no que la crema solar provoque cáncer.
+          </p>
+          <p>
             En la vitamina D el informe no es coherente: marca la afirmación
             como verdadera, pero su explicación dice que el uso diario no
             compromete los niveles en personas sanas. El ensayo de 2025, que
