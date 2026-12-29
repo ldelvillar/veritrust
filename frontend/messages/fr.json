@@ -750,5 +750,142 @@
     "domainsText": "Les liens les plus souvent analysés.",
     "noDomains": "Pas encore de domaine.",
     "noDomainScore": "Pas de crédibilité : aucune de ses analyses n’est vraie ou fausse"
+  },
+  "planName": {
+    "free": "Gratuite",
+    "pro": "Pro"
+  },
+  "planFeatures": {
+    "free": {
+      "count": "10 analyses par mois",
+      "length": "Textes jusqu’à 3 000 caractères",
+      "types": "Vérifiez des textes et des liens",
+      "history": "Historique des 30 derniers jours",
+      "models": "Les mêmes modèles et sources que Pro"
+    },
+    "pro": {
+      "count": "300 analyses par mois",
+      "length": "Textes jusqu’à 10 000 caractères",
+      "types": "Vérifiez le contenu de fichiers",
+      "history": "Historique complet avec recherche, filtres et tableau de bord",
+      "pdf": "Téléchargement des rapports en PDF",
+      "csv": "Export CSV",
+      "share": "Liens publics pour partager des rapports",
+      "mcp": "Utilisable depuis des assistants IA (MCP)"
+    }
+  },
+  "account": {
+    "eyebrow": "Données",
+    "subtitle": "Consultez votre compte et gérez vos données personnelles. Vous gardez le contrôle total des informations que VeriTrust conserve sur vous.",
+    "metaDescription": "Consultez votre compte VeriTrust, exportez l’historique de vos analyses et gérez vos données personnelles.",
+    "exportFailed": "Vos données n’ont pas pu être exportées. Réessayez.",
+    "errorTitle": "Votre compte n’a pas pu être chargé",
+    "errorText": "Un problème temporaire est survenu lors du chargement de votre compte. Réessayez.",
+    "summary": {
+      "title": "Résumé du compte",
+      "text": "Votre profil tel que VeriTrust le connaît. Lecture seule.",
+      "edit": "À modifier depuis votre compte",
+      "since": "Membre depuis",
+      "lastDays": "Analyses ({days} derniers jours)"
+    },
+    "danger": {
+      "title": "Zone de danger",
+      "text": "Supprimez définitivement <b>toutes</b> vos analyses et leurs rapports. Cette action est irréversible et n’affecte pas le reste de votre compte.",
+      "deletedAll": "Toutes vos analyses ont été supprimées. Votre activité est maintenant vide.",
+      "deleted": "{count, plural, one {{number} analyse a été supprimée.} other {{number} analyses ont été supprimées.}} Votre activité est maintenant vide.",
+      "nothing": "Vous n’avez aucune activité à supprimer.",
+      "willDeleteAll": "Toutes vos analyses seront définitivement supprimées, y compris celles que votre offre n’affiche pas dans l’historique.",
+      "willDelete": "{count, plural, one {{number} analyse sera définitivement supprimée.} other {{number} analyses seront définitivement supprimées.}}",
+      "button": "Supprimer toute mon activité"
+    },
+    "deleteAll": {
+      "phrase": "SUPPRIMER",
+      "title": "Supprimer toute votre activité ?",
+      "textAll": "<b>Toutes vos analyses</b> et tous leurs rapports seront définitivement supprimés. Cette action est irréversible.",
+      "text": "{count, plural, one {<b>Votre {number} analyse</b> et son rapport seront définitivement supprimés.} other {<b>Vos {number} analyses</b> et tous leurs rapports seront définitivement supprimés.}} Cette action est irréversible.",
+      "type": "Saisissez <b>{phrase}</b> pour confirmer",
+      "typeLabel": "Saisissez {phrase} pour confirmer la suppression totale",
+      "confirming": "Suppression…",
+      "confirm": "Tout supprimer"
+    },
+    "export": {
+      "title": "Exporter vos données",
+      "text": "Téléchargez tout l’historique de vos analyses dans un fichier CSV : chaque verdict, son score de crédibilité, les sources consultées et la date.",
+      "note": "Le fichier est créé sur le moment et téléchargé sur votre appareil. Il n’est pas partagé avec des tiers.",
+      "button": "Exporter toutes mes données",
+      "empty": "Vous n’avez pas encore d’analyse à exporter. Vérifiez votre premier contenu pour commencer."
+    },
+    "theme": {
+      "title": "Apparence",
+      "text": "« Système » utilise le thème de votre appareil. Votre choix est enregistré dans votre compte et s’applique à tous vos appareils.",
+      "system": "Système",
+      "light": "Clair",
+      "dark": "Sombre",
+      "saveFailed": "Le thème n’a pas pu être enregistré dans votre compte. Réessayez."
+    },
+    "language": {
+      "text": "L’app utilise cette langue sur tous vos appareils. Les rapports d’analyse sont toujours rédigés en espagnol.",
+      "saveFailed": "La langue n’a pas pu être enregistrée dans votre compte. Réessayez."
+    },
+    "plan": {
+      "title": "Votre offre",
+      "usage": "{used} analyses utilisées sur {total} ce mois-ci · renouvellement le {date}",
+      "monthly": "Mensuel",
+      "yearly": "Annuel",
+      "perMonth": "{price} / mois",
+      "perYear": "{price} / an",
+      "billedMonthly": "Facturation mensuelle",
+      "billedYearly": "Facturation annuelle",
+      "cancelled": "Vous avez quitté le paiement sans vous abonner. Rien n’a été débité.",
+      "activated": "Vous avez maintenant l’offre Pro ! Merci de vous être abonné.",
+      "slow": "Votre offre Pro n’est pas encore active. Cela peut prendre quelques minutes : rechargez la page plus tard et, si rien ne change, écrivez-nous.",
+      "activating": "Activation de votre offre Pro…",
+      "withPro": "Avec Pro, vous avez :",
+      "interval": "Période de facturation",
+      "terms": "TVA incluse. Résiliez quand vous voulez : vous gardez Pro jusqu’à la fin de la période payée.",
+      "pastDue": "Nous n’avons pas pu prélever votre abonnement, mettez à jour votre moyen de paiement.",
+      "period": "Période",
+      "cancellation": "Résiliation",
+      "cancelsOn": "Prend fin le {date}",
+      "nextRenewal": "Prochain renouvellement",
+      "portal": "Changez de période, mettez à jour votre carte, téléchargez vos factures ou résiliez depuis le portail de paiement.",
+      "manage": "Gérer l’abonnement"
+    },
+    "mcp": {
+      "title": "Connectez votre assistant IA",
+      "address": "Adresse du serveur",
+      "tools": "Outils proposés",
+      "tool": {
+        "verify_claim": "Vérifie un texte ou un lien et renvoie le verdict, les affirmations et les sources.",
+        "get_verification": "Récupère le résultat d’une vérification encore en cours.",
+        "search_evidence": "Recherche les preuves sur les affirmations d’un texte, sans rendre de verdict.",
+        "get_evidence": "Récupère le résultat d’une recherche de preuves en cours."
+      },
+      "quota": "Chaque vérification ou recherche de preuves compte comme une analyse de votre quota mensuel, et les vérifications apparaissent dans votre historique.",
+      "locked": "Connecter votre assistant est une fonction de l’offre Pro. <a>Voir l’offre Pro</a>",
+      "claudeName": "Claude (web et ordinateur)",
+      "claude": {
+        "open": "Ouvrez <b>Customize → Connectors</b>, cliquez sur <b>+ Add</b> et choisissez <b>Add custom connector</b>.",
+        "paste": "Saisissez le nom « VeriTrust », collez l’adresse du serveur et confirmez.",
+        "signIn": "Connectez-vous avec votre compte VeriTrust quand on vous le demande. Activez ensuite le connecteur dans chaque chat depuis le bouton <b>+</b> → <b>Connectors</b>."
+      },
+      "chatgpt": {
+        "open": "Dans <b>Plugins</b>, cliquez sur <b>+</b> et choisissez <b>Add custom MCP server</b>. Selon votre offre ChatGPT, cette option peut ne pas être disponible.",
+        "paste": "Collez l’adresse du serveur dans <em>Server URL</em> et choisissez l’authentification <b>OAuth</b>.",
+        "signIn": "Créez le plugin, installez-le et connectez-vous avec votre compte VeriTrust."
+      },
+      "claudeCode": {
+        "run": "Exécutez {command}",
+        "signIn": "Dans Claude Code, saisissez {command}, choisissez VeriTrust et connectez-vous à votre compte dans le navigateur."
+      },
+      "cursor": {
+        "add": "Ajoutez le serveur au fichier {file} : {code}",
+        "signIn": "Dans les réglages MCP de Cursor, connectez VeriTrust et identifiez-vous avec votre compte dans le navigateur."
+      },
+      "grok": {
+        "open": "Ouvrez <b>grok.com/connectors</b>, créez un connecteur et choisissez l’option <em>Custom</em>.",
+        "signIn": "Collez l’adresse du serveur et connectez-vous avec votre compte VeriTrust."
+      }
+    }
   }
 }

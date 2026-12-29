@@ -750,5 +750,142 @@
     "domainsText": "The links you analyse most often.",
     "noDomains": "No domains yet.",
     "noDomainScore": "No credibility: none of its analyses is true or false"
+  },
+  "planName": {
+    "free": "Free",
+    "pro": "Pro"
+  },
+  "planFeatures": {
+    "free": {
+      "count": "10 analyses a month",
+      "length": "Texts of up to 3,000 characters",
+      "types": "Check texts and links",
+      "history": "History for the last 30 days",
+      "models": "The same models and sources as Pro"
+    },
+    "pro": {
+      "count": "300 analyses a month",
+      "length": "Texts of up to 10,000 characters",
+      "types": "Check the content of files",
+      "history": "Full history with search, filters and dashboard",
+      "pdf": "Download reports as PDF",
+      "csv": "CSV export",
+      "share": "Public links for sharing reports",
+      "mcp": "Use it from AI assistants (MCP)"
+    }
+  },
+  "account": {
+    "eyebrow": "Data",
+    "subtitle": "See your account and manage your personal data. You have full control over the information VeriTrust keeps about you.",
+    "metaDescription": "See your VeriTrust account, export your analysis history and manage your personal data.",
+    "exportFailed": "Your data could not be exported. Try again.",
+    "errorTitle": "Your account could not be loaded",
+    "errorText": "There was a temporary problem loading your account. Try again.",
+    "summary": {
+      "title": "Account summary",
+      "text": "Your profile as VeriTrust knows it. Read only.",
+      "edit": "Edit it from your account",
+      "since": "Member since",
+      "lastDays": "Analyses (last {days} days)"
+    },
+    "danger": {
+      "title": "Danger zone",
+      "text": "Permanently delete <b>all</b> your analyses and their reports. This cannot be undone and does not affect the rest of your account.",
+      "deletedAll": "All your analyses have been deleted. Your activity is now empty.",
+      "deleted": "{count, plural, one {{number} analysis has been deleted.} other {{number} analyses have been deleted.}} Your activity is now empty.",
+      "nothing": "You have no activity to delete.",
+      "willDeleteAll": "All your analyses will be permanently deleted, including those your plan does not show in the history.",
+      "willDelete": "{count, plural, one {{number} analysis will be permanently deleted.} other {{number} analyses will be permanently deleted.}}",
+      "button": "Delete all my activity"
+    },
+    "deleteAll": {
+      "phrase": "DELETE",
+      "title": "Delete all your activity?",
+      "textAll": "<b>All your analyses</b> and all their reports will be permanently deleted. This cannot be undone.",
+      "text": "{count, plural, one {<b>Your {number} analysis</b> and its report will be permanently deleted.} other {<b>Your {number} analyses</b> and all their reports will be permanently deleted.}} This cannot be undone.",
+      "type": "Type <b>{phrase}</b> to confirm",
+      "typeLabel": "Type {phrase} to confirm deleting everything",
+      "confirming": "Deleting…",
+      "confirm": "Delete everything"
+    },
+    "export": {
+      "title": "Export your data",
+      "text": "Download your whole analysis history as a CSV file: each verdict, its credibility score, the sources consulted and the date.",
+      "note": "The file is made on the spot and downloaded to your device. It is not shared with third parties.",
+      "button": "Export all my data",
+      "empty": "You have no analyses to export yet. Check your first content to get started."
+    },
+    "theme": {
+      "title": "Appearance",
+      "text": "“System” uses your device’s theme. We save your choice in your account, so it looks the same on all your devices.",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "saveFailed": "The theme could not be saved in your account. Try again."
+    },
+    "language": {
+      "text": "The app uses this language on all your devices. The analysis reports are always written in Spanish.",
+      "saveFailed": "The language could not be saved in your account. Try again."
+    },
+    "plan": {
+      "title": "Your plan",
+      "usage": "{used} of {total} analyses used this month · they renew on {date}",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "perMonth": "{price} / month",
+      "perYear": "{price} / year",
+      "billedMonthly": "Billed monthly",
+      "billedYearly": "Billed yearly",
+      "cancelled": "You left the payment without subscribing. Nothing has been charged.",
+      "activated": "You now have the Pro plan! Thank you for subscribing.",
+      "slow": "Your Pro plan is not active yet. It can take a few minutes: reload the page later and, if nothing changes, write to us.",
+      "activating": "Activating your Pro plan…",
+      "withPro": "With Pro you get:",
+      "interval": "Billing period",
+      "terms": "VAT included. Cancel whenever you like: you keep Pro until the end of the period you paid for.",
+      "pastDue": "We could not charge your subscription, please update your payment method.",
+      "period": "Period",
+      "cancellation": "Cancellation",
+      "cancelsOn": "Ends on {date}",
+      "nextRenewal": "Next renewal",
+      "portal": "Change the period, update your card, download your invoices or cancel from the payment portal.",
+      "manage": "Manage subscription"
+    },
+    "mcp": {
+      "title": "Connect your AI assistant",
+      "address": "Server address",
+      "tools": "Tools it offers",
+      "tool": {
+        "verify_claim": "Checks a text or a link and returns the verdict, the claims and the sources.",
+        "get_verification": "Gets the result of a check that is still running.",
+        "search_evidence": "Looks for the evidence on a text’s claims, without giving a verdict.",
+        "get_evidence": "Gets the result of an evidence search that is still running."
+      },
+      "quota": "Each check or evidence search counts as one analysis of your monthly allowance, and the checks appear in your history.",
+      "locked": "Connecting your assistant is a Pro plan feature. <a>See the Pro plan</a>",
+      "claudeName": "Claude (web and desktop)",
+      "claude": {
+        "open": "Open <b>Customize → Connectors</b>, press <b>+ Add</b> and choose <b>Add custom connector</b>.",
+        "paste": "Type the name “VeriTrust”, paste the server address and confirm.",
+        "signIn": "Sign in with your VeriTrust account when asked. Then turn the connector on in each chat from the <b>+</b> button → <b>Connectors</b>."
+      },
+      "chatgpt": {
+        "open": "In <b>Plugins</b>, press <b>+</b> and choose <b>Add custom MCP server</b>. Depending on your ChatGPT plan, this option may not be available.",
+        "paste": "Paste the server address as the <em>Server URL</em> and choose <b>OAuth</b> authentication.",
+        "signIn": "Create the plugin, install it and sign in with your VeriTrust account."
+      },
+      "claudeCode": {
+        "run": "Run {command}",
+        "signIn": "In Claude Code, type {command}, choose VeriTrust and sign in with your account in the browser."
+      },
+      "cursor": {
+        "add": "Add the server to the file {file}: {code}",
+        "signIn": "In Cursor’s MCP settings, connect VeriTrust and sign in with your account in the browser."
+      },
+      "grok": {
+        "open": "Open <b>grok.com/connectors</b>, create a new connector and choose the <em>Custom</em> option.",
+        "signIn": "Paste the server address and sign in with your VeriTrust account."
+      }
+    }
   }
 }

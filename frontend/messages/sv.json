@@ -750,5 +750,142 @@
     "domainsText": "Länkarna du analyserar oftast.",
     "noDomains": "Inga domäner än.",
     "noDomainScore": "Ingen trovärdighet: ingen av analyserna är sann eller falsk"
+  },
+  "planName": {
+    "free": "Gratis",
+    "pro": "Pro"
+  },
+  "planFeatures": {
+    "free": {
+      "count": "10 analyser i månaden",
+      "length": "Texter på upp till 3 000 tecken",
+      "types": "Granska texter och länkar",
+      "history": "Historik för de senaste 30 dagarna",
+      "models": "Samma modeller och källor som Pro"
+    },
+    "pro": {
+      "count": "300 analyser i månaden",
+      "length": "Texter på upp till 10 000 tecken",
+      "types": "Granska innehållet i filer",
+      "history": "Fullständig historik med sökning, filter och översikt",
+      "pdf": "Ladda ner rapporter som PDF",
+      "csv": "CSV-export",
+      "share": "Offentliga länkar för att dela rapporter",
+      "mcp": "Använd det från AI-assistenter (MCP)"
+    }
+  },
+  "account": {
+    "eyebrow": "Data",
+    "subtitle": "Se ditt konto och hantera dina personuppgifter. Du har full kontroll över den information VeriTrust sparar om dig.",
+    "metaDescription": "Se ditt VeriTrust-konto, exportera din analyshistorik och hantera dina personuppgifter.",
+    "exportFailed": "Dina data kunde inte exporteras. Försök igen.",
+    "errorTitle": "Ditt konto kunde inte hämtas",
+    "errorText": "Det uppstod ett tillfälligt problem när ditt konto skulle hämtas. Försök igen.",
+    "summary": {
+      "title": "Kontoöversikt",
+      "text": "Din profil så som VeriTrust känner till den. Endast läsning.",
+      "edit": "Redigera från ditt konto",
+      "since": "Medlem sedan",
+      "lastDays": "Analyser (senaste {days} dagarna)"
+    },
+    "danger": {
+      "title": "Riskzon",
+      "text": "Ta bort <b>alla</b> dina analyser och rapporter permanent. Det går inte att ångra och påverkar inte resten av ditt konto.",
+      "deletedAll": "Alla dina analyser har tagits bort. Din aktivitet är nu tom.",
+      "deleted": "{count, plural, one {{number} analys har tagits bort.} other {{number} analyser har tagits bort.}} Din aktivitet är nu tom.",
+      "nothing": "Du har ingen aktivitet att ta bort.",
+      "willDeleteAll": "Alla dina analyser tas bort permanent, även de som din plan inte visar i historiken.",
+      "willDelete": "{count, plural, one {{number} analys tas bort permanent.} other {{number} analyser tas bort permanent.}}",
+      "button": "Ta bort all min aktivitet"
+    },
+    "deleteAll": {
+      "phrase": "RADERA",
+      "title": "Ta bort all din aktivitet?",
+      "textAll": "<b>Alla dina analyser</b> och alla rapporter tas bort permanent. Det går inte att ångra.",
+      "text": "{count, plural, one {<b>{number} analys</b> och rapporten tas bort permanent.} other {<b>{number} analyser</b> och alla rapporter tas bort permanent.}} Det går inte att ångra.",
+      "type": "Skriv <b>{phrase}</b> för att bekräfta",
+      "typeLabel": "Skriv {phrase} för att bekräfta att allt ska tas bort",
+      "confirming": "Tar bort…",
+      "confirm": "Ta bort allt"
+    },
+    "export": {
+      "title": "Exportera dina data",
+      "text": "Ladda ner hela din analyshistorik som en CSV-fil: varje omdöme, dess trovärdighetspoäng, källorna och datumet.",
+      "note": "Filen skapas direkt och laddas ner till din enhet. Den delas inte med tredje part.",
+      "button": "Exportera alla mina data",
+      "empty": "Du har inga analyser att exportera än. Granska ditt första innehåll för att komma igång."
+    },
+    "theme": {
+      "title": "Utseende",
+      "text": "”System” använder enhetens tema. Vi sparar ditt val i kontot, så att det gäller på alla dina enheter.",
+      "system": "System",
+      "light": "Ljust",
+      "dark": "Mörkt",
+      "saveFailed": "Temat kunde inte sparas i ditt konto. Försök igen."
+    },
+    "language": {
+      "text": "Appen använder det här språket på alla dina enheter. Analysrapporterna skrivs alltid på spanska.",
+      "saveFailed": "Språket kunde inte sparas i ditt konto. Försök igen."
+    },
+    "plan": {
+      "title": "Din plan",
+      "usage": "{used} av {total} analyser använda den här månaden · förnyas {date}",
+      "monthly": "Månadsvis",
+      "yearly": "Årsvis",
+      "perMonth": "{price} / månad",
+      "perYear": "{price} / år",
+      "billedMonthly": "Månadsvis fakturering",
+      "billedYearly": "Årsvis fakturering",
+      "cancelled": "Du lämnade betalningen utan att prenumerera. Inget har debiterats.",
+      "activated": "Nu har du Pro-planen! Tack för att du prenumererar.",
+      "slow": "Din Pro-plan är inte aktiv än. Det kan ta några minuter. Ladda om sidan senare och skriv till oss om inget ändras.",
+      "activating": "Aktiverar din Pro-plan…",
+      "withPro": "Med Pro får du:",
+      "interval": "Faktureringsperiod",
+      "terms": "Moms ingår. Avsluta när du vill: du behåller Pro till slutet av den betalda perioden.",
+      "pastDue": "Vi kunde inte debitera din prenumeration. Uppdatera din betalningsmetod.",
+      "period": "Period",
+      "cancellation": "Uppsägning",
+      "cancelsOn": "Upphör {date}",
+      "nextRenewal": "Nästa förnyelse",
+      "portal": "Byt period, uppdatera ditt kort, ladda ner fakturor eller säg upp i betalningsportalen.",
+      "manage": "Hantera prenumeration"
+    },
+    "mcp": {
+      "title": "Anslut din AI-assistent",
+      "address": "Serveradress",
+      "tools": "Verktyg som ingår",
+      "tool": {
+        "verify_claim": "Granskar en text eller länk och ger omdömet, påståendena och källorna.",
+        "get_verification": "Hämtar resultatet av en granskning som fortfarande pågår.",
+        "search_evidence": "Söker evidens för påståendena i en text, utan att ge ett omdöme.",
+        "get_evidence": "Hämtar resultatet av en pågående evidenssökning."
+      },
+      "quota": "Varje granskning eller evidenssökning räknas som en analys av din månadskvot, och granskningarna visas i din historik.",
+      "locked": "Att ansluta din assistent är en funktion i Pro-planen. <a>Se Pro-planen</a>",
+      "claudeName": "Claude (webb och dator)",
+      "claude": {
+        "open": "Öppna <b>Customize → Connectors</b>, tryck på <b>+ Add</b> och välj <b>Add custom connector</b>.",
+        "paste": "Skriv namnet ”VeriTrust”, klistra in serveradressen och bekräfta.",
+        "signIn": "Logga in med ditt VeriTrust-konto när du ombeds. Aktivera sedan kopplingen i varje chatt med knappen <b>+</b> → <b>Connectors</b>."
+      },
+      "chatgpt": {
+        "open": "Tryck på <b>+</b> i <b>Plugins</b> och välj <b>Add custom MCP server</b>. Alternativet kanske inte finns i din ChatGPT-plan.",
+        "paste": "Klistra in serveradressen som <em>Server URL</em> och välj <b>OAuth</b>-autentisering.",
+        "signIn": "Skapa pluginet, installera det och logga in med ditt VeriTrust-konto."
+      },
+      "claudeCode": {
+        "run": "Kör {command}",
+        "signIn": "Skriv {command} i Claude Code, välj VeriTrust och logga in med ditt konto i webbläsaren."
+      },
+      "cursor": {
+        "add": "Lägg till servern i filen {file}: {code}",
+        "signIn": "Anslut VeriTrust i Cursors MCP-inställningar och logga in med ditt konto i webbläsaren."
+      },
+      "grok": {
+        "open": "Öppna <b>grok.com/connectors</b>, skapa en ny koppling och välj alternativet <em>Custom</em>.",
+        "signIn": "Klistra in serveradressen och logga in med ditt VeriTrust-konto."
+      }
+    }
   }
 }

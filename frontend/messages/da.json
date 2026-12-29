@@ -750,5 +750,142 @@
     "domainsText": "De links, du analyserer oftest.",
     "noDomains": "Ingen domæner endnu.",
     "noDomainScore": "Ingen troværdighed: ingen af analyserne er sande eller falske"
+  },
+  "planName": {
+    "free": "Gratis",
+    "pro": "Pro"
+  },
+  "planFeatures": {
+    "free": {
+      "count": "10 analyser om måneden",
+      "length": "Tekster på op til 3.000 tegn",
+      "types": "Tjek tekster og links",
+      "history": "Historik for de seneste 30 dage",
+      "models": "De samme modeller og kilder som Pro"
+    },
+    "pro": {
+      "count": "300 analyser om måneden",
+      "length": "Tekster på op til 10.000 tegn",
+      "types": "Tjek indholdet i filer",
+      "history": "Fuld historik med søgning, filtre og overblik",
+      "pdf": "Download rapporter som PDF",
+      "csv": "CSV-eksport",
+      "share": "Offentlige links til deling af rapporter",
+      "mcp": "Brug det fra AI-assistenter (MCP)"
+    }
+  },
+  "account": {
+    "eyebrow": "Data",
+    "subtitle": "Se din konto, og administrér dine personoplysninger. Du har fuld kontrol over de oplysninger, VeriTrust gemmer om dig.",
+    "metaDescription": "Se din VeriTrust-konto, eksportér din analysehistorik, og administrér dine personoplysninger.",
+    "exportFailed": "Dine data kunne ikke eksporteres. Prøv igen.",
+    "errorTitle": "Din konto kunne ikke hentes",
+    "errorText": "Der var et midlertidigt problem med at hente din konto. Prøv igen.",
+    "summary": {
+      "title": "Kontooversigt",
+      "text": "Din profil, som VeriTrust kender den. Kun læsning.",
+      "edit": "Redigér fra din konto",
+      "since": "Medlem siden",
+      "lastDays": "Analyser (seneste {days} dage)"
+    },
+    "danger": {
+      "title": "Farezone",
+      "text": "Slet <b>alle</b> dine analyser og rapporter permanent. Det kan ikke fortrydes og påvirker ikke resten af din konto.",
+      "deletedAll": "Alle dine analyser er slettet. Din aktivitet er nu tom.",
+      "deleted": "{count, plural, one {{number} analyse er slettet.} other {{number} analyser er slettet.}} Din aktivitet er nu tom.",
+      "nothing": "Du har ingen aktivitet at slette.",
+      "willDeleteAll": "Alle dine analyser slettes permanent, også dem, din plan ikke viser i historikken.",
+      "willDelete": "{count, plural, one {{number} analyse slettes permanent.} other {{number} analyser slettes permanent.}}",
+      "button": "Slet al min aktivitet"
+    },
+    "deleteAll": {
+      "phrase": "SLET",
+      "title": "Slet al din aktivitet?",
+      "textAll": "<b>Alle dine analyser</b> og alle rapporter slettes permanent. Det kan ikke fortrydes.",
+      "text": "{count, plural, one {<b>{number} analyse</b> og rapporten slettes permanent.} other {<b>{number} analyser</b> og alle rapporter slettes permanent.}} Det kan ikke fortrydes.",
+      "type": "Skriv <b>{phrase}</b> for at bekræfte",
+      "typeLabel": "Skriv {phrase} for at bekræfte, at alt skal slettes",
+      "confirming": "Sletter…",
+      "confirm": "Slet alt"
+    },
+    "export": {
+      "title": "Eksportér dine data",
+      "text": "Download hele din analysehistorik som en CSV-fil: hver vurdering, dens troværdighedsscore, de anvendte kilder og datoen.",
+      "note": "Filen laves med det samme og downloades til din enhed. Den deles ikke med tredjeparter.",
+      "button": "Eksportér alle mine data",
+      "empty": "Du har ingen analyser at eksportere endnu. Tjek dit første indhold for at komme i gang."
+    },
+    "theme": {
+      "title": "Udseende",
+      "text": "»System« bruger temaet på din enhed. Vi gemmer dit valg i din konto, så det gælder på alle dine enheder.",
+      "system": "System",
+      "light": "Lyst",
+      "dark": "Mørkt",
+      "saveFailed": "Temaet kunne ikke gemmes i din konto. Prøv igen."
+    },
+    "language": {
+      "text": "Appen bruger dette sprog på alle dine enheder. Analyserapporterne skrives altid på spansk.",
+      "saveFailed": "Sproget kunne ikke gemmes i din konto. Prøv igen."
+    },
+    "plan": {
+      "title": "Din plan",
+      "usage": "{used} af {total} analyser brugt denne måned · fornyes {date}",
+      "monthly": "Månedlig",
+      "yearly": "Årlig",
+      "perMonth": "{price} / måned",
+      "perYear": "{price} / år",
+      "billedMonthly": "Månedlig fakturering",
+      "billedYearly": "Årlig fakturering",
+      "cancelled": "Du forlod betalingen uden at abonnere. Der er ikke trukket noget.",
+      "activated": "Nu har du Pro-planen! Tak, fordi du abonnerer.",
+      "slow": "Din Pro-plan er ikke aktiv endnu. Det kan tage et par minutter. Genindlæs siden senere, og skriv til os, hvis intet ændrer sig.",
+      "activating": "Aktiverer din Pro-plan…",
+      "withPro": "Med Pro får du:",
+      "interval": "Faktureringsperiode",
+      "terms": "Inkl. moms. Opsig, når du vil: du beholder Pro, indtil den betalte periode udløber.",
+      "pastDue": "Vi kunne ikke trække betaling for dit abonnement. Opdatér din betalingsmetode.",
+      "period": "Periode",
+      "cancellation": "Opsigelse",
+      "cancelsOn": "Ophører {date}",
+      "nextRenewal": "Næste fornyelse",
+      "portal": "Skift periode, opdatér dit kort, download fakturaer, eller opsig fra betalingsportalen.",
+      "manage": "Administrér abonnement"
+    },
+    "mcp": {
+      "title": "Forbind din AI-assistent",
+      "address": "Serveradresse",
+      "tools": "Værktøjer, den tilbyder",
+      "tool": {
+        "verify_claim": "Tjekker en tekst eller et link og giver vurderingen, påstandene og kilderne.",
+        "get_verification": "Henter resultatet af et tjek, der stadig er i gang.",
+        "search_evidence": "Søger evidens om påstandene i en tekst uden at give en vurdering.",
+        "get_evidence": "Henter resultatet af en igangværende søgning efter evidens."
+      },
+      "quota": "Hvert tjek eller hver søgning efter evidens tæller som én analyse af din månedlige kvote, og tjekkene vises i din historik.",
+      "locked": "At forbinde din assistent er en funktion i Pro-planen. <a>Se Pro-planen</a>",
+      "claudeName": "Claude (web og desktop)",
+      "claude": {
+        "open": "Åbn <b>Customize → Connectors</b>, tryk på <b>+ Add</b>, og vælg <b>Add custom connector</b>.",
+        "paste": "Skriv navnet »VeriTrust«, indsæt serveradressen, og bekræft.",
+        "signIn": "Log ind med din VeriTrust-konto, når du bliver bedt om det. Slå derefter forbindelsen til i hver chat med knappen <b>+</b> → <b>Connectors</b>."
+      },
+      "chatgpt": {
+        "open": "Tryk på <b>+</b> i <b>Plugins</b>, og vælg <b>Add custom MCP server</b>. Muligheden findes måske ikke i din ChatGPT-plan.",
+        "paste": "Indsæt serveradressen som <em>Server URL</em>, og vælg <b>OAuth</b>-godkendelse.",
+        "signIn": "Opret pluginet, installér det, og log ind med din VeriTrust-konto."
+      },
+      "claudeCode": {
+        "run": "Kør {command}",
+        "signIn": "Skriv {command} i Claude Code, vælg VeriTrust, og log ind med din konto i browseren."
+      },
+      "cursor": {
+        "add": "Føj serveren til filen {file}: {code}",
+        "signIn": "Forbind VeriTrust i Cursors MCP-indstillinger, og log ind med din konto i browseren."
+      },
+      "grok": {
+        "open": "Åbn <b>grok.com/connectors</b>, opret en ny forbindelse, og vælg <em>Custom</em>.",
+        "signIn": "Indsæt serveradressen, og log ind med din VeriTrust-konto."
+      }
+    }
   }
 }

@@ -750,5 +750,142 @@
     "domainsText": "De links die je het vaakst analyseert.",
     "noDomains": "Nog geen domeinen.",
     "noDomainScore": "Geen geloofwaardigheid: geen van de analyses is waar of onwaar"
+  },
+  "planName": {
+    "free": "Gratis",
+    "pro": "Pro"
+  },
+  "planFeatures": {
+    "free": {
+      "count": "10 analyses per maand",
+      "length": "Teksten tot 3.000 tekens",
+      "types": "Controleer teksten en links",
+      "history": "Geschiedenis van de laatste 30 dagen",
+      "models": "Dezelfde modellen en bronnen als Pro"
+    },
+    "pro": {
+      "count": "300 analyses per maand",
+      "length": "Teksten tot 10.000 tekens",
+      "types": "Controleer de inhoud van bestanden",
+      "history": "Volledige geschiedenis met zoeken, filters en dashboard",
+      "pdf": "Rapporten downloaden als pdf",
+      "csv": "CSV-export",
+      "share": "Openbare links om rapporten te delen",
+      "mcp": "Gebruik het vanuit AI-assistenten (MCP)"
+    }
+  },
+  "account": {
+    "eyebrow": "Gegevens",
+    "subtitle": "Bekijk je account en beheer je persoonsgegevens. Je hebt volledige controle over de informatie die VeriTrust over je bewaart.",
+    "metaDescription": "Bekijk je VeriTrust-account, exporteer je analysegeschiedenis en beheer je persoonsgegevens.",
+    "exportFailed": "Je gegevens konden niet worden geëxporteerd. Probeer het opnieuw.",
+    "errorTitle": "Je account kon niet worden geladen",
+    "errorText": "Er was een tijdelijk probleem bij het laden van je account. Probeer het opnieuw.",
+    "summary": {
+      "title": "Accountoverzicht",
+      "text": "Je profiel zoals VeriTrust het kent. Alleen lezen.",
+      "edit": "Bewerk het via je account",
+      "since": "Lid sinds",
+      "lastDays": "Analyses (laatste {days} dagen)"
+    },
+    "danger": {
+      "title": "Gevarenzone",
+      "text": "Verwijder <b>al</b> je analyses en rapporten definitief. Dit kan niet ongedaan worden gemaakt en heeft geen gevolgen voor de rest van je account.",
+      "deletedAll": "Al je analyses zijn verwijderd. Je activiteit is nu leeg.",
+      "deleted": "{count, plural, one {{number} analyse is verwijderd.} other {{number} analyses zijn verwijderd.}} Je activiteit is nu leeg.",
+      "nothing": "Je hebt geen activiteit om te verwijderen.",
+      "willDeleteAll": "Al je analyses worden definitief verwijderd, ook die je abonnement niet in de geschiedenis toont.",
+      "willDelete": "{count, plural, one {{number} analyse wordt definitief verwijderd.} other {{number} analyses worden definitief verwijderd.}}",
+      "button": "Al mijn activiteit verwijderen"
+    },
+    "deleteAll": {
+      "phrase": "VERWIJDER",
+      "title": "Al je activiteit verwijderen?",
+      "textAll": "<b>Al je analyses</b> en alle rapporten worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "text": "{count, plural, one {<b>Je {number} analyse</b> en het rapport worden definitief verwijderd.} other {<b>Je {number} analyses</b> en alle rapporten worden definitief verwijderd.}} Dit kan niet ongedaan worden gemaakt.",
+      "type": "Typ <b>{phrase}</b> om te bevestigen",
+      "typeLabel": "Typ {phrase} om te bevestigen dat alles wordt verwijderd",
+      "confirming": "Verwijderen…",
+      "confirm": "Alles verwijderen"
+    },
+    "export": {
+      "title": "Je gegevens exporteren",
+      "text": "Download je volledige analysegeschiedenis als CSV-bestand: elk oordeel, de geloofwaardigheidsscore, de geraadpleegde bronnen en de datum.",
+      "note": "Het bestand wordt direct gemaakt en op je apparaat gedownload. Het wordt niet met derden gedeeld.",
+      "button": "Al mijn gegevens exporteren",
+      "empty": "Je hebt nog geen analyses om te exporteren. Controleer je eerste inhoud om te beginnen."
+    },
+    "theme": {
+      "title": "Weergave",
+      "text": "“Systeem” gebruikt het thema van je apparaat. We bewaren je keuze in je account, zodat die op al je apparaten geldt.",
+      "system": "Systeem",
+      "light": "Licht",
+      "dark": "Donker",
+      "saveFailed": "Het thema kon niet in je account worden opgeslagen. Probeer het opnieuw."
+    },
+    "language": {
+      "text": "De app gebruikt deze taal op al je apparaten. De analyserapporten worden altijd in het Spaans geschreven.",
+      "saveFailed": "De taal kon niet in je account worden opgeslagen. Probeer het opnieuw."
+    },
+    "plan": {
+      "title": "Je abonnement",
+      "usage": "{used} van {total} analyses gebruikt deze maand · vernieuwing op {date}",
+      "monthly": "Maandelijks",
+      "yearly": "Jaarlijks",
+      "perMonth": "{price} / maand",
+      "perYear": "{price} / jaar",
+      "billedMonthly": "Maandelijkse facturering",
+      "billedYearly": "Jaarlijkse facturering",
+      "cancelled": "Je hebt de betaling verlaten zonder je te abonneren. Er is niets afgeschreven.",
+      "activated": "Je hebt nu het Pro-abonnement! Bedankt voor je aanmelding.",
+      "slow": "Je Pro-abonnement is nog niet actief. Dit kan een paar minuten duren: laad de pagina later opnieuw en schrijf ons als er niets verandert.",
+      "activating": "Je Pro-abonnement wordt geactiveerd…",
+      "withPro": "Met Pro krijg je:",
+      "interval": "Factureringsperiode",
+      "terms": "Inclusief btw. Zeg op wanneer je wilt: je houdt Pro tot het einde van de betaalde periode.",
+      "pastDue": "We konden je abonnement niet afschrijven, werk je betaalmethode bij.",
+      "period": "Periode",
+      "cancellation": "Opzegging",
+      "cancelsOn": "Eindigt op {date}",
+      "nextRenewal": "Volgende verlenging",
+      "portal": "Wijzig de periode, werk je kaart bij, download je facturen of zeg op via het betaalportaal.",
+      "manage": "Abonnement beheren"
+    },
+    "mcp": {
+      "title": "Verbind je AI-assistent",
+      "address": "Serveradres",
+      "tools": "Beschikbare tools",
+      "tool": {
+        "verify_claim": "Controleert een tekst of link en geeft het oordeel, de beweringen en de bronnen terug.",
+        "get_verification": "Haalt het resultaat op van een controle die nog loopt.",
+        "search_evidence": "Zoekt bewijs voor de beweringen in een tekst, zonder een oordeel te geven.",
+        "get_evidence": "Haalt het resultaat op van een lopende zoekopdracht naar bewijs."
+      },
+      "quota": "Elke controle of zoekopdracht naar bewijs telt als één analyse van je maandtegoed, en de controles verschijnen in je geschiedenis.",
+      "locked": "Je assistent verbinden is een functie van het Pro-abonnement. <a>Bekijk het Pro-abonnement</a>",
+      "claudeName": "Claude (web en desktop)",
+      "claude": {
+        "open": "Open <b>Customize → Connectors</b>, klik op <b>+ Add</b> en kies <b>Add custom connector</b>.",
+        "paste": "Typ de naam “VeriTrust”, plak het serveradres en bevestig.",
+        "signIn": "Log in met je VeriTrust-account wanneer daarom wordt gevraagd. Zet de connector daarna in elke chat aan via de knop <b>+</b> → <b>Connectors</b>."
+      },
+      "chatgpt": {
+        "open": "Klik in <b>Plugins</b> op <b>+</b> en kies <b>Add custom MCP server</b>. Afhankelijk van je ChatGPT-abonnement is deze optie mogelijk niet beschikbaar.",
+        "paste": "Plak het serveradres als <em>Server URL</em> en kies <b>OAuth</b>-authenticatie.",
+        "signIn": "Maak de plugin, installeer hem en log in met je VeriTrust-account."
+      },
+      "claudeCode": {
+        "run": "Voer {command} uit",
+        "signIn": "Typ in Claude Code {command}, kies VeriTrust en log in met je account in de browser."
+      },
+      "cursor": {
+        "add": "Voeg de server toe aan het bestand {file}: {code}",
+        "signIn": "Verbind VeriTrust in de MCP-instellingen van Cursor en log in met je account in de browser."
+      },
+      "grok": {
+        "open": "Open <b>grok.com/connectors</b>, maak een nieuwe connector en kies de optie <em>Custom</em>.",
+        "signIn": "Plak het serveradres en log in met je VeriTrust-account."
+      }
+    }
   }
 }

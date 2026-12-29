@@ -750,5 +750,142 @@
     "domainsText": "Die am häufigsten analysierten Links.",
     "noDomains": "Noch keine Domains.",
     "noDomainScore": "Keine Glaubwürdigkeit: Keine der Analysen ist wahr oder falsch"
+  },
+  "planName": {
+    "free": "Gratis",
+    "pro": "Pro"
+  },
+  "planFeatures": {
+    "free": {
+      "count": "10 Analysen pro Monat",
+      "length": "Texte mit bis zu 3.000 Zeichen",
+      "types": "Texte und Links prüfen",
+      "history": "Verlauf der letzten 30 Tage",
+      "models": "Dieselben Modelle und Quellen wie Pro"
+    },
+    "pro": {
+      "count": "300 Analysen pro Monat",
+      "length": "Texte mit bis zu 10.000 Zeichen",
+      "types": "Inhalte von Dateien prüfen",
+      "history": "Vollständiger Verlauf mit Suche, Filtern und Dashboard",
+      "pdf": "Berichte als PDF herunterladen",
+      "csv": "CSV-Export",
+      "share": "Öffentliche Links zum Teilen von Berichten",
+      "mcp": "Nutzung über KI-Assistenten (MCP)"
+    }
+  },
+  "account": {
+    "eyebrow": "Daten",
+    "subtitle": "Sehen Sie Ihr Konto ein und verwalten Sie Ihre persönlichen Daten. Sie haben die volle Kontrolle über die Informationen, die VeriTrust über Sie speichert.",
+    "metaDescription": "Sehen Sie Ihr VeriTrust-Konto ein, exportieren Sie Ihren Analyseverlauf und verwalten Sie Ihre persönlichen Daten.",
+    "exportFailed": "Ihre Daten konnten nicht exportiert werden. Versuchen Sie es erneut.",
+    "errorTitle": "Ihr Konto konnte nicht geladen werden",
+    "errorText": "Beim Laden Ihres Kontos gab es ein vorübergehendes Problem. Versuchen Sie es erneut.",
+    "summary": {
+      "title": "Kontoübersicht",
+      "text": "Ihr Profil, wie VeriTrust es kennt. Nur zum Lesen.",
+      "edit": "In Ihrem Konto bearbeiten",
+      "since": "Mitglied seit",
+      "lastDays": "Analysen (letzte {days} Tage)"
+    },
+    "danger": {
+      "title": "Gefahrenbereich",
+      "text": "Löschen Sie <b>alle</b> Ihre Analysen und Berichte dauerhaft. Das lässt sich nicht rückgängig machen und betrifft den Rest Ihres Kontos nicht.",
+      "deletedAll": "Alle Ihre Analysen wurden gelöscht. Ihre Aktivität ist jetzt leer.",
+      "deleted": "{count, plural, one {{number} Analyse wurde gelöscht.} other {{number} Analysen wurden gelöscht.}} Ihre Aktivität ist jetzt leer.",
+      "nothing": "Sie haben keine Aktivität zum Löschen.",
+      "willDeleteAll": "Alle Ihre Analysen werden dauerhaft gelöscht, auch die, die Ihr Tarif nicht im Verlauf anzeigt.",
+      "willDelete": "{count, plural, one {{number} Analyse wird dauerhaft gelöscht.} other {{number} Analysen werden dauerhaft gelöscht.}}",
+      "button": "Meine gesamte Aktivität löschen"
+    },
+    "deleteAll": {
+      "phrase": "LÖSCHEN",
+      "title": "Ihre gesamte Aktivität löschen?",
+      "textAll": "<b>Alle Ihre Analysen</b> und alle Berichte werden dauerhaft gelöscht. Das lässt sich nicht rückgängig machen.",
+      "text": "{count, plural, one {<b>Ihre {number} Analyse</b> und ihr Bericht werden dauerhaft gelöscht.} other {<b>Ihre {number} Analysen</b> und alle Berichte werden dauerhaft gelöscht.}} Das lässt sich nicht rückgängig machen.",
+      "type": "Geben Sie zur Bestätigung <b>{phrase}</b> ein",
+      "typeLabel": "Geben Sie {phrase} ein, um die vollständige Löschung zu bestätigen",
+      "confirming": "Wird gelöscht…",
+      "confirm": "Alles löschen"
+    },
+    "export": {
+      "title": "Ihre Daten exportieren",
+      "text": "Laden Sie Ihren gesamten Analyseverlauf als CSV-Datei herunter: jedes Urteil, die Glaubwürdigkeitspunktzahl, die herangezogenen Quellen und das Datum.",
+      "note": "Die Datei wird sofort erstellt und auf Ihr Gerät heruntergeladen. Sie wird nicht an Dritte weitergegeben.",
+      "button": "Alle meine Daten exportieren",
+      "empty": "Sie haben noch keine Analysen zum Exportieren. Prüfen Sie Ihren ersten Inhalt, um zu beginnen."
+    },
+    "theme": {
+      "title": "Erscheinungsbild",
+      "text": "„System“ verwendet das Design Ihres Geräts. Wir speichern Ihre Wahl in Ihrem Konto, sodass sie auf allen Ihren Geräten gilt.",
+      "system": "System",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "saveFailed": "Das Design konnte nicht in Ihrem Konto gespeichert werden. Versuchen Sie es erneut."
+    },
+    "language": {
+      "text": "Die App verwendet diese Sprache auf allen Ihren Geräten. Die Analyseberichte werden immer auf Spanisch verfasst.",
+      "saveFailed": "Die Sprache konnte nicht in Ihrem Konto gespeichert werden. Versuchen Sie es erneut."
+    },
+    "plan": {
+      "title": "Ihr Tarif",
+      "usage": "{used} von {total} Analysen diesen Monat genutzt · Erneuerung am {date}",
+      "monthly": "Monatlich",
+      "yearly": "Jährlich",
+      "perMonth": "{price} / Monat",
+      "perYear": "{price} / Jahr",
+      "billedMonthly": "Monatliche Abrechnung",
+      "billedYearly": "Jährliche Abrechnung",
+      "cancelled": "Sie haben die Zahlung ohne Abonnement verlassen. Es wurde nichts abgebucht.",
+      "activated": "Sie haben jetzt den Pro-Tarif! Vielen Dank für Ihr Abonnement.",
+      "slow": "Ihr Pro-Tarif ist noch nicht aktiv. Das kann einige Minuten dauern. Laden Sie die Seite später neu und schreiben Sie uns, falls sich nichts ändert.",
+      "activating": "Ihr Pro-Tarif wird aktiviert…",
+      "withPro": "Mit Pro erhalten Sie:",
+      "interval": "Abrechnungszeitraum",
+      "terms": "Inklusive MwSt. Jederzeit kündbar: Sie behalten Pro bis zum Ende des bezahlten Zeitraums.",
+      "pastDue": "Wir konnten Ihr Abonnement nicht abbuchen. Aktualisieren Sie Ihre Zahlungsmethode.",
+      "period": "Zeitraum",
+      "cancellation": "Kündigung",
+      "cancelsOn": "Endet am {date}",
+      "nextRenewal": "Nächste Verlängerung",
+      "portal": "Ändern Sie im Zahlungsportal den Zeitraum, aktualisieren Sie Ihre Karte, laden Sie Rechnungen herunter oder kündigen Sie.",
+      "manage": "Abonnement verwalten"
+    },
+    "mcp": {
+      "title": "Verbinden Sie Ihren KI-Assistenten",
+      "address": "Serveradresse",
+      "tools": "Verfügbare Werkzeuge",
+      "tool": {
+        "verify_claim": "Prüft einen Text oder Link und liefert das Urteil, die Behauptungen und die Quellen.",
+        "get_verification": "Ruft das Ergebnis einer noch laufenden Prüfung ab.",
+        "search_evidence": "Sucht Belege zu den Behauptungen eines Textes, ohne ein Urteil abzugeben.",
+        "get_evidence": "Ruft das Ergebnis einer laufenden Belegsuche ab."
+      },
+      "quota": "Jede Prüfung oder Belegsuche zählt als eine Analyse Ihres Monatskontingents, und die Prüfungen erscheinen in Ihrem Verlauf.",
+      "locked": "Die Verbindung mit Ihrem Assistenten ist eine Funktion des Pro-Tarifs. <a>Pro-Tarif ansehen</a>",
+      "claudeName": "Claude (Web und Desktop)",
+      "claude": {
+        "open": "Öffnen Sie <b>Customize → Connectors</b>, klicken Sie auf <b>+ Add</b> und wählen Sie <b>Add custom connector</b>.",
+        "paste": "Geben Sie den Namen „VeriTrust“ ein, fügen Sie die Serveradresse ein und bestätigen Sie.",
+        "signIn": "Melden Sie sich mit Ihrem VeriTrust-Konto an, wenn Sie dazu aufgefordert werden. Aktivieren Sie den Connector dann in jedem Chat über die Schaltfläche <b>+</b> → <b>Connectors</b>."
+      },
+      "chatgpt": {
+        "open": "Klicken Sie unter <b>Plugins</b> auf <b>+</b> und wählen Sie <b>Add custom MCP server</b>. Je nach ChatGPT-Tarif ist diese Option möglicherweise nicht verfügbar.",
+        "paste": "Fügen Sie die Serveradresse als <em>Server URL</em> ein und wählen Sie die Authentifizierung <b>OAuth</b>.",
+        "signIn": "Erstellen Sie das Plugin, installieren Sie es und melden Sie sich mit Ihrem VeriTrust-Konto an."
+      },
+      "claudeCode": {
+        "run": "Führen Sie {command} aus",
+        "signIn": "Geben Sie in Claude Code {command} ein, wählen Sie VeriTrust und melden Sie sich im Browser mit Ihrem Konto an."
+      },
+      "cursor": {
+        "add": "Fügen Sie den Server zur Datei {file} hinzu: {code}",
+        "signIn": "Verbinden Sie VeriTrust in den MCP-Einstellungen von Cursor und melden Sie sich im Browser mit Ihrem Konto an."
+      },
+      "grok": {
+        "open": "Öffnen Sie <b>grok.com/connectors</b>, erstellen Sie einen neuen Connector und wählen Sie die Option <em>Custom</em>.",
+        "signIn": "Fügen Sie die Serveradresse ein und melden Sie sich mit Ihrem VeriTrust-Konto an."
+      }
+    }
   }
 }

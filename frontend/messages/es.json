@@ -750,5 +750,142 @@
     "domainsText": "Top de enlaces analizados por frecuencia.",
     "noDomains": "No hay dominios registrados todavía.",
     "noDomainScore": "Sin credibilidad: ninguno de sus análisis es verdadero ni falso"
+  },
+  "planName": {
+    "free": "Gratis",
+    "pro": "Pro"
+  },
+  "planFeatures": {
+    "free": {
+      "count": "10 análisis al mes",
+      "length": "Textos de hasta 3.000 caracteres",
+      "types": "Verifica contenidos de texto y enlaces",
+      "history": "Historial de los últimos 30 días",
+      "models": "Los mismos modelos y fuentes que Pro"
+    },
+    "pro": {
+      "count": "300 análisis al mes",
+      "length": "Textos de hasta 10.000 caracteres",
+      "types": "Verifica contenido de archivos",
+      "history": "Historial completo con búsqueda, filtros y dashboard",
+      "pdf": "Descarga de informes en PDF",
+      "csv": "Exportación a CSV",
+      "share": "Enlaces públicos para compartir informes",
+      "mcp": "Úsalo desde asistentes de IA (MCP)"
+    }
+  },
+  "account": {
+    "eyebrow": "Datos",
+    "subtitle": "Consulta tu cuenta y gestiona tus datos personales. Tienes control total sobre la información que VeriTrust guarda sobre ti.",
+    "metaDescription": "Consulta tu cuenta de VeriTrust, exporta tu historial de análisis y gestiona tus datos personales.",
+    "exportFailed": "No se pudieron exportar tus datos. Inténtalo de nuevo.",
+    "errorTitle": "No se pudo cargar tu cuenta",
+    "errorText": "Ha ocurrido un problema temporal al cargar tu cuenta. Inténtalo de nuevo.",
+    "summary": {
+      "title": "Resumen de la cuenta",
+      "text": "Tu perfil tal y como lo conoce VeriTrust. Solo de lectura.",
+      "edit": "Edítalo desde tu cuenta",
+      "since": "Miembro desde",
+      "lastDays": "Análisis (últimos {days} días)"
+    },
+    "danger": {
+      "title": "Zona de peligro",
+      "text": "Elimina permanentemente <b>todos</b> tus análisis y sus informes. Esta acción es irreversible y no afecta al resto de tu cuenta.",
+      "deletedAll": "Se han eliminado todos tus análisis. Tu actividad está ahora vacía.",
+      "deleted": "{count, plural, one {Se ha eliminado {number} análisis.} other {Se han eliminado {number} análisis.}} Tu actividad está ahora vacía.",
+      "nothing": "No tienes actividad que eliminar.",
+      "willDeleteAll": "Se eliminarán todos tus análisis de forma permanente, también los que tu plan no muestra en el historial.",
+      "willDelete": "{count, plural, one {Se eliminará {number} análisis de forma permanente.} other {Se eliminarán {number} análisis de forma permanente.}}",
+      "button": "Eliminar toda mi actividad"
+    },
+    "deleteAll": {
+      "phrase": "ELIMINAR",
+      "title": "¿Eliminar toda tu actividad?",
+      "textAll": "Se borrarán permanentemente <b>todos tus análisis</b> y todos sus informes. Esta acción no se puede deshacer.",
+      "text": "{count, plural, one {Se borrará permanentemente <b>tu {number} análisis</b> y su informe.} other {Se borrarán permanentemente <b>tus {number} análisis</b> y todos sus informes.}} Esta acción no se puede deshacer.",
+      "type": "Escribe <b>{phrase}</b> para confirmar",
+      "typeLabel": "Escribe {phrase} para confirmar la eliminación total",
+      "confirming": "Eliminando…",
+      "confirm": "Eliminar todo"
+    },
+    "export": {
+      "title": "Exportar tus datos",
+      "text": "Descarga todo tu historial de análisis en un archivo CSV: cada veredicto, su puntuación de credibilidad, las fuentes consultadas y la fecha.",
+      "note": "El archivo se genera al momento y se descarga en tu dispositivo. No se comparte con terceros.",
+      "button": "Exportar todos mis datos",
+      "empty": "Aún no tienes análisis que exportar. Verifica tu primer contenido para empezar."
+    },
+    "theme": {
+      "title": "Apariencia",
+      "text": "«Sistema» usa el tema de tu dispositivo. Guardamos tu elección en tu cuenta, así que la verás igual en todos tus dispositivos.",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro",
+      "saveFailed": "No se pudo guardar el tema en tu cuenta. Inténtalo de nuevo."
+    },
+    "language": {
+      "text": "La app usa este idioma en todos tus dispositivos. Los informes de los análisis se escriben siempre en español.",
+      "saveFailed": "No se pudo guardar el idioma en tu cuenta. Inténtalo de nuevo."
+    },
+    "plan": {
+      "title": "Tu plan",
+      "usage": "{used} de {total} análisis usados este mes · se renuevan el {date}",
+      "monthly": "Mensual",
+      "yearly": "Anual",
+      "perMonth": "{price} / mes",
+      "perYear": "{price} / año",
+      "billedMonthly": "Facturación mensual",
+      "billedYearly": "Facturación anual",
+      "cancelled": "Has salido del pago sin suscribirte. No se ha hecho ningún cargo.",
+      "activated": "¡Ya tienes el plan Pro! Gracias por suscribirte.",
+      "slow": "Tu plan Pro aún no se ha activado. Puede tardar unos minutos: recarga la página más tarde y, si no cambia, escríbenos.",
+      "activating": "Activando tu plan Pro…",
+      "withPro": "Con Pro tienes:",
+      "interval": "Periodo de facturación",
+      "terms": "IVA incluido. Cancela cuando quieras: mantienes Pro hasta el final del periodo pagado.",
+      "pastDue": "No hemos podido cobrar tu suscripción, actualiza tu método de pago.",
+      "period": "Periodo",
+      "cancellation": "Cancelación",
+      "cancelsOn": "Se cancelará el {date}",
+      "nextRenewal": "Próxima renovación",
+      "portal": "Cambia de periodo, actualiza tu tarjeta, descarga tus facturas o cancela desde el portal de pagos.",
+      "manage": "Gestionar suscripción"
+    },
+    "mcp": {
+      "title": "Conecta tu asistente de IA",
+      "address": "Dirección del servidor",
+      "tools": "Herramientas que ofrece",
+      "tool": {
+        "verify_claim": "Verifica un texto o un enlace y devuelve el veredicto, las afirmaciones y las fuentes.",
+        "get_verification": "Recupera el resultado de una verificación que sigue en curso.",
+        "search_evidence": "Busca la evidencia de las afirmaciones de un texto, sin emitir veredicto.",
+        "get_evidence": "Recupera el resultado de una búsqueda de evidencia en curso."
+      },
+      "quota": "Cada verificación o búsqueda de evidencia cuenta como un análisis de tu cuota mensual, y las verificaciones aparecen en tu historial.",
+      "locked": "Conectar tu asistente es una función del plan Pro. <a>Ver el plan Pro</a>",
+      "claudeName": "Claude (web y escritorio)",
+      "claude": {
+        "open": "Abre <b>Personalizar → Conectores</b>, pulsa <b>+ Añadir</b> y elige <b>Añadir conector personalizado</b>.",
+        "paste": "Escribe el nombre «VeriTrust», pega la dirección del servidor y confirma.",
+        "signIn": "Inicia sesión con tu cuenta de VeriTrust cuando se te pida. Después, activa el conector en cada chat desde el botón <b>+</b> → <b>Conectores</b>."
+      },
+      "chatgpt": {
+        "open": "En <b>Plugins</b>, pulsa <b>+</b> y elige <b>Añadir servidor MCP personalizado</b>. Según tu plan de ChatGPT puede que esta opción no esté disponible.",
+        "paste": "Pega la dirección del servidor como <em>Server URL</em> y elige la autenticación <b>OAuth</b>.",
+        "signIn": "Crea el plugin, instálalo e inicia sesión con tu cuenta de VeriTrust."
+      },
+      "claudeCode": {
+        "run": "Ejecuta {command}",
+        "signIn": "Dentro de Claude Code, escribe {command}, elige VeriTrust e inicia sesión con tu cuenta en el navegador."
+      },
+      "cursor": {
+        "add": "Añade el servidor al archivo {file}: {code}",
+        "signIn": "En los ajustes de MCP de Cursor, conecta VeriTrust e inicia sesión con tu cuenta en el navegador."
+      },
+      "grok": {
+        "open": "Abre <b>grok.com/connectors</b>, crea un conector nuevo y elige la opción personalizada (<em>Custom</em>).",
+        "signIn": "Pega la dirección del servidor e inicia sesión con tu cuenta de VeriTrust."
+      }
+    }
   }
 }
