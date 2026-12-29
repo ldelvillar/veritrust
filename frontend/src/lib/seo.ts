@@ -70,12 +70,15 @@ export function pageJsonLd(
   {
     type = 'WebPage',
     breadcrumb = title,
+    parent,
     page = {},
     nodes = [],
   }: {
     type?: string;
     /** Short name of the page in its breadcrumb, if not its title. */
     breadcrumb?: string;
+    /** Page between the home page and this one in the breadcrumb. */
+    parent?: { name: string; path: string };
     page?: JsonLdNode;
     nodes?: JsonLdNode[];
   } = {}
@@ -86,9 +89,16 @@ export function pageJsonLd(
     '@type': 'BreadcrumbList',
     '@id': `${url}#breadcrumb`,
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Inicio', item: domain },
-      { '@type': 'ListItem', position: 2, name: breadcrumb, item: url },
-    ],
+      { name: 'Inicio', item: domain },
+      ...(parent
+        ? [{ name: parent.name, item: absoluteUrl(parent.path) }]
+        : []),
+      { name: breadcrumb, item: url },
+    ].map((step, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      ...step,
+    })),
   };
   return {
     '@context': 'https://schema.org',
