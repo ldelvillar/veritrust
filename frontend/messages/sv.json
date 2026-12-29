@@ -1,0 +1,8 @@
+{
+  "verdict": {
+    "real": "Sant",
+    "fake": "Falskt",
+    "uncertain": "Osäkert",
+    "mixed": "Delvis falskt"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "verdict": {
+    "real": "Vrai",
+    "fake": "Faux",
+    "uncertain": "Incertain",
+    "mixed": "Partiellement faux"
+  }
+}

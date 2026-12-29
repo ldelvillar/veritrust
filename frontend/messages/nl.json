@@ -1,0 +1,8 @@
+{
+  "verdict": {
+    "real": "Waar",
+    "fake": "Onwaar",
+    "uncertain": "Onzeker",
+    "mixed": "Gedeeltelijk onwaar"
+  }
+}
