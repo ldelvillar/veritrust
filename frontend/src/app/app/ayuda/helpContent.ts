@@ -310,7 +310,7 @@ export const ARTICLES = [
     category: 'Cuenta y planes',
     title: 'Conectar tu asistente de IA (MCP)',
     summary:
-      'Con el plan Pro puedes usar VeriTrust desde Claude, ChatGPT, Claude Code, Cursor, Grok o Gemini. En «Cuenta y plan», la tarjeta «Conecta tu asistente de IA» muestra la dirección del servidor y los pasos de cada asistente. Cada verificación o búsqueda de evidencia cuenta como un análisis de tu cuota mensual, y las verificaciones aparecen en tu historial.',
+      'Con el plan Pro puedes usar VeriTrust desde Claude, ChatGPT, Claude Code, Cursor o Grok. En «Cuenta y plan», la tarjeta «Conecta tu asistente de IA» muestra la dirección del servidor y los pasos de cada asistente. Cada verificación o búsqueda de evidencia cuenta como un análisis de tu cuota mensual, y las verificaciones aparecen en tu historial.',
     tags: ['MCP', 'Pro', 'Asistentes'],
   },
   {
