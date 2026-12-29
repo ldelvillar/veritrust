@@ -1,10 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { absoluteUrl } from '@/lib/seo';
+import { MYTHS, MYTHS_PAGE } from './(public)/bulos/myths';
 
 const PATHS = [
   '/',
   '/ejemplo',
-  '/bulos/azucar-hiperactividad',
+  MYTHS_PAGE.path,
+  ...Object.values(MYTHS).map(myth => myth.path),
   '/demo',
   '/contacto',
   '/aviso-legal',
