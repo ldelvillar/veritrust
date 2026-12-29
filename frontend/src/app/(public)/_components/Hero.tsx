@@ -145,7 +145,7 @@ export default function Hero() {
                       </a>{' '}
                       {note.source.year}.{' '}
                       {getStanceInfo(note.source.statements[0].stance)?.text} la
-                      afirmación.
+                      afirmación. Traducción automática del inglés.
                     </p>
                   </div>
                 )}

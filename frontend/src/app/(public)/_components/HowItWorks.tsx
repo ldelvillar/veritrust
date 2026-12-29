@@ -150,7 +150,7 @@ const steps: { title: string; body: string; result: ReactNode }[] = [
   },
   {
     title: 'Decide con una regla fija',
-    body: 'El veredicto y la puntuación salen de las posturas de las fuentes, no de la opinión de un modelo. Después, un agente experto en salud explica cada veredicto.',
+    body: 'Una regla fija convierte las posturas que la IA anotó en cada fuente en el veredicto y la puntuación. Después, un agente experto en salud explica el resultado.',
     result: <Verdict />,
   },
 ];
