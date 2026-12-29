@@ -6,7 +6,7 @@ import CheckIcon from '@/assets/Check';
 import ClipboardIcon from '@/assets/Clipboard';
 import McpIcon from '@/assets/Mcp';
 import Button from '@/components/Button';
-import { clientEnv } from '@/env/client';
+import { MCP_SERVER_URL } from '@/config/mcp';
 import { COPY_LABEL, useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { usePlan } from '@/hooks/usePlan';
 
@@ -100,8 +100,6 @@ export default function McpCard() {
 
   if (!limits) return null;
 
-  const serverUrl = `${clientEnv.apiUrl}/mcp`;
-
   return (
     <section
       id="mcp"
@@ -135,9 +133,9 @@ export default function McpCard() {
             <p className="text-sm font-bold text-ink">Dirección del servidor</p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <code className="min-w-50 flex-1 rounded-xl border border-line bg-surface-subtle px-3.5 py-2.5 font-mono text-sm break-all text-ink">
-                {serverUrl}
+                {MCP_SERVER_URL}
               </code>
-              <Button variant="ghost" onClick={() => void copy(serverUrl)}>
+              <Button variant="ghost" onClick={() => void copy(MCP_SERVER_URL)}>
                 {copyState === 'copied' ? (
                   <CheckIcon className="size-4" aria-hidden />
                 ) : (
@@ -149,7 +147,7 @@ export default function McpCard() {
           </div>
 
           <div className="mt-6 flex flex-col gap-2.5">
-            {buildClients(serverUrl).map(client => (
+            {buildClients(MCP_SERVER_URL).map(client => (
               <details
                 key={client.name}
                 className="group rounded-xl border border-line bg-surface-subtle px-4 py-3"

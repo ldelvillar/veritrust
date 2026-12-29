@@ -4,7 +4,7 @@ import { useAuth } from '@clerk/nextjs';
 import { useState } from 'react';
 import CheckIcon from '@/assets/Check';
 import PublicButton from '@/components/PublicButton';
-import { SIGN_UP_URL } from '@/config/auth';
+import { signUpThen } from '@/config/auth';
 import { FREE_FEATURES, PRO_FEATURES, PRO_PRICE } from '@/config/plans';
 import { UPGRADE_HREF } from '@/lib/plan';
 import { container } from './container';
@@ -52,7 +52,7 @@ const PLANS: Record<Audience, Plan[]> = {
         label: 'Hazte Pro',
         href: UPGRADE_HREF,
         // Signed out, Pro goes through sign-up and comes back to the Plan card to subscribe.
-        signedOutHref: `${SIGN_UP_URL}?redirect_url=${encodeURIComponent(UPGRADE_HREF)}`,
+        signedOutHref: signUpThen(UPGRADE_HREF),
         soft: false,
       },
     },
