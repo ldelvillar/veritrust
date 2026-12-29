@@ -44,22 +44,22 @@ export default function Footer() {
         <div className="mb-12 grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
             <Link href="/" className="flex items-center gap-2">
-              <Logo className="h-6 w-auto" />
-              <span className="font-display text-lg font-semibold text-white italic">
+              <Logo className="size-4.75" fill="currentColor" />
+              <span className="font-display text-2xl leading-none text-white italic">
                 VeriTrust
               </span>
             </Link>
             <p className="mt-4 max-w-70 text-sm leading-relaxed text-white/60">
-              El detector de desinformación médica impulsado por un sistema
-              multiagente de IA. Verifica con rigor, cita tus fuentes.
+              Detector de desinformación médica. Contrasta cada afirmación con
+              la literatura científica y cita sus fuentes.
             </p>
           </div>
 
           {columns.map(column => (
             <div key={column.title}>
-              <h5 className="mb-4 text-sm font-bold tracking-[0.06em] text-white uppercase">
+              <h2 className="mb-4 text-sm font-semibold text-white">
                 {column.title}
-              </h5>
+              </h2>
               {column.links.map(link =>
                 link.href.startsWith('mailto:') ? (
                   <a

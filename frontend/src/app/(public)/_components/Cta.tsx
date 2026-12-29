@@ -1,36 +1,32 @@
-import Arrow from '@/assets/Arrow';
 import PublicButton from '@/components/PublicButton';
-import { container } from './container';
+import { container, sectionTitleBase } from './container';
 
 export default function Cta() {
   return (
     <section
       id="contacto"
       aria-labelledby="cta-title"
-      className="bg-white py-20"
+      className="bg-primary py-16 text-white md:py-22"
     >
-      <div className={container}>
-        <div className="relative overflow-hidden rounded-3xl bg-primary px-14 py-16 text-center text-white max-[560px]:px-6.5 max-[560px]:py-12">
-          <div className="relative z-2 mx-auto max-w-160">
-            <h2
-              id="cta-title"
-              className="mb-4 font-display text-display-md font-normal tracking-[-0.005em] text-white max-[560px]:text-3xl"
-            >
-              Frena la desinformación médica antes de que se difunda
-            </h2>
-            <p className="mb-8 text-lg leading-[1.55] text-white/88">
-              Solicita una demo para tu redacción o tu institución, o empieza a
-              analizar gratis ahora mismo.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3.5">
-              <PublicButton href="/demo" variant="light" size="lg">
-                Solicitar demo
-              </PublicButton>
-              <PublicButton href="/app/analisis" variant="outline" size="lg">
-                Analizar gratis <Arrow className="size-4 rotate-270" />
-              </PublicButton>
-            </div>
-          </div>
+      <div
+        className={`${container} flex flex-wrap items-end justify-between gap-x-16 gap-y-8`}
+      >
+        <div className="max-w-160">
+          <h2 id="cta-title" className={sectionTitleBase}>
+            Comprueba tu primer texto
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-white/90">
+            Tienes 10 análisis gratis al mes, sin tarjeta. Si lo quieres para tu
+            redacción o tu institución, te lo enseñamos en una demo.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <PublicButton href="/demo" variant="light" size="lg">
+            Solicitar demo
+          </PublicButton>
+          <PublicButton href="/app/analisis" variant="outline" size="lg">
+            Analizar gratis
+          </PublicButton>
         </div>
       </div>
     </section>

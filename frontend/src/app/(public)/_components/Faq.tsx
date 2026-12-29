@@ -1,13 +1,13 @@
 import PlusIcon from '@/assets/Plus';
-import { container } from './container';
+import { container, sectionSpacing, sectionTitle } from './container';
 
 export const faqEntries = [
   {
     q: '¿Qué es un detector de desinformación médica?',
     a: (
       <>
-        Es una herramienta que analiza contenido sanitario —texto, enlaces o
-        documentos— y estima su credibilidad contrastando cada afirmación con la
+        Es una herramienta que analiza contenido sanitario (texto, enlaces o
+        documentos) y estima su credibilidad contrastando cada afirmación con la
         literatura científica. <strong>VeriTrust</strong> lo hace con un sistema
         multiagente de IA y cita las fuentes utilizadas, para que el resultado
         sea verificable.
@@ -95,30 +95,25 @@ export const faqEntries = [
 
 export default function Faq() {
   return (
-    <section id="faq" className="bg-surface py-24 max-md:py-18">
-      <div className={container}>
-        <div className="mx-auto mb-14 max-w-170 text-center">
-          <span className="text-sm font-extrabold tracking-[0.12em] text-primary uppercase">
-            Preguntas frecuentes
-          </span>
-          <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
-            Todo sobre el detector de desinformación médica
-          </h2>
-        </div>
-        <div className="mx-auto flex max-w-195 flex-col gap-3.5">
+    <section id="faq" aria-labelledby="faq-title" className={sectionSpacing}>
+      <div
+        className={`${container} grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16`}
+      >
+        <h2 id="faq-title" className={`${sectionTitle} max-w-100`}>
+          Preguntas frecuentes
+        </h2>
+        <div className="border-b border-line-strong">
           {faqEntries.map(item => (
             <details
               key={item.q}
               open={item.open}
-              className="group overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(18,33,31,0.05),0_4px_14px_rgba(18,33,31,0.04)]"
+              className="group border-t border-line-strong"
             >
-              <summary className="flex cursor-pointer list-none items-center gap-4 px-6 py-5.5 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-start gap-6 py-5 text-lg font-semibold text-ink transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
                 <span className="flex-1">{item.q}</span>
-                <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-surface text-primary transition group-open:rotate-45 group-open:bg-primary group-open:text-white">
-                  <PlusIcon className="size-3.5" />
-                </span>
+                <PlusIcon className="mt-1.5 size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" />
               </summary>
-              <div className="px-6 pb-6 text-sm leading-relaxed text-muted [&_strong]:font-bold [&_strong]:text-body">
+              <div className="max-w-160 pb-7 text-base leading-relaxed text-body [&_strong]:font-semibold [&_strong]:text-ink">
                 {item.a}
               </div>
             </details>

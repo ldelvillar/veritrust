@@ -4,8 +4,8 @@ import Faq, { faqEntries } from './_components/Faq';
 import Features from './_components/Features';
 import Hero from './_components/Hero';
 import HowItWorks from './_components/HowItWorks';
+import Precision from './_components/Precision';
 import Pricing from './_components/Pricing';
-import SampleReport from './_components/SampleReport';
 import Sources from './_components/Sources';
 import UseCases from './_components/UseCases';
 import { SITE_CONFIG } from '@/config/site';
@@ -100,9 +100,9 @@ export default function Home() {
       <Hero />
       <Sources />
       <HowItWorks />
-      <Features />
-      <SampleReport />
+      <Precision />
       <UseCases />
+      <Features />
       <Pricing />
       <Faq />
       <Cta />

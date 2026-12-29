@@ -42,15 +42,13 @@ export default function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-50 w-full border-b bg-white transition-[border-color,box-shadow] duration-200 ${
-        scrolled
-          ? 'border-border shadow-[0_4px_20px_rgba(18,33,31,0.05)]'
-          : 'border-transparent'
+      className={`sticky top-0 z-50 w-full border-b bg-white transition-colors duration-200 ${
+        scrolled ? 'border-line' : 'border-transparent'
       }`}
     >
       <nav
         aria-label="Principal"
-        className="mx-auto flex h-15 w-full max-w-345 items-center gap-3.5 px-5 md:px-7"
+        className="mx-auto flex h-16 w-full max-w-345 items-center gap-3.5 px-5 md:px-8"
       >
         <Link
           href="/"
@@ -66,7 +64,7 @@ export default function Header() {
             <Link
               key={link.href}
               href={link.href}
-              className="px-3 py-2 text-xs font-semibold tracking-[0.05em] text-muted uppercase transition hover:text-primary"
+              className="px-3 py-2 text-sm font-medium text-body transition hover:text-primary"
             >
               {link.label}
             </Link>
@@ -76,7 +74,7 @@ export default function Header() {
         <div className="hidden items-center gap-3.5 md:flex">
           <Show when="signed-out">
             <SignInButton forceRedirectUrl="/app/analisis">
-              <button className="cursor-pointer px-2.5 py-2 text-xs font-semibold tracking-[0.05em] text-body uppercase transition hover:text-primary">
+              <button className="cursor-pointer px-2.5 py-2 text-sm font-medium text-body transition hover:text-primary">
                 Iniciar sesión
               </button>
             </SignInButton>
@@ -84,7 +82,7 @@ export default function Header() {
           <Show when="signed-in">
             <Link
               href="/app/analisis"
-              className="px-2.5 py-2 text-xs font-semibold tracking-[0.05em] text-body uppercase transition hover:text-primary"
+              className="px-2.5 py-2 text-sm font-medium text-body transition hover:text-primary"
             >
               Ir a la app
             </Link>

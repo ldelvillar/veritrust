@@ -7,7 +7,7 @@ import PublicButton from '@/components/PublicButton';
 import { SIGN_UP_URL } from '@/config/auth';
 import { FREE_FEATURES, PRO_FEATURES, PRO_PRICE } from '@/config/plans';
 import { UPGRADE_HREF } from '@/lib/plan';
-import { container } from './container';
+import { container, sectionSpacing, sectionTitle } from './container';
 
 type Audience = 'individual' | 'teams';
 
@@ -22,7 +22,6 @@ type Plan = {
   items: string[];
   // signedOutHref is where a signed-out visitor goes, if not href.
   cta: { label: string; href: string; signedOutHref?: string; soft: boolean };
-  featured: boolean;
 };
 
 const AUDIENCES: { value: Audience; label: string }[] = [
@@ -39,7 +38,6 @@ const PLANS: Record<Audience, Plan[]> = {
       unit: '/ mes',
       items: FREE_FEATURES,
       cta: { label: 'Empezar con gratis', href: '/app', soft: true },
-      featured: false,
     },
     {
       name: 'Pro',
@@ -56,7 +54,6 @@ const PLANS: Record<Audience, Plan[]> = {
         signedOutHref: `${SIGN_UP_URL}?redirect_url=${encodeURIComponent(UPGRADE_HREF)}`,
         soft: false,
       },
-      featured: true,
     },
   ],
   teams: [
@@ -71,7 +68,7 @@ const PLANS: Record<Audience, Plan[]> = {
       items: [
         '300 análisis al mes por persona, compartidos',
         'Acuerdo de tratamiento de datos',
-        'Administración y cobro centralizado ',
+        'Administración y cobro centralizado',
         'Próximamente: historial y dashboard comunes del equipo',
       ],
       cta: {
@@ -79,7 +76,6 @@ const PLANS: Record<Audience, Plan[]> = {
         href: '/demo?plan=equipo',
         soft: false,
       },
-      featured: true,
     },
     {
       name: 'Institución',
@@ -96,7 +92,6 @@ const PLANS: Record<Audience, Plan[]> = {
         'Próximamente: SSO, permisos por roles y límites de gasto',
       ],
       cta: { label: 'Hablemos', href: '/demo', soft: true },
-      featured: false,
     },
   ],
 };
@@ -106,112 +101,102 @@ export default function Pricing() {
   const { isSignedIn } = useAuth();
 
   return (
-    <section id="precios" className="py-24 max-md:py-18">
+    <section
+      id="precios"
+      aria-labelledby="pricing-title"
+      className={`bg-surface ${sectionSpacing}`}
+    >
       <div className={container}>
-        <div className="mx-auto mb-9 max-w-170 text-center">
-          <span className="text-sm font-extrabold tracking-[0.12em] text-primary uppercase">
-            Precios
-          </span>
-          <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
-            Empieza gratis, crece cuando lo necesites
-          </h2>
-          <p className="text-lg leading-relaxed text-muted">
-            Sin tarjeta para probar y precios con IVA incluido. El plan Equipo
-            está en acceso anticipado: apúntate y te avisamos en cuanto abra.
-          </p>
-        </div>
-        <div
-          role="group"
-          aria-label="Tipo de cliente"
-          className="mx-auto mb-12 flex w-fit rounded-full border border-line bg-surface p-1"
-        >
-          {AUDIENCES.map(option => {
-            const active = audience === option.value;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setAudience(option.value)}
-                className={`rounded-full px-5 py-2 text-sm font-bold transition ${
-                  active
-                    ? 'bg-white text-ink shadow-sm'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
-        <div className="mx-auto grid max-w-5xl items-stretch gap-6 md:grid-cols-2">
-          {PLANS[audience].map(plan => {
-            return (
-              <article
-                key={plan.name}
-                className={`relative flex flex-col rounded-2xl bg-white px-7.5 py-8.5 ${
-                  plan.featured
-                    ? 'border-2 border-primary shadow-[0_24px_60px_rgba(18,33,31,0.16)]'
-                    : 'border border-line shadow-[0_1px_2px_rgba(18,33,31,0.05),0_4px_14px_rgba(18,33,31,0.04)]'
-                }`}
-              >
-                {plan.featured && (
-                  <span className="absolute -top-3.25 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3.5 py-1.5 text-xs font-extrabold tracking-wider text-white uppercase">
-                    Más popular
-                  </span>
-                )}
-                {plan.badge && (
-                  <span className="absolute top-5 right-5 rounded-full bg-primary-soft px-2.75 py-1 text-xs font-bold text-primary">
-                    {plan.badge}
-                  </span>
-                )}
-                <div className="text-xl font-bold text-ink">{plan.name}</div>
-                <p className="mt-1.5 mb-5.5 min-h-10 text-sm leading-snug text-muted">
-                  {plan.desc}
-                </p>
-                <div className="flex items-baseline gap-1.5">
-                  <b className="text-5xl font-bold tracking-[-0.03em] text-ink">
-                    {plan.price}
-                  </b>
-                  {plan.unit && (
-                    <span className="text-base font-semibold text-muted">
-                      {plan.unit}
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1.5 mb-4 min-h-5 text-xs font-semibold text-muted">
-                  {plan.yearly}
-                </p>
-                {plan.intro && (
-                  <p className="mb-3.25 text-sm font-bold text-ink">
-                    {plan.intro}
-                  </p>
-                )}
-                <ul className="mb-6.5 flex flex-1 flex-col gap-3.25">
-                  {plan.items.map(item => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-sm font-medium text-body"
-                    >
-                      <CheckIcon className="mt-0.5 size-4.25 shrink-0 text-verdict-real" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <PublicButton
-                  href={
-                    isSignedIn
-                      ? plan.cta.href
-                      : (plan.cta.signedOutHref ?? plan.cta.href)
-                  }
-                  variant={plan.cta.soft ? 'soft' : 'primary'}
-                  className="w-full"
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
+          <div className="max-w-160">
+            <h2 id="pricing-title" className={sectionTitle}>
+              Gratis para probar, Pro para trabajar
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-body">
+              Sin tarjeta para probar y precios con IVA incluido. El plan Equipo
+              está en acceso anticipado: apúntate y te avisamos en cuanto abra.
+            </p>
+          </div>
+          <div
+            role="group"
+            aria-label="Tipo de cliente"
+            className="flex rounded-lg border border-line-strong p-1"
+          >
+            {AUDIENCES.map(option => {
+              const active = audience === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setAudience(option.value)}
+                  className={`cursor-pointer rounded-md px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                    active
+                      ? 'bg-primary text-white'
+                      : 'text-body hover:text-primary'
+                  }`}
                 >
-                  {plan.cta.label}
-                </PublicButton>
-              </article>
-            );
-          })}
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="grid overflow-hidden rounded-xl border border-line-strong bg-white max-md:divide-y max-md:divide-line-strong md:grid-cols-2 md:divide-x md:divide-line-strong">
+          {PLANS[audience].map(plan => (
+            <article key={plan.name} className="flex flex-col p-6 md:p-10">
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="text-xl font-semibold text-ink">{plan.name}</h3>
+                {plan.badge && (
+                  <span className="text-sm text-muted">{plan.badge}</span>
+                )}
+              </div>
+              <p className="mt-1.5 text-base text-muted md:min-h-12 xl:min-h-6">
+                {plan.desc}
+              </p>
+              <div className="mt-7 flex flex-wrap items-baseline gap-x-2">
+                <b className="font-display text-display-lg font-normal text-ink">
+                  {plan.price}
+                </b>
+                {plan.unit && (
+                  <span className="text-base text-muted">{plan.unit}</span>
+                )}
+              </div>
+              <p className="mt-1 mb-6 text-sm text-muted md:min-h-5">
+                {plan.yearly}
+              </p>
+              <PublicButton
+                href={
+                  isSignedIn
+                    ? plan.cta.href
+                    : (plan.cta.signedOutHref ?? plan.cta.href)
+                }
+                variant={plan.cta.soft ? 'soft' : 'primary'}
+                size="lg"
+                className="w-full"
+              >
+                {plan.cta.label}
+              </PublicButton>
+              {plan.intro && (
+                <p className="mt-8 text-sm font-semibold text-ink">
+                  {plan.intro}
+                </p>
+              )}
+              <ul
+                className={`flex flex-col gap-3 ${plan.intro ? 'mt-4' : 'mt-8'}`}
+              >
+                {plan.items.map(item => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-base leading-snug text-body"
+                  >
+                    <CheckIcon className="mt-0.75 size-4 shrink-0 text-primary" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
       </div>
     </section>

@@ -1,69 +1,52 @@
-import BuildingIcon from '@/assets/Building';
-import CheckIcon from '@/assets/Check';
-import NewspaperIcon from '@/assets/Newspaper';
-import { container } from './container';
+import { container, sectionSpacing, sectionTitle } from './container';
 
 const useCases = [
   {
     title: 'Periodistas y verificadores',
-    body: 'Comprueba afirmaciones de salud antes de publicar y obtén un informe con fuentes citadas que respalda tu fact-check.',
+    body: 'Comprueba una afirmación de salud antes de publicarla y guarda el informe como respaldo de tu verificación.',
     items: [
-      'Verificación en minutos, no en horas',
-      'Informe exportable como evidencia',
+      'Informe en PDF con las fuentes citadas',
+      'Enlace público para compartirlo',
       'Historial de todo lo analizado',
     ],
-    Icon: NewspaperIcon,
   },
   {
     title: 'Salud pública e instituciones',
-    body: 'Integra VeriTrust por API en tu CMS o flujo de monitorización y exporta informes para tus campañas.',
+    body: 'Lleva la verificación a tu gestor de contenidos o a tu sistema de monitorización, y usa los informes en tus campañas.',
     items: [
-      'API con clave propia (plan Institución)',
+      'API con clave propia en el plan Institución',
       'Uso desde asistentes de IA (MCP)',
-      'Acuerdos de tratamiento de datos',
+      'Acuerdo de tratamiento de datos',
     ],
-    Icon: BuildingIcon,
   },
 ];
 
 export default function UseCases() {
   return (
-    <section id="casos" className="bg-ink-deep py-24 text-white max-md:py-18">
+    <section
+      id="casos"
+      aria-labelledby="use-cases-title"
+      className={`bg-surface ${sectionSpacing}`}
+    >
       <div className={container}>
-        <div className="mx-auto mb-14 max-w-170 text-center">
-          <span className="text-sm font-extrabold tracking-[0.12em] text-white/60 uppercase">
-            Casos de uso
-          </span>
-          <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-white md:text-display-md">
-            Hecho para quienes combaten la desinformación
-          </h2>
-          <p className="text-lg leading-relaxed text-white/70">
-            Desde redacciones hasta organismos de salud pública, VeriTrust
-            acelera la verificación sin renunciar al rigor.
-          </p>
-        </div>
-        <div className="grid gap-6 md:grid-cols-2">
-          {useCases.map(uc => (
+        <h2 id="use-cases-title" className={`${sectionTitle} max-w-170`}>
+          Para quienes responden de lo que publican
+        </h2>
+        <div className="mt-12 grid gap-y-12 md:mt-16 md:grid-cols-2 md:divide-x md:divide-line-strong">
+          {useCases.map(useCase => (
             <article
-              key={uc.title}
-              className="rounded-2xl border border-white/10 bg-white/5 p-8.5 transition hover:border-white/20 hover:bg-white/8"
+              key={useCase.title}
+              className="md:first:pr-12 md:last:pl-12 lg:first:pr-16 lg:last:pl-16"
             >
-              <div className="mb-5 grid size-12.5 place-items-center rounded-xl bg-white/10 text-white/80">
-                <uc.Icon className="size-6" />
-              </div>
-              <h3 className="mb-3 text-2xl font-semibold text-white">
-                {uc.title}
+              <h3 className="text-2xl font-semibold tracking-[-0.01em] text-ink">
+                {useCase.title}
               </h3>
-              <p className="mb-4.5 text-sm leading-relaxed text-white/70">
-                {uc.body}
+              <p className="mt-3 max-w-130 text-lg leading-relaxed text-body">
+                {useCase.body}
               </p>
-              <ul className="flex flex-col gap-2.5">
-                {uc.items.map(item => (
-                  <li
-                    key={item}
-                    className="flex items-center gap-2.5 text-sm font-medium text-white/85"
-                  >
-                    <CheckIcon className="size-4.25 shrink-0 text-verdict-real" />
+              <ul className="mt-6 max-w-130 divide-y divide-line-strong border-y border-line-strong text-base text-ink">
+                {useCase.items.map(item => (
+                  <li key={item} className="py-3">
                     {item}
                   </li>
                 ))}

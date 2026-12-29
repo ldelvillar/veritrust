@@ -90,24 +90,6 @@
   --color-verdict-mixed-g2: #db6a28;
   --color-verdict-fake-g1: #e2607a;
   --color-verdict-fake-g2: #d23c5d;
-
-  /* Dark console of the agent mockups in «Cómo funciona»: surfaces, hairlines and text scale */
-  --color-console-panel: #0d3336;
-  --color-console-label: #bcd3d0;
-  --color-console-tag: #9ec5c2;
-  --color-console-line: #173f42;
-  --color-console-edge: #1d4a4d;
-  --color-console-dim: #5d8a87;
-  --color-console-meta: #7fa8a4;
-  --color-console-text: #dcece9;
-  --color-console-bright: #e4f1ef;
-  --color-console-glow: #eafaf4;
-  --color-console-mint: #bfe9d8;
-
-  /* Verdict on a dark background, lightened to keep contrast in the console */
-  --color-verdict-real-on-dark: #5fe0a8;
-  --color-verdict-uncertain-on-dark: #f0c479;
-  --color-verdict-fake-on-dark: #f3899b;
 }
 
 /* The margin belongs to the page, so every printed page has it, not only the first and the last. */
@@ -165,36 +147,6 @@ html {
 
 .animate-fade-in {
   animation: fadeIn 0.6s ease-out forwards;
-}
-
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-slide-in-left {
-  animation: slideInLeft 1.2s ease-out forwards;
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-slide-in-right {
-  animation: slideInRight 1.2s ease-out forwards;
 }
 
 @keyframes spinSlow {
@@ -347,28 +299,28 @@ html {
   }
 }
 
-/* Agent mockup cycle: progress bar and typing caret. */
-@keyframes consoleProgress {
+/* Claims in the landing's sample text, underlined one after another like a corrected proof. */
+@keyframes underline {
   from {
-    width: 0;
-  }
-  to {
-    width: 100%;
+    background-size: 0 0.08em;
   }
 }
 
-.animate-console-progress {
-  animation: consoleProgress linear forwards;
+.animate-underline {
+  background-image: linear-gradient(
+    var(--color-verdict-fake),
+    var(--color-verdict-fake)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.08em;
+  animation: underline 0.7s ease-out backwards;
 }
 
-@keyframes caretBlink {
-  50% {
-    opacity: 0;
+@media (prefers-reduced-motion: reduce) {
+  .animate-underline {
+    animation: none;
   }
-}
-
-.animate-caret {
-  animation: caretBlink 0.9s steps(1) infinite;
 }
 
 ::-webkit-scrollbar {
