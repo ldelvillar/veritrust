@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 
 import LocaleLink from '@/components/LocaleLink';
@@ -7,6 +7,8 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import PublicButton from '@/components/PublicButton';
 import BackButton from '@/app/_components/BackButton';
+import RememberLocale from '@/app/_components/RememberLocale';
+import { DEFAULT_LOCALE } from '@/i18n/locales';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('notFound');
@@ -22,8 +24,11 @@ const shortcuts = [
 
 export default function NotFoundPage() {
   const t = useTranslations();
+  const locale = useLocale();
   return (
     <div className="relative flex min-h-screen flex-col bg-surface-subtle bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(227,238,237,0.5),rgba(255,255,255,0.9))]">
+      {/* An address without a language says nothing about the one its reader wants. */}
+      {locale !== DEFAULT_LOCALE && <RememberLocale locale={locale} />}
       <Header />
       <main className="flex flex-1 flex-col">
         <section

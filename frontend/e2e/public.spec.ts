@@ -177,3 +177,16 @@ for (const path of ['/sw.js', '/missing.png', '/missing.js/contacto']) {
     expect((await request.get(path)).status()).toBe(404);
   });
 }
+
+test('signing in from a page not found in German is in German', async ({
+  page,
+}) => {
+  await page.goto('/de/missing');
+  await page
+    .getByRole('navigation', { name: 'Hauptnavigation' })
+    .getByRole('button', { name: 'Anmelden' })
+    .click();
+
+  await expect(page).toHaveURL(/\/iniciar-sesion/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+});

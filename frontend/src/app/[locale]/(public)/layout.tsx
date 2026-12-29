@@ -18,7 +18,6 @@ export default async function PublicLayout({
 
   return (
     <div className="relative flex min-h-screen flex-col bg-surface-subtle bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(227,238,237,0.5),rgba(255,255,255,0.9))]">
-      {/* Not in the layout above, since a 404 says nothing about the language its reader wants. */}
       <RememberLocale locale={locale} />
       <Header />
       <main className="flex flex-1 flex-col">{children}</main>
