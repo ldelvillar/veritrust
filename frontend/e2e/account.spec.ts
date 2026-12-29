@@ -41,7 +41,7 @@ test('a Pro user sees the MCP server address and the setup steps', async ({
   await expect(card.getByText(/\/mcp$/).first()).toBeVisible();
   await card.getByText('Claude Code', { exact: true }).click();
   await expect(card.getByText('claude mcp add --transport http')).toBeVisible();
-  for (const client of ['Cursor', 'Grok', 'Gemini']) {
+  for (const client of ['Cursor', 'Grok']) {
     await expect(card.getByText(client, { exact: true })).toBeVisible();
   }
   await expect(card.getByText('verify_claim')).toBeVisible();

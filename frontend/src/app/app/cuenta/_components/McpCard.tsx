@@ -120,21 +120,6 @@ function buildClients(
         </>,
       ],
     },
-    {
-      name: 'Gemini',
-      steps: [
-        <>
-          En la web de Gemini, abre los ajustes, entra en las aplicaciones
-          conectadas y añade una personalizada (<em>Custom apps</em>). Por ahora
-          Google solo la ofrece a cuentas personales de Estados Unidos, en
-          inglés y con acceso a Gemini Spark.
-        </>,
-        <>
-          Pega la dirección del servidor e inicia sesión con tu cuenta de
-          VeriTrust.
-        </>,
-      ],
-    },
   ];
 }
 

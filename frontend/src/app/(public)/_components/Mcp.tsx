@@ -9,7 +9,6 @@ import CheckIcon from '@/assets/Check';
 import ClaudeIcon from '@/assets/Claude';
 import ClipboardIcon from '@/assets/Clipboard';
 import CursorIcon from '@/assets/Cursor';
-import GeminiIcon from '@/assets/Gemini';
 import GrokIcon from '@/assets/Grok';
 import Logo from '@/assets/Logo';
 import McpIcon from '@/assets/Mcp';
@@ -47,7 +46,6 @@ const CLIENTS = [
   { name: 'ChatGPT', Icon: ChatGptIcon },
   { name: 'Cursor', Icon: CursorIcon },
   { name: 'Grok', Icon: GrokIcon },
-  { name: 'Gemini', Icon: GeminiIcon },
 ];
 
 const focusRing =
