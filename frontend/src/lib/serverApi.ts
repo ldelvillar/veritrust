@@ -54,5 +54,5 @@ export const fetchPlanServer = cache(() =>
 // Theme saved in the account, so the first paint already wears it.
 export async function fetchThemeServer(): Promise<Theme> {
   const user = await currentUser();
-  return savedTheme(user?.unsafeMetadata) ?? 'system';
+  return savedTheme(user?.unsafeMetadata);
 }

@@ -1,13 +1,7 @@
 'use client';
 
 import { useUser } from '@clerk/nextjs';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useRef,
-  useState,
-} from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
 
 import { savedTheme, type Theme } from '@/lib/theme';
 
@@ -33,31 +27,26 @@ export function useThemeState(initialTheme: Theme): ThemeState {
   const lastChoice = useRef(0);
   const saves = useRef(Promise.resolve());
 
-  const setTheme = useCallback(
-    (theme: Theme) => {
-      if (!user) return Promise.resolve();
-      setError(null);
-      setChosen(theme);
-      const choice = ++lastChoice.current;
-      // One save at a time, so the account ends with the last choice.
-      saves.current = saves.current.then(async () => {
-        if (lastChoice.current !== choice) return;
-        try {
-          await user.updateMetadata({ unsafeMetadata: { theme } });
-        } catch {
-          if (lastChoice.current === choice) setError(SAVE_ERROR);
-        }
-        if (lastChoice.current === choice) setChosen(null);
-      });
-      return saves.current;
-    },
-    [user]
-  );
+  const setTheme = (theme: Theme) => {
+    if (!user) return Promise.resolve();
+    setError(null);
+    setChosen(theme);
+    const choice = ++lastChoice.current;
+    // One save at a time, so the account ends with the last choice.
+    saves.current = saves.current.then(async () => {
+      if (lastChoice.current !== choice) return;
+      try {
+        await user.updateMetadata({ unsafeMetadata: { theme } });
+      } catch {
+        if (lastChoice.current === choice) setError(SAVE_ERROR);
+      }
+      if (lastChoice.current === choice) setChosen(null);
+    });
+    return saves.current;
+  };
 
   // Without a user, before Clerk loads and while signing out, the last theme known stays.
-  const account = user
-    ? (savedTheme(user.unsafeMetadata) ?? 'system')
-    : lastKnown;
+  const account = user ? savedTheme(user.unsafeMetadata) : lastKnown;
   if (account !== lastKnown) setLastKnown(account);
   return {
     theme: chosen ?? account,

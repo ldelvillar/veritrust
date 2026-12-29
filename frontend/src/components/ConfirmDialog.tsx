@@ -107,7 +107,7 @@ export default function ConfirmDialog({
             onClick={onConfirm}
             disabled={isConfirming || confirmDisabled}
             aria-busy={isConfirming}
-            className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-bold text-white transition hover:bg-danger-strong focus:ring-2 focus:ring-danger/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-bold text-white transition hover:bg-danger-fill-strong focus:ring-2 focus:ring-danger/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isConfirming ? (
               <Spinner className="size-4 animate-spin text-white" />
