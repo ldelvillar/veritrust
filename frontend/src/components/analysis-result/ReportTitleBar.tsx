@@ -8,12 +8,14 @@ export const PAGE_BLEED = '-mx-4 -mt-8 px-4 md:-mt-10 md:px-6';
 // Thin bar over the report with its title, its actions under a chevron and, for the owner, sharing.
 export default function ReportTitleBar({
   title,
+  titleLevel: Title = 'h1',
   actions,
   onShare,
   bleed = false,
   completedAt,
 }: {
   title: string;
+  titleLevel?: 'h1' | 'h2';
   actions: MenuAction[];
   onShare?: () => void;
   bleed?: boolean;
@@ -31,12 +33,12 @@ export default function ReportTitleBar({
       <ActionsMenu actions={actions}>
         {/* Below sm the date drops to its own line, so the title keeps its room. */}
         <div className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-1.5">
-          <h1
+          <Title
             className="truncate text-base font-semibold tracking-tight text-ink"
             title={title}
           >
             {title}
-          </h1>
+          </Title>
           <AnalyzedDate at={completedAt} />
         </div>
       </ActionsMenu>

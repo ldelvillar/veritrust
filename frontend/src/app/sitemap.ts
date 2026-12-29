@@ -4,6 +4,7 @@ import { absoluteUrl } from '@/lib/seo';
 const PATHS = [
   '/',
   '/ejemplo',
+  '/bulos/azucar-hiperactividad',
   '/demo',
   '/contacto',
   '/aviso-legal',
