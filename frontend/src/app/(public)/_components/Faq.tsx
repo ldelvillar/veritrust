@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import MinusIcon from '@/assets/Minus';
 import PlusIcon from '@/assets/Plus';
 import { container } from './container';
 
@@ -6,8 +8,8 @@ export const faqEntries = [
     q: '¿Qué es un detector de desinformación médica?',
     a: (
       <>
-        Es una herramienta que analiza contenido sanitario —texto, enlaces o
-        documentos— y estima su credibilidad contrastando cada afirmación con la
+        Es una herramienta que analiza contenido sanitario (texto, enlaces o
+        documentos) y estima su credibilidad contrastando cada afirmación con la
         literatura científica. <strong>VeriTrust</strong> lo hace con un sistema
         multiagente de IA y cita las fuentes utilizadas, para que el resultado
         sea verificable.
@@ -95,30 +97,46 @@ export const faqEntries = [
 
 export default function Faq() {
   return (
-    <section id="faq" className="bg-surface py-24 max-md:py-18">
-      <div className={container}>
-        <div className="mx-auto mb-14 max-w-170 text-center">
-          <span className="text-sm font-extrabold tracking-[0.12em] text-primary uppercase">
-            Preguntas frecuentes
-          </span>
-          <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
+    <section
+      id="faq"
+      aria-labelledby="faq-title"
+      className="bg-surface py-24 max-md:py-18"
+    >
+      <div
+        className={`${container} grid items-start gap-9 lg:grid-cols-[5fr_7fr] lg:gap-20`}
+      >
+        <div className="lg:sticky lg:top-28">
+          <h2
+            id="faq-title"
+            className="max-w-150 font-display text-display-sm font-normal tracking-[-0.005em] text-balance text-ink md:text-display-md"
+          >
             Todo sobre el detector de desinformación médica
           </h2>
-        </div>
-        <div className="mx-auto flex max-w-195 flex-col gap-3.5">
-          {faqEntries.map(item => (
-            <details
-              key={item.q}
-              open={item.open}
-              className="group overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(18,33,31,0.05),0_4px_14px_rgba(18,33,31,0.04)]"
+          <p className="mt-5 text-base text-muted">
+            ¿Tienes otra pregunta?{' '}
+            <Link
+              href="/contacto"
+              className="font-semibold text-primary underline underline-offset-2 hover:text-primary-strong"
             >
-              <summary className="flex cursor-pointer list-none items-center gap-4 px-6 py-5.5 text-lg font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                <span className="flex-1">{item.q}</span>
-                <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-surface text-primary transition group-open:rotate-45 group-open:bg-primary group-open:text-white">
-                  <PlusIcon className="size-3.5" />
-                </span>
+              Escríbenos
+            </Link>
+          </p>
+        </div>
+        <div className="divide-y divide-line-strong border-y border-line-strong">
+          {faqEntries.map(item => (
+            <details key={item.q} open={item.open} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5.5 text-lg leading-snug font-semibold text-ink transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <PlusIcon
+                  aria-hidden="true"
+                  className="size-5 shrink-0 text-primary group-open:hidden"
+                />
+                <MinusIcon
+                  aria-hidden="true"
+                  className="hidden size-5 shrink-0 text-primary group-open:block"
+                />
               </summary>
-              <div className="px-6 pb-6 text-sm leading-relaxed text-muted [&_strong]:font-bold [&_strong]:text-body">
+              <div className="max-w-170 pb-7 text-base leading-relaxed text-body md:pr-11 [&_strong]:font-semibold [&_strong]:text-ink">
                 {item.a}
               </div>
             </details>
