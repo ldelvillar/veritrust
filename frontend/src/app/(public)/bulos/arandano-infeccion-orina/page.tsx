@@ -10,7 +10,7 @@ export const metadata: Metadata = publicMetadata(MYTHS.arandanoCistitis);
 export default function ArandanoInfeccionOrinaPage() {
   return (
     <MythPage
-      myth="arandanoCistitis"
+      myth={MYTHS.arandanoCistitis}
       answer={
         <>
           No hay pruebas de que la cure. Lo que sí tiene respaldo es otra cosa:
@@ -21,10 +21,6 @@ export default function ArandanoInfeccionOrinaPage() {
       report={REPORT}
       reportNote={
         <>
-          <p>
-            Pasamos por VeriTrust la frase «{REPORT.input_text}» el 29 de
-            diciembre de 2026. Este es el informe que generó, sin retoques.
-          </p>
           <p>
             El informe marca la frase como falsa y se apoya en estudios de
             prevención. El matiz que añade el texto de arriba es que la curación

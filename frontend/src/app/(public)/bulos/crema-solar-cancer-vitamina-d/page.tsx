@@ -10,7 +10,7 @@ export const metadata: Metadata = publicMetadata(MYTHS.cremaSolar);
 export default function CremaSolarCancerVitaminaDPage() {
   return (
     <MythPage
-      myth="cremaSolar"
+      myth={MYTHS.cremaSolar}
       answer={
         <>
           No causa cáncer de piel. Usarla a diario sí puede bajar algo la
@@ -19,13 +19,9 @@ export default function CremaSolarCancerVitaminaDPage() {
         </>
       }
       report={REPORT}
+      isLongText
       reportNote={
         <>
-          <p>
-            Escribimos un texto de prueba con las tres afirmaciones y lo pasamos
-            por VeriTrust el 29 de diciembre de 2026. Este es el informe que
-            generó, sin retoques.
-          </p>
           <p>
             En la primera afirmación, el informe cuenta como favorable una
             revisión de 2026 que en realidad trata de cremas caseras. Lo que

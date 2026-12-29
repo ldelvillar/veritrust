@@ -10,7 +10,7 @@ export const metadata: Metadata = publicMetadata(MYTHS.nudillosArtritis);
 export default function CrujirseLosNudillosArtritisPage() {
   return (
     <MythPage
-      myth="nudillosArtritis"
+      myth={MYTHS.nudillosArtritis}
       answer={
         <>
           No parece. Los pocos estudios que lo han comprobado no encuentran más
@@ -20,10 +20,6 @@ export default function CrujirseLosNudillosArtritisPage() {
       report={REPORT}
       reportNote={
         <>
-          <p>
-            Pasamos por VeriTrust la frase «{REPORT.input_text}» el 29 de
-            diciembre de 2026. Este es el informe que generó, sin retoques.
-          </p>
           <p>
             El informe no menciona la hinchazón ni la pérdida de fuerza del
             estudio de 1990, que el texto de arriba añade.

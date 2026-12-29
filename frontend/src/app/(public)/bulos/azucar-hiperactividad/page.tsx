@@ -10,7 +10,7 @@ export const metadata: Metadata = publicMetadata(MYTHS.azucarHiperactividad);
 export default function AzucarHiperactividadPage() {
   return (
     <MythPage
-      myth="azucarHiperactividad"
+      myth={MYTHS.azucarHiperactividad}
       answer={
         <>
           No, según los ensayos controlados. Cuando ni los niños ni sus padres
@@ -21,10 +21,8 @@ export default function AzucarHiperactividadPage() {
       report={REPORT}
       reportNote={
         <p>
-          Pasamos por VeriTrust la frase «{REPORT.input_text}» el 29 de
-          diciembre de 2026. Este es el informe que generó, sin retoques. El
-          texto de arriba añade el experimento de 1994, la recomendación de la
-          OMS y matices de los estudios que el informe no recoge.
+          El texto de arriba añade el experimento de 1994, la recomendación de
+          la OMS y matices de los estudios que el informe no recoge.
         </p>
       }
     >

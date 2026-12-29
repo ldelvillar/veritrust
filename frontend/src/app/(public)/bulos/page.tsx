@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import JsonLd from '@/components/JsonLd';
-import PublicButton from '@/components/PublicButton';
 import { pageJsonLd, publicMetadata } from '@/lib/seo';
+import AnalyzeCta from './_components/AnalyzeCta';
 import { MYTHS, MYTHS_PAGE } from './myths';
 
 export const metadata: Metadata = publicMetadata(MYTHS_PAGE);
@@ -42,12 +42,7 @@ export default function BulosPage() {
       </ul>
 
       <div className="mt-12 text-center">
-        <p className="text-lg text-body">
-          ¿Has leído otra afirmación de salud que no te cuadra?
-        </p>
-        <PublicButton href="/app/analisis" size="lg" className="mt-4">
-          Analizar gratis
-        </PublicButton>
+        <AnalyzeCta />
       </div>
     </div>
   );

@@ -10,7 +10,7 @@ export const metadata: Metadata = publicMetadata(MYTHS.dietaSinGluten);
 export default function DietaSinGlutenPage() {
   return (
     <MythPage
-      myth="dietaSinGluten"
+      myth={MYTHS.dietaSinGluten}
       answer={
         <>
           Para quien no es celíaco, los estudios no encuentran que mejore el
@@ -19,13 +19,9 @@ export default function DietaSinGlutenPage() {
         </>
       }
       report={REPORT}
+      isLongText
       reportNote={
         <>
-          <p>
-            Escribimos un texto de prueba con las tres afirmaciones y lo pasamos
-            por VeriTrust el 29 de diciembre de 2026. Este es el informe que
-            generó, sin retoques.
-          </p>
           <p>
             Sobre las pruebas de la celiaquía, el informe se queda en «Dudoso»
             porque solo encontró una fuente y no era concluyente. Su explicación

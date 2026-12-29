@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 
 import AnalysisResult from '@/components/AnalysisResult';
 import JsonLd from '@/components/JsonLd';
-import PublicButton from '@/components/PublicButton';
 import type { ReportView } from '@/components/analysis-result/types';
 import { ORGANIZATION_ID, pageJsonLd } from '@/lib/seo';
-import { MYTHS, MYTHS_PAGE, type MythKey } from '../myths';
+import { MYTHS_PAGE, type Myth } from '../myths';
+import AnalyzeCta from './AnalyzeCta';
 
 const linkClass =
   'font-medium text-primary underline underline-offset-2 hover:text-primary-strong';
@@ -48,12 +48,20 @@ export function Section({
   );
 }
 
+const longDate = (date: string) =>
+  new Date(date).toLocaleDateString('es-ES', {
+    dateStyle: 'long',
+    timeZone: 'Europe/Madrid',
+  });
+
 interface MythPageProps {
-  myth: MythKey;
+  myth: Myth;
   /** The answer in a sentence or two, shown under the title. */
   answer: ReactNode;
   report: ReportView;
-  /** What was analyzed and what the text adds to the report or corrects in it. */
+  /** Whether the report is on a longer text of ours that joins several claims, not on one sentence. */
+  isLongText?: boolean;
+  /** What the text adds to the report or corrects in it. */
   reportNote: ReactNode;
   children: ReactNode;
 }
@@ -63,20 +71,21 @@ export default function MythPage({
   myth,
   answer,
   report,
+  isLongText = false,
   reportNote,
   children,
 }: MythPageProps) {
-  const page = MYTHS[myth];
-  const jsonLd = pageJsonLd(page, {
-    breadcrumb: page.name,
+  const analyzedOn = longDate(report.created_at);
+  const jsonLd = pageJsonLd(myth, {
+    breadcrumb: myth.name,
     parent: MYTHS_PAGE,
     nodes: [
       {
         '@type': 'Article',
-        headline: page.title,
-        description: page.description,
+        headline: myth.title,
+        description: myth.description,
         inLanguage: 'es-ES',
-        datePublished: '2026-12-29',
+        datePublished: myth.published,
         author: { '@id': ORGANIZATION_ID },
         publisher: { '@id': ORGANIZATION_ID },
       },
@@ -91,16 +100,24 @@ export default function MythPage({
           {MYTHS_PAGE.name}
         </Link>
         <h1 className="mt-3 font-display text-display-sm font-normal tracking-[-0.01em] text-balance text-ink md:text-display-md">
-          {page.title}
+          {myth.title}
         </h1>
         <p className="mt-5 text-xl leading-relaxed text-ink">{answer}</p>
         <p className="mt-3 text-sm text-muted">
-          Publicado el 29 de diciembre de 2026
+          Publicado el {longDate(myth.published)}
         </p>
 
         {children}
 
-        <Section title="El informe de VeriTrust">{reportNote}</Section>
+        <Section title="El informe de VeriTrust">
+          <p>
+            {isLongText
+              ? `Escribimos un texto de prueba con estas afirmaciones y lo pasamos por VeriTrust el ${analyzedOn}.`
+              : `Pasamos por VeriTrust la frase «${report.input_text}» el ${analyzedOn}.`}{' '}
+            Este es el informe que generó, sin retoques.
+          </p>
+          {reportNote}
+        </Section>
       </article>
 
       <div className="mt-8">
@@ -108,12 +125,7 @@ export default function MythPage({
       </div>
 
       <div className="mx-auto mt-12 w-full max-w-3xl border-t border-line pt-8 text-center print:hidden">
-        <p className="text-lg text-body">
-          ¿Has leído otra afirmación de salud que no te cuadra?
-        </p>
-        <PublicButton href="/app/analisis" size="lg" className="mt-4">
-          Analizar gratis
-        </PublicButton>
+        <AnalyzeCta />
         <p className="mt-5 text-sm text-muted">
           También puedes ver{' '}
           <Link href={MYTHS_PAGE.path} className={linkClass}>

@@ -10,7 +10,7 @@ export const metadata: Metadata = publicMetadata(MYTHS.antibioticosGripe);
 export default function AntibioticosGripeResfriadoPage() {
   return (
     <MythPage
-      myth="antibioticosGripe"
+      myth={MYTHS.antibioticosGripe}
       answer={
         <>
           No. La gripe y el resfriado los causan virus, y los antibióticos
@@ -21,10 +21,6 @@ export default function AntibioticosGripeResfriadoPage() {
       report={REPORT}
       reportNote={
         <>
-          <p>
-            Pasamos por VeriTrust la frase «{REPORT.input_text}» el 29 de
-            diciembre de 2026. Este es el informe que generó, sin retoques.
-          </p>
           <p>
             Conviene leerlo con dos matices. Las fuentes que cita sobre la gripe
             tratan sobre todo de cómo se usan los antibióticos, no son ensayos

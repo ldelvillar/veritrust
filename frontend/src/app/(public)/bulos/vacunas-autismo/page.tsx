@@ -10,7 +10,7 @@ export const metadata: Metadata = publicMetadata(MYTHS.vacunasAutismo);
 export default function VacunasAutismoPage() {
   return (
     <MythPage
-      myth="vacunasAutismo"
+      myth={MYTHS.vacunasAutismo}
       answer={
         <>
           No. Estudios que han seguido a cientos de miles de niños no encuentran
@@ -20,10 +20,6 @@ export default function VacunasAutismoPage() {
       report={REPORT}
       reportNote={
         <>
-          <p>
-            Pasamos por VeriTrust la frase «{REPORT.input_text}» el 29 de
-            diciembre de 2026. Este es el informe que generó, sin retoques.
-          </p>
           <p>
             El informe incluye dos artículos críticos con las vacunas. Uno{' '}
             <Source href="https://doi.org/10.1016/j.jtemb.2021.126764">

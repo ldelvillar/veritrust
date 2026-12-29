@@ -10,7 +10,7 @@ export const metadata: Metadata = publicMetadata(MYTHS.movilesCancer);
 export default function MovilesCancerPage() {
   return (
     <MythPage
-      myth="movilesCancer"
+      myth={MYTHS.movilesCancer}
       answer={
         <>
           No hay pruebas de que lo haga. Los estudios más amplios no encuentran
@@ -21,10 +21,6 @@ export default function MovilesCancerPage() {
       report={REPORT}
       reportNote={
         <>
-          <p>
-            Pasamos por VeriTrust la frase «{REPORT.input_text}» el 29 de
-            diciembre de 2026. Este es el informe que generó, sin retoques.
-          </p>
           <p>
             El texto de arriba añade la revisión encargada por la OMS y la
             clasificación de 2011, que el informe no recoge.
