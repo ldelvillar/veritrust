@@ -145,43 +145,43 @@
 
     --color-primary: #6cc5bf;
     --color-primary-strong: #a5e4df;
-    --color-primary-soft: #173a3a;
-    --color-primary-soft-strong: #1f4a4a;
-    --color-border: #e8efed26;
+    --color-primary-soft: #132d2d;
+    --color-primary-soft-strong: #1b3d3d;
+    --color-border: #edeeee26;
     --color-primary-fill: #17706f;
     --color-primary-fill-strong: #125a5a;
     --color-accent: #54b0aa;
 
-    --color-ink: #e8efed;
-    --color-body: #c9d5d2;
-    --color-muted: #a3b5b1;
-    --color-faint: #8b9e9a;
+    --color-ink: #edeeee;
+    --color-body: #d0d3d3;
+    --color-muted: #a9aeae;
+    --color-faint: #909696;
 
-    --color-line: #263533;
-    --color-line-strong: #374a47;
-    --color-surface: #0c1514;
-    --color-surface-subtle: #101a19;
-    --color-card: #16211f;
+    --color-line: #252727;
+    --color-line-strong: #383b3b;
+    --color-surface: #0a0b0b;
+    --color-surface-subtle: #0e0f0f;
+    --color-card: #141515;
     --color-scrim: #000;
-    --color-ink-deep: #0d3235;
+    --color-ink-deep: #0a2829;
 
-    --color-skeleton: #1f2d2a;
-    --color-skeleton-shine: #2a3b38;
+    --color-skeleton: #1e2020;
+    --color-skeleton-shine: #2b2e2e;
 
-    --color-verdict-real-soft: #12362a;
+    --color-verdict-real-soft: #0f2c22;
     --color-verdict-real-ink: #5fe0a8;
-    --color-verdict-uncertain-soft: #3a2d14;
+    --color-verdict-uncertain-soft: #30250f;
     --color-verdict-uncertain-ink: #f0c479;
-    --color-verdict-mixed-soft: #3f2617;
+    --color-verdict-mixed-soft: #341f12;
     --color-verdict-mixed-ink: #f4a577;
-    --color-verdict-fake-soft: #421f28;
+    --color-verdict-fake-soft: #381a21;
     --color-verdict-fake-ink: #f593a4;
 
-    --color-danger-soft: #42201b;
+    --color-danger-soft: #381a16;
     --color-danger-ink: #f79a8b;
-    --color-success-soft: #17361f;
+    --color-success-soft: #122c19;
     --color-success-ink: #7ad794;
-    --color-warning-soft: #3a2a0e;
+    --color-warning-soft: #2c200a;
     --color-warning-ink: #f7bd5c;
 
     --color-db-pubmed: #9cc0ef;
