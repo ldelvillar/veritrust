@@ -5,7 +5,9 @@ import httpx
 from app.utils.llm import _RetryingChatMistralAI
 
 
-def mistral_reply(message: dict | None = None) -> httpx.Response:
+def mistral_reply(
+    message: dict | None = None, *, finish_reason: str = "stop"
+) -> httpx.Response:
     """A chat completion whose assistant message is ``message``, a plain "hola" by default."""
     return httpx.Response(
         200,
@@ -17,7 +19,7 @@ def mistral_reply(message: dict | None = None) -> httpx.Response:
                 {
                     "index": 0,
                     "message": message or {"role": "assistant", "content": "hola"},
-                    "finish_reason": "stop",
+                    "finish_reason": finish_reason,
                 }
             ],
             "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2},

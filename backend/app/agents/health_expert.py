@@ -2,6 +2,7 @@
 
 import logging
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import replace
 from functools import lru_cache
@@ -10,7 +11,7 @@ from typing import Annotated, Any
 from langchain_core.exceptions import OutputParserException
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_core.runnables import Runnable
+from langchain_core.runnables import Runnable, RunnableLambda
 from pydantic import (
     BaseModel,
     BeforeValidator,
@@ -142,20 +143,22 @@ _ReportAnswer = create_model(
         _Sentence,
         Field(
             ...,
-            description="Titular del informe, de 60 a 70 caracteres y sin punto final.",
+            description="Titular del informe, de 60 a 70 caracteres, unas 10 palabras como mucho, y sin punto final.",
         ),
     ),
     **_summary_fields(),
 )
 
 
-# One reason per claim, which Ollama enforces; a reason Mistral leaves out drops every reason, and is logged.
+# One reason per claim, which Ollama enforces; one that Mistral leaves out or writes for another claim is dropped and logged.
 REPORT = NumberedAnswers(
     name="HealthExpertReport",
     field="reason",
     answer=_Sentence,
-    description="Por qué la afirmación {n} recibe su veredicto, según las fuentes, sin repetir la afirmación ni su veredicto.",
+    description="Por qué la afirmación copiada en claim_{n} recibe su veredicto, según las fuentes, sin repetir la afirmación ni su veredicto.",
     base=_ReportAnswer,
+    # By number alone, Mistral often wrote reasons under other claims.
+    copied=("claim", "Texto de la afirmación {n}, copiado tal cual y sin traducir."),
 )
 
 
@@ -198,7 +201,7 @@ def _build_evidence_block(
     return prompt.evidence_sources.format(listing="\n".join(lines))
 
 
-# The second try only completes the report of a decided Verdict, so it gets few retries and 30 s, three times what Mistral took for 8 Claims.
+# The second try only completes the report of a decided Verdict, so it gets few retries and 30 s, about twice what Mistral takes for 8 Claims.
 _SECOND_TRY_TIMEOUT_SECONDS = 30
 _SECOND_TRY_MAX_RETRIES = 1
 
@@ -218,9 +221,19 @@ def get_health_expert_llm(second_try: bool = False) -> BaseChatModel:
 @lru_cache(maxsize=16)
 def get_report_chain(claims: int, second_try: bool = False) -> Runnable[Any, Any]:
     """Return the report chain for ``claims`` claims, cached by count and try."""
-    return get_health_expert_llm(second_try).with_structured_output(
-        REPORT.schema(claims)
-    )
+    llm, schema = get_health_expert_llm(second_try), REPORT.schema(claims)
+    if get_settings().llm_provider_name() != "mistral":
+        return llm.with_structured_output(schema)
+    # As a tool call, its default, Mistral often split the report into several calls or added fields.
+    return llm.with_structured_output(
+        schema, method="json_schema", include_raw=True
+    ) | RunnableLambda(_uncut)
+
+
+def _uncut(output: dict[str, Any]) -> Any:
+    """The parsed answer, or ``None`` if the token limit cut it, since the parser completes a cut one."""
+    cut = output["raw"].response_metadata.get("finish_reason") == "length"
+    return None if cut else output["parsed"]
 
 
 def _clean(text: str) -> str:
@@ -238,7 +251,15 @@ def _headline(raw: str) -> str | None:
     return headline
 
 
-def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
+def _words(text: str) -> list[str]:
+    """The words, figures and comparison signs of a text in order, which a faithful copy keeps whatever its case, quotes or spacing."""
+    normal = unicodedata.normalize("NFKC", text).casefold()
+    return re.findall(r"\w+|[<>≤≥=+]", normal)
+
+
+def _report(
+    answer: Any, claims: Sequence[str], numbers: Sequence[int]
+) -> Report | None:
     """The validated answer as a Report citing only Sources the model was shown, or ``None`` when nothing usable is left."""
     known = set(numbers)
     summary = []
@@ -252,17 +273,19 @@ def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
             if source in known
         )
         summary.append(SummaryPoint(text=text, sources=tuple(s - 1 for s in cited)))
+    copies = REPORT.copies(answer, len(claims))
+    # The model may order the reasons its own way, so one counts only after an exact copy of its claim, unless there is a single claim.
     reasons = tuple(
-        _clean(reason) or None for reason in REPORT.in_order(answer, claims)
+        (_clean(reason) or None)
+        if len(claims) == 1 or _words(copy) == _words(_neutralize_delimiters(claim))
+        else None
+        for claim, copy, reason in zip(
+            claims, copies, REPORT.in_order(answer, len(claims)), strict=True
+        )
     )
     missing = [n for n, reason in enumerate(reasons, start=1) if reason is None]
     if missing:
-        # A reason left out may sit merged into another claim's, so none can be trusted to match its claim.
-        logger.warning(
-            "[Experto] Falta el porqué de las afirmaciones %s; se descartan todos",
-            missing,
-        )
-        reasons = (None,) * claims
+        logger.warning("[Experto] Falta el porqué de las afirmaciones %s", missing)
     if not summary and not any(reasons):
         return None
     return Report(
@@ -271,7 +294,10 @@ def _report(answer: Any, claims: int, numbers: Sequence[int]) -> Report | None:
 
 
 def _ask(
-    chain: Runnable[Any, Any], messages: list, claims: int, numbers: Sequence[int]
+    chain: Runnable[Any, Any],
+    messages: list,
+    claims: Sequence[str],
+    numbers: Sequence[int],
 ) -> Report | None:
     """Ask the model for the report once, or ``None`` when its answer is unusable."""
     try:
@@ -283,12 +309,12 @@ def _ask(
 
 
 def _second_try(
-    first: Report | None, messages: list, claims: int, numbers: Sequence[int]
+    first: Report | None, messages: list, claims: Sequence[str], numbers: Sequence[int]
 ) -> Report | None:
     """Ask once more and complete the first report with the answer, or keep it as it was if that fails."""
     logger.warning("[Experto] Informe incompleto; se pide otra vez")
     try:
-        chain = get_report_chain(claims, second_try=True)
+        chain = get_report_chain(len(claims), second_try=True)
         second = _ask(chain, messages, claims, numbers)
     except Exception:
         # The Verdict is already decided, so no failure of this optional call may lose it.
@@ -299,14 +325,22 @@ def _second_try(
     return Report(
         headline=first.headline or second.headline,
         summary=first.summary or second.summary,
-        reasons=second.reasons,
+        # A complete set is preferred, since a reason missing from the first may sit merged into another.
+        reasons=second.reasons
+        if all(second.reasons)
+        else tuple(
+            kept or added
+            for kept, added in zip(first.reasons, second.reasons, strict=True)
+        ),
     )
 
 
-def _write_report(messages: list, claims: int, numbers: Sequence[int]) -> Report | None:
-    """Ask for the report, and once more if it comes back unusable or without its reasons."""
-    report = _ask(get_report_chain(claims), messages, claims, numbers)
-    incomplete = report is None or not any(report.reasons)
+def _write_report(
+    messages: list, claims: Sequence[str], numbers: Sequence[int]
+) -> Report | None:
+    """Ask for the report, and once more if it comes back unusable or without any of its reasons."""
+    report = _ask(get_report_chain(len(claims)), messages, claims, numbers)
+    incomplete = report is None or not all(report.reasons)
     # Self-hosted Ollama enforces the schema and queues calls behind other analyses, so it gets no second try.
     if incomplete and get_settings().llm_provider_name() != "ollama":
         report = _second_try(report, messages, claims, numbers)
@@ -385,7 +419,9 @@ def health_expert(state: AgentState, prompts: Prompts) -> AgentState:
 
     logger.info("[Experto] Generando informe médico")
     report = _write_report(
-        [system_prompt, expert_message], len(explained), list(numbers.values())
+        [system_prompt, expert_message],
+        [verdict.claims[p].text for p in explained],
+        list(numbers.values()),
     )
     if report:
         reasons: list[str | None] = [None] * len(claims)
