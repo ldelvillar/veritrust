@@ -51,7 +51,8 @@ function Evidence() {
   return (
     <div>
       <p className={label}>
-        12 resultados, 8 descartados por tratar de otro tema, 4 fuentes
+        12 resultados, 8 descartados por tratar de otro tema, {sources.length}{' '}
+        fuentes
       </p>
       <ul className="mt-3 divide-y divide-line border-y border-line">
         {sources.map(source => {

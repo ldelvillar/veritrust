@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Logo from '@/assets/Logo';
+import Wordmark from '@/components/Wordmark';
 
 const columns = [
   {
@@ -45,9 +46,7 @@ export default function Footer() {
           <div>
             <Link href="/" className="flex items-center gap-2">
               <Logo className="size-4.75" fill="currentColor" />
-              <span className="font-display text-2xl leading-none text-white italic">
-                VeriTrust
-              </span>
+              <Wordmark className="text-2xl text-white" />
             </Link>
             <p className="mt-4 max-w-70 text-sm leading-relaxed text-white/60">
               Detector de desinformación médica. Contrasta cada afirmación con

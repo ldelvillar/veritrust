@@ -56,7 +56,7 @@ export default function Header() {
           onClick={closeMenu}
         >
           <Logo className="size-4.75" />
-          <Wordmark className="text-2xl" />
+          <Wordmark className="text-2xl text-ink" />
         </Link>
 
         <div className="mx-auto hidden items-center gap-1 md:flex">
@@ -114,7 +114,7 @@ export default function Header() {
               onClick={closeMenu}
             >
               <Logo className="size-4.75" />
-              <Wordmark className="text-2xl" />
+              <Wordmark className="text-2xl text-ink" />
             </Link>
             <button
               type="button"

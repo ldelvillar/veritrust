@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import Arrow from '@/assets/Arrow';
 import PublicButton from '@/components/PublicButton';
@@ -5,26 +6,24 @@ import {
   getStanceInfo,
   VERDICT_LABEL,
 } from '@/components/analysis-result/format';
+import { annotate } from '@/lib/claimSpans';
+import { groupSourcesByClaim, stanceForClaim } from '@/lib/evidence';
 import { SAMPLE_REPORT } from '../_data/sampleReport';
 import { container } from './container';
 
-const text = SAMPLE_REPORT.input_text;
+const { segments } = annotate(SAMPLE_REPORT.input_text, SAMPLE_REPORT.claims);
 
-/** Each claim of the sample report, with its place in the text and the source that settles it. */
-const notes = SAMPLE_REPORT.claims.map((claim, i) => {
-  const { excerpt } = claim;
-  const start = text.indexOf(excerpt);
+/** Each claim of the sample report with the quoted source that settles it. */
+const notes = groupSourcesByClaim(
+  SAMPLE_REPORT.claims,
+  SAMPLE_REPORT.sources
+).groups.map(({ claim, sources }, i) => {
+  const source = sources.find(candidate => candidate.quote_es);
   return {
     n: i + 1,
-    excerpt,
-    start,
-    end: start + excerpt.length,
     verdict: claim.verdict,
-    source: SAMPLE_REPORT.sources.find(
-      source =>
-        source.quote_es &&
-        source.statements.some(statement => statement.claim_index === i)
-    ),
+    source,
+    stance: source && getStanceInfo(stanceForClaim(source, i))?.text,
   };
 });
 
@@ -32,21 +31,23 @@ const notes = SAMPLE_REPORT.claims.map((claim, i) => {
 function MarkedText() {
   return (
     <p className="font-display text-display-sm text-ink md:text-display-md lg:text-display-lg lg:leading-tight">
-      {notes.map((note, i) => (
-        <span key={note.n}>
-          {text.slice(notes[i - 1]?.end ?? 0, note.start)}
-          <mark
-            className="animate-underline bg-transparent text-ink"
-            style={{ animationDelay: `${300 + i * 700}ms` }}
-          >
-            {note.excerpt}
-          </mark>
-          <sup className="top-0 ml-1 align-super font-sans text-sm font-semibold text-verdict-fake-ink">
-            {note.n}
-          </sup>
-        </span>
-      ))}
-      {text.slice(notes.at(-1)?.end ?? 0)}
+      {segments.map(segment =>
+        segment.claim === undefined ? (
+          segment.text
+        ) : (
+          <Fragment key={segment.claim}>
+            <mark
+              className="animate-underline bg-transparent text-ink"
+              style={{ animationDelay: `${300 + segment.claim * 700}ms` }}
+            >
+              {segment.text}
+            </mark>
+            <sup className="top-0 ml-1 align-super font-sans text-sm font-semibold text-verdict-fake-ink">
+              {segment.claim + 1}
+            </sup>
+          </Fragment>
+        )
+      )}
     </p>
   );
 }
@@ -136,16 +137,15 @@ export default function Hero() {
                     <p className="mt-3 text-sm leading-snug text-muted">
                       <a
                         lang="en"
-                        href={note.source.url}
+                        href={note.source.url ?? undefined}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="underline decoration-line-strong underline-offset-3 transition-colors hover:text-primary hover:decoration-primary"
                       >
                         {note.source.title}
                       </a>{' '}
-                      {note.source.year}.{' '}
-                      {getStanceInfo(note.source.statements[0].stance)?.text} la
-                      afirmación. Traducción automática del inglés.
+                      {note.source.year}. {note.stance} la afirmación.
+                      Traducción automática del inglés.
                     </p>
                   </div>
                 )}

@@ -1,5 +1,5 @@
 import PlusIcon from '@/assets/Plus';
-import { container, sectionSpacing, sectionTitle } from './container';
+import { sectionSpacing, sectionTitle, splitContainer } from './container';
 
 export const faqEntries = [
   {
@@ -96,9 +96,7 @@ export const faqEntries = [
 export default function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className={sectionSpacing}>
-      <div
-        className={`${container} grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16`}
-      >
+      <div className={splitContainer}>
         <h2 id="faq-title" className={`${sectionTitle} max-w-100`}>
           Preguntas frecuentes
         </h2>

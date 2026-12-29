@@ -286,19 +286,6 @@ html {
   animation: flash 1.4s ease-out;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-flash {
-    animation-name: flashStill;
-  }
-
-  .skeleton,
-  .animate-thinking,
-  .animate-pulse-ring::after,
-  .animate-typing-dot {
-    animation: none;
-  }
-}
-
 /* Claims in the landing's sample text, underlined one after another like a corrected proof. */
 @keyframes underline {
   from {
@@ -318,6 +305,14 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-flash {
+    animation-name: flashStill;
+  }
+
+  .skeleton,
+  .animate-thinking,
+  .animate-pulse-ring::after,
+  .animate-typing-dot,
   .animate-underline {
     animation: none;
   }

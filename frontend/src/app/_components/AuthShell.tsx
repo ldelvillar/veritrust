@@ -12,7 +12,7 @@ export default function AuthShell({
       <div className="flex items-center justify-between gap-3.5">
         <Link href="/" className="flex items-center gap-2.25">
           <Logo className="size-4.75" />
-          <Wordmark className="text-2xl" />
+          <Wordmark className="text-2xl text-ink" />
         </Link>
         <Link
           href="/"

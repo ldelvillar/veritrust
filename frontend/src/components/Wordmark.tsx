@@ -2,7 +2,7 @@
 export default function Wordmark({ className }: { className: string }) {
   return (
     <span
-      className={`translate-y-px font-display leading-none font-normal text-ink italic ${className}`}
+      className={`translate-y-px font-display leading-none font-normal italic ${className}`}
     >
       VeriTrust
     </span>

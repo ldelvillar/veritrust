@@ -88,7 +88,7 @@ function Brand({
         onClick={onNavigate}
         className="flex items-center"
       >
-        <Wordmark className="text-xl" />
+        <Wordmark className="text-xl text-ink" />
       </Link>
       {onCollapse && (
         <button
@@ -480,7 +480,7 @@ export default function Sidebar() {
           )}
         </button>
         <Link href="/app/analisis" className="flex items-center">
-          <Wordmark className="text-base" />
+          <Wordmark className="text-base text-ink" />
         </Link>
       </div>
 
