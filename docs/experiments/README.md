@@ -289,5 +289,6 @@ closed era:
 - 2026-12-26 Europe PMC: picking the best of 100 papers — adopted in its second version
 - 2026-12-28 Judging an article on its main Claims — rejected
 - 2026-12-28 Extractor wording for headlines and reported Claims — misses its bar by one, not adopted
+- 2026-12-29 Verdicts under the new extractor wording — passes its bar on tuning articles, not adopted yet
 - 2026-12-28 Article runs with recorded Claims and Evidence — Claims repeat, Verdicts still do not
 - 2026-12-28 A second reading of the Sources against a Claim — rejected
