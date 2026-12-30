@@ -200,13 +200,13 @@ export default function HelpSearch({
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        <span className="text-xs font-bold text-white/70">{t('popular')}</span>
+        <span className="text-xs font-bold text-white/85">{t('popular')}</span>
         {popular.map(term => (
           <button
             key={term}
             type="button"
             onClick={() => focusPopular(term)}
-            className="rounded-full border border-white/16 bg-white/14 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/24"
+            className="rounded-full border border-white/16 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:border-white/50"
           >
             {term}
           </button>

@@ -337,7 +337,7 @@
       "download": "Original herunterladen",
       "retryDownload": "Download wiederholen",
       "filename": "dokument",
-      "markLabel": "{text} (Behauptung {number}: {verdict}. Zu den Belegen)",
+      "markLabel": "(Behauptung {number}: {verdict}. Zu den Belegen)",
       "less": "Weniger anzeigen",
       "more": "{count, plural, =0 {Ganzen Text anzeigen} one {Ganzen Text anzeigen · # Behauptung markiert} other {Ganzen Text anzeigen · # Behauptungen markiert}}",
       "legendHint": "Wählen Sie eine Behauptung, um ihre Belege zu sehen",

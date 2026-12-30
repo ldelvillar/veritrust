@@ -337,7 +337,7 @@
       "download": "Download original",
       "retryDownload": "Prøv download igen",
       "filename": "dokument",
-      "markLabel": "{text} (påstand {number}: {verdict}. Gå til evidensen)",
+      "markLabel": "(påstand {number}: {verdict}. Gå til evidensen)",
       "less": "Vis mindre",
       "more": "{count, plural, =0 {Vis hele teksten} one {Vis hele teksten · # påstand markeret} other {Vis hele teksten · # påstande markeret}}",
       "legendHint": "Vælg en påstand for at se evidensen",

@@ -337,7 +337,7 @@
       "download": "Ladda ner original",
       "retryDownload": "Försök ladda ner igen",
       "filename": "dokument",
-      "markLabel": "{text} (påstående {number}: {verdict}. Gå till evidensen)",
+      "markLabel": "(påstående {number}: {verdict}. Gå till evidensen)",
       "less": "Visa mindre",
       "more": "{count, plural, =0 {Visa hela texten} one {Visa hela texten · # påstående markerat} other {Visa hela texten · # påståenden markerade}}",
       "legendHint": "Välj ett påstående för att se evidensen",

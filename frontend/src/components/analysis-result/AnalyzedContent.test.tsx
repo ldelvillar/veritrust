@@ -94,12 +94,12 @@ describe('AnalyzedContent', () => {
     expect(section).toHaveTextContent(/La vitamina C previene el resfriado/);
     expect(
       within(section).getByRole('link', {
-        name: 'previene el resfriado (afirmación 1: Falso. Ir a su evidencia)',
+        name: /^previene el resfriado ?\(afirmación 1: Falso. Ir a su evidencia\)$/,
       })
     ).toHaveAttribute('href', '#claim-0');
     expect(
       within(section).getByRole('link', {
-        name: 'el zinc lo cura (afirmación 2: Dudoso. Ir a su evidencia)',
+        name: /^el zinc lo cura ?\(afirmación 2: Dudoso. Ir a su evidencia\)$/,
       })
     ).toHaveAttribute('href', '#claim-1');
   });

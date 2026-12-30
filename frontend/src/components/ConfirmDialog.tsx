@@ -1,9 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useId, useRef } from 'react';
+import { useRef } from 'react';
 import Spinner from '@/assets/Spinner';
 import Warning from '@/assets/Warning';
+import Dialog from '@/components/Dialog';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -31,70 +32,22 @@ export default function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const t = useTranslations('common');
-  const titleId = useId();
-  const descriptionId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isConfirming) onCancel();
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, isConfirming, onCancel]);
-
-  useEffect(() => {
-    if (open) cancelRef.current?.focus();
-  }, [open]);
 
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim/50 p-4"
-      onClick={() => {
-        if (!isConfirming) onCancel();
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-        onClick={event => event.stopPropagation()}
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl"
-      >
-        <div className="flex items-start gap-4">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-soft">
-            <Warning className="size-5 text-danger-ink" />
-          </span>
-          <div className="min-w-0">
-            <h2
-              id={titleId}
-              className="text-lg font-black tracking-tight text-ink"
-            >
-              {title}
-            </h2>
-            <p
-              id={descriptionId}
-              className="mt-1 text-sm font-medium text-muted"
-            >
-              {description}
-            </p>
-          </div>
-        </div>
-
-        {errorMessage ? (
-          <p
-            role="alert"
-            className="mt-4 text-sm font-semibold text-danger-ink"
-          >
-            {errorMessage}
-          </p>
-        ) : null}
-
-        <div className="mt-6 flex justify-end gap-3">
+    <Dialog
+      Icon={Warning}
+      tone="danger"
+      title={title}
+      description={description}
+      busy={isConfirming}
+      initialFocus={cancelRef}
+      onClose={onCancel}
+      error={errorMessage}
+      actions={
+        <>
           <button
             ref={cancelRef}
             type="button"
@@ -116,8 +69,8 @@ export default function ConfirmDialog({
             ) : null}
             {confirmLabel ?? t('delete')}
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }

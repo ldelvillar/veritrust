@@ -18,7 +18,7 @@ export default function HelpHero({ articles, faq, popular }: HelpHeroProps) {
       <div className="pointer-events-none absolute -bottom-36 left-[38%] size-64 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,.5),transparent_60%)]" />
 
       <div className="relative z-10 max-w-150">
-        <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-bold tracking-widest uppercase">
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold tracking-widest uppercase">
           {t('metaTitle')}
         </span>
         <h1 className="mb-2.5 text-3xl leading-[1.08] font-bold tracking-[-0.025em] text-white md:text-4xl">

@@ -337,7 +337,7 @@
       "download": "Last ned original",
       "retryDownload": "Prøv nedlastingen på nytt",
       "filename": "dokument",
-      "markLabel": "{text} (påstand {number}: {verdict}. Gå til dokumentasjonen)",
+      "markLabel": "(påstand {number}: {verdict}. Gå til dokumentasjonen)",
       "less": "Vis mindre",
       "more": "{count, plural, =0 {Vis hele teksten} one {Vis hele teksten · # påstand markert} other {Vis hele teksten · # påstander markert}}",
       "legendHint": "Velg en påstand for å se dokumentasjonen",
