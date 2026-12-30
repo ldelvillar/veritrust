@@ -499,11 +499,15 @@ class AnalysisRunner:
         if not orphan_ids:
             return 0
 
-        count = await transitions.fail_stale(
-            analysis_ids=orphan_ids,
-            older_than_seconds=threshold,
-            error_code=ErrorCode.SERVICE_UNAVAILABLE.value,
-        )
+        try:
+            count = await transitions.fail_stale(
+                analysis_ids=orphan_ids,
+                older_than_seconds=threshold,
+                error_code=ErrorCode.SERVICE_UNAVAILABLE.value,
+            )
+        except DatabaseError as exc:
+            await self._watch(ErrorCode.INTERNAL, cause=exc)
+            raise
         if count:
             logger.warning("Se marcaron %d análisis huérfanos como failed", count)
             await self._watch(ErrorCode.SERVICE_UNAVAILABLE, count=count)
@@ -535,7 +539,13 @@ class AnalysisRunner:
                 return await self._settle(analysis_id, won, None, notify_email)
 
         # A DB failure here bubbles up to arq, leaving the row pending for the reaper.
-        won = await transitions.fail(analysis_id=analysis_id, error_code=result.value)
+        try:
+            won = await transitions.fail(
+                analysis_id=analysis_id, error_code=result.value
+            )
+        except DatabaseError as exc:
+            await self._watch(ErrorCode.INTERNAL, cause=exc)
+            raise
         return await self._settle(analysis_id, won, result, notify_email, cause)
 
     async def _settle(

@@ -908,6 +908,22 @@ async def test_the_monitor_hears_of_reaped_orphans(
     assert monitor.ended == [(ErrorCode.SERVICE_UNAVAILABLE, 2)]
 
 
+async def test_the_monitor_hears_when_the_database_refuses_every_close(
+    db_pool, db_faults, intake, queue, runner, monitor
+):
+    orphan = await _submit(intake)
+    queue.finish(orphan)
+    await _age(db_pool, orphan)
+    db_faults.fail_on("SET status = 'failed'")
+
+    with pytest.raises(DatabaseError):
+        await runner.run(orphan, _returning(RuntimeError("grafo roto")))
+    with pytest.raises(DatabaseError):
+        await runner.reap_orphans()
+
+    assert monitor.ended == [(ErrorCode.INTERNAL, 1), (ErrorCode.INTERNAL, 1)]
+
+
 async def test_a_failing_monitor_never_undoes_the_verdict(
     db_pool, intake, queue, notifier
 ):

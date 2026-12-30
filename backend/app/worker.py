@@ -74,8 +74,8 @@ async def _input_text(run: AnalysisRun) -> str:
     else:
         return content.text
 
-    # Store what is actually analysed, the text already cut to the Plan's cap.
-    text = text[: content.max_chars]
+    # Store what is actually analysed, already cut to the Plan's cap and without the NULs Postgres refuses.
+    text = text.replace("\x00", "")[: content.max_chars]
     await run.keep_input_text(text)
     return text
 
@@ -198,6 +198,11 @@ async def reap_orphaned_analyses(ctx: dict) -> None:
     await ctx["analysis_runner"].reap_orphans()
 
 
+async def send_failure_alerts(ctx: dict) -> None:
+    """Cron that emails the team the due failure alerts."""
+    await ctx["failure_alerts"].send_due()
+
+
 async def prune_deleted_users(ctx: dict) -> None:
     """Cron that forgets the account deletions older than their retention."""
     try:
@@ -221,10 +226,11 @@ async def startup(ctx: dict) -> None:
     ctx["verification_system"] = create_graph(prompts, literature)
     ctx["pipeline"] = describe_pipeline(prompts)
     ctx["evidence_system"] = create_evidence_graph(prompts, literature)
+    ctx["failure_alerts"] = FailureAlerts(ctx["redis"], send_operator_alert)
     ctx["analysis_runner"] = AnalysisRunner(
         queue=ArqAnalysisQueue(ctx["redis"]),
         notifier=ResendNotifier(),
-        monitor=FailureAlerts(ctx["redis"], send_operator_alert),
+        monitor=ctx["failure_alerts"],
         run_timeout_seconds=settings.analysis_job_timeout_seconds,
         stale_after_seconds=settings.analysis_stale_after_seconds,
     )
@@ -252,6 +258,7 @@ class WorkerSettings:
     ]
     cron_jobs = [
         cron(reap_orphaned_analyses, second=0),  # About once a minute.
+        cron(send_failure_alerts, second=30),  # About once a minute.
         cron(prune_deleted_users, hour=4, minute=0, second=0),  # Daily.
     ]
     on_startup = startup

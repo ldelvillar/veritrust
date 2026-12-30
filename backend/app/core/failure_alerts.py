@@ -1,18 +1,17 @@
 """Alerts to the operator when Runs fail because of our services and not of what the user sent."""
 
-import logging
 from collections.abc import Awaitable, Callable
 
 from arq.connections import ArqRedis
 
 from app.schemas.errors import ErrorCode
 
-logger = logging.getLogger(__name__)
-
 # A lone failure can be a passing glitch, so only a run of them is worth an email.
 FAILURES_BEFORE_ALERT = 3
 # While the same problem goes on, it is repeated once a day.
 REPEAT_AFTER_SECONDS = 24 * 60 * 60
+# Shortest time between two emails about the same kind of problem, even if analyses finish in between.
+MIN_GAP_SECONDS = 60 * 60
 
 # Failures of our services, as opposed to a page or file we cannot read or a text without claims.
 _SERVICE_FAILURES = frozenset(
@@ -28,12 +27,12 @@ _REJECTION_BY_STATUS = {401: _KEY_REJECTED, 402: _NO_CREDIT, 403: _KEY_REJECTED}
 _MESSAGES = {
     _KEY_REJECTED: (
         "El proveedor de LLM rechaza la clave",
-        "El proveedor de LLM ha rechazado nuestra clave de API, así que ningún análisis puede terminar. "
+        "El proveedor de LLM ha rechazado nuestra clave de API, así que los análisis fallan. "
         "Comprueba que la clave de backend/.env sigue activa.",
     ),
     _NO_CREDIT: (
         "El proveedor de LLM no tiene saldo",
-        "El proveedor de LLM ha rechazado una petición por falta de pago, así que ningún análisis puede terminar. "
+        "El proveedor de LLM ha rechazado una petición por falta de pago, así que los análisis fallan. "
         "Revisa el saldo y el límite de gasto de la cuenta.",
     ),
     _STREAK: (
@@ -49,6 +48,11 @@ SendAlert = Callable[[str, str], Awaitable[bool]]
 def _sent_key(kind: str) -> str:
     """Key that remembers the alert of this kind was already sent."""
     return f"failure_alerts:sent:{kind}"
+
+
+def _due_key(kind: str) -> str:
+    """Key that holds the body of the alert of this kind until it is sent."""
+    return f"failure_alerts:due:{kind}"
 
 
 def _http_status(cause: BaseException | None) -> int | None:
@@ -69,13 +73,16 @@ class FailureAlerts:
         self._send = send
 
     async def run_succeeded(self) -> None:
-        """Forget the failures so far, so the next problem alerts again."""
-        await self._redis.delete(_STREAK_KEY, *(_sent_key(kind) for kind in _MESSAGES))
+        """Forget the failures so far, so the next problem alerts again without waiting a day."""
+        await self._redis.delete(_STREAK_KEY)
+        for kind in _MESSAGES:
+            # Shortened rather than deleted, so a problem that comes and goes cannot flood the inbox.
+            await self._redis.expire(_sent_key(kind), MIN_GAP_SECONDS, lt=True)
 
     async def runs_failed(
         self, code: ErrorCode, *, cause: BaseException | None = None, count: int = 1
     ) -> None:
-        """Count ``count`` more failures and alert at once on a rejected request, or after several in a row."""
+        """Count ``count`` more failures and leave an alert due on a rejected request, or after several in a row."""
         if code not in _SERVICE_FAILURES:
             return
         failures = await self._redis.incrby(_STREAK_KEY, count)
@@ -85,13 +92,20 @@ class FailureAlerts:
             if failures < FAILURES_BEFORE_ALERT:
                 return
             kind = _STREAK
-
-        key = _sent_key(kind)
-        if not await self._redis.set(key, 1, nx=True, ex=REPEAT_AFTER_SECONDS):
+        if await self._redis.exists(_sent_key(kind)):
             return
-        subject, body = _MESSAGES[kind]
+        _, body = _MESSAGES[kind]
         detail = f"Último error: {code.value}" + (f", HTTP {status}" if status else "")
-        if not await self._send(subject, f"{body.format(failures=failures)} {detail}."):
-            # Not delivered, so the next failure tries again.
-            await self._redis.delete(key)
-            logger.warning("No se pudo enviar la alerta '%s'", subject)
+        await self._redis.set(
+            _due_key(kind), f"{body.format(failures=failures)} {detail}."
+        )
+
+    async def send_due(self) -> None:
+        """Email the due alerts, apart from the Runs so a slow email never holds one, and keep the undelivered ones due."""
+        for kind, (subject, _) in _MESSAGES.items():
+            body = await self._redis.get(_due_key(kind))
+            if body is None:
+                continue
+            if await self._send(subject, body.decode()):
+                await self._redis.set(_sent_key(kind), 1, ex=REPEAT_AFTER_SECONDS)
+                await self._redis.delete(_due_key(kind))

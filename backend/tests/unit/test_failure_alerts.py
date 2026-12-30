@@ -6,7 +6,11 @@ import pytest
 
 from app.agents.errors import OllamaConnectionError
 from app.core.analysis_lifecycle import AnalysisFailure
-from app.core.failure_alerts import REPEAT_AFTER_SECONDS, FailureAlerts
+from app.core.failure_alerts import (
+    MIN_GAP_SECONDS,
+    REPEAT_AFTER_SECONDS,
+    FailureAlerts,
+)
 from app.schemas.errors import ErrorCode
 from app.utils.llm import LLMUnavailableError
 from tests.support.mistral import mistral_client
@@ -56,6 +60,7 @@ async def test_a_rejected_request_alerts_at_the_first_failure(
     alerts, inbox, status, reason
 ):
     await alerts.runs_failed(ErrorCode.INTERNAL, cause=_rejected_by_mistral(status))
+    await alerts.send_due()
 
     [(subject, body)] = inbox.received
     assert reason in subject
@@ -77,6 +82,7 @@ async def test_an_outage_alerts_once_at_the_third_failure_in_a_row(alerts, inbox
 
     for expected in (0, 0, 1, 1):
         await alerts.runs_failed(ErrorCode.CONNECTION, cause=failure)
+        await alerts.send_due()
         assert len(inbox.received) == expected
 
     [(_, body)] = inbox.received
@@ -86,6 +92,7 @@ async def test_an_outage_alerts_once_at_the_third_failure_in_a_row(alerts, inbox
 
 async def test_orphans_reaped_together_count_one_by_one(alerts, inbox):
     await alerts.runs_failed(ErrorCode.SERVICE_UNAVAILABLE, count=3)
+    await alerts.send_due()
 
     assert len(inbox.received) == 1
 
@@ -102,6 +109,7 @@ async def test_what_the_user_sent_never_alerts(alerts, inbox, code):
     # A page that answers 403 to us is not the provider rejecting our key.
     for _ in range(5):
         await alerts.runs_failed(code, cause=_rejected_by_mistral(403))
+    await alerts.send_due()
 
     assert inbox.received == []
 
@@ -111,31 +119,44 @@ async def test_a_success_breaks_the_streak(alerts, inbox):
         await alerts.runs_failed(ErrorCode.INTERNAL)
         await alerts.runs_failed(ErrorCode.INTERNAL)
         await alerts.run_succeeded()
+    await alerts.send_due()
 
     assert inbox.received == []
 
 
-async def test_a_problem_that_comes_back_after_a_success_alerts_again(alerts, inbox):
-    rejected = _rejected_by_mistral(402)
+async def test_a_lasting_problem_is_repeated_a_day_later(alerts, inbox, redis):
+    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+    await alerts.send_due()
 
-    await alerts.runs_failed(ErrorCode.INTERNAL, cause=rejected)
-    await alerts.run_succeeded()
-    await alerts.runs_failed(ErrorCode.INTERNAL, cause=rejected)
+    [sent] = await redis.keys("failure_alerts:sent:*")
+    assert MIN_GAP_SECONDS < await redis.ttl(sent) <= REPEAT_AFTER_SECONDS
 
+    await redis.delete(sent)
+    await alerts.runs_failed(ErrorCode.INTERNAL)
+    await alerts.send_due()
     assert len(inbox.received) == 2
 
 
-async def test_a_lasting_problem_is_repeated_a_day_later(alerts, inbox, redis):
-    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+async def test_a_problem_that_comes_and_goes_waits_an_hour_between_emails(
+    alerts, inbox, redis
+):
+    rejected = _rejected_by_mistral(402)
+    for _ in range(3):
+        await alerts.runs_failed(ErrorCode.INTERNAL, cause=rejected)
+        await alerts.send_due()
+        await alerts.run_succeeded()
 
+    assert len(inbox.received) == 1
     [sent] = await redis.keys("failure_alerts:sent:*")
-    assert 0 < await redis.ttl(sent) <= REPEAT_AFTER_SECONDS
+    assert 0 < await redis.ttl(sent) <= MIN_GAP_SECONDS
 
 
-async def test_an_undelivered_alert_is_sent_at_the_next_failure(alerts, inbox):
-    inbox.down = True
+async def test_an_undelivered_alert_stays_due(alerts, inbox):
     await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+    inbox.down = True
+    await alerts.send_due()
     inbox.down = False
-    await alerts.runs_failed(ErrorCode.INTERNAL)
+    await alerts.send_due()
+    await alerts.send_due()
 
     assert len(inbox.received) == 1

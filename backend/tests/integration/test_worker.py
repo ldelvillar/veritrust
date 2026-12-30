@@ -200,6 +200,20 @@ async def test_analyse_keeps_the_file_text_cut_to_the_rows_limit(monkeypatch):
     assert seen[0]["input_text"] == "Texto extr"
 
 
+async def test_analyse_drops_the_nul_characters_postgres_refuses(monkeypatch):
+    run = FakeRun(FileContent(data=b"x", filename="notas.txt", max_chars=4))
+    monkeypatch.setattr(
+        worker, "extract_text_from_file", lambda data, filename: "l\x00e\x00j\x00í\x00a"
+    )
+    monkeypatch.setattr(
+        worker, "ainvoke_graph", _graph_returning({"verdict": VERDICT, "title": "T"})
+    )
+
+    await worker.analyse(CTX, run)
+
+    assert run.kept_text == ["lejí"]
+
+
 def _failing(error):
     def extract(*args):
         raise error
@@ -277,6 +291,18 @@ async def test_reap_cron_delegates_to_the_lifecycle_runner():
     await worker.reap_orphaned_analyses({"analysis_runner": runner})
 
     assert runner.reaps == 1
+
+
+async def test_alert_cron_sends_the_due_alerts():
+    sent = []
+
+    class _Alerts:
+        async def send_due(self):
+            sent.append(True)
+
+    await worker.send_failure_alerts({"failure_alerts": _Alerts()})
+
+    assert sent == [True]
 
 
 async def test_startup_wires_graph_prompts_and_pool_into_ctx(monkeypatch):
@@ -420,6 +446,7 @@ def test_worker_settings_expose_the_queue_contract():
     assert evidence_fn.keep_result_s == worker.EVIDENCE_RESULT_TTL_SECONDS
     assert [cj.name for cj in worker.WorkerSettings.cron_jobs] == [
         "cron:reap_orphaned_analyses",
+        "cron:send_failure_alerts",
         "cron:prune_deleted_users",
     ]
     # arq cuts above the internal budget, and the margin lets the failure be notified first.

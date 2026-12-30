@@ -27,16 +27,18 @@ certificate or a DNS mistake.
 `/healthz` stays green when the pipeline itself breaks (a bad Mistral key, an evidence
 source down), so the worker emails `CONTACT_TO_EMAIL` through Resend:
 
-- at once, when the LLM provider rejects the key (HTTP 401 or 403) or the payment (402,
-  which Mistral answers when the credit runs out);
+- after the first failure, when the LLM provider rejects the key (HTTP 401 or 403) or the
+  payment (402, which Mistral answers when the credit runs out);
 - after 3 analyses in a row fail with `CONNECTION`, `INTERNAL` or `SERVICE_UNAVAILABLE`,
   orphaned ones included. A page or file we cannot read, or a text without medical
   claims, neither counts nor breaks the streak.
 
-The same problem is emailed once a day while it lasts, and the next finished analysis
-resets everything. The count lives in Redis, so a restart does not lose it. The alerts
-come from the worker, so they stay silent when the worker itself, Redis or Resend is
-down, and they do not cover the MCP evidence searches.
+The email leaves within about a minute, or once the running analyses free a slot in the
+worker. A problem that lasts is emailed again once a day. A finished analysis resets the
+count, and the same kind of problem can then be emailed again an hour later. The count
+lives in Redis, so a restart does not lose it. The alerts come from the worker, so they
+stay silent when the worker itself, Redis or Resend is down, and they do not cover the
+MCP evidence searches.
 
 To read the errors behind an alert: the backend and worker log one JSON line per
 record in production (`LOG_FORMAT=json`); count the last day's errors:
