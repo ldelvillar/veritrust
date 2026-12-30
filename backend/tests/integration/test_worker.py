@@ -1,5 +1,6 @@
 """Tests of the arq worker, which turns a Run's input into its Verdict and dispatches it."""
 
+import asyncio
 from types import SimpleNamespace
 
 import pytest
@@ -336,6 +337,22 @@ async def test_startup_wires_graph_prompts_and_pool_into_ctx(monkeypatch):
     # run_analysis and the reaper use the same lifecycle runner.
     assert isinstance(ctx["analysis_runner"], AnalysisRunner)
     assert set(calls) == {"langfuse", "llm", "pool"}
+    # The alerts are sent beside the jobs until shutdown.
+    assert not ctx["alerts_task"].done()
+    ctx["alerts_task"].cancel()
+
+
+async def test_shutdown_stops_sending_alerts(monkeypatch):
+    async def fake_close_pool():
+        pass
+
+    monkeypatch.setattr(worker, "close_pool", fake_close_pool)
+    sender = asyncio.create_task(asyncio.sleep(30))
+
+    await worker.shutdown({"alerts_task": sender})
+
+    with pytest.raises(asyncio.CancelledError):
+        await sender
 
 
 async def test_shutdown_closes_db_pool(monkeypatch):

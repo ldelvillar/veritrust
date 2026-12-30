@@ -48,7 +48,9 @@ async def analysis_intake(request: Request) -> AnalysisIntake:
     intake = getattr(request.app.state, "analysis_intake", None)
     if intake is None:
         # Never raise here, as a 503 from a dependency would preempt the body's 422.
-        return AnalysisIntake(None, max_file_bytes=get_settings().max_file_bytes)
+        return AnalysisIntake(
+            None, max_file_bytes=get_settings().max_file_bytes, monitor=None
+        )
     return intake
 
 

@@ -28,7 +28,11 @@ from app.db.pool import DatabaseError
 from app.schemas.analysis import AnalysisRequest, SourceType
 from app.schemas.errors import ErrorCode
 from tests.db.seed import seed_created_at, seed_usage
-from tests.support.lifecycle import InMemoryAnalysisQueue, RecordingNotifier
+from tests.support.lifecycle import (
+    InMemoryAnalysisQueue,
+    RecordingMonitor,
+    RecordingNotifier,
+)
 
 pytestmark = pytest.mark.db
 
@@ -60,8 +64,13 @@ def queue():
 
 
 @pytest.fixture
-def intake(queue):
-    return AnalysisIntake(queue, max_file_bytes=MAX_FILE_BYTES)
+def monitor():
+    return RecordingMonitor()
+
+
+@pytest.fixture
+def intake(queue, monitor):
+    return AnalysisIntake(queue, max_file_bytes=MAX_FILE_BYTES, monitor=monitor)
 
 
 async def _row(pool, analysis_id: str) -> dict:
@@ -190,7 +199,7 @@ async def test_submit_stores_the_link_of_an_mcp_url_without_an_email(
 
 
 async def test_submit_without_a_queue_refuses_before_writing(db_pool):
-    intake = AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES)
+    intake = AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES, monitor=None)
 
     with pytest.raises(AnalysisRefused) as refusal:
         await intake.submit(WEB, AnalysisRequest(text="La lejía cura la COVID"))
@@ -284,7 +293,7 @@ async def test_submit_file_never_reads_an_upload_declared_too_large(db_pool, int
 
 
 async def test_submit_file_checks_the_queue_before_the_upload(db_pool):
-    intake = AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES)
+    intake = AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES, monitor=None)
 
     with pytest.raises(AnalysisRefused) as refusal:
         await intake.submit_file(WEB, _Upload("virus.exe", b"MZ"))
@@ -476,7 +485,9 @@ async def test_cancel_runs_never_raises_when_the_queue_is_down(intake, queue):
 
 
 async def test_cancel_runs_without_a_queue_does_nothing():
-    await AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES).cancel_runs(["a"])
+    await AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES, monitor=None).cancel_runs(
+        ["a"]
+    )
 
 
 PIPELINE = {"provider": "test", "models": {}, "prompts": {"judge": "v0"}}
@@ -535,10 +546,11 @@ def notifier():
 
 
 @pytest.fixture
-def runner(queue, notifier):
+def runner(queue, notifier, monitor):
     return AnalysisRunner(
         queue=queue,
         notifier=notifier,
+        monitor=monitor,
         run_timeout_seconds=5,
         stale_after_seconds=300,
     )
@@ -743,6 +755,7 @@ async def test_run_fails_as_service_unavailable_when_it_runs_out_of_time(
     runner = AnalysisRunner(
         queue=queue,
         notifier=notifier,
+        monitor=RecordingMonitor(),
         run_timeout_seconds=0.05,
         stale_after_seconds=300,
     )
@@ -868,10 +881,91 @@ async def test_run_without_an_email_notifies_nobody(db_pool, intake, runner, not
     assert notifier.sent == []
 
 
+async def test_the_monitor_hears_how_each_run_ended_and_why(
+    db_pool, intake, queue, runner, monitor
+):
+    broken = RuntimeError("grafo roto")
+    refused = AnalysisFailure(ErrorCode.CONNECTION)
+    for result in (_completion(), broken, refused):
+        await runner.run(await _submit(intake), _returning(result))
+
+    assert monitor.ended == [
+        (None, 1),
+        (ErrorCode.INTERNAL, 1),
+        (ErrorCode.CONNECTION, 1),
+    ]
+    assert monitor.causes == [None, broken, refused]
+
+
+async def test_the_monitor_hears_of_reaped_orphans(
+    db_pool, intake, queue, runner, monitor
+):
+    for _ in range(2):
+        orphan = await _submit(intake)
+        queue.finish(orphan)
+        await _age(db_pool, orphan)
+
+    await runner.reap_orphans()
+
+    assert monitor.ended == [(ErrorCode.SERVICE_UNAVAILABLE, 2)]
+
+
+async def test_the_monitor_hears_each_time_the_database_refuses_to_close(
+    db_pool, db_faults, intake, queue, runner, monitor
+):
+    orphan = await _submit(intake)
+    queue.finish(orphan)
+    await _age(db_pool, orphan)
+    db_faults.fail_on("SET status = 'failed'")
+
+    with pytest.raises(DatabaseError):
+        await runner.run(orphan, _returning(RuntimeError("grafo roto")))
+    with pytest.raises(DatabaseError):
+        await runner.reap_orphans()
+
+    # The Run is not counted as failed, since its Analysis is still pending.
+    assert monitor.ended == []
+    assert len(monitor.refused_saves) == 2
+
+
+async def test_the_monitor_hears_each_time_the_database_refuses_to_open(
+    db_pool, db_faults, intake, queue, monitor
+):
+    failed = await _failed(db_pool, intake, queue)
+    db_faults.fail_on("INSERT INTO public.analysis_history")
+    db_faults.fail_on("SET status = 'pending'")
+
+    with pytest.raises(AnalysisRefused):
+        await _submit(intake)
+    with pytest.raises(AnalysisRefused):
+        await intake.submit_file(WEB, _Upload("informe.pdf", PDF))
+    with pytest.raises(AnalysisRefused):
+        await intake.retry(WEB, failed)
+
+    assert len(monitor.refused_saves) == 3
+
+
+async def test_a_failing_monitor_never_undoes_the_verdict(
+    db_pool, intake, queue, notifier
+):
+    runner = AnalysisRunner(
+        queue=queue,
+        notifier=notifier,
+        monitor=RecordingMonitor(broken=True),
+        run_timeout_seconds=5,
+        stale_after_seconds=300,
+    )
+    analysis_id = await _submit(intake)
+
+    assert await runner.run(analysis_id, _returning(_completion())) == "done"
+    assert (await _row(db_pool, analysis_id))["status"] == "done"
+
+
 async def test_a_failing_notifier_never_undoes_the_verdict(db_pool, intake, queue):
     runner = AnalysisRunner(
         queue=queue,
         notifier=RecordingNotifier(broken=True),
+        monitor=RecordingMonitor(),
         run_timeout_seconds=5,
         stale_after_seconds=300,
     )

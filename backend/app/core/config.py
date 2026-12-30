@@ -174,7 +174,7 @@ class Settings(BaseSettings):
     resend_base_url: str = "https://api.resend.com"
     # Public frontend origin, for links back to the app.
     app_base_url: str = ""
-    # Team inbox for the contact and demo forms, required by the web process outside development.
+    # Team inbox for the contact and demo forms and the failure alerts, required outside development.
     contact_to_email: str = ""
 
     # Stripe secret key, webhook signing secret and Pro price ids.
@@ -287,13 +287,13 @@ class Settings(BaseSettings):
             missing.append("CORS_ALLOWED_ORIGINS")
         if not self.app_base_url:
             missing.append("APP_BASE_URL")
-        # Without Resend, analysis notices would be silently lost and the forms would answer 503.
+        # Without them, analysis notices and failure alerts would be silently lost and the forms would answer 503.
         if not self.is_development():
             if not self.resend_api_key.strip():
                 missing.append("RESEND_API_KEY")
             if not self.resend_from_email.strip():
                 missing.append("RESEND_FROM_EMAIL")
-            if web and not self.contact_to_email.strip():
+            if not self.contact_to_email.strip():
                 missing.append("CONTACT_TO_EMAIL")
         if web:
             for name in (
