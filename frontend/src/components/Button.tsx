@@ -7,7 +7,7 @@ export type ButtonVariant =
 export type ButtonSize = 'md' | 'lg';
 
 const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer font-semibold no-underline transition-colors duration-150 [&_svg]:size-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer font-semibold no-underline transition-colors duration-150 [&_svg]:size-4 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 const sizes: Record<ButtonSize, string> = {
   md: 'px-[17px] py-[9px] text-sm rounded-lg',
@@ -15,15 +15,18 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary-fill text-white hover:bg-primary-fill-strong',
-  ghost: 'bg-primary-soft text-primary-strong hover:bg-primary-soft-strong',
-  light: 'bg-card text-primary-strong hover:bg-surface-subtle',
+  primary:
+    'bg-primary-fill text-white hover:bg-primary-fill-strong focus-visible:outline-primary',
+  ghost:
+    'bg-primary-soft text-primary-strong hover:bg-primary-soft-strong focus-visible:outline-primary',
+  light:
+    'bg-card text-primary-strong hover:bg-surface-subtle focus-visible:outline-white',
   outline:
-    'border-[1.5px] border-white/40 text-white hover:border-white hover:bg-white/12',
-  soft: 'bg-card text-body border border-line-strong hover:border-primary hover:text-primary-strong',
+    'border-[1.5px] border-white/40 text-white hover:border-white hover:bg-white/12 focus-visible:outline-white',
+  soft: 'bg-card text-body border border-line-strong hover:border-primary hover:text-primary-strong focus-visible:outline-primary',
   // Standalone variant with its own geometry, typography and focus, without base or size.
   danger:
-    'inline-flex items-center gap-2 rounded-xl border border-danger/30 bg-card px-4 py-2 text-sm font-bold text-danger-ink transition hover:bg-danger-soft focus:ring-2 focus:ring-danger-soft focus:outline-none disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex items-center gap-2 rounded-xl border border-danger/30 bg-card px-4 py-2 text-sm font-bold text-danger-ink transition hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-ink disabled:cursor-not-allowed disabled:opacity-50',
 };
 
 const cx = (...classes: (string | undefined | false)[]) =>

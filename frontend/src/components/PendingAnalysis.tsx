@@ -154,7 +154,7 @@ function SubmittedContent({
         href={inputUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={`${bubble} flex w-105 max-w-full items-center gap-3.5 px-4 py-3.5 transition-colors hover:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none`}
+        className={`${bubble} flex w-105 max-w-full items-center gap-3.5 px-4 py-3.5 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
       >
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
           <GlobeIcon className="size-4.5" />

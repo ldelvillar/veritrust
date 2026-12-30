@@ -42,7 +42,7 @@ export default function RangeSelector({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(range)}
-            className={`h-9 rounded-lg px-3.5 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:outline-none max-sm:flex-1 max-sm:px-2 sm:min-w-10.5 ${
+            className={`h-9 rounded-lg px-3.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-sm:flex-1 max-sm:px-2 sm:min-w-10.5 ${
               isActive
                 ? 'bg-card text-primary shadow-[0_1px_2px_rgba(18,33,31,.05),0_4px_14px_rgba(18,33,31,.04)]'
                 : 'text-muted hover:text-body'

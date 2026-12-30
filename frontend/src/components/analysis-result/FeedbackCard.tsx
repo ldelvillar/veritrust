@@ -164,7 +164,7 @@ export default function FeedbackCard({
               disabled={isSubmitting}
               onChange={e => setComment(e.target.value)}
               placeholder={t('placeholder')}
-              className="mt-2 min-h-20 w-full resize-y rounded-lg border border-line-strong bg-surface-subtle px-3.5 py-2.5 font-[inherit] text-sm leading-relaxed text-body transition-all placeholder:text-faint focus:border-primary focus:bg-card focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 min-h-20 w-full resize-y rounded-lg border border-line-strong bg-surface-subtle px-3.5 py-2.5 font-[inherit] text-sm leading-relaxed text-body transition-all placeholder:text-faint focus:border-primary focus:bg-card focus:ring-1 focus:ring-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
 

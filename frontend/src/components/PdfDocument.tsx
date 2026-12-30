@@ -104,7 +104,7 @@ export default function PdfDocument({ file, className }: PdfDocumentProps) {
                 onClick={() => setPage(value => Math.max(1, value - 1))}
                 disabled={page <= 1}
                 aria-label={t('previous')}
-                className="grid size-8 place-items-center rounded-lg border border-line text-muted transition hover:bg-surface-subtle focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                className="grid size-8 place-items-center rounded-lg border border-line text-muted transition hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Chevron className="size-4 rotate-90" />
               </button>
@@ -116,7 +116,7 @@ export default function PdfDocument({ file, className }: PdfDocumentProps) {
                 onClick={() => setPage(value => Math.min(numPages, value + 1))}
                 disabled={page >= numPages}
                 aria-label={t('next')}
-                className="grid size-8 place-items-center rounded-lg border border-line text-muted transition hover:bg-surface-subtle focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                className="grid size-8 place-items-center rounded-lg border border-line text-muted transition hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Chevron className="size-4 -rotate-90" />
               </button>

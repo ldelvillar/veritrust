@@ -31,7 +31,7 @@ const enter = (on: boolean) =>
   `transition-[opacity,transform] duration-450 ${EASE} ${on ? '' : 'translate-y-2.5 opacity-0'}`;
 
 const CARET =
-  'ml-px inline-block h-3 w-1.5 animate-caret bg-verdict-real align-[-1px] motion-reduce:animate-none';
+  'ml-px inline-block h-3 w-1.5 animate-caret bg-console-mint align-[-1px] motion-reduce:animate-none';
 
 const TYPE_TICK = 34;
 
@@ -174,7 +174,7 @@ function Console({
       <div className="flex items-center gap-2.25 border-b border-console-line bg-console-panel px-4 py-3.25 text-xs font-bold tracking-[0.06em] text-console-label uppercase">
         <span
           aria-hidden="true"
-          className="grid size-3.75 shrink-0 place-items-center text-verdict-real"
+          className="grid size-3.75 shrink-0 place-items-center text-console-mint"
         >
           {icon}
         </span>
@@ -188,7 +188,7 @@ function Console({
         <i
           key={cycle}
           style={{ animationDuration: `${total}ms` }}
-          className={`block h-full w-full bg-verdict-real ${cycle === null ? '' : 'animate-console-progress'}`}
+          className={`block h-full w-full bg-console-mint ${cycle === null ? '' : 'animate-console-progress'}`}
         />
       </div>
     </div>
@@ -300,8 +300,8 @@ function ExtractorArt() {
                     : !word.claim
                       ? 'text-console-text'
                       : i === head
-                        ? 'rounded-xs bg-verdict-real text-ink-deep shadow-[0_0_12px_rgba(19,184,119,0.45)]'
-                        : 'rounded-xs bg-verdict-real/16 text-console-glow'
+                        ? 'rounded-xs bg-console-mint text-ink-deep shadow-[0_0_12px_var(--tw-shadow-color)] shadow-console-mint/45'
+                        : 'rounded-xs bg-console-mint/16 text-console-glow'
                 }
               >
                 {word.word}{' '}
@@ -318,7 +318,7 @@ function ExtractorArt() {
               key={claim.id}
               className={`rounded-xl border border-console-edge bg-console-panel px-3.25 py-2.75 transition-[opacity,transform] duration-450 ${POP} ${found > i ? '' : 'translate-x-6.5 opacity-0'}`}
             >
-              <div className="font-mono text-xs font-bold tracking-[0.08em] text-verdict-real">
+              <div className="font-mono text-xs font-bold tracking-[0.08em] text-console-mint">
                 {claim.id}
               </div>
               <div className="mt-1.5 text-xs leading-[1.45] font-medium text-console-bright">
@@ -375,7 +375,7 @@ function TranslationRow({
       </div>
       <div
         aria-hidden="true"
-        className={`font-mono text-sm transition-colors duration-300 lg:text-center ${started ? 'text-verdict-real' : 'text-console-edge'}`}
+        className={`font-mono text-sm transition-colors duration-300 lg:text-center ${started ? 'text-console-mint' : 'text-console-edge'}`}
       >
         →
       </div>
@@ -489,7 +489,7 @@ function QueryLine({
 
   return (
     <div className="flex items-start gap-2.75">
-      <span className="pt-px font-mono text-xs font-bold tracking-[0.06em] text-verdict-real">
+      <span className="pt-px font-mono text-xs font-bold tracking-[0.06em] text-console-mint">
         {id}
       </span>
       <span className="min-h-4.5 font-mono text-xs text-console-bright">
@@ -527,7 +527,7 @@ function InvestigatorArt() {
         <div className="flex items-start gap-2.75 rounded-xl border border-console-edge bg-console-panel px-3.5 py-2.75">
           <span
             aria-hidden="true"
-            className="mt-0.5 size-3.5 shrink-0 animate-spin rounded-full border-[1.8px] border-verdict-real border-r-transparent motion-reduce:animate-none"
+            className="mt-0.5 size-3.5 shrink-0 animate-spin rounded-full border-[1.8px] border-console-mint border-r-transparent motion-reduce:animate-none"
           />
           <div className="flex flex-col gap-1.5">
             {extractClaims.map((claim, i) => (
@@ -546,11 +546,11 @@ function InvestigatorArt() {
           {databases.map((db, i) => (
             <span
               key={db.name}
-              className={`rounded-full border px-2.75 py-1.25 font-mono text-xs tracking-[0.04em] transition duration-350 ${hits > i ? 'border-verdict-real/50 bg-verdict-real/12 text-console-mint' : 'border-console-edge text-console-dim'}`}
+              className={`rounded-full border px-2.75 py-1.25 font-mono text-xs tracking-[0.04em] transition duration-350 ${hits > i ? 'border-console-mint/50 bg-console-mint/12 text-console-mint' : 'border-console-edge text-console-dim'}`}
             >
               {db.name}
               <em
-                className={`ml-1.5 text-verdict-real not-italic transition-opacity duration-300 ${hits > i ? 'opacity-100' : 'opacity-0'}`}
+                className={`ml-1.5 text-console-mint not-italic transition-opacity duration-300 ${hits > i ? 'opacity-100' : 'opacity-0'}`}
               >
                 {db.hits}
               </em>
@@ -660,7 +660,7 @@ function HealthExpertArt() {
             key={row.id}
             className={`grid grid-cols-[52px_1fr] items-center gap-x-3 gap-y-2 border-t border-console-line py-3 ${enter(judged > i)} lg:grid-cols-[52px_1fr_92px_82px] lg:gap-y-0`}
           >
-            <span className="col-start-1 row-start-1 font-mono text-xs font-bold tracking-[0.06em] text-verdict-real">
+            <span className="col-start-1 row-start-1 font-mono text-xs font-bold tracking-[0.06em] text-console-mint">
               {row.id}
             </span>
             <span className="col-start-2 row-start-1 text-xs leading-[1.4] text-console-bright">

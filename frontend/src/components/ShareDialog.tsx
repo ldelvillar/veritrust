@@ -128,7 +128,7 @@ export default function ShareDialog({
               readOnly
               value={shareUrl}
               onFocus={event => event.target.select()}
-              className="min-w-0 flex-1 rounded-xl border border-border bg-surface-subtle px-3 py-2.5 text-sm text-body focus:border-primary focus:outline-none"
+              className="min-w-0 flex-1 rounded-xl border border-border bg-surface-subtle px-3 py-2.5 text-sm text-body focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
             />
             <Button
               variant={nativeShare ? 'soft' : 'primary'}

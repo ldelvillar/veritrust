@@ -47,7 +47,7 @@ export default function UseCases() {
                     key={item}
                     className="flex items-center gap-2.5 text-sm font-medium text-body"
                   >
-                    <CheckIcon className="size-4.25 shrink-0 text-verdict-real-ink" />
+                    <CheckIcon className="size-4.25 shrink-0 text-primary" />
                     {t(`${uc.id}.${item}`)}
                   </li>
                 ))}

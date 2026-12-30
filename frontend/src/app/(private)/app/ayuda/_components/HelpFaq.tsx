@@ -23,7 +23,7 @@ export default function HelpFaq({ items }: { items: FaqItem[] }) {
               type="button"
               onClick={() => setOpen(isOpen ? -1 : i)}
               aria-expanded={isOpen}
-              className="flex w-full items-center gap-3.5 px-5.5 py-4.5 text-left transition-colors hover:bg-surface-subtle"
+              className="flex w-full items-center gap-3.5 px-5.5 py-4.5 text-left transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
             >
               <span className="flex-1 text-base leading-snug font-semibold text-ink">
                 {f.q}

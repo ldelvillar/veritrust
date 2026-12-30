@@ -548,7 +548,7 @@ export default function HistoryResultsTable({
                         item.pinned ? t('unpinAnalysis') : t('pinAnalysis')
                       }
                       title={item.pinned ? tSidebar('unpin') : tSidebar('pin')}
-                      className={`flex size-8.5 items-center justify-center rounded-lg transition hover:bg-primary/8 hover:text-primary focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50 ${
+                      className={`flex size-8.5 items-center justify-center rounded-lg transition hover:bg-primary/8 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50 ${
                         item.pinned ? 'text-primary' : 'text-faint'
                       }`}
                     >
@@ -563,7 +563,7 @@ export default function HistoryResultsTable({
                       onClick={() => onDelete(item)}
                       disabled={isDeleting}
                       aria-label={t('deleteAnalysis')}
-                      className="flex size-8.5 items-center justify-center rounded-lg text-faint transition hover:bg-danger-soft hover:text-danger-ink focus:ring-2 focus:ring-danger-soft focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex size-8.5 items-center justify-center rounded-lg text-faint transition hover:bg-danger-soft hover:text-danger-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-ink disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isDeleting ? (
                         <Spinner className="size-4 animate-spin text-danger" />

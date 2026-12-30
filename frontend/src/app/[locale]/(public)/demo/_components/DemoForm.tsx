@@ -49,7 +49,7 @@ type Volume = keyof typeof VOLUMES;
 type TeamSize = keyof typeof TEAM_SIZES;
 
 const inputBase =
-  'w-full rounded-xs border px-3.5 py-3.25 text-sm text-body transition placeholder:text-faint focus:border-primary focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-primary-soft';
+  'w-full rounded-xs border px-3.5 py-3.25 text-sm text-body transition placeholder:text-faint focus:border-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary';
 
 function fieldClass(invalid: boolean) {
   return `${inputBase} ${

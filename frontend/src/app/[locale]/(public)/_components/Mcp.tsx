@@ -96,7 +96,7 @@ function Conversation({ scene, frame }: { scene: McpScene; frame: McpFrame }) {
   return (
     <div className="space-y-5">
       <p className={`text-white ${frame.typed === null ? '' : 'invisible'}`}>
-        <span aria-hidden className="mr-3 text-verdict-real-on-dark">
+        <span aria-hidden className="mr-3 text-console-mint">
           ›
         </span>
         {scene.prompt}
@@ -104,10 +104,7 @@ function Conversation({ scene, frame }: { scene: McpScene; frame: McpFrame }) {
       <p
         className={`flex items-center gap-3 text-console-tag ${frame.called ? '' : 'invisible'}`}
       >
-        <CheckIcon
-          className="size-4 shrink-0 text-verdict-real-on-dark"
-          aria-hidden
-        />
+        <CheckIcon className="size-4 shrink-0 text-console-mint" aria-hidden />
         veritrust · {scene.tool}
       </p>
       <p>
@@ -233,7 +230,7 @@ function Progress({ scene, frame }: { scene: McpScene; frame: McpFrame }) {
             className="flex items-center gap-3.5 border-t border-line py-3 text-muted"
           >
             {stage === null || index < stage ? (
-              <CheckIcon className="size-4.5 shrink-0 text-verdict-real-ink" />
+              <CheckIcon className="size-4.5 shrink-0 text-primary" />
             ) : (
               <span
                 className={`size-4.5 shrink-0 rounded-full border-2 border-line-strong ${index === stage ? 'animate-spin border-t-primary' : ''}`}
@@ -358,12 +355,12 @@ export default function Mcp() {
               aria-hidden
               className="mt-7 flex h-13 items-center rounded-xl border border-console-edge bg-ink-deep px-4.5 text-white"
             >
-              <span className="mr-3 text-verdict-real-on-dark">›</span>
+              <span className="mr-3 text-console-mint">›</span>
               <span className="flex min-w-0 justify-end overflow-hidden whitespace-pre">
                 {scene.prompt.slice(0, frame.typed ?? 0)}
               </span>
               <span
-                className={`ml-0.5 h-4.5 w-2 shrink-0 bg-verdict-real-on-dark ${isPlaying ? 'animate-caret' : ''}`}
+                className={`ml-0.5 h-4.5 w-2 shrink-0 bg-console-mint ${isPlaying ? 'animate-caret' : ''}`}
               />
             </div>
           </div>
@@ -374,10 +371,10 @@ export default function Mcp() {
           >
             <span className="absolute bg-console-edge max-lg:inset-y-0 max-lg:w-px lg:inset-x-0 lg:h-px" />
             {isCalling && (
-              <span className="animate-mcp-travel absolute h-0.75 w-6 rounded-full bg-verdict-real-on-dark max-lg:hidden" />
+              <span className="animate-mcp-travel absolute h-0.75 w-6 rounded-full bg-console-mint max-lg:hidden" />
             )}
             <span
-              className={`relative grid size-12 place-items-center rounded-xl border bg-console-panel transition-colors duration-300 ${isCalling ? 'border-verdict-real-on-dark text-verdict-real-on-dark' : 'border-console-edge text-console-tag'}`}
+              className={`relative grid size-12 place-items-center rounded-xl border bg-console-panel transition-colors duration-300 ${isCalling ? 'border-console-mint text-console-mint' : 'border-console-edge text-console-tag'}`}
             >
               <McpIcon className="size-6" />
             </span>

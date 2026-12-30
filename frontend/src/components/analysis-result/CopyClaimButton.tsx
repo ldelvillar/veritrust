@@ -32,7 +32,7 @@ export default function CopyClaimButton({
         onClick={() => copy(getText())}
         aria-label={t('buttonLabel', { state: label, number: claimNumber })}
         title={t('buttonTitle')}
-        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition focus:ring-2 focus:ring-primary/30 focus:outline-none ${STATE_CLASS[state]}`}
+        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${STATE_CLASS[state]}`}
       >
         <Icon className="size-3.5 shrink-0" aria-hidden />
         {label}
