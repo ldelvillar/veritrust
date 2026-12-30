@@ -454,7 +454,8 @@
     "locked": "Offentlige links er en del af Pro-planen.",
     "link": "Offentligt link",
     "remove": "Slå linket fra",
-    "create": "Opret offentligt link"
+    "create": "Opret offentligt link",
+    "menuFailed": "Delingsmenuen kunne ikke åbnes. Kopiér linket i stedet."
   },
   "plan": {
     "upgrade": "Få Pro",
