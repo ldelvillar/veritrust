@@ -933,7 +933,7 @@
       },
       "fuentes-metodologia": {
         "title": "Fuentes y metodología",
-        "text": "PubMed, Europe PMC, openFDA y CIMA: cómo verificamos cada dato."
+        "text": "{sources}: cómo verificamos cada dato."
       },
       "cuenta-planes": {
         "title": "Cuenta y planes",
@@ -1054,8 +1054,8 @@
       },
       "fuentes-medicas": {
         "title": "Fuentes médicas",
-        "text": "Cada afirmación se busca en PubMed y Europe PMC, y también en openFDA y CIMA (AEMPS) cuando nombra un medicamento. El informe enlaza cada fuente para que puedas leerla.",
-        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+        "text": "Cada afirmación se busca en {literature}, y también en {medicines} cuando nombra un medicamento. El informe enlaza cada fuente para que puedas leerla.",
+        "tags": "{sourceTags}"
       },
       "seleccion-de-evidencia": {
         "title": "Cómo seleccionamos evidencia",
@@ -1119,7 +1119,7 @@
       },
       "contenido-retencion": {
         "title": "Contenido analizado y retención",
-        "text": "Para generar el informe, el contenido se envía a nuestro proveedor de IA (Mistral AI), que no lo usa para entrenar modelos; a PubMed, Europe PMC, openFDA y CIMA solo llegan los términos de búsqueda de cada afirmación. El análisis se conserva en tu historial hasta que lo eliminas.",
+        "text": "Para generar el informe, el contenido se envía a nuestro proveedor de IA (Mistral AI), que no lo usa para entrenar modelos; a {sources} solo llegan los términos de búsqueda de cada afirmación. El análisis se conserva en tu historial hasta que lo eliminas.",
         "tags": "Retención, Historial, Privacidad"
       },
       "eliminar-analisis": {
@@ -1191,20 +1191,18 @@
       "analyze": "Analizar gratis"
     },
     "imageLabel": "Captura del informe de credibilidad de VeriTrust mostrando una puntuación de 29 sobre 100 con veredicto Falso",
-    "sourcesLabel": "Fuentes médicas",
-    "sourcesTitle": "Buscamos la evidencia de cada afirmación en",
     "appDescription": "Detector de desinformación médica. Utiliza un sistema multiagente de IA para examinar textos, enlaces y documentos médicos, y contrasta cada afirmación con la literatura científica.",
     "capability1": "Análisis médico afirmación por afirmación",
     "capability2": "Análisis de textos, enlaces y archivos PDF, TXT y MD",
-    "capability3": "Búsqueda en literatura científica (PubMed, Europe PMC)",
-    "capability4": "Consulta de fichas de medicamentos (openFDA, CIMA)",
+    "capability3": "Búsqueda en literatura científica ({literature})",
+    "capability4": "Consulta de fichas de medicamentos en {medicines}",
     "features": {
       "eyebrow": "Características",
       "title": "Todo lo que necesitas para verificar con rigor",
       "intro": "Pensado para equipos que no pueden permitirse publicar o difundir un bulo médico.",
       "sources": {
         "title": "Fuentes científicas citadas",
-        "text": "Cada afirmación se contrasta con artículos de PubMed y Europe PMC y con fichas oficiales de medicamentos, y el informe enlaza cada fuente."
+        "text": "Cada afirmación se contrasta con artículos de {literature} y con fichas oficiales de medicamentos, y el informe enlaza cada fuente."
       },
       "audit": {
         "title": "Auditable afirmación por afirmación",
@@ -1258,7 +1256,7 @@
       },
       "how": {
         "q": "¿Cómo detecta VeriTrust los bulos médicos?",
-        "a": "Varios agentes trabajan en cadena: un <b>extractor</b> aísla las afirmaciones, un <b>traductor</b> normaliza el idioma y la terminología clínica, y un <b>investigador</b> busca evidencia en PubMed y Europe PMC (y en openFDA y CIMA, de la AEMPS, si se nombra un medicamento) y valora si cada fuente respalda o contradice la afirmación. Una regla fija decide el veredicto a partir de esas posturas y un <b>experto en salud</b> lo explica."
+        "a": "Varios agentes trabajan en cadena: un <b>extractor</b> aísla las afirmaciones, un <b>traductor</b> normaliza el idioma y la terminología clínica, y un <b>investigador</b> busca evidencia en {literature}, y también en {medicines} si se nombra un medicamento, y valora si cada fuente respalda o contradice la afirmación. Una regla fija decide el veredicto a partir de esas posturas y un <b>experto en salud</b> lo explica."
       },
       "formats": {
         "q": "¿Qué formatos de contenido puedo analizar?",
@@ -1276,6 +1274,18 @@
         "q": "¿Hay una versión gratuita?",
         "a": "Sí. El plan <b>Gratis</b> incluye 10 análisis al mes de <b>texto y enlaces</b> con el sistema completo, sin necesidad de tarjeta."
       }
+    },
+    "sourceOwner": {
+      "pubmed": "Biblioteca Nacional de Medicina de EE. UU.",
+      "europepmc": "Instituto Europeo de Bioinformática",
+      "openfda": "Agencia del medicamento de EE. UU.",
+      "cima": "Agencia del medicamento de España"
+    },
+    "sourcesTitle": "De dónde sale la evidencia",
+    "sourcesIntro": "Buscamos cada afirmación en estudios biomédicos y, si nombra un medicamento, también en su ficha oficial.",
+    "sourceUse": {
+      "literature": "Estudios biomédicos",
+      "medicines": "Fichas de medicamentos"
     }
   },
   "homeExample": {
@@ -1331,7 +1341,7 @@
       },
       "researcher": {
         "title": "Investigador",
-        "text": "Busca cada afirmación en PubMed y Europe PMC (y en openFDA y CIMA si nombra un fármaco). Un juez descarta los resultados que tratan de otro tema y anota si cada fuente respalda o contradice la afirmación."
+        "text": "Busca cada afirmación en {literature}, y también en {medicines} si nombra un fármaco. Un juez descarta los resultados que tratan de otro tema y anota si cada fuente respalda o contradice la afirmación."
       },
       "expert": {
         "title": "Experto en salud",
@@ -1375,7 +1385,7 @@
       "cited": "{count} fuentes citadas en el informe",
       "extracts": "aísla las afirmaciones",
       "translates": "pasa a inglés clínico",
-      "searches": "busca en PubMed y Europe PMC",
+      "searches": "busca en {literature}",
       "explains": "explica el veredicto",
       "phrase": {
         "name": "Verificar una frase",

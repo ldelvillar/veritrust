@@ -1,7 +1,8 @@
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import LocaleLink from '@/components/LocaleLink';
 import MinusIcon from '@/assets/Minus';
 import PlusIcon from '@/assets/Plus';
+import { sourceValues } from '@/lib/sources';
 import { container } from './container';
 
 export const FAQ_IDS = [
@@ -15,6 +16,7 @@ export const FAQ_IDS = [
 
 export default function Faq() {
   const t = useTranslations('home');
+  const sources = sourceValues(useFormatter());
 
   return (
     <section
@@ -58,6 +60,7 @@ export default function Faq() {
               </summary>
               <div className="max-w-170 pb-7 text-base leading-relaxed text-body md:pr-11 [&_strong]:font-semibold [&_strong]:text-ink">
                 {t.rich(`faq.${id}.a`, {
+                  ...sources,
                   b: chunks => <strong>{chunks}</strong>,
                 })}
               </div>

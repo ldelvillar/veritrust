@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import {
+  getFormatter,
   getMessages,
   getTranslations,
   setRequestLocale,
@@ -19,6 +20,7 @@ import UseCases from './_components/UseCases';
 import JsonLd from '@/components/JsonLd';
 import { PRO_PRICE } from '@/config/plans';
 import { SITE_CONFIG } from '@/config/site';
+import { sourceValues } from '@/lib/sources';
 import { pickHomeMessages } from '@/i18n/clientMessages';
 import type { Locale } from '@/i18n/locales';
 import {
@@ -53,6 +55,7 @@ const proPrice = parseInt(PRO_PRICE.month, 10);
 async function homeJsonLd(locale: Locale) {
   const t = await getTranslations({ locale, namespace: 'home' });
   const tPlan = await getTranslations({ locale, namespace: 'planName' });
+  const sources = sourceValues(await getFormatter({ locale }));
 
   return pageJsonLd(await homePage(locale), {
     nodes: [
@@ -68,8 +71,8 @@ async function homeJsonLd(locale: Locale) {
         featureList: [
           t('capability1'),
           t('capability2'),
-          t('capability3'),
-          t('capability4'),
+          t('capability3', sources),
+          t('capability4', sources),
         ],
         offers: [
           {
@@ -101,7 +104,10 @@ async function homeJsonLd(locale: Locale) {
           name: t(`faq.${id}.q`),
           acceptedAnswer: {
             '@type': 'Answer',
-            text: t.markup(`faq.${id}.a`, { b: chunks => chunks }),
+            text: t.markup(`faq.${id}.a`, {
+              ...sources,
+              b: chunks => chunks,
+            }),
           },
         })),
       },
@@ -117,8 +123,8 @@ export default async function Home({ params }: HomeProps) {
     <NextIntlClientProvider messages={pickHomeMessages(await getMessages())}>
       <JsonLd data={await homeJsonLd(locale)} />
       <Hero />
-      <Sources />
       <HowItWorks />
+      <Sources />
       <Features />
       <SampleReport />
       <UseCases />
