@@ -1,10 +1,14 @@
 """Alerts to the operator when Runs fail because of our services and not of what the user sent."""
 
+import asyncio
+import logging
 from collections.abc import Awaitable, Callable
 
 from arq.connections import ArqRedis
 
 from app.schemas.errors import ErrorCode
+
+logger = logging.getLogger(__name__)
 
 # A lone failure can be a passing glitch, so only a run of them is worth an email.
 FAILURES_BEFORE_ALERT = 3
@@ -12,6 +16,9 @@ FAILURES_BEFORE_ALERT = 3
 REPEAT_AFTER_SECONDS = 24 * 60 * 60
 # Shortest time between two emails about the same kind of problem, even if analyses finish in between.
 MIN_GAP_SECONDS = 60 * 60
+_SEND_EVERY_SECONDS = 15
+# Longer than any send, which Resend's timeout cuts.
+_CLAIM_SECONDS = 5 * 60
 
 # Failures of our services, as opposed to a page or file we cannot read or a text without claims.
 _SERVICE_FAILURES = frozenset(
@@ -73,8 +80,8 @@ class FailureAlerts:
         self._send = send
 
     async def run_succeeded(self) -> None:
-        """Forget the failures so far, so the next problem alerts again without waiting a day."""
-        await self._redis.delete(_STREAK_KEY)
+        """Forget the failures so far and any unsent alert, so the next problem alerts again without waiting a day."""
+        await self._redis.delete(_STREAK_KEY, *(_due_key(kind) for kind in _MESSAGES))
         for kind in _MESSAGES:
             # Shortened rather than deleted, so a problem that comes and goes cannot flood the inbox.
             await self._redis.expire(_sent_key(kind), MIN_GAP_SECONDS, lt=True)
@@ -101,11 +108,25 @@ class FailureAlerts:
         )
 
     async def send_due(self) -> None:
-        """Email the due alerts, apart from the Runs so a slow email never holds one, and keep the undelivered ones due."""
+        """Email the alerts that are due and keep the undelivered ones for the next time."""
         for kind, (subject, _) in _MESSAGES.items():
             body = await self._redis.get(_due_key(kind))
             if body is None:
                 continue
-            if await self._send(subject, body.decode()):
-                await self._redis.set(_sent_key(kind), 1, ex=REPEAT_AFTER_SECONDS)
+            sent_key = _sent_key(kind)
+            # A short claim, so a send cut halfway is tried again instead of silencing the problem for a day.
+            if await self._redis.set(sent_key, 1, nx=True, ex=_CLAIM_SECONDS):
+                if not await self._send(subject, body.decode()):
+                    await self._redis.delete(sent_key)
+                    continue
+                await self._redis.expire(sent_key, REPEAT_AFTER_SECONDS)
                 await self._redis.delete(_due_key(kind))
+
+    async def keep_sending(self) -> None:
+        """Send the due alerts every few seconds until cancelled, outside the job queue so neither waits for the other."""
+        while True:
+            await asyncio.sleep(_SEND_EVERY_SECONDS)
+            try:
+                await self.send_due()
+            except Exception:
+                logger.exception("No se pudieron enviar las alertas de fallos")

@@ -1,10 +1,13 @@
 """Tests of the alerts to the operator, on an in-memory Redis."""
 
+import asyncio
+
 import fakeredis.aioredis
 import httpx
 import pytest
 
 from app.agents.errors import OllamaConnectionError
+from app.core import failure_alerts
 from app.core.analysis_lifecycle import AnalysisFailure
 from app.core.failure_alerts import (
     MIN_GAP_SECONDS,
@@ -158,5 +161,54 @@ async def test_an_undelivered_alert_stays_due(alerts, inbox):
     inbox.down = False
     await alerts.send_due()
     await alerts.send_due()
+
+    assert len(inbox.received) == 1
+
+
+async def test_a_success_cancels_an_alert_not_sent_yet(alerts, inbox):
+    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+    await alerts.run_succeeded()
+    await alerts.send_due()
+
+    assert inbox.received == []
+
+
+async def test_two_senders_at_once_send_one_email(alerts, inbox):
+    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+    await asyncio.gather(alerts.send_due(), alerts.send_due())
+
+    assert len(inbox.received) == 1
+
+
+async def test_a_send_cut_halfway_is_tried_again_soon(redis):
+    async def cut(subject, body):
+        raise asyncio.CancelledError
+
+    alerts = FailureAlerts(redis, cut)
+    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+    with pytest.raises(asyncio.CancelledError):
+        await alerts.send_due()
+
+    [claim] = await redis.keys("failure_alerts:sent:*")
+    assert 0 < await redis.ttl(claim) <= 5 * 60
+    assert await redis.keys("failure_alerts:due:*")
+
+
+async def test_the_sender_survives_a_failure(alerts, inbox, monkeypatch):
+    monkeypatch.setattr(failure_alerts, "_SEND_EVERY_SECONDS", 0)
+    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+    real, failures = alerts.send_due, [RuntimeError("Redis caído")]
+
+    async def flaky():
+        if failures:
+            raise failures.pop()
+        await real()
+
+    monkeypatch.setattr(alerts, "send_due", flaky)
+    sender = asyncio.create_task(alerts.keep_sending())
+    async with asyncio.timeout(5):
+        while not inbox.received:
+            await asyncio.sleep(0.01)
+    sender.cancel()
 
     assert len(inbox.received) == 1

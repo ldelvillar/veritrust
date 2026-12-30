@@ -499,15 +499,11 @@ class AnalysisRunner:
         if not orphan_ids:
             return 0
 
-        try:
-            count = await transitions.fail_stale(
-                analysis_ids=orphan_ids,
-                older_than_seconds=threshold,
-                error_code=ErrorCode.SERVICE_UNAVAILABLE.value,
-            )
-        except DatabaseError as exc:
-            await self._watch(ErrorCode.INTERNAL, cause=exc)
-            raise
+        count = await transitions.fail_stale(
+            analysis_ids=orphan_ids,
+            older_than_seconds=threshold,
+            error_code=ErrorCode.SERVICE_UNAVAILABLE.value,
+        )
         if count:
             logger.warning("Se marcaron %d análisis huérfanos como failed", count)
             await self._watch(ErrorCode.SERVICE_UNAVAILABLE, count=count)

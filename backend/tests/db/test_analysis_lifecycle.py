@@ -908,7 +908,7 @@ async def test_the_monitor_hears_of_reaped_orphans(
     assert monitor.ended == [(ErrorCode.SERVICE_UNAVAILABLE, 2)]
 
 
-async def test_the_monitor_hears_when_the_database_refuses_every_close(
+async def test_a_run_the_database_refuses_to_close_counts_once(
     db_pool, db_faults, intake, queue, runner, monitor
 ):
     orphan = await _submit(intake)
@@ -921,7 +921,7 @@ async def test_the_monitor_hears_when_the_database_refuses_every_close(
     with pytest.raises(DatabaseError):
         await runner.reap_orphans()
 
-    assert monitor.ended == [(ErrorCode.INTERNAL, 1), (ErrorCode.INTERNAL, 1)]
+    assert monitor.ended == [(ErrorCode.INTERNAL, 1)]
 
 
 async def test_a_failing_monitor_never_undoes_the_verdict(
