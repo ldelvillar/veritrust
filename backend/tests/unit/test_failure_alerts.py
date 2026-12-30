@@ -154,14 +154,19 @@ async def test_a_problem_that_comes_and_goes_waits_an_hour_between_emails(
     assert 0 < await redis.ttl(sent) <= MIN_GAP_SECONDS
 
 
-async def test_an_undelivered_alert_stays_due(alerts, inbox):
+async def test_an_undelivered_alert_waits_and_is_tried_again(alerts, inbox, redis):
     await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
     inbox.down = True
     await alerts.send_due()
     inbox.down = False
     await alerts.send_due()
-    await alerts.send_due()
+    assert inbox.received == []
 
+    [claim] = await redis.keys("failure_alerts:sent:*")
+    assert 0 < await redis.ttl(claim) <= 5 * 60
+    await redis.delete(claim)
+    await alerts.send_due()
+    await alerts.send_due()
     assert len(inbox.received) == 1
 
 
@@ -171,6 +176,14 @@ async def test_a_success_cancels_an_alert_not_sent_yet(alerts, inbox):
     await alerts.send_due()
 
     assert inbox.received == []
+
+
+async def test_a_success_keeps_the_alert_of_a_rejected_request(alerts, inbox):
+    await alerts.runs_failed(ErrorCode.INTERNAL, cause=_rejected_by_mistral(402))
+    await alerts.run_succeeded()
+    await alerts.send_due()
+
+    assert len(inbox.received) == 1
 
 
 async def test_two_senders_at_once_send_one_email(alerts, inbox):

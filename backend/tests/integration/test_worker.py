@@ -201,35 +201,6 @@ async def test_analyse_keeps_the_file_text_cut_to_the_rows_limit(monkeypatch):
     assert seen[0]["input_text"] == "Texto extr"
 
 
-@pytest.mark.parametrize(
-    ("content", "extractor", "code"),
-    [
-        (
-            UrlContent("https://ejemplo.com/x", max_chars=100),
-            "extract_text_from_url",
-            ErrorCode.URL_EXTRACTION,
-        ),
-        (
-            FileContent(data=b"x", filename="notas.txt", max_chars=100),
-            "extract_text_from_file",
-            ErrorCode.FILE_EXTRACTION,
-        ),
-    ],
-    ids=["url", "file"],
-)
-async def test_analyse_refuses_a_text_with_nul_characters(
-    monkeypatch, content, extractor, code
-):
-    run = FakeRun(content)
-    monkeypatch.setattr(worker, extractor, lambda *args: "l\x00e\x00j\x00")
-
-    with pytest.raises(AnalysisFailure) as failure:
-        await worker.analyse(CTX, run)
-
-    assert failure.value.code == code
-    assert run.kept_text == []
-
-
 def _failing(error):
     def extract(*args):
         raise error

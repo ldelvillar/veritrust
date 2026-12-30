@@ -74,13 +74,6 @@ async def _input_text(run: AnalysisRun) -> str:
     else:
         return content.text
 
-    # NULs mean another encoding or a binary, and Postgres refuses to store them.
-    if "\x00" in text:
-        raise AnalysisFailure(
-            ErrorCode.URL_EXTRACTION
-            if isinstance(content, UrlContent)
-            else ErrorCode.FILE_EXTRACTION
-        )
     # Store what is actually analysed, the text already cut to the Plan's cap.
     text = text[: content.max_chars]
     await run.keep_input_text(text)

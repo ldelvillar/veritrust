@@ -17,7 +17,7 @@ REPEAT_AFTER_SECONDS = 24 * 60 * 60
 # Shortest time between two emails about the same kind of problem, even if analyses finish in between.
 MIN_GAP_SECONDS = 60 * 60
 _SEND_EVERY_SECONDS = 15
-# Longer than any send, which Resend's timeout cuts.
+# Longer than any send, and the wait before trying again an undelivered alert.
 _CLAIM_SECONDS = 5 * 60
 
 # Failures of our services, as opposed to a page or file we cannot read or a text without claims.
@@ -80,8 +80,9 @@ class FailureAlerts:
         self._send = send
 
     async def run_succeeded(self) -> None:
-        """Forget the failures so far and any unsent alert, so the next problem alerts again without waiting a day."""
-        await self._redis.delete(_STREAK_KEY, *(_due_key(kind) for kind in _MESSAGES))
+        """Forget the failures so far and their unsent alert, so the next problem alerts again without waiting a day."""
+        # A rejected request stays due, since a Run that was past its last call says nothing about it.
+        await self._redis.delete(_STREAK_KEY, _due_key(_STREAK))
         for kind in _MESSAGES:
             # Shortened rather than deleted, so a problem that comes and goes cannot flood the inbox.
             await self._redis.expire(_sent_key(kind), MIN_GAP_SECONDS, lt=True)
@@ -114,11 +115,9 @@ class FailureAlerts:
             if body is None:
                 continue
             sent_key = _sent_key(kind)
-            # A short claim, so a send cut halfway is tried again instead of silencing the problem for a day.
-            if await self._redis.set(sent_key, 1, nx=True, ex=_CLAIM_SECONDS):
-                if not await self._send(subject, body.decode()):
-                    await self._redis.delete(sent_key)
-                    continue
+            # A short claim, so a send that fails or is cut halfway is tried again once it expires.
+            claimed = await self._redis.set(sent_key, 1, nx=True, ex=_CLAIM_SECONDS)
+            if claimed and await self._send(subject, body.decode()):
                 await self._redis.expire(sent_key, REPEAT_AFTER_SECONDS)
                 await self._redis.delete(_due_key(kind))
 
