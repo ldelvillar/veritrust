@@ -18,6 +18,8 @@ import { usePlan } from '@/hooks/usePlan';
 import { usePlanFormat } from '@/hooks/usePlanFormat';
 import type { components, paths } from '@/types/api';
 
+import PreviousAnalysisNotice from './PreviousAnalysisNotice';
+
 type ClientConfig =
   paths['/config']['get']['responses']['200']['content']['application/json'];
 
@@ -51,8 +53,16 @@ export default function AnalysisForm({
 }) {
   const t = useTranslations('analysis');
   const { formatCount, formatDate } = usePlanFormat();
-  const { submit, submitFile, isLoading, error, setError } =
-    useAnalysisSubmission();
+  const {
+    submit,
+    submitAgain,
+    submitFile,
+    previous,
+    clearPrevious,
+    isLoading,
+    error,
+    setError,
+  } = useAnalysisSubmission();
   const { plan, limits: planLimits, usage } = usePlan();
   const isFree = plan?.plan === 'free';
   const filesLocked = planLimits?.files === false;
@@ -107,16 +117,29 @@ export default function AnalysisForm({
     }
   };
 
+  // The notice speaks of the content as it was submitted, so any edit removes it.
+  const editContent = (change: Partial<typeof formData>) => {
+    clearPrevious();
+    setFormData({ ...formData, ...change });
+  };
+
+  const selectMethod = (method: typeof inputMethod) => {
+    clearPrevious();
+    setInputMethod(method);
+  };
+
   const handleChange = (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
   ) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    editContent({ [e.target.name]: e.target.value });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
     if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
     const target = e.target as EventTarget | null;
     const isTextArea = target instanceof HTMLTextAreaElement;
+    // Enter on a button or link of the form activates it instead of submitting.
+    if (!isTextArea && !(target instanceof HTMLInputElement)) return;
     if (isTextArea && e.shiftKey) return;
     if (inputMethod === 'file') return;
     e.preventDefault();
@@ -200,7 +223,7 @@ export default function AnalysisForm({
     const delta = e.key === 'ArrowRight' ? 1 : -1;
     const index = tabs.findIndex(tab => tab.id === inputMethod);
     const next = tabs[(index + delta + tabs.length) % tabs.length].id;
-    setInputMethod(next);
+    selectMethod(next);
     document.getElementById(tabId(next))?.focus();
   };
 
@@ -221,7 +244,7 @@ export default function AnalysisForm({
             aria-controls={panelId}
             tabIndex={inputMethod === id ? 0 : -1}
             disabled={isLoading}
-            onClick={() => setInputMethod(id)}
+            onClick={() => selectMethod(id)}
             onKeyDown={handleTabKeyDown}
             className={`flex items-center gap-1.75 rounded-lg px-3 py-1.75 text-sm font-bold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
               inputMethod === id
@@ -438,6 +461,14 @@ export default function AnalysisForm({
           </div>
         )}
 
+        {previous && (
+          <PreviousAnalysisNotice
+            previous={previous}
+            isLoading={isLoading}
+            onAnalyzeAgain={() => void submitAgain()}
+          />
+        )}
+
         {error && (
           <div
             role="alert"
@@ -454,15 +485,17 @@ export default function AnalysisForm({
           <span className="text-xs font-bold text-faint">{t('try')}</span>
           <button
             type="button"
-            onClick={() => setFormData({ ...formData, text: t('example1') })}
-            className="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong"
+            disabled={isLoading}
+            onClick={() => editContent({ text: t('example1') })}
+            className="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t('example1Name')}
           </button>
           <button
             type="button"
-            onClick={() => setFormData({ ...formData, text: t('example2') })}
-            className="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong"
+            disabled={isLoading}
+            onClick={() => editContent({ text: t('example2') })}
+            className="rounded-full border border-line bg-card px-3 py-1.5 text-xs font-semibold text-body transition-all hover:border-primary hover:bg-surface hover:text-primary-strong disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t('example2Name')}
           </button>

@@ -31,6 +31,7 @@ from app.core.analysis_lifecycle import (
 )
 from app.core.claim import evidence_report
 from app.core.config import get_settings
+from app.core.failure_alerts import FailureAlerts
 from app.core.logging import configure_logging
 from app.core.tracing import get_langfuse
 from app.db.billing import record_evidence_search
@@ -39,7 +40,7 @@ from app.db.pool import DatabaseError, close_pool, get_pool
 from app.prompts.agents import load_prompts
 from app.schemas.errors import ErrorCode
 from app.schemas.mcp import EVIDENCE_RESULT_TTL_SECONDS, MAX_ABSTRACT_CHARS
-from app.utils.email import ResendNotifier
+from app.utils.email import ResendNotifier, send_operator_alert
 from app.utils.extract_text_from_file import FileExtractionError, extract_text_from_file
 from app.utils.extract_text_from_url import URLExtractionError, extract_text_from_url
 from app.utils.llm import ensure_llm_available
@@ -220,18 +221,23 @@ async def startup(ctx: dict) -> None:
     ctx["verification_system"] = create_graph(prompts, literature)
     ctx["pipeline"] = describe_pipeline(prompts)
     ctx["evidence_system"] = create_evidence_graph(prompts, literature)
+    alerts = FailureAlerts(ctx["redis"], send_operator_alert)
     ctx["analysis_runner"] = AnalysisRunner(
         queue=ArqAnalysisQueue(ctx["redis"]),
         notifier=ResendNotifier(),
+        monitor=alerts,
         run_timeout_seconds=settings.analysis_job_timeout_seconds,
         stale_after_seconds=settings.analysis_stale_after_seconds,
     )
     await get_pool()
+    ctx["alerts_task"] = asyncio.create_task(alerts.keep_sending())
     logger.info("[Worker] Listo para procesar análisis")
 
 
 async def shutdown(ctx: dict) -> None:
     """Close the database pool and send pending traces when the worker stops."""
+    if alerts_task := ctx.get("alerts_task"):
+        alerts_task.cancel()
     try:
         await close_pool()
     finally:

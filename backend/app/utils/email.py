@@ -69,11 +69,11 @@ def _render_email_html(
     )
 
 
-async def _send_email(*, to: str, subject: str, html: str, text: str) -> None:
-    """Send an email through Resend, where a failure must never break the Analysis."""
+async def _send_email(*, to: str, subject: str, html: str, text: str) -> bool:
+    """Send an email through Resend and return whether it was accepted, since a failure must never break the Analysis."""
     settings = get_settings()
-    if not (settings.resend_api_key and settings.resend_from_email):
-        return
+    if not (settings.resend_api_key and settings.resend_from_email and to):
+        return False
 
     payload = {
         "from": settings.resend_from_email,
@@ -93,6 +93,18 @@ async def _send_email(*, to: str, subject: str, html: str, text: str) -> None:
             response.raise_for_status()
     except Exception:
         logger.warning("[Email] No se pudo enviar la notificación a %s", to)
+        return False
+    return True
+
+
+async def send_operator_alert(subject: str, body: str) -> bool:
+    """Email a service problem to the team inbox and return whether it was accepted."""
+    return await _send_email(
+        to=get_settings().contact_to_email,
+        subject=f"[VeriTrust] {subject}",
+        html=f"<p>{escape(body)}</p>",
+        text=body,
+    )
 
 
 def _notice_for(texts: EmailTexts, error_code: ErrorCode | None) -> NoticeTexts:

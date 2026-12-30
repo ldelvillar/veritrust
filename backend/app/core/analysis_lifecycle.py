@@ -115,11 +115,44 @@ class FileUpload(Protocol):
         ...
 
 
+class RunMonitor(Protocol):
+    """Watch over how Runs end, to alert the operator when our services fail."""
+
+    async def run_succeeded(self) -> None:
+        """Record a Run that ended with a Verdict."""
+        ...
+
+    async def runs_failed(
+        self, code: ErrorCode, *, cause: BaseException | None = None, count: int = 1
+    ) -> None:
+        """Record ``count`` Runs that failed with ``code``, and the error behind it if known."""
+        ...
+
+    async def save_refused(self, cause: BaseException) -> None:
+        """Record that the database refused to open or close an Analysis."""
+        ...
+
+
+async def _tell(notice: Awaitable[None]) -> None:
+    """Deliver a notice to the monitor, whose failure never changes an Analysis."""
+    try:
+        await notice
+    except Exception:
+        logger.exception("No se pudo registrar un fallo o un éxito para alertar")
+
+
 class AnalysisIntake:
     """Open ``pending`` analyses (submissions, Retry and Reanalyze), enqueue them and stop the Runs of deleted ones."""
 
-    def __init__(self, queue: AnalysisQueue | None, *, max_file_bytes: int) -> None:
+    def __init__(
+        self,
+        queue: AnalysisQueue | None,
+        *,
+        max_file_bytes: int,
+        monitor: RunMonitor | None,
+    ) -> None:
         self._queue = queue
+        self._monitor = monitor
         self._max_file_bytes = max_file_bytes
 
     async def submit(self, submitter: Submitter, request: AnalysisRequest) -> str:
@@ -145,6 +178,7 @@ class AnalysisIntake:
             raise AnalysisRefused(ErrorCode.INVALID_TOKEN) from exc
         except DatabaseError as exc:
             logger.exception("No se pudo crear el análisis pendiente")
+            await self._save_refused(exc)
             raise AnalysisRefused(ErrorCode.ANALYSIS_SAVE_FAILED) from exc
 
         await self._enqueue(queue, analysis_id, submitter)
@@ -187,6 +221,7 @@ class AnalysisIntake:
             raise AnalysisRefused(ErrorCode.INVALID_TOKEN) from exc
         except DatabaseError as exc:
             logger.exception("No se pudo crear el análisis de archivo pendiente")
+            await self._save_refused(exc)
             raise AnalysisRefused(ErrorCode.ANALYSIS_SAVE_FAILED) from exc
 
         await self._enqueue(queue, analysis_id, submitter)
@@ -256,6 +291,7 @@ class AnalysisIntake:
         except UserDeleted as exc:
             raise AnalysisRefused(ErrorCode.INVALID_TOKEN) from exc
         except DatabaseError as exc:
+            await self._save_refused(exc)
             raise AnalysisRefused(write_failed) from exc
 
         if not reopened:
@@ -274,6 +310,11 @@ class AnalysisIntake:
         except QueueUnavailable:
             # Without an abort, each Run stops at its next stage, or drops its close if it was on the last one.
             logger.warning("No se pudieron abortar las Runs de %s", analysis_ids)
+
+    async def _save_refused(self, cause: DatabaseError) -> None:
+        """Tell the monitor, if there is one, that the database refused to open an Analysis."""
+        if self._monitor is not None:
+            await _tell(self._monitor.save_refused(cause))
 
     def _require_queue(self) -> AnalysisQueue:
         """Return the queue, or refuse the opening if the process does not have it yet."""
@@ -430,11 +471,13 @@ class AnalysisRunner:
         *,
         queue: AnalysisQueue,
         notifier: AnalysisNotifier,
+        monitor: RunMonitor,
         run_timeout_seconds: float,
         stale_after_seconds: int,
     ) -> None:
         self._queue = queue
         self._notifier = notifier
+        self._monitor = monitor
         self._run_timeout_seconds = run_timeout_seconds
         self._stale_after_seconds = stale_after_seconds
 
@@ -455,6 +498,7 @@ class AnalysisRunner:
 
         run = AnalysisRun(analysis_id, content)
         result: Completion | ErrorCode
+        cause: BaseException | None = None
         try:
             await run._show(_STAGES[0])
             async with asyncio.timeout(self._run_timeout_seconds):
@@ -466,15 +510,15 @@ class AnalysisRunner:
             )
             return "discarded"
         except AnalysisFailure as exc:
-            result = exc.code
+            result, cause = exc.code, exc
         except TimeoutError:
             logger.warning("La Run de %s agotó el tiempo", analysis_id)
             result = ErrorCode.SERVICE_UNAVAILABLE
-        except Exception:
+        except Exception as exc:
             logger.exception("Error inesperado en la Run de %s", analysis_id)
-            result = ErrorCode.INTERNAL
+            result, cause = ErrorCode.INTERNAL, exc
 
-        return await self._finish(analysis_id, result, recipient)
+        return await self._finish(analysis_id, result, recipient, cause)
 
     async def reap_orphans(self) -> int:
         """Fail the orphaned analyses and return how many were reaped."""
@@ -493,13 +537,20 @@ class AnalysisRunner:
         if not orphan_ids:
             return 0
 
-        count = await transitions.fail_stale(
-            analysis_ids=orphan_ids,
-            older_than_seconds=threshold,
-            error_code=ErrorCode.SERVICE_UNAVAILABLE.value,
-        )
+        try:
+            count = await transitions.fail_stale(
+                analysis_ids=orphan_ids,
+                older_than_seconds=threshold,
+                error_code=ErrorCode.SERVICE_UNAVAILABLE.value,
+            )
+        except DatabaseError as exc:
+            await _tell(self._monitor.save_refused(exc))
+            raise
         if count:
             logger.warning("Se marcaron %d análisis huérfanos como failed", count)
+            await _tell(
+                self._monitor.runs_failed(ErrorCode.SERVICE_UNAVAILABLE, count=count)
+            )
         return count
 
     async def _finish(
@@ -507,6 +558,7 @@ class AnalysisRunner:
         analysis_id: str,
         result: Completion | ErrorCode,
         recipient: _Recipient | None,
+        cause: BaseException | None = None,
     ) -> RunOutcome:
         """Write the Run's close if the Analysis is still ``pending`` and notify the user."""
         if isinstance(result, Completion):
@@ -520,15 +572,21 @@ class AnalysisRunner:
                     searched_databases=result.searched_databases,
                     pipeline=result.pipeline,
                 )
-            except DatabaseError:
+            except DatabaseError as exc:
                 logger.exception("No se pudo guardar el veredicto de %s", analysis_id)
-                result = ErrorCode.INTERNAL
+                result, cause = ErrorCode.INTERNAL, exc
             else:
                 return await self._settle(analysis_id, won, None, recipient)
 
         # A DB failure here bubbles up to arq, leaving the row pending for the reaper.
-        won = await transitions.fail(analysis_id=analysis_id, error_code=result.value)
-        return await self._settle(analysis_id, won, result, recipient)
+        try:
+            won = await transitions.fail(
+                analysis_id=analysis_id, error_code=result.value
+            )
+        except DatabaseError as exc:
+            await _tell(self._monitor.save_refused(exc))
+            raise
+        return await self._settle(analysis_id, won, result, recipient, cause)
 
     async def _settle(
         self,
@@ -536,6 +594,7 @@ class AnalysisRunner:
         won: bool,
         error_code: ErrorCode | None,
         recipient: _Recipient | None,
+        cause: BaseException | None = None,
     ) -> RunOutcome:
         """Notify only if the close won, discarding a late close over another status."""
         if not won:
@@ -555,6 +614,11 @@ class AnalysisRunner:
                 )
             except Exception:
                 logger.exception("No se pudo avisar del análisis %s", analysis_id)
+        await _tell(
+            self._monitor.run_succeeded()
+            if error_code is None
+            else self._monitor.runs_failed(error_code, cause=cause)
+        )
         return "done" if error_code is None else "failed"
 
 

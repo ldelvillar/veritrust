@@ -82,7 +82,7 @@
   --color-verdict-fake-ink: #bc334f;
 
   /* Danger: system failure states (not Verdicts), an orange red distinct from the "false" rose */
-  --color-danger: #dc4433;
+  --color-danger: #d63f2e;
   --color-danger-soft: #fce4e0;
   --color-danger-ink: #b23223;
   --color-danger-fill-strong: #b23223;
@@ -125,7 +125,7 @@
   --color-console-tag: #9ec5c2;
   --color-console-line: #173f42;
   --color-console-edge: #1d4a4d;
-  --color-console-dim: #5d8a87;
+  --color-console-dim: #74a09d;
   --color-console-meta: #7fa8a4;
   --color-console-text: #dcece9;
   --color-console-bright: #e4f1ef;
@@ -135,6 +135,7 @@
   /* Verdict on a dark background, lightened to keep contrast in the console */
   --color-verdict-real-on-dark: #5fe0a8;
   --color-verdict-uncertain-on-dark: #f0c479;
+  --color-verdict-mixed-on-dark: #f4a577;
   --color-verdict-fake-on-dark: #f3899b;
 }
 

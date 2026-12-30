@@ -337,7 +337,7 @@
       "download": "Ladda ner original",
       "retryDownload": "Försök ladda ner igen",
       "filename": "dokument",
-      "markLabel": "{text} (påstående {number}: {verdict}. Gå till evidensen)",
+      "markLabel": "(påstående {number}: {verdict}. Gå till evidensen)",
       "less": "Visa mindre",
       "more": "{count, plural, =0 {Visa hela texten} one {Visa hela texten · # påstående markerat} other {Visa hela texten · # påståenden markerade}}",
       "legendHint": "Välj ett påstående för att se evidensen",
@@ -594,7 +594,12 @@
     "errorTitle": "Analysen kunde inte hämtas",
     "errorText": "Vi kunde inte hämta analysen. Det kan vara ett tillfälligt anslutningsproblem. Försök igen.",
     "backToHistory": "Tillbaka till historiken",
-    "loading": "Hämtar analysen…"
+    "loading": "Hämtar analysen…",
+    "previousDone": "Du analyserade redan det här innehållet {date}. En ny analys använder ännu en av dina analyser den här månaden.",
+    "previousPending": "Du analyserar redan det här innehållet. Rapporten visas så snart analysen är klar.",
+    "previousView": "Visa rapporten",
+    "previousViewPending": "Visa pågående analys",
+    "previousAgain": "Analysera igen"
   },
   "appNotFound": {
     "noData": "Inga data",

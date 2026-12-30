@@ -11,7 +11,7 @@ export const VERDICT_META: Record<
     solid: string;
     soft: string;
     ink: string;
-    text: string;
+    onDark: string;
     pill: string;
     // Highlight of a claim's excerpt in the analysed text, and its swatch in the legend.
     mark: string;
@@ -22,7 +22,7 @@ export const VERDICT_META: Record<
     solid: 'bg-verdict-real',
     soft: 'bg-verdict-real-soft',
     ink: 'text-verdict-real-ink',
-    text: 'text-verdict-real',
+    onDark: 'text-verdict-real-on-dark',
     pill: 'bg-verdict-real-soft text-verdict-real-ink',
     mark: 'bg-verdict-real-soft decoration-verdict-real hover:bg-verdict-real/20',
     swatch: 'bg-verdict-real-soft border-verdict-real',
@@ -31,7 +31,7 @@ export const VERDICT_META: Record<
     solid: 'bg-verdict-fake',
     soft: 'bg-verdict-fake-soft',
     ink: 'text-verdict-fake-ink',
-    text: 'text-verdict-fake',
+    onDark: 'text-verdict-fake-on-dark',
     pill: 'bg-verdict-fake-soft text-verdict-fake-ink',
     mark: 'bg-verdict-fake-soft decoration-verdict-fake hover:bg-verdict-fake/20',
     swatch: 'bg-verdict-fake-soft border-verdict-fake',
@@ -40,7 +40,7 @@ export const VERDICT_META: Record<
     solid: 'bg-verdict-uncertain',
     soft: 'bg-verdict-uncertain-soft',
     ink: 'text-verdict-uncertain-ink',
-    text: 'text-verdict-uncertain',
+    onDark: 'text-verdict-uncertain-on-dark',
     pill: 'bg-verdict-uncertain-soft text-verdict-uncertain-ink',
     mark: 'bg-verdict-uncertain-soft decoration-verdict-uncertain hover:bg-verdict-uncertain/25',
     swatch: 'bg-verdict-uncertain-soft border-verdict-uncertain',
@@ -49,7 +49,7 @@ export const VERDICT_META: Record<
     solid: 'bg-verdict-mixed',
     soft: 'bg-verdict-mixed-soft',
     ink: 'text-verdict-mixed-ink',
-    text: 'text-verdict-mixed',
+    onDark: 'text-verdict-mixed-on-dark',
     pill: 'bg-verdict-mixed-soft text-verdict-mixed-ink',
     mark: 'bg-verdict-mixed-soft decoration-verdict-mixed hover:bg-verdict-mixed/20',
     swatch: 'bg-verdict-mixed-soft border-verdict-mixed',

@@ -17,14 +17,16 @@ from fastapi import (
 
 from app.api.dependencies.analysis_intake import analysis_intake, web_submitter
 from app.api.dependencies.get_current_user import get_current_user
-from app.api.dependencies.plan import history_window, require
+from app.api.dependencies.plan import current_plan, history_window, require
 from app.api.dependencies.valid_analysis_id import valid_analysis_id
 from app.core.analysis_lifecycle import AnalysisIntake, Submitter
 from app.core.errors import make_error_detail
+from app.core.plans import PlanLimits
 from app.db.feedback import create_analysis_feedback, get_analysis_feedback
 from app.db.history import (
     clear_analysis_share_token,
     delete_user_analysis,
+    find_previous_analysis,
     get_analysis_file,
     get_user_analysis_by_id,
     get_user_analysis_status,
@@ -36,6 +38,7 @@ from app.schemas.analysis import (
     AnalysisRequest,
     AnalysisResponse,
     AnalysisStatusResponse,
+    PreviousAnalysisResponse,
     ShareResponse,
 )
 from app.schemas.errors import ErrorCode, ErrorResponse
@@ -100,6 +103,11 @@ _POST_FILE_ERROR_RESPONSES: dict[int | str, dict] = {
     429: {"model": ErrorResponse},
     500: {"model": ErrorResponse},
     503: {"model": ErrorResponse},
+}
+
+_PREVIOUS_ERROR_RESPONSES: dict[int | str, dict] = {
+    401: {"model": ErrorResponse},
+    500: {"model": ErrorResponse},
 }
 
 _GET_FILE_ERROR_RESPONSES: dict[int | str, dict] = {
@@ -187,6 +195,33 @@ async def analyze_news(
     """Encola el análisis de una noticia y devuelve su id en estado ``pending``."""
     analysis_id = await intake.submit(submitter, body)
     return {"status": "pending", "analysis_id": analysis_id}
+
+
+@router.post(
+    "/previous",
+    response_model=PreviousAnalysisResponse,
+    responses=_PREVIOUS_ERROR_RESPONSES,
+)
+async def previous_analysis(
+    body: AnalysisRequest,
+    user: dict = Depends(get_current_user),
+    limits: PlanLimits = Depends(current_plan),
+    visible_since: datetime | None = Depends(history_window),
+):
+    """Busca un análisis propio del mismo texto o enlace, sin crear ninguno."""
+    try:
+        previous = await find_previous_analysis(
+            user_id=user["sub"],
+            request=body,
+            max_input_chars=limits.max_input_chars,
+            visible_since=visible_since,
+        )
+    except DatabaseError as e:
+        raise HTTPException(
+            status_code=500,
+            detail=make_error_detail(ErrorCode.ANALYSIS_FETCH_FAILED),
+        ) from e
+    return {"previous": previous}
 
 
 @router.post(

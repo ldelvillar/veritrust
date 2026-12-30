@@ -337,7 +337,7 @@
       "download": "Descargar original",
       "retryDownload": "Reintentar descarga",
       "filename": "documento",
-      "markLabel": "{text} (afirmación {number}: {verdict}. Ir a su evidencia)",
+      "markLabel": "(afirmación {number}: {verdict}. Ir a su evidencia)",
       "less": "Mostrar menos",
       "more": "{count, plural, =0 {Ver texto completo} one {Ver texto completo · # afirmación marcada} other {Ver texto completo · # afirmaciones marcadas}}",
       "legendHint": "Pulsa una afirmación para ver su evidencia",
@@ -594,7 +594,12 @@
     "errorTitle": "No se pudo cargar el análisis",
     "errorText": "No hemos podido cargar este análisis. Puede ser un problema temporal de conexión; inténtalo de nuevo.",
     "backToHistory": "Volver al historial",
-    "loading": "Cargando análisis…"
+    "loading": "Cargando análisis…",
+    "previousDone": "Ya analizaste este contenido el {date}. Si lo analizas de nuevo, usarás otro de tus análisis de este mes.",
+    "previousPending": "Ya estás analizando este contenido. El informe aparecerá en cuanto termine.",
+    "previousView": "Ver informe",
+    "previousViewPending": "Ver análisis en curso",
+    "previousAgain": "Analizar de nuevo"
   },
   "appNotFound": {
     "noData": "Sin datos",

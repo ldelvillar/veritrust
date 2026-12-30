@@ -253,3 +253,26 @@ async def test_contact_email_raises_on_transport_error(monkeypatch):
         raise AssertionError("debía lanzar ContactEmailError")
     except email.ContactEmailError:
         pass
+
+
+async def test_operator_alert_goes_to_the_team_inbox(monkeypatch):
+    _configure(monkeypatch)
+    email.get_settings().contact_to_email = "equipo@veritrust.test"
+    recorder: list[dict] = []
+    _patch_client(monkeypatch, recorder)
+
+    assert await email.send_operator_alert("Sin saldo", "Revisa <la cuenta>")
+
+    [request] = recorder
+    assert request["json"]["to"] == ["equipo@veritrust.test"]
+    assert request["json"]["subject"] == "[VeriTrust] Sin saldo"
+    assert request["json"]["text"] == "Revisa <la cuenta>"
+    assert "&lt;la cuenta&gt;" in request["json"]["html"]
+
+
+async def test_operator_alert_reports_when_it_was_not_delivered(monkeypatch):
+    _configure(monkeypatch)
+    email.get_settings().contact_to_email = "equipo@veritrust.test"
+    _patch_client(monkeypatch, [], post_exc=httpx.ConnectError("sin red"))
+
+    assert not await email.send_operator_alert("Sin saldo", "Revisa la cuenta")

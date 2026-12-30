@@ -20,6 +20,7 @@ from app.core.analysis_lifecycle import AnalysisIntake, AnalysisRefused
 from app.core.config import get_settings
 from app.core.cors import get_cors_config
 from app.core.errors import make_error_detail
+from app.core.failure_alerts import FailureAlerts
 from app.core.logging import configure_logging
 from app.db.history import HiddenAnalysis
 from app.db.pool import close_pool, get_pool
@@ -30,6 +31,7 @@ from app.mcp.server import (
     build_mcp_server,
 )
 from app.schemas.errors import ErrorCode
+from app.utils.email import send_operator_alert
 
 configure_logging()
 
@@ -54,6 +56,7 @@ async def lifespan(application: FastAPI):
     application.state.analysis_intake = AnalysisIntake(
         ArqAnalysisQueue(application.state.arq_pool),
         max_file_bytes=settings.max_file_bytes,
+        monitor=FailureAlerts(application.state.arq_pool, send_operator_alert),
     )
 
     mcp_server = build_mcp_server(

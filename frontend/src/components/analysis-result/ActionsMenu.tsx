@@ -98,6 +98,8 @@ export default function ActionsMenu({
                   title={action.title}
                   onClick={() => {
                     setOpen(false);
+                    // The hidden item cannot get focus back from a dialog it opens, so the button takes it first.
+                    trigger.current?.focus();
                     action.onSelect();
                   }}
                   className={itemClass(action.danger)}
