@@ -25,6 +25,7 @@ from app.schemas.analysis import (
     MAX_INPUT_TEXT_LENGTH,
     MIN_INPUT_TEXT_LENGTH,
     AnalysisStatusResponse,
+    PreviousAnalysis,
 )
 from app.schemas.errors import ErrorCode
 from app.schemas.feedback import AnalysisFeedback
@@ -2562,3 +2563,68 @@ def test_a_plan_that_cannot_be_read_answers_500(monkeypatch):
 
     assert response.status_code == 500
     assert response.json()["detail"]["code"] == "BILLING_FETCH_FAILED"
+
+
+def _stub_previous(monkeypatch, found):
+    """Replace the search for a previous Analysis and return the calls it gets."""
+    calls = []
+
+    async def fake_find_previous_analysis(**kwargs):
+        calls.append(kwargs)
+        if isinstance(found, Exception):
+            raise found
+        return found
+
+    monkeypatch.setattr(
+        "app.api.routes.analysis.find_previous_analysis", fake_find_previous_analysis
+    )
+    return calls
+
+
+def test_previous_analysis_answers_with_the_one_found(monkeypatch):
+    server_module, _ = _load_server_module(monkeypatch)
+    _as_free(server_module)
+    calls = _stub_previous(
+        monkeypatch,
+        PreviousAnalysis(
+            analysis_id=ANALYSIS_ID,
+            status="done",
+            created_at=datetime(2026, 12, 12, 10, tzinfo=UTC),
+        ),
+    )
+
+    response = TestClient(server_module.app).post(
+        "/analysis/previous", json={"text": "  Bleach cures COVID  "}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["previous"]["analysis_id"] == ANALYSIS_ID
+    assert calls[0]["user_id"] == "test-user"
+    assert calls[0]["request"].text == "Bleach cures COVID"
+    assert calls[0]["max_input_chars"] == FREE.max_input_chars
+    # Free only looks inside its History window, since it could not open an older report.
+    assert calls[0]["visible_since"] is not None
+
+
+def test_previous_analysis_answers_null_when_there_is_none(monkeypatch):
+    server_module, _ = _load_server_module(monkeypatch)
+    _stub_previous(monkeypatch, None)
+
+    response = TestClient(server_module.app).post(
+        "/analysis/previous",
+        json={"url": "https://medio.es/a", "source_type": "url"},
+    )
+
+    assert response.json() == {"previous": None}
+
+
+def test_previous_analysis_returns_500_when_the_database_fails(monkeypatch):
+    server_module, _ = _load_server_module(monkeypatch)
+    _stub_previous(monkeypatch, DatabaseError("db down"))
+
+    response = TestClient(server_module.app).post(
+        "/analysis/previous", json={"text": "Bleach cures COVID"}
+    )
+
+    assert response.status_code == 500
+    assert response.json()["detail"]["code"] == "ANALYSIS_FETCH_FAILED"

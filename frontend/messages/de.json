@@ -593,7 +593,12 @@
     "errorTitle": "Die Analyse konnte nicht geladen werden",
     "errorText": "Wir konnten diese Analyse nicht laden. Möglicherweise liegt ein vorübergehendes Verbindungsproblem vor. Versuchen Sie es erneut.",
     "backToHistory": "Zurück zum Verlauf",
-    "loading": "Analyse wird geladen…"
+    "loading": "Analyse wird geladen…",
+    "previousDone": "Sie haben diesen Inhalt bereits am {date} analysiert. Eine erneute Analyse verbraucht eine weitere Ihrer Analysen dieses Monats.",
+    "previousPending": "Sie analysieren diesen Inhalt bereits. Der Bericht erscheint, sobald die Analyse fertig ist.",
+    "previousView": "Bericht ansehen",
+    "previousViewPending": "Laufende Analyse ansehen",
+    "previousAgain": "Erneut analysieren"
   },
   "appNotFound": {
     "noData": "Keine Daten",

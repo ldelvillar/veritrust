@@ -593,7 +593,12 @@
     "errorTitle": "Analysen kunne ikke hentes",
     "errorText": "Vi kunne ikke hente analysen. Det kan være et midlertidigt forbindelsesproblem. Prøv igen.",
     "backToHistory": "Tilbage til historikken",
-    "loading": "Henter analysen…"
+    "loading": "Henter analysen…",
+    "previousDone": "Du analyserede allerede dette indhold {date}. En ny analyse bruger endnu en af dine analyser denne måned.",
+    "previousPending": "Du analyserer allerede dette indhold. Rapporten vises, så snart analysen er færdig.",
+    "previousView": "Se rapporten",
+    "previousViewPending": "Se igangværende analyse",
+    "previousAgain": "Analysér igen"
   },
   "appNotFound": {
     "noData": "Ingen data",

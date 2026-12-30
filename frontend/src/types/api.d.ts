@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analysis/previous": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Previous Analysis
+         * @description Busca un análisis propio del mismo texto o enlace, sin crear ninguno.
+         */
+        post: operations["previous_analysis_analysis_previous_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analysis/{analysis_id}/share": {
         parameters: {
             query?: never;
@@ -1086,6 +1106,31 @@ export interface components {
             resets_at: string;
         };
         /**
+         * PreviousAnalysis
+         * @description Análisis propio, terminado o en curso, del mismo contenido que se va a enviar.
+         */
+        PreviousAnalysis: {
+            /** Analysis Id */
+            analysis_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * PreviousAnalysisResponse
+         * @description Análisis anterior más reciente del mismo contenido, o null si no hay ninguno.
+         */
+        PreviousAnalysisResponse: {
+            previous?: components["schemas"]["PreviousAnalysis"] | null;
+        };
+        /**
          * PublicAnalysisReport
          * @description Vista pública de solo lectura de un informe compartido; sin datos de identidad.
          */
@@ -1301,6 +1346,68 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    previous_analysis_analysis_previous_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviousAnalysisResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

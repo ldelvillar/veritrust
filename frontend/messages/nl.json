@@ -593,7 +593,12 @@
     "errorTitle": "De analyse kon niet worden geladen",
     "errorText": "We konden deze analyse niet laden. Mogelijk is er een tijdelijk verbindingsprobleem; probeer het opnieuw.",
     "backToHistory": "Terug naar geschiedenis",
-    "loading": "Analyse laden…"
+    "loading": "Analyse laden…",
+    "previousDone": "Je hebt deze inhoud al geanalyseerd op {date}. Opnieuw analyseren kost nog een van je analyses van deze maand.",
+    "previousPending": "Je analyseert deze inhoud al. Het rapport verschijnt zodra de analyse klaar is.",
+    "previousView": "Rapport bekijken",
+    "previousViewPending": "Lopende analyse bekijken",
+    "previousAgain": "Opnieuw analyseren"
   },
   "appNotFound": {
     "noData": "Geen gegevens",

@@ -221,3 +221,25 @@ test("a report's title bar says when the analysis finished", async ({
     /^Analizado el \d{1,2} de \w+ de \d{4}, \d{2}:\d{2}$/
   );
 });
+
+test('content already analysed warns first, and can be analysed again', async ({
+  page,
+}) => {
+  await page.goto('/app/analisis');
+  await page.getByRole('tab', { name: 'Enlace' }).click();
+  await page
+    .getByLabel('Introduce la URL del artículo')
+    .fill('www.example.org/salud/lavado-de-manos');
+  await page.getByRole('button', { name: 'Analizar credibilidad' }).click();
+
+  const notice = page
+    .getByRole('alert')
+    .filter({ hasText: 'Ya analizaste este contenido el' });
+  await expect(notice).toBeVisible();
+  await expect(
+    notice.getByRole('link', { name: 'Ver informe' })
+  ).toHaveAttribute('href', '/app/analisis/done-real');
+
+  await notice.getByRole('button', { name: 'Analizar de nuevo' }).click();
+  await expect(page).toHaveURL(/\/app\/analisis\/[0-9a-f-]{36}$/);
+});
