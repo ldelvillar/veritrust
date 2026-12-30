@@ -454,7 +454,8 @@
     "locked": "Los enlaces públicos son del plan Pro.",
     "link": "Enlace público",
     "remove": "Desactivar enlace",
-    "create": "Crear enlace público"
+    "create": "Crear enlace público",
+    "menuFailed": "No se ha podido abrir el menú para compartir. Copia el enlace."
   },
   "plan": {
     "upgrade": "Hazte Pro",
