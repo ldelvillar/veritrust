@@ -4,6 +4,7 @@ import asyncio
 
 import fakeredis.aioredis
 import httpx
+import psycopg
 import pytest
 
 from app.agents.errors import OllamaConnectionError
@@ -14,6 +15,7 @@ from app.core.failure_alerts import (
     REPEAT_AFTER_SECONDS,
     FailureAlerts,
 )
+from app.db.pool import DatabaseError
 from app.schemas.errors import ErrorCode
 from app.utils.llm import LLMUnavailableError
 from tests.support.mistral import mistral_client
@@ -225,3 +227,40 @@ async def test_the_sender_survives_a_failure(alerts, inbox, monkeypatch):
     sender.cancel()
 
     assert len(inbox.received) == 1
+
+
+def _refused(error: Exception) -> DatabaseError:
+    """The error our transitions raise when Postgres answers ``error``."""
+    refused = DatabaseError("No se pudo guardar")
+    refused.__cause__ = error
+    return refused
+
+
+async def test_a_database_that_refuses_writes_alerts_at_the_third(alerts, inbox):
+    for expected in (0, 0, 1, 1):
+        await alerts.save_refused(_refused(psycopg.errors.DiskFull("disco lleno")))
+        await alerts.send_due()
+        assert len(inbox.received) == expected
+
+    [(subject, body)] = inbox.received
+    assert "base de datos" in subject
+    assert "DiskFull" in body
+
+
+async def test_a_success_forgets_the_refused_writes(alerts, inbox):
+    refused = _refused(psycopg.OperationalError("reinicio"))
+    for _ in range(2):
+        await alerts.save_refused(refused)
+        await alerts.save_refused(refused)
+        await alerts.run_succeeded()
+    await alerts.send_due()
+
+    assert inbox.received == []
+
+
+async def test_a_value_postgres_cannot_store_is_not_a_database_problem(alerts, inbox):
+    for _ in range(5):
+        await alerts.save_refused(_refused(psycopg.DataError("NUL")))
+    await alerts.send_due()
+
+    assert inbox.received == []

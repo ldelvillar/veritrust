@@ -64,8 +64,13 @@ def queue():
 
 
 @pytest.fixture
-def intake(queue):
-    return AnalysisIntake(queue, max_file_bytes=MAX_FILE_BYTES)
+def monitor():
+    return RecordingMonitor()
+
+
+@pytest.fixture
+def intake(queue, monitor):
+    return AnalysisIntake(queue, max_file_bytes=MAX_FILE_BYTES, monitor=monitor)
 
 
 async def _row(pool, analysis_id: str) -> dict:
@@ -194,7 +199,7 @@ async def test_submit_stores_the_link_of_an_mcp_url_without_an_email(
 
 
 async def test_submit_without_a_queue_refuses_before_writing(db_pool):
-    intake = AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES)
+    intake = AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES, monitor=None)
 
     with pytest.raises(AnalysisRefused) as refusal:
         await intake.submit(WEB, AnalysisRequest(text="La lejía cura la COVID"))
@@ -288,7 +293,7 @@ async def test_submit_file_never_reads_an_upload_declared_too_large(db_pool, int
 
 
 async def test_submit_file_checks_the_queue_before_the_upload(db_pool):
-    intake = AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES)
+    intake = AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES, monitor=None)
 
     with pytest.raises(AnalysisRefused) as refusal:
         await intake.submit_file(WEB, _Upload("virus.exe", b"MZ"))
@@ -480,7 +485,9 @@ async def test_cancel_runs_never_raises_when_the_queue_is_down(intake, queue):
 
 
 async def test_cancel_runs_without_a_queue_does_nothing():
-    await AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES).cancel_runs(["a"])
+    await AnalysisIntake(None, max_file_bytes=MAX_FILE_BYTES, monitor=None).cancel_runs(
+        ["a"]
+    )
 
 
 PIPELINE = {"provider": "test", "models": {}, "prompts": {"judge": "v0"}}
@@ -536,11 +543,6 @@ def _returning(result, seen=None):
 @pytest.fixture
 def notifier():
     return RecordingNotifier()
-
-
-@pytest.fixture
-def monitor():
-    return RecordingMonitor()
 
 
 @pytest.fixture
@@ -908,7 +910,7 @@ async def test_the_monitor_hears_of_reaped_orphans(
     assert monitor.ended == [(ErrorCode.SERVICE_UNAVAILABLE, 2)]
 
 
-async def test_a_run_the_database_refuses_to_close_counts_once(
+async def test_the_monitor_hears_each_time_the_database_refuses_to_close(
     db_pool, db_faults, intake, queue, runner, monitor
 ):
     orphan = await _submit(intake)
@@ -921,7 +923,26 @@ async def test_a_run_the_database_refuses_to_close_counts_once(
     with pytest.raises(DatabaseError):
         await runner.reap_orphans()
 
-    assert monitor.ended == [(ErrorCode.INTERNAL, 1)]
+    # The Run is not counted as failed, since its Analysis is still pending.
+    assert monitor.ended == []
+    assert len(monitor.refused_saves) == 2
+
+
+async def test_the_monitor_hears_each_time_the_database_refuses_to_open(
+    db_pool, db_faults, intake, queue, monitor
+):
+    failed = await _failed(db_pool, intake, queue)
+    db_faults.fail_on("INSERT INTO public.analysis_history")
+    db_faults.fail_on("SET status = 'pending'")
+
+    with pytest.raises(AnalysisRefused):
+        await _submit(intake)
+    with pytest.raises(AnalysisRefused):
+        await intake.submit_file(WEB, _Upload("informe.pdf", PDF))
+    with pytest.raises(AnalysisRefused):
+        await intake.retry(WEB, failed)
+
+    assert len(monitor.refused_saves) == 3
 
 
 async def test_a_failing_monitor_never_undoes_the_verdict(

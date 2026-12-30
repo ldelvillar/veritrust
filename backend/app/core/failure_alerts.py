@@ -4,6 +4,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 
+import psycopg
 from arq.connections import ArqRedis
 
 from app.schemas.errors import ErrorCode
@@ -26,9 +27,11 @@ _SERVICE_FAILURES = frozenset(
 )
 
 _STREAK_KEY = "failure_alerts:streak"
+_REFUSED_SAVES_KEY = "failure_alerts:refused_saves"
 _KEY_REJECTED = "key_rejected"
 _NO_CREDIT = "no_credit"
 _STREAK = "streak"
+_DATABASE = "database"
 _REJECTION_BY_STATUS = {401: _KEY_REJECTED, 402: _NO_CREDIT, 403: _KEY_REJECTED}
 
 _MESSAGES = {
@@ -46,6 +49,11 @@ _MESSAGES = {
         "Los análisis están fallando",
         "Han fallado {failures} análisis seguidos por un problema de nuestros servicios. "
         "Revisa los logs del worker.",
+    ),
+    _DATABASE: (
+        "La base de datos no guarda los análisis",
+        "Postgres ha rechazado {failures} escrituras seguidas, así que los análisis no se pueden abrir o cerrar. "
+        "Revisa el espacio en disco y los logs de postgres.",
     ),
 }
 
@@ -82,7 +90,9 @@ class FailureAlerts:
     async def run_succeeded(self) -> None:
         """Forget the failures so far and their unsent alert, so the next problem alerts again without waiting a day."""
         # A rejected request stays due, since a Run that was past its last call says nothing about it.
-        await self._redis.delete(_STREAK_KEY, _due_key(_STREAK))
+        await self._redis.delete(
+            _STREAK_KEY, _due_key(_STREAK), _REFUSED_SAVES_KEY, _due_key(_DATABASE)
+        )
         for kind in _MESSAGES:
             # Shortened rather than deleted, so a problem that comes and goes cannot flood the inbox.
             await self._redis.expire(_sent_key(kind), MIN_GAP_SECONDS, lt=True)
@@ -100,12 +110,28 @@ class FailureAlerts:
             if failures < FAILURES_BEFORE_ALERT:
                 return
             kind = _STREAK
+        await self._leave_due(
+            kind, failures, code.value + (f", HTTP {status}" if status else "")
+        )
+
+    async def save_refused(self, cause: BaseException) -> None:
+        """Count a write of an Analysis the database refused and leave an alert due after several in a row."""
+        error = cause.__cause__ or cause
+        # A value Postgres cannot store, such as a NUL, comes from what the user sent.
+        if isinstance(error, psycopg.DataError):
+            return
+        failures = await self._redis.incr(_REFUSED_SAVES_KEY)
+        if failures >= FAILURES_BEFORE_ALERT:
+            await self._leave_due(_DATABASE, failures, type(error).__name__)
+
+    async def _leave_due(self, kind: str, failures: int, last_error: str) -> None:
+        """Leave the alert of this kind to be sent, unless it already was."""
         if await self._redis.exists(_sent_key(kind)):
             return
         _, body = _MESSAGES[kind]
-        detail = f"Último error: {code.value}" + (f", HTTP {status}" if status else "")
         await self._redis.set(
-            _due_key(kind), f"{body.format(failures=failures)} {detail}."
+            _due_key(kind),
+            f"{body.format(failures=failures)} Último error: {last_error}.",
         )
 
     async def send_due(self) -> None:

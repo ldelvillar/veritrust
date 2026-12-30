@@ -31,15 +31,16 @@ source down), so the worker emails `CONTACT_TO_EMAIL` through Resend:
   payment (402, which Mistral answers when the credit runs out);
 - after 3 analyses in a row fail with `CONNECTION`, `INTERNAL` or `SERVICE_UNAVAILABLE`,
   orphaned ones included. A page or file we cannot read, or a text without medical
-  claims, neither counts nor breaks the streak.
+  claims, neither counts nor breaks the streak;
+- after Postgres refuses 3 writes in a row to open or close an analysis, for example with
+  the disk full. While an orphaned analysis waits to be closed, the worker tries every minute.
 
 The email leaves within seconds, without waiting for the analyses in the queue, and is
 tried again 5 minutes later if Resend does not accept it. A problem that lasts is emailed
 again once a day. A finished analysis resets the count, and the same kind of problem can
 then be emailed again an hour later. The count lives in Redis, so a restart does not lose
 it. The alerts come from the worker, so they stay silent when the worker itself, Redis or
-Resend is down, or when Postgres refuses new analyses, and they do not cover the MCP
-evidence searches.
+Resend is down, and they do not cover the MCP evidence searches.
 
 To read the errors behind an alert: the backend and worker log one JSON line per
 record in production (`LOG_FORMAT=json`); count the last day's errors:

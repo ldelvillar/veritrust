@@ -94,6 +94,7 @@ class RecordingMonitor:
     def __init__(self, *, broken=False):
         self.ended: list[tuple[ErrorCode | None, int]] = []
         self.causes: list[BaseException | None] = []
+        self.refused_saves: list[BaseException] = []
         self._broken = broken
 
     async def run_succeeded(self):
@@ -101,6 +102,9 @@ class RecordingMonitor:
 
     async def runs_failed(self, code, *, cause=None, count=1):
         self._record(code, cause, count)
+
+    async def save_refused(self, cause):
+        self.refused_saves.append(cause)
 
     def _record(self, code, cause, count):
         if self._broken:

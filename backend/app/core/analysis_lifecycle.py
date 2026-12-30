@@ -115,11 +115,44 @@ class FileUpload(Protocol):
         ...
 
 
+class RunMonitor(Protocol):
+    """Watch over how Runs end, to alert the operator when our services fail."""
+
+    async def run_succeeded(self) -> None:
+        """Record a Run that ended with a Verdict."""
+        ...
+
+    async def runs_failed(
+        self, code: ErrorCode, *, cause: BaseException | None = None, count: int = 1
+    ) -> None:
+        """Record ``count`` Runs that failed with ``code``, and the error behind it if known."""
+        ...
+
+    async def save_refused(self, cause: BaseException) -> None:
+        """Record that the database refused to open or close an Analysis."""
+        ...
+
+
+async def _tell(notice: Awaitable[None]) -> None:
+    """Deliver a notice to the monitor, whose failure never changes an Analysis."""
+    try:
+        await notice
+    except Exception:
+        logger.exception("No se pudo registrar un fallo o un éxito para alertar")
+
+
 class AnalysisIntake:
     """Open ``pending`` analyses (submissions, Retry and Reanalyze), enqueue them and stop the Runs of deleted ones."""
 
-    def __init__(self, queue: AnalysisQueue | None, *, max_file_bytes: int) -> None:
+    def __init__(
+        self,
+        queue: AnalysisQueue | None,
+        *,
+        max_file_bytes: int,
+        monitor: RunMonitor | None,
+    ) -> None:
         self._queue = queue
+        self._monitor = monitor
         self._max_file_bytes = max_file_bytes
 
     async def submit(self, submitter: Submitter, request: AnalysisRequest) -> str:
@@ -145,6 +178,7 @@ class AnalysisIntake:
             raise AnalysisRefused(ErrorCode.INVALID_TOKEN) from exc
         except DatabaseError as exc:
             logger.exception("No se pudo crear el análisis pendiente")
+            await self._save_refused(exc)
             raise AnalysisRefused(ErrorCode.ANALYSIS_SAVE_FAILED) from exc
 
         await self._enqueue(queue, analysis_id, submitter)
@@ -187,6 +221,7 @@ class AnalysisIntake:
             raise AnalysisRefused(ErrorCode.INVALID_TOKEN) from exc
         except DatabaseError as exc:
             logger.exception("No se pudo crear el análisis de archivo pendiente")
+            await self._save_refused(exc)
             raise AnalysisRefused(ErrorCode.ANALYSIS_SAVE_FAILED) from exc
 
         await self._enqueue(queue, analysis_id, submitter)
@@ -256,6 +291,7 @@ class AnalysisIntake:
         except UserDeleted as exc:
             raise AnalysisRefused(ErrorCode.INVALID_TOKEN) from exc
         except DatabaseError as exc:
+            await self._save_refused(exc)
             raise AnalysisRefused(write_failed) from exc
 
         if not reopened:
@@ -274,6 +310,11 @@ class AnalysisIntake:
         except QueueUnavailable:
             # Without an abort, each Run stops at its next stage, or drops its close if it was on the last one.
             logger.warning("No se pudieron abortar las Runs de %s", analysis_ids)
+
+    async def _save_refused(self, cause: DatabaseError) -> None:
+        """Tell the monitor, if there is one, that the database refused to open an Analysis."""
+        if self._monitor is not None:
+            await _tell(self._monitor.save_refused(cause))
 
     def _require_queue(self) -> AnalysisQueue:
         """Return the queue, or refuse the opening if the process does not have it yet."""
@@ -365,20 +406,6 @@ class AnalysisNotifier(Protocol):
         self, *, to: str, analysis_id: str, error_code: ErrorCode | None
     ) -> None:
         """Notify the end, with ``error_code`` None when it finished with a Verdict."""
-        ...
-
-
-class RunMonitor(Protocol):
-    """Watch over how Runs end, to alert the operator when our services fail."""
-
-    async def run_succeeded(self) -> None:
-        """Record a Run that ended with a Verdict."""
-        ...
-
-    async def runs_failed(
-        self, code: ErrorCode, *, cause: BaseException | None = None, count: int = 1
-    ) -> None:
-        """Record ``count`` Runs that failed with ``code``, and the error behind it if known."""
         ...
 
 
@@ -499,14 +526,20 @@ class AnalysisRunner:
         if not orphan_ids:
             return 0
 
-        count = await transitions.fail_stale(
-            analysis_ids=orphan_ids,
-            older_than_seconds=threshold,
-            error_code=ErrorCode.SERVICE_UNAVAILABLE.value,
-        )
+        try:
+            count = await transitions.fail_stale(
+                analysis_ids=orphan_ids,
+                older_than_seconds=threshold,
+                error_code=ErrorCode.SERVICE_UNAVAILABLE.value,
+            )
+        except DatabaseError as exc:
+            await _tell(self._monitor.save_refused(exc))
+            raise
         if count:
             logger.warning("Se marcaron %d análisis huérfanos como failed", count)
-            await self._watch(ErrorCode.SERVICE_UNAVAILABLE, count=count)
+            await _tell(
+                self._monitor.runs_failed(ErrorCode.SERVICE_UNAVAILABLE, count=count)
+            )
         return count
 
     async def _finish(
@@ -540,7 +573,7 @@ class AnalysisRunner:
                 analysis_id=analysis_id, error_code=result.value
             )
         except DatabaseError as exc:
-            await self._watch(ErrorCode.INTERNAL, cause=exc)
+            await _tell(self._monitor.save_refused(exc))
             raise
         return await self._settle(analysis_id, won, result, notify_email, cause)
 
@@ -567,24 +600,12 @@ class AnalysisRunner:
                 )
             except Exception:
                 logger.exception("No se pudo avisar del análisis %s", analysis_id)
-        await self._watch(error_code, cause=cause)
+        await _tell(
+            self._monitor.run_succeeded()
+            if error_code is None
+            else self._monitor.runs_failed(error_code, cause=cause)
+        )
         return "done" if error_code is None else "failed"
-
-    async def _watch(
-        self,
-        error_code: ErrorCode | None,
-        *,
-        cause: BaseException | None = None,
-        count: int = 1,
-    ) -> None:
-        """Tell the monitor how Runs ended, where its failure never changes their outcome."""
-        try:
-            if error_code is None:
-                await self._monitor.run_succeeded()
-            else:
-                await self._monitor.runs_failed(error_code, cause=cause, count=count)
-        except Exception:
-            logger.exception("No se pudo registrar el final de una Run para alertar")
 
 
 def _content_from_row(row: dict[str, Any]) -> AnalysisContent | None:
