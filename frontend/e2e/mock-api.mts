@@ -552,6 +552,27 @@ async function readJson<T>(req: IncomingMessage): Promise<T> {
   return JSON.parse(Buffer.concat(chunks).toString('utf8')) as T;
 }
 
+// Same rules as find_previous_analysis, comparing links as written since page_key has its own tests.
+function findPrevious(
+  request: Schemas['AnalysisRequest']
+): Schemas['PreviousAnalysis'] | null {
+  const found = all()
+    .filter(a => a.source_type === request.source_type && isVisible(a))
+    .filter(a =>
+      request.source_type === 'url'
+        ? a.input_url === request.url
+        : a.input_text === request.text?.trim()
+    )
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .find(a => a.status !== 'failed');
+  if (!found || found.status === 'failed') return null;
+  return {
+    analysis_id: found.analysis_id,
+    status: found.status,
+    created_at: found.created_at,
+  };
+}
+
 const ROUTES: Route[] = [
   {
     method: 'POST',
@@ -597,6 +618,14 @@ const ROUTES: Route[] = [
       );
       return ok<'/analysis', 'post'>({ status: 'pending', analysis_id: id });
     },
+  },
+  {
+    method: 'POST',
+    pattern: /^\/analysis\/previous$/,
+    handle: async (_id, req) =>
+      ok<'/analysis/previous', 'post'>({
+        previous: findPrevious(await readJson<Schemas['AnalysisRequest']>(req)),
+      }),
   },
   {
     method: 'GET',

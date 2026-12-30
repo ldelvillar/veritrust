@@ -15,6 +15,12 @@ test('a submitted claim runs through the real pipeline and opens its report', as
     .getByLabel('Pega el texto o la afirmación a verificar')
     .fill('El consumo diario de vitamina C previene el resfriado común.');
   await page.getByRole('button', { name: 'Analizar credibilidad' }).click();
+
+  // An earlier smoke on the same database already analysed this claim, so the form asks first.
+  const again = page.getByRole('button', { name: 'Analizar de nuevo' });
+  const pending = page.getByText('El informe aparecerá aquí en cuanto termine');
+  await expect(again.or(pending)).toBeVisible();
+  if (await again.isVisible()) await again.click();
   await expect(page).toHaveURL(/\/app\/analisis\/[0-9a-f-]{36}$/);
 
   const verdict = page.getByRole('region', VERDICT_BAND);

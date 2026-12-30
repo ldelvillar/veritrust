@@ -594,7 +594,12 @@
     "errorTitle": "No se pudo cargar el análisis",
     "errorText": "No hemos podido cargar este análisis. Puede ser un problema temporal de conexión; inténtalo de nuevo.",
     "backToHistory": "Volver al historial",
-    "loading": "Cargando análisis…"
+    "loading": "Cargando análisis…",
+    "previousDone": "Ya analizaste este contenido el {date}. Si lo analizas de nuevo, usarás otro de tus análisis de este mes.",
+    "previousPending": "Ya estás analizando este contenido. El informe aparecerá en cuanto termine.",
+    "previousView": "Ver informe",
+    "previousViewPending": "Ver análisis en curso",
+    "previousAgain": "Analizar de nuevo"
   },
   "appNotFound": {
     "noData": "Sin datos",

@@ -594,7 +594,12 @@
     "errorTitle": "Non è stato possibile caricare l’analisi",
     "errorText": "Non siamo riusciti a caricare questa analisi. Potrebbe essere un problema temporaneo di connessione; riprova.",
     "backToHistory": "Torna alla cronologia",
-    "loading": "Caricamento dell’analisi…"
+    "loading": "Caricamento dell’analisi…",
+    "previousDone": "Hai già analizzato questo contenuto il {date}. Analizzarlo di nuovo userà un’altra delle tue analisi di questo mese.",
+    "previousPending": "Stai già analizzando questo contenuto. Il report apparirà appena l’analisi sarà terminata.",
+    "previousView": "Vedi il report",
+    "previousViewPending": "Vedi l’analisi in corso",
+    "previousAgain": "Analizza di nuovo"
   },
   "appNotFound": {
     "noData": "Nessun dato",

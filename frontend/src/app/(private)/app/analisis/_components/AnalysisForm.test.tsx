@@ -3,9 +3,13 @@ import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlanResponse } from '@/lib/plan';
 import { renderWithIntl } from '@/test/intl';
+import type { components } from '@/types/api';
 import AnalysisForm from './AnalysisForm';
 
 const submit = vi.fn();
+const submitAgain = vi.fn();
+const clearPrevious = vi.fn();
+let previous: components['schemas']['PreviousAnalysis'] | null = null;
 let plan: PlanResponse | null = null;
 
 vi.mock('@/hooks/usePlan', () => ({
@@ -54,7 +58,10 @@ function freePlan(remaining: number): PlanResponse {
 vi.mock('@/hooks/useAnalysisSubmission', () => ({
   useAnalysisSubmission: () => ({
     submit,
+    submitAgain,
     submitFile: vi.fn(),
+    previous,
+    clearPrevious,
     isLoading: false,
     error: null,
     setError: vi.fn(),
@@ -84,6 +91,9 @@ function typeText(value: string) {
 
 beforeEach(() => {
   submit.mockClear();
+  submitAgain.mockClear();
+  clearPrevious.mockClear();
+  previous = null;
   plan = null;
 });
 
@@ -221,5 +231,65 @@ describe('AnalysisForm limits from the Plan', () => {
     fireEvent.keyDown(screen.getByLabelText(TEXT_LABEL), { key: 'Enter' });
 
     expect(submit).not.toHaveBeenCalled();
+  });
+});
+
+describe('AnalysisForm notice of a previous analysis', () => {
+  const CREATED_AT = '2026-12-12T10:00:00Z';
+
+  it('says when the content was analysed and links to its report', () => {
+    previous = { analysis_id: 'old', status: 'done', created_at: CREATED_AT };
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Ya analizaste este contenido el 12 de diciembre de 2026.'
+    );
+    expect(screen.getByRole('link', { name: 'Ver informe' })).toHaveAttribute(
+      'href',
+      '/app/analisis/old'
+    );
+  });
+
+  it('says the content is still being analysed', () => {
+    previous = {
+      analysis_id: 'old',
+      status: 'pending',
+      created_at: CREATED_AT,
+    };
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Ya estás analizando este contenido.'
+    );
+  });
+
+  it('submits the same content again when asked to', () => {
+    previous = { analysis_id: 'old', status: 'done', created_at: CREATED_AT };
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Analizar de nuevo' }));
+
+    expect(submitAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves Enter on the link to the report to the browser', () => {
+    previous = { analysis_id: 'old', status: 'done', created_at: CREATED_AT };
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
+    typeText('La vitamina C previene el resfriado');
+    const notPrevented = fireEvent.keyDown(
+      screen.getByRole('link', { name: 'Ver informe' }),
+      { key: 'Enter' }
+    );
+
+    expect(notPrevented).toBe(true);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  it('drops the notice when the content or its type changes', () => {
+    renderWithIntl(<AnalysisForm limits={LIMITS} />);
+    typeText('La vitamina C previene el resfriado');
+    expect(clearPrevious).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Enlace' }));
+    expect(clearPrevious).toHaveBeenCalledTimes(2);
   });
 });
