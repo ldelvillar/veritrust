@@ -893,6 +893,11 @@
         "signIn": "Lim inn serveradressen og logg inn med VeriTrust-kontoen din."
       },
       "text": "Sjekk medisinske påstander fra Claude, ChatGPT, Cursor eller Grok uten å forlate samtalen."
+    },
+    "analysisEmails": {
+      "title": "E-postvarsler",
+      "text": "Få en e-post når en analyse er ferdig, også hvis den ikke kunne fullføres.",
+      "saveFailed": "Endringen av e-postvarslene dine kunne ikke lagres. Prøv igjen fra kontoen din."
     }
   },
   "help": {

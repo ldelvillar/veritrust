@@ -893,6 +893,11 @@
         "signIn": "Paste the server address and sign in with your VeriTrust account."
       },
       "text": "Check medical claims from Claude, ChatGPT, Cursor or Grok without leaving the conversation."
+    },
+    "analysisEmails": {
+      "title": "Email notifications",
+      "text": "Get an email when an analysis finishes, even if it could not be completed.",
+      "saveFailed": "Your email notifications change could not be saved. Try again from your account."
     }
   },
   "help": {

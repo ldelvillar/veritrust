@@ -611,7 +611,7 @@ async def test_run_completes_the_analysis_and_notifies_the_submitter(
     # The result is attributed to the configuration the worker started with.
     assert row["pipeline"] == PIPELINE
     assert row["completed_at"] is not None
-    assert notifier.sent == [(EMAIL, analysis_id, None)]
+    assert notifier.sent == [(USER, EMAIL, analysis_id, None)]
 
 
 async def test_run_stores_a_verdict_without_report_and_a_zero_coverage(
@@ -737,7 +737,7 @@ async def test_run_fails_with_the_reason_the_work_reports(
     row = await _row(db_pool, analysis_id)
     assert (row["status"], row["error_code"]) == ("failed", code.value)
     assert row["completed_at"] is not None
-    assert notifier.sent == [(EMAIL, analysis_id, code)]
+    assert notifier.sent == [(USER, EMAIL, analysis_id, code)]
 
 
 async def test_run_fails_as_internal_on_an_unexpected_error(db_pool, intake, runner):
@@ -768,7 +768,7 @@ async def test_run_fails_as_service_unavailable_when_it_runs_out_of_time(
 
     assert outcome == "failed"
     assert (await _row(db_pool, analysis_id))["error_code"] == "SERVICE_UNAVAILABLE"
-    assert notifier.sent == [(EMAIL, analysis_id, ErrorCode.SERVICE_UNAVAILABLE)]
+    assert notifier.sent == [(USER, EMAIL, analysis_id, ErrorCode.SERVICE_UNAVAILABLE)]
 
 
 async def test_a_cancelled_run_leaves_the_analysis_pending_for_the_reaper(
@@ -1017,7 +1017,7 @@ async def test_a_verdict_that_cannot_be_saved_fails_the_run_as_internal(
     assert outcome == "failed"
     row = await _row(db_pool, analysis_id)
     assert (row["status"], row["error_code"]) == ("failed", "INTERNAL")
-    assert notifier.sent == [(EMAIL, analysis_id, ErrorCode.INTERNAL)]
+    assert notifier.sent == [(USER, EMAIL, analysis_id, ErrorCode.INTERNAL)]
 
 
 async def test_a_failure_that_cannot_be_saved_reaches_arq(

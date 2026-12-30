@@ -36,6 +36,14 @@ const test = base.extend<{ ownUser: string }>({
 const scheme = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
 
+const accountSaved = (page: Page) =>
+  page.waitForResponse(
+    response =>
+      response.url().includes('/v1/me') &&
+      response.request().method() !== 'GET' &&
+      response.ok()
+  );
+
 test('the app follows the system theme until the user saves another in the account', async ({
   page,
   ownUser,
@@ -51,12 +59,7 @@ test('the app follows the system theme until the user saves another in the accou
   await page.emulateMedia({ colorScheme: 'light' });
   await expect.poll(() => scheme(page)).not.toBe('dark');
 
-  const saved = page.waitForResponse(
-    response =>
-      response.url().includes('/v1/me') &&
-      response.request().method() !== 'GET' &&
-      response.ok()
-  );
+  const saved = accountSaved(page);
   await page.getByRole('radio', { name: 'Oscuro' }).check();
   await expect.poll(() => scheme(page)).toBe('dark');
   await saved;
@@ -98,4 +101,23 @@ test('the language saved in the account wins over the browser it is opened in', 
   await expect(
     page.getByRole('heading', { level: 1, name: 'W czym możemy pomóc?' })
   ).toBeVisible();
+});
+
+test('emails about analyses stay off until the user turns them on in the account', async ({
+  page,
+  ownUser,
+}) => {
+  await clerkSetup();
+  await page.goto('/');
+  await clerk.signIn({ page, emailAddress: ownUser });
+  await page.goto('/app/cuenta');
+  const emails = page.getByRole('switch', { name: 'Avisos por correo' });
+  await expect(emails).toBeEnabled();
+  await expect(emails).not.toBeChecked();
+
+  const saved = accountSaved(page);
+  await emails.check();
+  await saved;
+  await page.reload();
+  await expect(emails).toBeChecked();
 });

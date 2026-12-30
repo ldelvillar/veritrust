@@ -175,9 +175,9 @@ async def reopen(
 
 
 async def load_pending_content(analysis_id: str) -> dict[str, Any] | None:
-    """Return the input of a ``pending`` Analysis (type, text, URL, file and character cap), or None."""
+    """Return the owner and input of a ``pending`` Analysis (type, text, URL, file and character cap), or None."""
     query = """
-        SELECT source_type, input_text, input_url, file_data, file_filename,
+        SELECT user_id, source_type, input_text, input_url, file_data, file_filename,
                max_input_chars
         FROM public.analysis_history
         WHERE id = %s AND status = 'pending'

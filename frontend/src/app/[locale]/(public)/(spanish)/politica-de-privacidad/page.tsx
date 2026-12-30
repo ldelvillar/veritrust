@@ -116,9 +116,9 @@ export default function PoliticaDePrivacidadPage() {
             <ul className={legalListClass}>
               <li>
                 Prestarte el servicio: tu cuenta, los análisis, tu historial,
-                los enlaces públicos y el correo que te avisa cuando termina un
-                análisis. Base: la ejecución del contrato (artículo 6.1.b del
-                RGPD).
+                los enlaces públicos y, si lo activas en tu cuenta, el correo
+                que te avisa cuando termina un análisis. Base: la ejecución del
+                contrato (artículo 6.1.b del RGPD).
               </li>
               <li>
                 Cobrar el plan Pro, emitir facturas y contar tu uso mensual.

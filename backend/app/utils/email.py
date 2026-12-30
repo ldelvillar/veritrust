@@ -6,8 +6,11 @@ from html import escape
 import httpx
 
 from app.core.config import get_settings
+from app.core.email_preferences import fetch_email_preferences
+from app.core.locales import Locale
 from app.core.report_url import build_report_url
 from app.schemas.errors import ErrorCode
+from app.utils.email_texts import EMAIL_TEXTS, EmailTexts, NoticeTexts
 
 logger = logging.getLogger(__name__)
 
@@ -31,58 +34,54 @@ class ContactEmailError(RuntimeError):
 
 
 def _render_email_html(
-    *, base_url: str, report_url: str, heading: str, body_text: str, cta_label: str
+    *, locale: Locale, texts: NoticeTexts, footer: str, base_url: str, report_url: str
 ) -> str:
     """Compose the email HTML with tables and inline styles that mail clients support."""
     logo_url = f"{base_url}{_LOGO_PATH}"
     return (
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
-        'style="background:#f4f4f7;padding:32px 0;'
+        f'<table lang="{locale}" role="presentation" width="100%" cellpadding="0" '
+        'cellspacing="0" style="background:#f4f2ec;padding:32px 0;'
         'font-family:Helvetica,Arial,sans-serif;">'
         '<tr><td align="center">'
         '<table role="presentation" width="480" cellpadding="0" cellspacing="0" '
-        'style="max-width:480px;background:#ffffff;border:1px solid #ececf1;'
+        'style="max-width:480px;background:#ffffff;border:1px solid #e4e6e0;'
         'border-radius:12px;">'
         '<tr><td style="padding:32px 40px 0;text-align:center;">'
         f'<img src="{logo_url}" alt="VeriTrust" width="64" height="64" '
         'style="display:inline-block;border:0;">'
         "</td></tr>"
         '<tr><td style="padding:20px 40px 8px;text-align:center;">'
-        f'<h1 style="margin:0;font-size:20px;color:#15162c;">{heading}</h1>'
+        f'<h1 style="margin:0;font-size:20px;color:#12211f;">{texts.heading}</h1>'
         "</td></tr>"
         '<tr><td style="padding:0 40px 24px;text-align:center;">'
-        f'<p style="margin:0;font-size:15px;line-height:1.6;color:#4b4b5a;">{body_text}</p>'
+        f'<p style="margin:0;font-size:15px;line-height:1.6;color:#2e403d;">{texts.body}</p>'
         "</td></tr>"
         '<tr><td style="padding:0 40px 32px;text-align:center;">'
-        f'<a href="{report_url}" style="display:inline-block;background:#432dd7;'
+        f'<a href="{report_url}" style="display:inline-block;background:#0c4f52;'
         "color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;"
-        f'padding:13px 30px;border-radius:8px;">{cta_label}</a>'
+        f'padding:13px 30px;border-radius:8px;">{texts.button}</a>'
         "</td></tr>"
-        '<tr><td style="padding:20px 40px;background:#fafafc;'
-        'border-top:1px solid #ececf1;border-radius:0 0 12px 12px;text-align:center;">'
-        '<p style="margin:0;font-size:12px;color:#9a9aa8;">'
-        "VeriTrust · Verificación de información médica con IA</p>"
+        '<tr><td style="padding:20px 40px;background:#faf9f5;'
+        'border-top:1px solid #e4e6e0;border-radius:0 0 12px 12px;text-align:center;">'
+        f'<p style="margin:0;font-size:12px;color:#62706e;">{footer}</p>'
         "</td></tr>"
         "</table></td></tr></table>"
     )
 
 
-async def _send_email(
-    *, to: str | None, subject: str, html: str, text: str | None = None
-) -> bool:
+async def _send_email(*, to: str, subject: str, html: str, text: str) -> bool:
     """Send an email through Resend and return whether it was accepted, since a failure must never break the Analysis."""
     settings = get_settings()
     if not (settings.resend_api_key and settings.resend_from_email and to):
         return False
 
-    payload: dict[str, object] = {
+    payload = {
         "from": settings.resend_from_email,
         "to": [to],
         "subject": subject,
         "html": html,
+        "text": text,
     }
-    if text:
-        payload["text"] = text
 
     try:
         async with httpx.AsyncClient(timeout=_REQUEST_TIMEOUT_SECONDS) as client:
@@ -108,91 +107,45 @@ async def send_operator_alert(subject: str, body: str) -> bool:
     )
 
 
-async def send_analysis_ready_email(*, to: str | None, analysis_id: str) -> None:
-    """Notify that an Analysis finished and link to its report."""
-    settings = get_settings()
-    report_url = build_report_url(analysis_id)
-    html = _render_email_html(
-        base_url=settings.app_base_url,
-        report_url=report_url,
-        heading="Tu análisis está listo",
-        body_text=(
-            "Hemos terminado de verificar tu contenido. Ya puedes consultar el "
-            "veredicto, las fuentes y la explicación."
-        ),
-        cta_label="Ver el informe",
-    )
-    text = f"Tu análisis de VeriTrust está listo. Consúltalo aquí: {report_url}"
-    await _send_email(
-        to=to,
-        subject="Tu análisis de VeriTrust está listo",
-        html=html,
-        text=text,
-    )
-
-
-async def send_analysis_no_claims_email(*, to: str | None, analysis_id: str) -> None:
-    """Notify, in a neutral tone, that the text had no verifiable medical claims."""
-    settings = get_settings()
-    report_url = build_report_url(analysis_id)
-    html = _render_email_html(
-        base_url=settings.app_base_url,
-        report_url=report_url,
-        heading="No encontramos afirmaciones médicas",
-        body_text=(
-            "Hemos revisado tu contenido, pero no contenía afirmaciones médicas "
-            "que pudiéramos verificar. Prueba con otro texto o enlace."
-        ),
-        cta_label="Ver el análisis",
-    )
-    text = (
-        "Revisamos tu contenido, pero no encontramos afirmaciones médicas "
-        f"verificables. Consúltalo aquí: {report_url}"
-    )
-    await _send_email(
-        to=to,
-        subject="No encontramos afirmaciones médicas en tu contenido",
-        html=html,
-        text=text,
-    )
-
-
-async def send_analysis_failed_email(*, to: str | None, analysis_id: str) -> None:
-    """Notify that an Analysis could not complete and link to its status."""
-    settings = get_settings()
-    report_url = build_report_url(analysis_id)
-    html = _render_email_html(
-        base_url=settings.app_base_url,
-        report_url=report_url,
-        heading="No pudimos completar tu análisis",
-        body_text=(
-            "Ha surgido un problema al verificar tu contenido. Abre el informe "
-            "para ver los detalles o volver a intentarlo."
-        ),
-        cta_label="Ver los detalles",
-    )
-    text = f"Tu análisis de VeriTrust no pudo completarse. Más detalles: {report_url}"
-    await _send_email(
-        to=to,
-        subject="Tu análisis de VeriTrust no pudo completarse",
-        html=html,
-        text=text,
-    )
+def _notice_for(texts: EmailTexts, error_code: ErrorCode | None) -> NoticeTexts:
+    """Pick the ready, no-claims or failure notice that fits the Analysis's result."""
+    if error_code is None:
+        return texts.ready
+    if error_code == ErrorCode.NO_MEDICAL_CLAIMS:
+        return texts.no_claims
+    return texts.failed
 
 
 class ResendNotifier:
-    """Email the end of an Analysis with the template that fits its result."""
+    """Email the end of an Analysis, in the user's language, with a link to its report."""
 
     async def finished(
-        self, *, to: str, analysis_id: str, error_code: ErrorCode | None
+        self,
+        *,
+        user_id: str,
+        to: str,
+        analysis_id: str,
+        error_code: ErrorCode | None,
     ) -> None:
-        """Send the ready, no-claims or failure notice."""
-        if error_code is None:
-            await send_analysis_ready_email(to=to, analysis_id=analysis_id)
-        elif error_code == ErrorCode.NO_MEDICAL_CLAIMS:
-            await send_analysis_no_claims_email(to=to, analysis_id=analysis_id)
-        else:
-            await send_analysis_failed_email(to=to, analysis_id=analysis_id)
+        """Send the ready, no-claims or failure notice if the user turned these emails on."""
+        preferences = await fetch_email_preferences(user_id)
+        if not preferences.analysis_emails:
+            return
+        texts = EMAIL_TEXTS[preferences.locale]
+        notice = _notice_for(texts, error_code)
+        report_url = build_report_url(analysis_id)
+        await _send_email(
+            to=to,
+            subject=notice.subject,
+            html=_render_email_html(
+                locale=preferences.locale,
+                texts=notice,
+                footer=texts.footer,
+                base_url=get_settings().app_base_url,
+                report_url=report_url,
+            ),
+            text=f"{notice.heading}\n\n{notice.body}\n\n{notice.button}: {report_url}",
+        )
 
 
 def _render_contact_html(

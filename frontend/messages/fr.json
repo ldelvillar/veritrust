@@ -893,6 +893,11 @@
         "signIn": "Collez l’adresse du serveur et connectez-vous avec votre compte VeriTrust."
       },
       "text": "Vérifiez des affirmations médicales depuis Claude, ChatGPT, Cursor ou Grok sans quitter la conversation."
+    },
+    "analysisEmails": {
+      "title": "Notifications par e-mail",
+      "text": "Recevez un e-mail à la fin d’une analyse, même si elle n’a pas pu être terminée.",
+      "saveFailed": "La modification de vos notifications par e-mail n’a pas pu être enregistrée. Réessayez depuis votre compte."
     }
   },
   "help": {

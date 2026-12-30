@@ -893,6 +893,11 @@
         "signIn": "Plak het serveradres en log in met je VeriTrust-account."
       },
       "text": "Controleer medische beweringen vanuit Claude, ChatGPT, Cursor of Grok zonder het gesprek te verlaten."
+    },
+    "analysisEmails": {
+      "title": "E-mailmeldingen",
+      "text": "Ontvang een e-mail wanneer een analyse klaar is, ook als die niet kon worden voltooid.",
+      "saveFailed": "De wijziging van je e-mailmeldingen kon niet worden opgeslagen. Probeer het opnieuw in je account."
     }
   },
   "help": {
