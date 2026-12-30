@@ -2,8 +2,9 @@
 
 import { useUser } from '@clerk/nextjs';
 import { useTranslations } from 'next-intl';
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 
+import { useAccountPreference } from '@/hooks/useAccountPreference';
 import { savedTheme, type Theme } from '@/lib/theme';
 
 interface ThemeState {
@@ -19,30 +20,10 @@ export const ThemeContext = createContext<ThemeState | null>(null);
 export function useThemeState(initialTheme: Theme): ThemeState {
   const t = useTranslations('account.theme');
   const { user } = useUser();
-  // Shown at once, until the account holds it or its save fails.
-  const [chosen, setChosen] = useState<Theme | null>(null);
+  const { chosen, save, failed } = useAccountPreference<Theme>(theme => ({
+    theme,
+  }));
   const [lastKnown, setLastKnown] = useState(initialTheme);
-  const [error, setError] = useState<string | null>(null);
-  const lastChoice = useRef(0);
-  const saves = useRef(Promise.resolve());
-
-  const setTheme = (theme: Theme) => {
-    if (!user) return Promise.resolve();
-    setError(null);
-    setChosen(theme);
-    const choice = ++lastChoice.current;
-    // One save at a time, so the account ends with the last choice.
-    saves.current = saves.current.then(async () => {
-      if (lastChoice.current !== choice) return;
-      try {
-        await user.updateMetadata({ unsafeMetadata: { theme } });
-      } catch {
-        if (lastChoice.current === choice) setError(t('saveFailed'));
-      }
-      if (lastChoice.current === choice) setChosen(null);
-    });
-    return saves.current;
-  };
 
   // Without a user, before Clerk loads and while signing out, the last theme known stays.
   const account = user ? savedTheme(user.unsafeMetadata) : lastKnown;
@@ -50,8 +31,8 @@ export function useThemeState(initialTheme: Theme): ThemeState {
   return {
     theme: chosen ?? account,
     canSave: Boolean(user),
-    setTheme,
-    error,
+    setTheme: save,
+    error: failed ? t('saveFailed') : null,
   };
 }
 

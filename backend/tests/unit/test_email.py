@@ -6,6 +6,7 @@ import httpx
 import pytest
 
 from app.core import report_url
+from app.core.email_preferences import EmailPreferences
 from app.schemas.errors import ErrorCode
 from app.utils import email
 
@@ -65,81 +66,87 @@ def _patch_client(monkeypatch, recorder, *, post_exc=None, response=None):
     monkeypatch.setattr(email.httpx, "AsyncClient", factory)
 
 
-async def test_ready_email_posts_to_resend(monkeypatch):
+async def _notify(monkeypatch, *, locale="es", wanted=True, error_code=None):
+    async def preferences(user_id):
+        assert user_id == "user_1"
+        return EmailPreferences(analysis_emails=wanted, locale=locale)
+
+    monkeypatch.setattr(email, "fetch_email_preferences", preferences)
+    await email.ResendNotifier().finished(
+        user_id="user_1",
+        to="user@example.com",
+        analysis_id=ANALYSIS_ID,
+        error_code=error_code,
+    )
+
+
+async def test_notice_posts_to_resend_with_a_link_to_the_report(monkeypatch):
     _configure(monkeypatch)
     recorder: list[dict] = []
     _patch_client(monkeypatch, recorder)
 
-    await email.send_analysis_ready_email(
-        to="user@example.com", analysis_id=ANALYSIS_ID
-    )
+    await _notify(monkeypatch)
 
-    assert len(recorder) == 1
-    req = recorder[0]
+    [req] = recorder
     assert req["url"] == "https://api.resend.com/emails"
     assert req["headers"]["Authorization"] == "Bearer test-key"
     assert req["json"]["from"] == "VeriTrust <noreply@veritrust.test>"
     assert req["json"]["to"] == ["user@example.com"]
-    assert req["json"]["subject"]
-    assert f"https://veritrust.test/app/analisis/{ANALYSIS_ID}" in req["json"]["html"]
-    assert f"https://veritrust.test/app/analisis/{ANALYSIS_ID}" in req["json"]["text"]
-
-
-async def test_failed_email_uses_failure_subject(monkeypatch):
-    _configure(monkeypatch)
-    recorder: list[dict] = []
-    _patch_client(monkeypatch, recorder)
-
-    await email.send_analysis_failed_email(
-        to="user@example.com", analysis_id=ANALYSIS_ID
-    )
-
-    assert len(recorder) == 1
-    assert "no pudo" in recorder[0]["json"]["subject"].lower()
-    assert f"/app/analisis/{ANALYSIS_ID}" in recorder[0]["json"]["html"]
-
-
-async def test_no_claims_email_uses_neutral_subject(monkeypatch):
-    _configure(monkeypatch)
-    recorder: list[dict] = []
-    _patch_client(monkeypatch, recorder)
-
-    await email.send_analysis_no_claims_email(
-        to="user@example.com", analysis_id=ANALYSIS_ID
-    )
-
-    assert len(recorder) == 1
-    subject = recorder[0]["json"]["subject"].lower()
-    assert "afirmaciones médicas" in subject
-    assert "no pudo" not in subject
-    assert f"/app/analisis/{ANALYSIS_ID}" in recorder[0]["json"]["html"]
+    report_url = f"https://veritrust.test/app/analisis/{ANALYSIS_ID}"
+    assert f'href="{report_url}"' in req["json"]["html"]
+    assert report_url in req["json"]["text"]
 
 
 @pytest.mark.parametrize(
-    ("error_code", "sender"),
+    ("locale", "error_code", "subject", "button"),
     [
-        (None, email.send_analysis_ready_email),
-        (ErrorCode.NO_MEDICAL_CLAIMS, email.send_analysis_no_claims_email),
-        (ErrorCode.CONNECTION, email.send_analysis_failed_email),
-        (ErrorCode.SERVICE_UNAVAILABLE, email.send_analysis_failed_email),
+        ("es", None, "Tu análisis de VeriTrust está listo", "Ver el informe"),
+        (
+            "es",
+            ErrorCode.NO_MEDICAL_CLAIMS,
+            "No encontramos afirmaciones médicas en tu contenido",
+            "Ver el análisis",
+        ),
+        (
+            "es",
+            ErrorCode.CONNECTION,
+            "Tu análisis de VeriTrust no pudo completarse",
+            "Ver los detalles",
+        ),
+        ("de", None, "Ihre VeriTrust-Analyse ist fertig", "Bericht ansehen"),
+        (
+            "de",
+            ErrorCode.SERVICE_UNAVAILABLE,
+            "Ihre VeriTrust-Analyse konnte nicht abgeschlossen werden",
+            "Details ansehen",
+        ),
     ],
-    ids=["done", "no-claims", "connection", "service-unavailable"],
 )
-async def test_notifier_sends_the_email_that_matches_the_outcome(
-    monkeypatch, error_code, sender
+async def test_notice_fits_the_outcome_in_the_users_language(
+    monkeypatch, locale, error_code, subject, button
 ):
     _configure(monkeypatch)
-    expected: list[dict] = []
-    _patch_client(monkeypatch, expected)
-    await sender(to="user@example.com", analysis_id=ANALYSIS_ID)
-    sent: list[dict] = []
-    _patch_client(monkeypatch, sent)
+    recorder: list[dict] = []
+    _patch_client(monkeypatch, recorder)
 
-    await email.ResendNotifier().finished(
-        to="user@example.com", analysis_id=ANALYSIS_ID, error_code=error_code
-    )
+    await _notify(monkeypatch, locale=locale, error_code=error_code)
 
-    assert [req["json"] for req in sent] == [req["json"] for req in expected]
+    [req] = recorder
+    assert req["json"]["subject"] == subject
+    assert f">{button}</a>" in req["json"]["html"]
+    assert f'lang="{locale}"' in req["json"]["html"]
+    assert button in req["json"]["text"]
+
+
+@pytest.mark.parametrize("error_code", [None, ErrorCode.CONNECTION])
+async def test_no_send_unless_the_user_turned_the_emails_on(monkeypatch, error_code):
+    _configure(monkeypatch)
+    recorder: list[dict] = []
+    _patch_client(monkeypatch, recorder)
+
+    await _notify(monkeypatch, wanted=False, error_code=error_code)
+
+    assert recorder == []
 
 
 async def test_no_send_without_api_key(monkeypatch):
@@ -147,19 +154,7 @@ async def test_no_send_without_api_key(monkeypatch):
     recorder: list[dict] = []
     _patch_client(monkeypatch, recorder)
 
-    await email.send_analysis_ready_email(
-        to="user@example.com", analysis_id=ANALYSIS_ID
-    )
-
-    assert recorder == []
-
-
-async def test_no_send_without_recipient(monkeypatch):
-    _configure(monkeypatch)
-    recorder: list[dict] = []
-    _patch_client(monkeypatch, recorder)
-
-    await email.send_analysis_ready_email(to=None, analysis_id=ANALYSIS_ID)
+    await _notify(monkeypatch)
 
     assert recorder == []
 
@@ -170,9 +165,7 @@ async def test_send_swallows_http_errors(monkeypatch):
     _patch_client(monkeypatch, recorder, post_exc=httpx.ConnectError("boom"))
 
     # Must not propagate, since sending is best-effort and never breaks the Analysis.
-    await email.send_analysis_ready_email(
-        to="user@example.com", analysis_id=ANALYSIS_ID
-    )
+    await _notify(monkeypatch)
 
     assert len(recorder) == 1
 

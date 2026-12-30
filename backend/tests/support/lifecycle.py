@@ -79,13 +79,13 @@ class RecordingNotifier:
     """Analysis end notice that records each send and can fail on purpose."""
 
     def __init__(self, *, broken=False):
-        self.sent: list[tuple[str, str, ErrorCode | None]] = []
+        self.sent: list[tuple[str, str, str, ErrorCode | None]] = []
         self._broken = broken
 
-    async def finished(self, *, to, analysis_id, error_code):
+    async def finished(self, *, user_id, to, analysis_id, error_code):
         if self._broken:
             raise RuntimeError("proveedor de email caído")
-        self.sent.append((to, analysis_id, error_code))
+        self.sent.append((user_id, to, analysis_id, error_code))
 
 
 class FakeRun:

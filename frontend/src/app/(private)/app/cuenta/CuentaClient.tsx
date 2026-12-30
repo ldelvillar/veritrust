@@ -12,6 +12,7 @@ import { usePlan } from '@/hooks/usePlan';
 
 import AccountSummaryCard from './_components/AccountSummaryCard';
 import ExportDataCard from './_components/ExportDataCard';
+import AnalysisEmailsCard from './_components/AnalysisEmailsCard';
 import DangerZoneCard from './_components/DangerZoneCard';
 import DeleteAllDialog from './_components/DeleteAllDialog';
 import LanguageCard from './_components/LanguageCard';
@@ -115,6 +116,8 @@ export default function CuentaClient({ initialCount }: CuentaClientProps) {
         <LanguageCard />
 
         <ThemeCard />
+
+        <AnalysisEmailsCard />
 
         <ExportDataCard
           totalCount={knownCount}

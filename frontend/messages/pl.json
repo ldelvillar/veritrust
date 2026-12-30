@@ -887,6 +887,11 @@
         "signIn": "Wklej adres serwera i zaloguj się na konto VeriTrust."
       },
       "text": "Sprawdzaj twierdzenia medyczne w Claude, ChatGPT, Cursor lub Grok bez opuszczania rozmowy."
+    },
+    "analysisEmails": {
+      "title": "Powiadomienia e-mail",
+      "text": "Otrzymuj e-mail po zakończeniu analizy, także gdy nie udało się jej ukończyć.",
+      "saveFailed": "Nie udało się zapisać zmiany na Twoim koncie. Spróbuj ponownie."
     }
   },
   "help": {

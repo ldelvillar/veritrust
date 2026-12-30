@@ -887,6 +887,11 @@
         "signIn": "Klistra in serveradressen och logga in med ditt VeriTrust-konto."
       },
       "text": "Granska medicinska påståenden från Claude, ChatGPT, Cursor eller Grok utan att lämna samtalet."
+    },
+    "analysisEmails": {
+      "title": "E-postaviseringar",
+      "text": "Få ett mejl när en analys är klar, även om den inte kunde slutföras.",
+      "saveFailed": "Ändringen kunde inte sparas i ditt konto. Försök igen."
     }
   },
   "help": {

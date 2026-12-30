@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Literal, Protocol, get_args
+from typing import Any, Literal, NamedTuple, Protocol, get_args
 
 from app.core.claim import Database
 from app.core.plans import PlanLimits, history_floor
@@ -358,13 +358,25 @@ class AnalysisFailure(Exception):
         self.code = code
 
 
+class _Recipient(NamedTuple):
+    """The Analysis's owner and the address to notify when it ends."""
+
+    user_id: str
+    email: str
+
+
 class AnalysisNotifier(Protocol):
     """Notice to the user that their Analysis finished."""
 
     async def finished(
-        self, *, to: str, analysis_id: str, error_code: ErrorCode | None
+        self,
+        *,
+        user_id: str,
+        to: str,
+        analysis_id: str,
+        error_code: ErrorCode | None,
     ) -> None:
-        """Notify the end, with ``error_code`` None when it finished with a Verdict."""
+        """Notify the end if the user asked for it, with ``error_code`` None when it finished with a Verdict."""
         ...
 
 
@@ -435,12 +447,11 @@ class AnalysisRunner:
             logger.warning("El análisis %s ya no está pendiente", analysis_id)
             return "skipped"
 
+        recipient = _Recipient(row["user_id"], notify_email) if notify_email else None
         content = _content_from_row(row)
         if content is None:
             logger.warning("Archivo no encontrado para %s", analysis_id)
-            return await self._finish(
-                analysis_id, ErrorCode.FILE_EXTRACTION, notify_email
-            )
+            return await self._finish(analysis_id, ErrorCode.FILE_EXTRACTION, recipient)
 
         run = AnalysisRun(analysis_id, content)
         result: Completion | ErrorCode
@@ -463,7 +474,7 @@ class AnalysisRunner:
             logger.exception("Error inesperado en la Run de %s", analysis_id)
             result = ErrorCode.INTERNAL
 
-        return await self._finish(analysis_id, result, notify_email)
+        return await self._finish(analysis_id, result, recipient)
 
     async def reap_orphans(self) -> int:
         """Fail the orphaned analyses and return how many were reaped."""
@@ -495,7 +506,7 @@ class AnalysisRunner:
         self,
         analysis_id: str,
         result: Completion | ErrorCode,
-        notify_email: str | None,
+        recipient: _Recipient | None,
     ) -> RunOutcome:
         """Write the Run's close if the Analysis is still ``pending`` and notify the user."""
         if isinstance(result, Completion):
@@ -513,18 +524,18 @@ class AnalysisRunner:
                 logger.exception("No se pudo guardar el veredicto de %s", analysis_id)
                 result = ErrorCode.INTERNAL
             else:
-                return await self._settle(analysis_id, won, None, notify_email)
+                return await self._settle(analysis_id, won, None, recipient)
 
         # A DB failure here bubbles up to arq, leaving the row pending for the reaper.
         won = await transitions.fail(analysis_id=analysis_id, error_code=result.value)
-        return await self._settle(analysis_id, won, result, notify_email)
+        return await self._settle(analysis_id, won, result, recipient)
 
     async def _settle(
         self,
         analysis_id: str,
         won: bool,
         error_code: ErrorCode | None,
-        notify_email: str | None,
+        recipient: _Recipient | None,
     ) -> RunOutcome:
         """Notify only if the close won, discarding a late close over another status."""
         if not won:
@@ -534,10 +545,13 @@ class AnalysisRunner:
             )
             return "discarded"
 
-        if notify_email:
+        if recipient:
             try:
                 await self._notifier.finished(
-                    to=notify_email, analysis_id=analysis_id, error_code=error_code
+                    user_id=recipient.user_id,
+                    to=recipient.email,
+                    analysis_id=analysis_id,
+                    error_code=error_code,
                 )
             except Exception:
                 logger.exception("No se pudo avisar del análisis %s", analysis_id)
