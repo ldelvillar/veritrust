@@ -1,0 +1,141 @@
+"""Tests of the alerts to the operator, on an in-memory Redis."""
+
+import fakeredis.aioredis
+import httpx
+import pytest
+
+from app.agents.errors import OllamaConnectionError
+from app.core.analysis_lifecycle import AnalysisFailure
+from app.core.failure_alerts import REPEAT_AFTER_SECONDS, FailureAlerts
+from app.schemas.errors import ErrorCode
+from app.utils.llm import LLMUnavailableError
+from tests.support.mistral import mistral_client
+
+
+class _Inbox:
+    """Operator inbox that records each alert and can refuse them."""
+
+    def __init__(self):
+        self.received: list[tuple[str, str]] = []
+        self.down = False
+
+    async def __call__(self, subject, body):
+        if self.down:
+            return False
+        self.received.append((subject, body))
+        return True
+
+
+@pytest.fixture
+def inbox():
+    return _Inbox()
+
+
+@pytest.fixture
+def redis():
+    return fakeredis.aioredis.FakeRedis(server=fakeredis.FakeServer())
+
+
+@pytest.fixture
+def alerts(redis, inbox):
+    return FailureAlerts(redis, inbox)
+
+
+def _rejected_by_mistral(status: int) -> BaseException:
+    """The error our real Mistral client raises when the API answers ``status``."""
+    client = mistral_client(lambda request: httpx.Response(status, json={}))
+    with pytest.raises(httpx.HTTPStatusError) as rejected:
+        client.invoke("hola")
+    return rejected.value
+
+
+@pytest.mark.parametrize(
+    ("status", "reason"), [(401, "clave"), (403, "clave"), (402, "saldo")]
+)
+async def test_a_rejected_request_alerts_at_the_first_failure(
+    alerts, inbox, status, reason
+):
+    await alerts.runs_failed(ErrorCode.INTERNAL, cause=_rejected_by_mistral(status))
+
+    [(subject, body)] = inbox.received
+    assert reason in subject
+    assert f"HTTP {status}" in body
+
+
+async def test_an_outage_alerts_once_at_the_third_failure_in_a_row(alerts, inbox):
+    limited = httpx.HTTPStatusError(
+        "429",
+        request=httpx.Request("POST", "https://api.mistral.ai"),
+        response=httpx.Response(429),
+    )
+    down = LLMUnavailableError("429")
+    down.__cause__ = limited
+    unreachable = OllamaConnectionError("429")
+    unreachable.__cause__ = down
+    failure = AnalysisFailure(ErrorCode.CONNECTION)
+    failure.__cause__ = unreachable
+
+    for expected in (0, 0, 1, 1):
+        await alerts.runs_failed(ErrorCode.CONNECTION, cause=failure)
+        assert len(inbox.received) == expected
+
+    [(_, body)] = inbox.received
+    assert "3 análisis seguidos" in body
+    assert "CONNECTION, HTTP 429" in body
+
+
+async def test_orphans_reaped_together_count_one_by_one(alerts, inbox):
+    await alerts.runs_failed(ErrorCode.SERVICE_UNAVAILABLE, count=3)
+
+    assert len(inbox.received) == 1
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        ErrorCode.URL_EXTRACTION,
+        ErrorCode.FILE_EXTRACTION,
+        ErrorCode.NO_MEDICAL_CLAIMS,
+    ],
+)
+async def test_what_the_user_sent_never_alerts(alerts, inbox, code):
+    # A page that answers 403 to us is not the provider rejecting our key.
+    for _ in range(5):
+        await alerts.runs_failed(code, cause=_rejected_by_mistral(403))
+
+    assert inbox.received == []
+
+
+async def test_a_success_breaks_the_streak(alerts, inbox):
+    for _ in range(3):
+        await alerts.runs_failed(ErrorCode.INTERNAL)
+        await alerts.runs_failed(ErrorCode.INTERNAL)
+        await alerts.run_succeeded()
+
+    assert inbox.received == []
+
+
+async def test_a_problem_that_comes_back_after_a_success_alerts_again(alerts, inbox):
+    rejected = _rejected_by_mistral(402)
+
+    await alerts.runs_failed(ErrorCode.INTERNAL, cause=rejected)
+    await alerts.run_succeeded()
+    await alerts.runs_failed(ErrorCode.INTERNAL, cause=rejected)
+
+    assert len(inbox.received) == 2
+
+
+async def test_a_lasting_problem_is_repeated_a_day_later(alerts, inbox, redis):
+    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+
+    [sent] = await redis.keys("failure_alerts:sent:*")
+    assert 0 < await redis.ttl(sent) <= REPEAT_AFTER_SECONDS
+
+
+async def test_an_undelivered_alert_is_sent_at_the_next_failure(alerts, inbox):
+    inbox.down = True
+    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+    inbox.down = False
+    await alerts.runs_failed(ErrorCode.INTERNAL)
+
+    assert len(inbox.received) == 1

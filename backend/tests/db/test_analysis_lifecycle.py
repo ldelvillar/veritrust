@@ -28,7 +28,11 @@ from app.db.pool import DatabaseError
 from app.schemas.analysis import AnalysisRequest, SourceType
 from app.schemas.errors import ErrorCode
 from tests.db.seed import seed_created_at, seed_usage
-from tests.support.lifecycle import InMemoryAnalysisQueue, RecordingNotifier
+from tests.support.lifecycle import (
+    InMemoryAnalysisQueue,
+    RecordingMonitor,
+    RecordingNotifier,
+)
 
 pytestmark = pytest.mark.db
 
@@ -535,10 +539,16 @@ def notifier():
 
 
 @pytest.fixture
-def runner(queue, notifier):
+def monitor():
+    return RecordingMonitor()
+
+
+@pytest.fixture
+def runner(queue, notifier, monitor):
     return AnalysisRunner(
         queue=queue,
         notifier=notifier,
+        monitor=monitor,
         run_timeout_seconds=5,
         stale_after_seconds=300,
     )
@@ -743,6 +753,7 @@ async def test_run_fails_as_service_unavailable_when_it_runs_out_of_time(
     runner = AnalysisRunner(
         queue=queue,
         notifier=notifier,
+        monitor=RecordingMonitor(),
         run_timeout_seconds=0.05,
         stale_after_seconds=300,
     )
@@ -868,10 +879,56 @@ async def test_run_without_an_email_notifies_nobody(db_pool, intake, runner, not
     assert notifier.sent == []
 
 
+async def test_the_monitor_hears_how_each_run_ended_and_why(
+    db_pool, intake, queue, runner, monitor
+):
+    broken = RuntimeError("grafo roto")
+    refused = AnalysisFailure(ErrorCode.CONNECTION)
+    for result in (_completion(), broken, refused):
+        await runner.run(await _submit(intake), _returning(result))
+
+    assert monitor.ended == [
+        (None, 1),
+        (ErrorCode.INTERNAL, 1),
+        (ErrorCode.CONNECTION, 1),
+    ]
+    assert monitor.causes == [None, broken, refused]
+
+
+async def test_the_monitor_hears_of_reaped_orphans(
+    db_pool, intake, queue, runner, monitor
+):
+    for _ in range(2):
+        orphan = await _submit(intake)
+        queue.finish(orphan)
+        await _age(db_pool, orphan)
+
+    await runner.reap_orphans()
+
+    assert monitor.ended == [(ErrorCode.SERVICE_UNAVAILABLE, 2)]
+
+
+async def test_a_failing_monitor_never_undoes_the_verdict(
+    db_pool, intake, queue, notifier
+):
+    runner = AnalysisRunner(
+        queue=queue,
+        notifier=notifier,
+        monitor=RecordingMonitor(broken=True),
+        run_timeout_seconds=5,
+        stale_after_seconds=300,
+    )
+    analysis_id = await _submit(intake)
+
+    assert await runner.run(analysis_id, _returning(_completion())) == "done"
+    assert (await _row(db_pool, analysis_id))["status"] == "done"
+
+
 async def test_a_failing_notifier_never_undoes_the_verdict(db_pool, intake, queue):
     runner = AnalysisRunner(
         queue=queue,
         notifier=RecordingNotifier(broken=True),
+        monitor=RecordingMonitor(),
         run_timeout_seconds=5,
         stale_after_seconds=300,
     )

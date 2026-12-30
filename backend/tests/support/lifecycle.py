@@ -88,6 +88,27 @@ class RecordingNotifier:
         self.sent.append((to, analysis_id, error_code))
 
 
+class RecordingMonitor:
+    """Run monitor that records how each Run ended and can fail on purpose."""
+
+    def __init__(self, *, broken=False):
+        self.ended: list[tuple[ErrorCode | None, int]] = []
+        self.causes: list[BaseException | None] = []
+        self._broken = broken
+
+    async def run_succeeded(self):
+        self._record(None, None, 1)
+
+    async def runs_failed(self, code, *, cause=None, count=1):
+        self._record(code, cause, count)
+
+    def _record(self, code, cause, count):
+        if self._broken:
+            raise RuntimeError("Redis caído")
+        self.ended.append((code, count))
+        self.causes.append(cause)
+
+
 class FakeRun:
     """Fake Run to test the worker's work without a database."""
 

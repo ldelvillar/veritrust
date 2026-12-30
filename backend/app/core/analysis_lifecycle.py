@@ -368,6 +368,20 @@ class AnalysisNotifier(Protocol):
         ...
 
 
+class RunMonitor(Protocol):
+    """Watch over how Runs end, to alert the operator when our services fail."""
+
+    async def run_succeeded(self) -> None:
+        """Record a Run that ended with a Verdict."""
+        ...
+
+    async def runs_failed(
+        self, code: ErrorCode, *, cause: BaseException | None = None, count: int = 1
+    ) -> None:
+        """Record ``count`` Runs that failed with ``code``, and the error behind it if known."""
+        ...
+
+
 RunOutcome = Literal["done", "failed", "skipped", "discarded"]
 
 
@@ -418,11 +432,13 @@ class AnalysisRunner:
         *,
         queue: AnalysisQueue,
         notifier: AnalysisNotifier,
+        monitor: RunMonitor,
         run_timeout_seconds: float,
         stale_after_seconds: int,
     ) -> None:
         self._queue = queue
         self._notifier = notifier
+        self._monitor = monitor
         self._run_timeout_seconds = run_timeout_seconds
         self._stale_after_seconds = stale_after_seconds
 
@@ -444,6 +460,7 @@ class AnalysisRunner:
 
         run = AnalysisRun(analysis_id, content)
         result: Completion | ErrorCode
+        cause: BaseException | None = None
         try:
             await run._show(_STAGES[0])
             async with asyncio.timeout(self._run_timeout_seconds):
@@ -455,15 +472,15 @@ class AnalysisRunner:
             )
             return "discarded"
         except AnalysisFailure as exc:
-            result = exc.code
+            result, cause = exc.code, exc
         except TimeoutError:
             logger.warning("La Run de %s agotó el tiempo", analysis_id)
             result = ErrorCode.SERVICE_UNAVAILABLE
-        except Exception:
+        except Exception as exc:
             logger.exception("Error inesperado en la Run de %s", analysis_id)
-            result = ErrorCode.INTERNAL
+            result, cause = ErrorCode.INTERNAL, exc
 
-        return await self._finish(analysis_id, result, notify_email)
+        return await self._finish(analysis_id, result, notify_email, cause)
 
     async def reap_orphans(self) -> int:
         """Fail the orphaned analyses and return how many were reaped."""
@@ -489,6 +506,7 @@ class AnalysisRunner:
         )
         if count:
             logger.warning("Se marcaron %d análisis huérfanos como failed", count)
+            await self._watch(ErrorCode.SERVICE_UNAVAILABLE, count=count)
         return count
 
     async def _finish(
@@ -496,6 +514,7 @@ class AnalysisRunner:
         analysis_id: str,
         result: Completion | ErrorCode,
         notify_email: str | None,
+        cause: BaseException | None = None,
     ) -> RunOutcome:
         """Write the Run's close if the Analysis is still ``pending`` and notify the user."""
         if isinstance(result, Completion):
@@ -509,15 +528,15 @@ class AnalysisRunner:
                     searched_databases=result.searched_databases,
                     pipeline=result.pipeline,
                 )
-            except DatabaseError:
+            except DatabaseError as exc:
                 logger.exception("No se pudo guardar el veredicto de %s", analysis_id)
-                result = ErrorCode.INTERNAL
+                result, cause = ErrorCode.INTERNAL, exc
             else:
                 return await self._settle(analysis_id, won, None, notify_email)
 
         # A DB failure here bubbles up to arq, leaving the row pending for the reaper.
         won = await transitions.fail(analysis_id=analysis_id, error_code=result.value)
-        return await self._settle(analysis_id, won, result, notify_email)
+        return await self._settle(analysis_id, won, result, notify_email, cause)
 
     async def _settle(
         self,
@@ -525,6 +544,7 @@ class AnalysisRunner:
         won: bool,
         error_code: ErrorCode | None,
         notify_email: str | None,
+        cause: BaseException | None = None,
     ) -> RunOutcome:
         """Notify only if the close won, discarding a late close over another status."""
         if not won:
@@ -541,7 +561,24 @@ class AnalysisRunner:
                 )
             except Exception:
                 logger.exception("No se pudo avisar del análisis %s", analysis_id)
+        await self._watch(error_code, cause=cause)
         return "done" if error_code is None else "failed"
+
+    async def _watch(
+        self,
+        error_code: ErrorCode | None,
+        *,
+        cause: BaseException | None = None,
+        count: int = 1,
+    ) -> None:
+        """Tell the monitor how Runs ended, where its failure never changes their outcome."""
+        try:
+            if error_code is None:
+                await self._monitor.run_succeeded()
+            else:
+                await self._monitor.runs_failed(error_code, cause=cause, count=count)
+        except Exception:
+            logger.exception("No se pudo registrar el final de una Run para alertar")
 
 
 def _content_from_row(row: dict[str, Any]) -> AnalysisContent | None:

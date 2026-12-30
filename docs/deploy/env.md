@@ -43,11 +43,11 @@ STRIPE_PRICE_PRO_MONTHLY=price_…
 STRIPE_PRICE_PRO_YEARLY=price_…
 RESEND_API_KEY=…
 RESEND_FROM_EMAIL=…
-CONTACT_TO_EMAIL=<inbox for the contact and demo forms>
+CONTACT_TO_EMAIL=<inbox for the contact and demo forms and the failure alerts>
 PUBMED_API_KEY=<NCBI API key>
 ```
 
-The three email values are required in production (the worker only needs the two `RESEND_*` ones): without them the backend refuses to start, its container keeps restarting and its logs name the missing variables, rather than a contact form failing when a visitor uses it. `RESEND_FROM_EMAIL` must be on a domain verified in Resend, and `CONTACT_TO_EMAIL` is the inbox the privacy policy names (the Gmail address in `SITE_CONFIG.email`).
+The three email values are required in production: without them the backend and the worker refuse to start, their containers keep restarting and their logs name the missing variables, rather than a contact form failing when a visitor uses it or a failure alert being lost. `RESEND_FROM_EMAIL` must be on a domain verified in Resend, and `CONTACT_TO_EMAIL` is the inbox the privacy policy names (the Gmail address in `SITE_CONFIG.email`).
 
 Langfuse tracing stays off without its keys. Before turning it on, confirm its data processing agreement covers your account, as the privacy policy says one does. Then add `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL=https://cloud.langfuse.com` from a project in the EU region, which the privacy policy promises.
 
