@@ -933,7 +933,7 @@
       },
       "fuentes-metodologia": {
         "title": "Źródła i metodologia",
-        "text": "PubMed, Europe PMC, openFDA i CIMA: jak sprawdzamy każdą informację."
+        "text": "{sources}: jak sprawdzamy każdą informację."
       },
       "cuenta-planes": {
         "title": "Konto i plany",
@@ -1054,8 +1054,8 @@
       },
       "fuentes-medicas": {
         "title": "Źródła medyczne",
-        "text": "Każdego twierdzenia szukamy w PubMed i Europe PMC, a gdy wymienia lek, także w openFDA i CIMA (AEMPS, hiszpańska agencja leków). Raport zawiera link do każdego źródła.",
-        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+        "text": "Każdego twierdzenia szukamy w {literature}, a gdy wymienia lek, także w {medicines}. Raport zawiera link do każdego źródła.",
+        "tags": "{sourceTags}"
       },
       "seleccion-de-evidencia": {
         "title": "Jak wybieramy dowody",
@@ -1119,7 +1119,7 @@
       },
       "contenido-retencion": {
         "title": "Analizowana treść i przechowywanie",
-        "text": "Aby przygotować raport, wysyłamy treść do naszego dostawcy AI (Mistral AI), który nie używa jej do trenowania modeli; PubMed, Europe PMC, openFDA i CIMA otrzymują tylko wyszukiwane hasła. Analiza pozostaje w historii, dopóki jej nie usuniesz.",
+        "text": "Aby przygotować raport, wysyłamy treść do naszego dostawcy AI (Mistral AI), który nie używa jej do trenowania modeli; {sources} otrzymują tylko wyszukiwane hasła. Analiza pozostaje w historii, dopóki jej nie usuniesz.",
         "tags": "Przechowywanie, Historia, Prywatność"
       },
       "eliminar-analisis": {
@@ -1191,20 +1191,18 @@
       "analyze": "Analizuj za darmo"
     },
     "imageLabel": "Raport wiarygodności VeriTrust z wynikiem 29 na 100 i werdyktem Fałsz",
-    "sourcesLabel": "Źródła medyczne",
-    "sourcesTitle": "Dowodów dla każdego twierdzenia szukamy w",
     "appDescription": "Wykrywacz dezinformacji medycznej. Wieloagentowy system AI bada teksty, linki i dokumenty medyczne i porównuje każde twierdzenie z literaturą naukową.",
     "capability1": "Analiza medyczna twierdzenie po twierdzeniu",
     "capability2": "Analiza tekstów, linków oraz plików PDF, TXT i MD",
-    "capability3": "Wyszukiwanie w literaturze naukowej (PubMed, Europe PMC)",
-    "capability4": "Sprawdzanie informacji o lekach (openFDA, CIMA)",
+    "capability3": "Wyszukiwanie w literaturze naukowej ({literature})",
+    "capability4": "Sprawdzanie informacji o lekach w {medicines}",
     "features": {
       "eyebrow": "Funkcje",
       "title": "Wszystko, czego potrzebujesz do rzetelnej weryfikacji",
       "intro": "Dla zespołów, które nie mogą sobie pozwolić na publikację lub szerzenie mitu medycznego.",
       "sources": {
         "title": "Cytowane źródła naukowe",
-        "text": "Każde twierdzenie porównujemy z artykułami z PubMed i Europe PMC oraz z oficjalnymi informacjami o lekach, a raport zawiera link do każdego źródła."
+        "text": "Każde twierdzenie porównujemy z artykułami z {literature} oraz z oficjalnymi informacjami o lekach, a raport zawiera link do każdego źródła."
       },
       "audit": {
         "title": "Do sprawdzenia, twierdzenie po twierdzeniu",
@@ -1258,7 +1256,7 @@
       },
       "how": {
         "q": "Jak VeriTrust wykrywa mity medyczne?",
-        "a": "Kilku agentów pracuje kolejno: <b>ekstraktor</b> wyodrębnia twierdzenia, <b>tłumacz</b> ujednolica język i terminologię kliniczną, a <b>badacz</b> szuka dowodów w PubMed i Europe PMC (oraz w openFDA i CIMA hiszpańskiej agencji leków, jeśli mowa o leku) i ocenia, czy każde źródło potwierdza twierdzenie, czy mu zaprzecza. Stała reguła ustala werdykt, a <b>ekspert ds. zdrowia</b> go wyjaśnia."
+        "a": "Kilku agentów pracuje kolejno: <b>ekstraktor</b> wyodrębnia twierdzenia, <b>tłumacz</b> ujednolica język i terminologię kliniczną, a <b>badacz</b> szuka dowodów w {literature}, a także w {medicines}, jeśli mowa o leku, i ocenia, czy każde źródło potwierdza twierdzenie, czy mu zaprzecza. Stała reguła ustala werdykt, a <b>ekspert ds. zdrowia</b> go wyjaśnia."
       },
       "formats": {
         "q": "Jakie formaty mogę analizować?",
@@ -1276,6 +1274,18 @@
         "q": "Czy jest wersja darmowa?",
         "a": "Tak. Plan <b>Darmowy</b> obejmuje 10 analiz <b>tekstów i linków</b> miesięcznie z pełnym systemem, bez karty."
       }
+    },
+    "sourceOwner": {
+      "pubmed": "Narodowa Biblioteka Medyczna USA",
+      "europepmc": "Europejski Instytut Bioinformatyki",
+      "openfda": "Agencja leków USA",
+      "cima": "Hiszpańska agencja leków"
+    },
+    "sourcesTitle": "Skąd pochodzą dowody",
+    "sourcesIntro": "Każdego twierdzenia szukamy w badaniach biomedycznych, a jeśli wymienia lek, także w jego oficjalnym opisie.",
+    "sourceUse": {
+      "literature": "Badania biomedyczne",
+      "medicines": "Informacje o lekach"
     }
   },
   "homeExample": {
@@ -1331,7 +1341,7 @@
       },
       "researcher": {
         "title": "Badacz",
-        "text": "Szuka każdego twierdzenia w PubMed i Europe PMC (oraz w openFDA i CIMA, jeśli wymienia lek). Sędzia odrzuca wyniki na inny temat i zapisuje, czy każde źródło potwierdza twierdzenie, czy mu zaprzecza."
+        "text": "Szuka każdego twierdzenia w {literature}, a także w {medicines}, jeśli wymienia lek. Sędzia odrzuca wyniki na inny temat i zapisuje, czy każde źródło potwierdza twierdzenie, czy mu zaprzecza."
       },
       "expert": {
         "title": "Ekspert ds. zdrowia",
@@ -1375,7 +1385,7 @@
       "cited": "Źródła cytowane w raporcie: {count}",
       "extracts": "wyodrębnia twierdzenia",
       "translates": "przekłada na angielski kliniczny",
-      "searches": "szuka w PubMed i Europe PMC",
+      "searches": "szuka w {literature}",
       "explains": "wyjaśnia werdykt",
       "phrase": {
         "name": "Sprawdź zdanie",

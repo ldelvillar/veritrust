@@ -933,7 +933,7 @@
       },
       "fuentes-metodologia": {
         "title": "Sources and method",
-        "text": "PubMed, Europe PMC, openFDA and CIMA: how we check each fact."
+        "text": "{sources}: how we check each fact."
       },
       "cuenta-planes": {
         "title": "Account and plans",
@@ -1054,8 +1054,8 @@
       },
       "fuentes-medicas": {
         "title": "Medical sources",
-        "text": "Each claim is looked up in PubMed and Europe PMC, and also in openFDA and CIMA (AEMPS, Spain’s medicines agency) when it names a medicine. The report links to each source so you can read it.",
-        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+        "text": "Each claim is looked up in {literature}, and also in {medicines} when it names a medicine. The report links to each source so you can read it.",
+        "tags": "{sourceTags}"
       },
       "seleccion-de-evidencia": {
         "title": "How we select evidence",
@@ -1119,7 +1119,7 @@
       },
       "contenido-retencion": {
         "title": "Analysed content and retention",
-        "text": "To make the report, the content is sent to our AI provider (Mistral AI), which does not use it to train models; PubMed, Europe PMC, openFDA and CIMA only receive the search terms of each claim. The analysis stays in your history until you delete it.",
+        "text": "To make the report, the content is sent to our AI provider (Mistral AI), which does not use it to train models; {sources} only receive the search terms of each claim. The analysis stays in your history until you delete it.",
         "tags": "Retention, History, Privacy"
       },
       "eliminar-analisis": {
@@ -1191,20 +1191,18 @@
       "analyze": "Analyse for free"
     },
     "imageLabel": "VeriTrust credibility report showing a score of 29 out of 100 with the verdict False",
-    "sourcesLabel": "Medical sources",
-    "sourcesTitle": "We look for the evidence on each claim in",
     "appDescription": "Medical misinformation detector. It uses a multi-agent AI system to examine medical texts, links and documents, and checks every claim against the scientific literature.",
     "capability1": "Medical analysis claim by claim",
     "capability2": "Analysis of texts, links and PDF, TXT and MD files",
-    "capability3": "Search in scientific literature (PubMed, Europe PMC)",
-    "capability4": "Medicine leaflet look-up (openFDA, CIMA)",
+    "capability3": "Search in scientific literature ({literature})",
+    "capability4": "Medicine leaflet look-up in {medicines}",
     "features": {
       "eyebrow": "Features",
       "title": "Everything you need to check facts with rigour",
       "intro": "Made for teams that cannot afford to publish or spread a health myth.",
       "sources": {
         "title": "Scientific sources cited",
-        "text": "Every claim is checked against articles from PubMed and Europe PMC and official medicine leaflets, and the report links to each source."
+        "text": "Every claim is checked against articles from {literature} and official medicine leaflets, and the report links to each source."
       },
       "audit": {
         "title": "Auditable claim by claim",
@@ -1258,7 +1256,7 @@
       },
       "how": {
         "q": "How does VeriTrust detect health myths?",
-        "a": "Several agents work in a chain: an <b>extractor</b> isolates the claims, a <b>translator</b> normalises the language and clinical terms, and a <b>researcher</b> looks for evidence in PubMed and Europe PMC (and in openFDA and CIMA, from Spain’s medicines agency, if a medicine is named) and judges whether each source supports or contradicts the claim. A fixed rule decides the verdict from those positions and a <b>health expert</b> explains it."
+        "a": "Several agents work in a chain: an <b>extractor</b> isolates the claims, a <b>translator</b> normalises the language and clinical terms, and a <b>researcher</b> looks for evidence in {literature}, and also in {medicines} if a medicine is named, and judges whether each source supports or contradicts the claim. A fixed rule decides the verdict from those positions and a <b>health expert</b> explains it."
       },
       "formats": {
         "q": "What content formats can I analyse?",
@@ -1276,6 +1274,18 @@
         "q": "Is there a free version?",
         "a": "Yes. The <b>Free</b> plan includes 10 analyses a month of <b>text and links</b> with the full system, no card needed."
       }
+    },
+    "sourceOwner": {
+      "pubmed": "US National Library of Medicine",
+      "europepmc": "European Bioinformatics Institute",
+      "openfda": "US medicines agency",
+      "cima": "Spain’s medicines agency"
+    },
+    "sourcesTitle": "Where the evidence comes from",
+    "sourcesIntro": "We look up every claim in biomedical studies and, if it names a medicine, in its official leaflet too.",
+    "sourceUse": {
+      "literature": "Biomedical studies",
+      "medicines": "Medicine leaflets"
     }
   },
   "homeExample": {
@@ -1331,7 +1341,7 @@
       },
       "researcher": {
         "title": "Researcher",
-        "text": "It looks up each claim in PubMed and Europe PMC (and in openFDA and CIMA if it names a medicine). A judge drops the results about other topics and notes whether each source supports or contradicts the claim."
+        "text": "It looks up each claim in {literature}, and also in {medicines} if it names a medicine. A judge drops the results about other topics and notes whether each source supports or contradicts the claim."
       },
       "expert": {
         "title": "Health expert",
@@ -1375,7 +1385,7 @@
       "cited": "{count} sources cited in the report",
       "extracts": "isolates the claims",
       "translates": "turns them into clinical English",
-      "searches": "searches PubMed and Europe PMC",
+      "searches": "searches {literature}",
       "explains": "explains the verdict",
       "phrase": {
         "name": "Check a sentence",

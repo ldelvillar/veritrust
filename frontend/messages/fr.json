@@ -933,7 +933,7 @@
       },
       "fuentes-metodologia": {
         "title": "Sources et méthode",
-        "text": "PubMed, Europe PMC, openFDA et CIMA : comment nous vérifions chaque donnée."
+        "text": "{sources} : comment nous vérifions chaque donnée."
       },
       "cuenta-planes": {
         "title": "Compte et offres",
@@ -1054,8 +1054,8 @@
       },
       "fuentes-medicas": {
         "title": "Sources médicales",
-        "text": "Chaque affirmation est recherchée dans PubMed et Europe PMC, et aussi dans openFDA et CIMA (AEMPS, l’agence espagnole du médicament) si elle nomme un médicament. Le rapport contient un lien vers chaque source.",
-        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+        "text": "Chaque affirmation est recherchée dans {literature}, et aussi dans {medicines} si elle nomme un médicament. Le rapport contient un lien vers chaque source.",
+        "tags": "{sourceTags}"
       },
       "seleccion-de-evidencia": {
         "title": "Comment nous choisissons les preuves",
@@ -1119,7 +1119,7 @@
       },
       "contenido-retencion": {
         "title": "Contenu analysé et conservation",
-        "text": "Pour créer le rapport, le contenu est envoyé à notre fournisseur d’IA (Mistral AI), qui ne l’utilise pas pour entraîner des modèles ; PubMed, Europe PMC, openFDA et CIMA ne reçoivent que les termes de recherche. L’analyse reste dans votre historique jusqu’à sa suppression.",
+        "text": "Pour créer le rapport, le contenu est envoyé à notre fournisseur d’IA (Mistral AI), qui ne l’utilise pas pour entraîner des modèles ; {sources} ne reçoivent que les termes de recherche. L’analyse reste dans votre historique jusqu’à sa suppression.",
         "tags": "Conservation, Historique, Confidentialité"
       },
       "eliminar-analisis": {
@@ -1191,20 +1191,18 @@
       "analyze": "Analyser gratuitement"
     },
     "imageLabel": "Rapport de crédibilité VeriTrust affichant un score de 29 sur 100 et le verdict Faux",
-    "sourcesLabel": "Sources médicales",
-    "sourcesTitle": "Nous cherchons les preuves de chaque affirmation dans",
     "appDescription": "Détecteur de désinformation médicale. Un système d’IA multi-agents examine textes, liens et documents médicaux et confronte chaque affirmation à la littérature scientifique.",
     "capability1": "Analyse médicale affirmation par affirmation",
     "capability2": "Analyse de textes, de liens et de fichiers PDF, TXT et MD",
-    "capability3": "Recherche dans la littérature scientifique (PubMed, Europe PMC)",
-    "capability4": "Consultation des fiches de médicaments (openFDA, CIMA)",
+    "capability3": "Recherche dans la littérature scientifique ({literature})",
+    "capability4": "Consultation des fiches de médicaments dans {medicines}",
     "features": {
       "eyebrow": "Fonctionnalités",
       "title": "Tout ce qu’il faut pour vérifier avec rigueur",
       "intro": "Pensé pour les équipes qui ne peuvent pas se permettre de publier ou de diffuser une fausse information médicale.",
       "sources": {
         "title": "Sources scientifiques citées",
-        "text": "Chaque affirmation est confrontée à des articles de PubMed et Europe PMC et aux fiches officielles de médicaments, et le rapport renvoie à chaque source."
+        "text": "Chaque affirmation est confrontée à des articles de {literature} et aux fiches officielles de médicaments, et le rapport renvoie à chaque source."
       },
       "audit": {
         "title": "Vérifiable affirmation par affirmation",
@@ -1258,7 +1256,7 @@
       },
       "how": {
         "q": "Comment VeriTrust détecte-t-il les fausses informations médicales ?",
-        "a": "Plusieurs agents travaillent à la chaîne : un <b>extracteur</b> isole les affirmations, un <b>traducteur</b> normalise la langue et la terminologie clinique, et un <b>chercheur</b> cherche des preuves dans PubMed et Europe PMC (et dans openFDA et CIMA, de l’agence espagnole du médicament, si un médicament est cité) et juge si chaque source soutient ou contredit l’affirmation. Une règle fixe en déduit le verdict et un <b>expert en santé</b> l’explique."
+        "a": "Plusieurs agents travaillent à la chaîne : un <b>extracteur</b> isole les affirmations, un <b>traducteur</b> normalise la langue et la terminologie clinique, et un <b>chercheur</b> cherche des preuves dans {literature}, et aussi dans {medicines} si un médicament est cité, et juge si chaque source soutient ou contredit l’affirmation. Une règle fixe en déduit le verdict et un <b>expert en santé</b> l’explique."
       },
       "formats": {
         "q": "Quels formats puis-je analyser ?",
@@ -1276,6 +1274,18 @@
         "q": "Existe-t-il une version gratuite ?",
         "a": "Oui. L’offre <b>Gratuite</b> comprend 10 analyses de <b>textes et de liens</b> par mois avec le système complet, sans carte bancaire."
       }
+    },
+    "sourceOwner": {
+      "pubmed": "Bibliothèque nationale de médecine des États-Unis",
+      "europepmc": "Institut européen de bio-informatique",
+      "openfda": "Agence du médicament des États-Unis",
+      "cima": "Agence espagnole du médicament"
+    },
+    "sourcesTitle": "D’où viennent les preuves",
+    "sourcesIntro": "Nous recherchons chaque affirmation dans des études biomédicales et, si elle nomme un médicament, aussi dans sa fiche officielle.",
+    "sourceUse": {
+      "literature": "Études biomédicales",
+      "medicines": "Fiches de médicaments"
     }
   },
   "homeExample": {
@@ -1331,7 +1341,7 @@
       },
       "researcher": {
         "title": "Chercheur",
-        "text": "Il recherche chaque affirmation dans PubMed et Europe PMC (et dans openFDA et CIMA si elle nomme un médicament). Un juge écarte les résultats hors sujet et note si chaque source soutient ou contredit l’affirmation."
+        "text": "Il recherche chaque affirmation dans {literature}, et aussi dans {medicines} si elle nomme un médicament. Un juge écarte les résultats hors sujet et note si chaque source soutient ou contredit l’affirmation."
       },
       "expert": {
         "title": "Expert en santé",
@@ -1375,7 +1385,7 @@
       "cited": "{count} sources citées dans le rapport",
       "extracts": "isole les affirmations",
       "translates": "passe à l’anglais clinique",
-      "searches": "cherche dans PubMed et Europe PMC",
+      "searches": "cherche dans {literature}",
       "explains": "explique le verdict",
       "phrase": {
         "name": "Vérifier une phrase",

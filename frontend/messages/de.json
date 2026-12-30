@@ -933,7 +933,7 @@
       },
       "fuentes-metodologia": {
         "title": "Quellen und Methodik",
-        "text": "PubMed, Europe PMC, openFDA und CIMA: So prüfen wir jede Angabe."
+        "text": "{sources}: So prüfen wir jede Angabe."
       },
       "cuenta-planes": {
         "title": "Konto und Tarife",
@@ -1054,8 +1054,8 @@
       },
       "fuentes-medicas": {
         "title": "Medizinische Quellen",
-        "text": "Jede Behauptung wird in PubMed und Europe PMC gesucht, bei Arzneimitteln auch in openFDA und CIMA (AEMPS, spanische Arzneimittelbehörde). Der Bericht verlinkt jede Quelle.",
-        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+        "text": "Jede Behauptung wird in {literature} gesucht, bei Arzneimitteln auch in {medicines}. Der Bericht verlinkt jede Quelle.",
+        "tags": "{sourceTags}"
       },
       "seleccion-de-evidencia": {
         "title": "Wie wir Belege auswählen",
@@ -1119,7 +1119,7 @@
       },
       "contenido-retencion": {
         "title": "Analysierte Inhalte und Speicherung",
-        "text": "Für den Bericht wird der Inhalt an unseren KI-Anbieter (Mistral AI) gesendet, der ihn nicht zum Trainieren von Modellen verwendet. PubMed, Europe PMC, openFDA und CIMA erhalten nur die Suchbegriffe. Die Analyse bleibt in Ihrem Verlauf, bis Sie sie löschen.",
+        "text": "Für den Bericht wird der Inhalt an unseren KI-Anbieter (Mistral AI) gesendet, der ihn nicht zum Trainieren von Modellen verwendet. {sources} erhalten nur die Suchbegriffe. Die Analyse bleibt in Ihrem Verlauf, bis Sie sie löschen.",
         "tags": "Speicherung, Verlauf, Datenschutz"
       },
       "eliminar-analisis": {
@@ -1191,20 +1191,18 @@
       "analyze": "Gratis analysieren"
     },
     "imageLabel": "Glaubwürdigkeitsbericht von VeriTrust mit 29 von 100 Punkten und dem Urteil Falsch",
-    "sourcesLabel": "Medizinische Quellen",
-    "sourcesTitle": "Belege zu jeder Behauptung suchen wir in",
     "appDescription": "Detektor für medizinische Fehlinformationen. Ein KI-System aus mehreren Agenten prüft medizinische Texte, Links und Dokumente und gleicht jede Behauptung mit der wissenschaftlichen Literatur ab.",
     "capability1": "Medizinische Analyse, Behauptung für Behauptung",
     "capability2": "Analyse von Texten, Links und PDF-, TXT- und MD-Dateien",
-    "capability3": "Suche in wissenschaftlicher Literatur (PubMed, Europe PMC)",
-    "capability4": "Abfrage von Arzneimittelinformationen (openFDA, CIMA)",
+    "capability3": "Suche in wissenschaftlicher Literatur ({literature})",
+    "capability4": "Abfrage von Arzneimittelinformationen in {medicines}",
     "features": {
       "eyebrow": "Funktionen",
       "title": "Alles, was Sie für gründliches Prüfen brauchen",
       "intro": "Für Teams, die es sich nicht leisten können, einen Gesundheitsmythos zu veröffentlichen oder zu verbreiten.",
       "sources": {
         "title": "Zitierte wissenschaftliche Quellen",
-        "text": "Jede Behauptung wird mit Artikeln aus PubMed und Europe PMC und offiziellen Arzneimittelinformationen abgeglichen, und der Bericht verlinkt jede Quelle."
+        "text": "Jede Behauptung wird mit Artikeln aus {literature} und offiziellen Arzneimittelinformationen abgeglichen, und der Bericht verlinkt jede Quelle."
       },
       "audit": {
         "title": "Nachprüfbar, Behauptung für Behauptung",
@@ -1258,7 +1256,7 @@
       },
       "how": {
         "q": "Wie erkennt VeriTrust Gesundheitsmythen?",
-        "a": "Mehrere Agenten arbeiten nacheinander: Ein <b>Extraktor</b> löst die Behauptungen heraus, ein <b>Übersetzer</b> vereinheitlicht Sprache und Fachbegriffe, und ein <b>Rechercheur</b> sucht Belege in PubMed und Europe PMC (bei Arzneimitteln auch in openFDA und CIMA der spanischen Arzneimittelbehörde) und beurteilt, ob jede Quelle die Behauptung stützt oder ihr widerspricht. Eine feste Regel bestimmt daraus das Urteil, und ein <b>Gesundheitsexperte</b> erklärt es."
+        "a": "Mehrere Agenten arbeiten nacheinander: Ein <b>Extraktor</b> löst die Behauptungen heraus, ein <b>Übersetzer</b> vereinheitlicht Sprache und Fachbegriffe, und ein <b>Rechercheur</b> sucht Belege in {literature}, bei Arzneimitteln auch in {medicines}, und beurteilt, ob jede Quelle die Behauptung stützt oder ihr widerspricht. Eine feste Regel bestimmt daraus das Urteil, und ein <b>Gesundheitsexperte</b> erklärt es."
       },
       "formats": {
         "q": "Welche Formate kann ich analysieren?",
@@ -1276,6 +1274,18 @@
         "q": "Gibt es eine kostenlose Version?",
         "a": "Ja. Der Tarif <b>Gratis</b> umfasst 10 Analysen pro Monat für <b>Texte und Links</b> mit dem vollständigen System, ohne Karte."
       }
+    },
+    "sourceOwner": {
+      "pubmed": "Nationale Medizinbibliothek der USA",
+      "europepmc": "Europäisches Institut für Bioinformatik",
+      "openfda": "Arzneimittelbehörde der USA",
+      "cima": "Spanische Arzneimittelbehörde"
+    },
+    "sourcesTitle": "Woher die Belege stammen",
+    "sourcesIntro": "Jede Behauptung suchen wir in biomedizinischen Studien und, wenn sie ein Arzneimittel nennt, auch in dessen offizieller Information.",
+    "sourceUse": {
+      "literature": "Biomedizinische Studien",
+      "medicines": "Arzneimittelinformationen"
     }
   },
   "homeExample": {
@@ -1331,7 +1341,7 @@
       },
       "researcher": {
         "title": "Rechercheur",
-        "text": "Er sucht jede Behauptung in PubMed und Europe PMC (und bei Arzneimitteln in openFDA und CIMA). Ein Prüfer verwirft Treffer zu anderen Themen und notiert, ob jede Quelle die Behauptung stützt oder ihr widerspricht."
+        "text": "Er sucht jede Behauptung in {literature}, bei Arzneimitteln auch in {medicines}. Ein Prüfer verwirft Treffer zu anderen Themen und notiert, ob jede Quelle die Behauptung stützt oder ihr widerspricht."
       },
       "expert": {
         "title": "Gesundheitsexperte",
@@ -1375,7 +1385,7 @@
       "cited": "{count} Quellen im Bericht zitiert",
       "extracts": "löst die Behauptungen heraus",
       "translates": "überträgt sie in klinisches Englisch",
-      "searches": "sucht in PubMed und Europe PMC",
+      "searches": "sucht in {literature}",
       "explains": "erklärt das Urteil",
       "phrase": {
         "name": "Einen Satz prüfen",
