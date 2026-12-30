@@ -1197,7 +1197,6 @@
     "capability3": "Search in scientific literature ({literature})",
     "capability4": "Medicine leaflet look-up in {medicines}",
     "features": {
-      "eyebrow": "Features",
       "title": "Everything you need to check facts with rigour",
       "intro": "Made for teams that cannot afford to publish or spread a health myth.",
       "sources": {
@@ -1226,7 +1225,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Use cases",
       "title": "Made for those who fight misinformation",
       "intro": "From newsrooms to public health bodies, VeriTrust speeds up fact-checking without giving up rigour.",
       "press": {
@@ -1306,9 +1304,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "A real report",
       "title": "See how VeriTrust takes a myth apart",
-      "intro": "We analysed a common myth: “high doses of vitamin C completely prevent colds and strengthen the immune system with no risk at all”. This is what the system returned.",
+      "intro": "This is a real report: we analysed a common myth, “high doses of vitamin C completely prevent colds and strengthen the immune system with no risk at all”. Here is what the system returned.",
       "score": "A score with reasons",
       "scoreText": "29/100 · “False”: the sources found contradict both claims in the text.",
       "separate": "Each claim on its own",

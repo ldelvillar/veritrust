@@ -50,10 +50,7 @@ export default function SampleReport() {
         className={`${container} grid items-center gap-12 md:grid-cols-[0.9fr_1.1fr]`}
       >
         <div className={isVisible ? 'animate-slide-in-left' : 'opacity-0'}>
-          <span className="text-sm font-extrabold tracking-[0.12em] text-primary uppercase">
-            {t('eyebrow')}
-          </span>
-          <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
+          <h2 className="mb-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
             {t('title')}
           </h2>
           <p className="mb-5 text-base leading-relaxed text-muted">

@@ -1197,7 +1197,6 @@
     "capability3": "Søk i vitenskapelig litteratur ({literature})",
     "capability4": "Oppslag i legemiddelinformasjon i {medicines}",
     "features": {
-      "eyebrow": "Funksjoner",
       "title": "Alt du trenger for å faktasjekke grundig",
       "intro": "Laget for team som ikke har råd til å publisere eller spre en helsemyte.",
       "sources": {
@@ -1226,7 +1225,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Bruksområder",
       "title": "Laget for dem som bekjemper feilinformasjon",
       "intro": "Fra redaksjoner til helsemyndigheter: VeriTrust gjør faktasjekk raskere uten å gå på akkord med grundigheten.",
       "press": {
@@ -1306,9 +1304,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "En ekte rapport",
       "title": "Se hvordan VeriTrust plukker en myte fra hverandre",
-      "intro": "Vi analyserte en vanlig myte: «høye doser vitamin C forebygger forkjølelse fullstendig og styrker immunforsvaret helt uten risiko». Dette svarte systemet.",
+      "intro": "Dette er en ekte rapport: Vi analyserte en vanlig myte, «høye doser vitamin C forebygger forkjølelse fullstendig og styrker immunforsvaret helt uten risiko». Dette svarte systemet.",
       "score": "Forklart poengsum",
       "scoreText": "29/100 · «Usant»: kildene som ble funnet, motsier begge påstandene i teksten.",
       "separate": "Hver påstand for seg",

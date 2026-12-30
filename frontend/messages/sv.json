@@ -1197,7 +1197,6 @@
     "capability3": "Sökning i vetenskaplig litteratur ({literature})",
     "capability4": "Uppslag i läkemedelsinformation i {medicines}",
     "features": {
-      "eyebrow": "Funktioner",
       "title": "Allt du behöver för att faktagranska noggrant",
       "intro": "För team som inte har råd att publicera eller sprida en hälsomyt.",
       "sources": {
@@ -1226,7 +1225,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Användningsområden",
       "title": "Gjort för dem som bekämpar desinformation",
       "intro": "Från redaktioner till folkhälsomyndigheter: VeriTrust gör faktagranskning snabbare utan att tumma på noggrannheten.",
       "press": {
@@ -1306,9 +1304,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "En riktig rapport",
       "title": "Se hur VeriTrust plockar isär en myt",
-      "intro": "Vi analyserade en vanlig myt: ”höga doser C-vitamin förebygger förkylning helt och stärker immunförsvaret helt utan risk”. Det här svarade systemet.",
+      "intro": "Det här är en riktig rapport: vi analyserade en vanlig myt, ”höga doser C-vitamin förebygger förkylning helt och stärker immunförsvaret helt utan risk”. Det här svarade systemet.",
       "score": "Förklarad poäng",
       "scoreText": "29/100 · ”Falskt”: källorna som hittades motsäger båda påståendena i texten.",
       "separate": "Varje påstående för sig",

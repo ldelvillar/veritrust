@@ -1197,7 +1197,6 @@
     "capability3": "Suche in wissenschaftlicher Literatur ({literature})",
     "capability4": "Abfrage von Arzneimittelinformationen in {medicines}",
     "features": {
-      "eyebrow": "Funktionen",
       "title": "Alles, was Sie für gründliches Prüfen brauchen",
       "intro": "Für Teams, die es sich nicht leisten können, einen Gesundheitsmythos zu veröffentlichen oder zu verbreiten.",
       "sources": {
@@ -1226,7 +1225,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Einsatzbereiche",
       "title": "Für alle, die gegen Fehlinformationen kämpfen",
       "intro": "Von Redaktionen bis zu Gesundheitsbehörden: VeriTrust beschleunigt das Prüfen, ohne an Gründlichkeit zu verlieren.",
       "press": {
@@ -1306,9 +1304,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "Ein echter Bericht",
       "title": "So zerlegt VeriTrust einen Mythos",
-      "intro": "Wir haben einen verbreiteten Mythos analysiert: „Hoch dosiertes Vitamin C verhindert Erkältungen vollständig und stärkt das Immunsystem ganz ohne Risiko“. Das ist das Ergebnis.",
+      "intro": "Dies ist ein echter Bericht: Wir haben einen verbreiteten Mythos analysiert, „Hoch dosiertes Vitamin C verhindert Erkältungen vollständig und stärkt das Immunsystem ganz ohne Risiko“. Das ist das Ergebnis.",
       "score": "Erklärte Punktzahl",
       "scoreText": "29/100 · „Falsch“: Die gefundenen Quellen widersprechen beiden Behauptungen im Text.",
       "separate": "Jede Behauptung einzeln",
