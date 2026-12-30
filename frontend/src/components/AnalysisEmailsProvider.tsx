@@ -34,7 +34,7 @@ export default function AnalysisEmailsProvider({
             type="button"
             aria-label={tCommon('close')}
             onClick={state.dismissFailure}
-            className="-m-1 shrink-0 cursor-pointer rounded-md p-1.5 focus-visible:ring-2 focus-visible:ring-danger-ink focus-visible:outline-none"
+            className="-m-1 shrink-0 cursor-pointer rounded-md p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-ink"
           >
             <CrossIcon className="size-3.5" aria-hidden />
           </button>

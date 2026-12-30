@@ -46,10 +46,10 @@ export default function ActionsMenu({
   }, [open]);
 
   const itemClass = (danger?: boolean) =>
-    `flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition focus:outline-none ${
+    `flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium transition focus-visible:outline-2 focus-visible:-outline-offset-2 ${
       danger
-        ? 'text-danger-ink hover:bg-danger-soft focus:bg-danger-soft'
-        : 'text-body hover:bg-surface focus:bg-surface'
+        ? 'text-danger-ink hover:bg-danger-soft focus:bg-danger-soft focus-visible:outline-danger-ink'
+        : 'text-body hover:bg-surface focus:bg-surface focus-visible:outline-primary'
     }`;
 
   return (
@@ -62,7 +62,7 @@ export default function ActionsMenu({
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={t('moreActions')}
-        className="grid size-7 shrink-0 place-items-center rounded-md text-muted transition hover:bg-surface hover:text-ink focus:ring-2 focus:ring-primary/20 focus:outline-none print:hidden"
+        className="grid size-7 shrink-0 place-items-center rounded-md text-muted transition hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary print:hidden"
       >
         <Chevron
           className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`}

@@ -37,7 +37,7 @@ export default function AnalysisEmailsCard() {
           checked={enabled}
           disabled={!canSave}
           onChange={event => void setEnabled(event.target.checked)}
-          className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-faint transition outline-none before:absolute before:top-1 before:left-1 before:size-5 before:rounded-full before:bg-white before:transition-transform checked:bg-primary-fill checked:before:translate-x-5 focus-visible:ring-4 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
+          className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-faint transition before:absolute before:top-1 before:left-1 before:size-5 before:rounded-full before:bg-white before:transition-transform checked:bg-primary-fill checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
         />
       </div>
     </section>

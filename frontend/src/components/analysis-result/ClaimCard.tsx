@@ -86,7 +86,7 @@ export default function ClaimCard({
               {inText && (
                 <JumpLink
                   to={claimTextId(claimIndex)}
-                  className="inline-flex items-center gap-1 rounded-sm text-xs font-bold text-primary underline-offset-2 hover:underline focus:ring-2 focus:ring-primary/30 focus:outline-none print:hidden"
+                  className="inline-flex items-center gap-1 rounded-sm text-xs font-bold text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary print:hidden"
                 >
                   <DocumentIcon className="size-3.5" aria-hidden />
                   {t('seeInText')}

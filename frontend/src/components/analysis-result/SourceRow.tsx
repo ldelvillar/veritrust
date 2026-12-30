@@ -33,7 +33,7 @@ export default function SourceRow({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t('sourceTitleLabel', { number, title: source.title })}
-            className="min-w-0 flex-[1_1_16rem] text-sm leading-snug font-bold text-ink underline-offset-2 hover:text-primary hover:underline focus:rounded focus:ring-2 focus:ring-primary/30 focus:outline-none"
+            className="min-w-0 flex-[1_1_16rem] rounded-xs text-sm leading-snug font-bold text-ink underline-offset-2 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             [{number}] {source.title}
           </a>

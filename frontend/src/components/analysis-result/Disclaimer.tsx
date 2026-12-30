@@ -20,7 +20,7 @@ export default function Disclaimer({
             {' '}
             <Link
               href="/app/ayuda"
-              className="font-bold whitespace-nowrap underline underline-offset-2 hover:no-underline focus:rounded focus:ring-2 focus:ring-warning/40 focus:outline-none print:hidden"
+              className="rounded-xs font-bold whitespace-nowrap underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current print:hidden"
             >
               {t('howToRead')} →
             </Link>

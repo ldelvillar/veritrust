@@ -140,7 +140,7 @@ function RowMenu({
   };
 
   const itemClass =
-    'flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm leading-tight font-medium transition focus-visible:outline-none';
+    'flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm leading-tight font-medium transition focus-visible:outline-2 focus-visible:-outline-offset-2';
 
   return createPortal(
     <div
@@ -160,7 +160,7 @@ function RowMenu({
         type="button"
         role="menuitem"
         onClick={run(actions.onPin)}
-        className={`${itemClass} text-body hover:bg-surface focus-visible:bg-surface`}
+        className={`${itemClass} text-body hover:bg-surface focus-visible:bg-surface focus-visible:outline-primary`}
       >
         {item.pinned ? (
           <ThumbtackOffIcon className="size-4 shrink-0 text-muted" />
@@ -174,7 +174,7 @@ function RowMenu({
           type="button"
           role="menuitem"
           onClick={run(actions.onShare)}
-          className={`${itemClass} text-body hover:bg-surface focus-visible:bg-surface`}
+          className={`${itemClass} text-body hover:bg-surface focus-visible:bg-surface focus-visible:outline-primary`}
         >
           <UploadIcon className="size-4 shrink-0 text-muted" />
           {tReport('share')}
@@ -185,7 +185,7 @@ function RowMenu({
         type="button"
         role="menuitem"
         onClick={run(actions.onDelete)}
-        className={`${itemClass} text-danger-ink hover:bg-danger-soft focus-visible:bg-danger-soft`}
+        className={`${itemClass} text-danger-ink hover:bg-danger-soft focus-visible:bg-danger-soft focus-visible:outline-danger-ink`}
       >
         <TrashIcon className="size-4 shrink-0" />
         {tReport('delete')}

@@ -124,7 +124,7 @@ export default function HelpSearch({
           event.preventDefault();
           navigateToFirstResult();
         }}
-        className="flex items-center gap-2 rounded-2xl bg-card px-3 py-2 shadow-[0_14px_34px_rgba(10,43,46,.24)] sm:gap-3 sm:px-4.5"
+        className="flex items-center gap-2 rounded-2xl bg-card px-3 py-2 shadow-[0_14px_34px_rgba(10,43,46,.24)] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-white sm:gap-3 sm:px-4.5"
       >
         <label htmlFor="help-search" className="sr-only">
           {t('searchLabel')}
@@ -172,7 +172,7 @@ export default function HelpSearch({
                   key={`${result.kind}-${result.id}`}
                   href={result.href}
                   onClick={() => setQuery(result.title)}
-                  className="block border-t border-line px-4 py-3.5 text-left transition first:border-t-0 hover:bg-surface-subtle"
+                  className="block border-t border-line px-4 py-3.5 text-left transition first:border-t-0 hover:bg-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
                 >
                   <div className="mb-1 flex flex-wrap items-center gap-2">
                     <span className="rounded-lg bg-primary-soft px-2 py-0.5 text-xs font-bold tracking-[0.04em] text-accent uppercase">

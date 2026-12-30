@@ -66,7 +66,7 @@ export default function LanguageCard() {
           value={chosen ?? locale}
           disabled={!user || isChanging}
           onChange={event => void change(event.target.value as Locale)}
-          className="w-full cursor-pointer appearance-none rounded-xl border border-line-strong bg-surface-subtle py-2.5 pr-10 pl-3.5 text-sm font-bold text-ink transition focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/10 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full cursor-pointer appearance-none rounded-xl border border-line-strong bg-surface-subtle py-2.5 pr-10 pl-3.5 text-sm font-bold text-ink transition focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
         >
           {LOCALES.map(code => (
             <option key={code} value={code} lang={code}>

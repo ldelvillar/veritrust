@@ -116,9 +116,9 @@ export default function FilterSelect<T extends string>({
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={onButtonKeyDown}
-        className={`group flex h-11.5 w-full cursor-pointer items-center gap-2.25 rounded-xl border bg-card pr-3.25 pl-3.5 text-sm font-semibold whitespace-nowrap transition outline-none enabled:hover:border-primary enabled:hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${
+        className={`group flex h-11.5 w-full cursor-pointer items-center gap-2.25 rounded-xl border bg-card pr-3.25 pl-3.5 text-sm font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary enabled:hover:border-primary enabled:hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${
           open
-            ? 'border-primary text-primary ring-4 ring-primary/10'
+            ? 'border-primary text-primary ring-1 ring-primary'
             : 'border-line-strong text-body'
         }`}
       >

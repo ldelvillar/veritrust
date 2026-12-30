@@ -27,7 +27,7 @@ const CLAMP_PX = 236;
 const CLAMP_SLACK_PX = 36;
 
 const GHOST_BUTTON =
-  'inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10 focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60';
 
 function OriginalPdf({ analysisId }: { analysisId: string }) {
   const t = useTranslations('report');
@@ -143,7 +143,7 @@ function ClaimMark({
     <JumpLink
       id={claimTextId(index)}
       to={claimCardId(index)}
-      className={`rounded-sm box-decoration-clone px-0.5 text-ink underline decoration-2 underline-offset-4 transition-colors focus:ring-2 focus:ring-primary/30 focus:outline-none ${meta.mark}`}
+      className={`rounded-sm box-decoration-clone px-0.5 text-ink underline decoration-2 underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${meta.mark}`}
     >
       {head}
       <span className="relative whitespace-nowrap">
@@ -251,7 +251,7 @@ export default function AnalyzedContent({
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-sm font-semibold break-all text-primary underline-offset-2 hover:underline focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                className="rounded-sm font-semibold break-all text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 {displayHostname(url)}
               </a>

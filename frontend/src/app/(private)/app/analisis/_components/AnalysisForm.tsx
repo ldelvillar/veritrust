@@ -289,7 +289,7 @@ export default function AnalysisForm({
             <label htmlFor="analysis-text" className="sr-only">
               {t('textLabel')}
             </label>
-            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:shadow-[0_0_0_4px_var(--color-primary-soft)]">
+            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:ring-1 focus-within:ring-primary">
               <textarea
                 id="analysis-text"
                 name="text"
@@ -317,7 +317,7 @@ export default function AnalysisForm({
             <label htmlFor="analysis-url" className="sr-only">
               {t('urlLabel')}
             </label>
-            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:shadow-[0_0_0_4px_var(--color-primary-soft)]">
+            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:ring-1 focus-within:ring-primary">
               <div className="flex items-center py-5">
                 <span className="pr-1 pl-4 text-sm font-bold text-muted">
                   https://

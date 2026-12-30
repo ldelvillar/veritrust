@@ -36,7 +36,7 @@ export default function References({
       ref={details}
       className="group rounded-2xl border border-line bg-card"
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-6 py-4 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none print:break-after-avoid [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-6 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary print:break-after-avoid [&::-webkit-details-marker]:hidden">
         <span className="text-sm font-bold text-ink">
           {t('references')}{' '}
           <span className="font-semibold text-muted">
@@ -72,7 +72,7 @@ export default function References({
                     href={source.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold break-all text-muted underline-offset-2 hover:text-primary hover:underline focus:ring-2 focus:ring-primary/20 focus:outline-none"
+                    className="inline-flex items-center gap-1 font-semibold break-all text-muted underline-offset-2 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <GlobeIcon className="size-3.5 shrink-0" aria-hidden />
                     {displayUrl(source.url)}
