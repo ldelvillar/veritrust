@@ -1,4 +1,6 @@
-import type { getTranslations } from 'next-intl/server';
+import type { getFormatter, getTranslations } from 'next-intl/server';
+
+import { sourceValues } from '@/lib/sources';
 
 export type HelpCategoryIconName =
   'star' | 'report' | 'shield' | 'settings' | 'lock' | 'warning';
@@ -123,12 +125,16 @@ type HelpTranslator = Awaited<ReturnType<typeof getTranslations<'help'>>>;
 const splitTags = (tags: string) => tags.split(',').map(tag => tag.trim());
 
 /** Build the help center's content in the translator's language. */
-export function buildHelpContent(t: HelpTranslator) {
+export function buildHelpContent(
+  t: HelpTranslator,
+  format: Awaited<ReturnType<typeof getFormatter>>
+) {
+  const sources = sourceValues(format);
   const categories: HelpCategory[] = CATEGORIES.map(({ slug, icon }) => ({
     slug,
     icon,
     title: t(`category.${slug}.title`),
-    desc: t(`category.${slug}.text`),
+    desc: t(`category.${slug}.text`, sources),
   }));
 
   const articles: HelpArticle[] = CATEGORIES.flatMap(category =>
@@ -136,8 +142,8 @@ export function buildHelpContent(t: HelpTranslator) {
       id,
       category: t(`category.${category.slug}.title`),
       title: t(`article.${id}.title`),
-      summary: t(`article.${id}.text`),
-      tags: splitTags(t(`article.${id}.tags`)),
+      summary: t(`article.${id}.text`, sources),
+      tags: splitTags(t(`article.${id}.tags`, sources)),
     }))
   );
 

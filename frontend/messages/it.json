@@ -933,7 +933,7 @@
       },
       "fuentes-metodologia": {
         "title": "Fonti e metodologia",
-        "text": "PubMed, Europe PMC, openFDA e CIMA: come verifichiamo ogni dato."
+        "text": "{sources}: come verifichiamo ogni dato."
       },
       "cuenta-planes": {
         "title": "Account e piani",
@@ -1054,8 +1054,8 @@
       },
       "fuentes-medicas": {
         "title": "Fonti mediche",
-        "text": "Ogni affermazione è cercata in PubMed ed Europe PMC, e anche in openFDA e CIMA (AEMPS, l’agenzia spagnola del farmaco) quando nomina un farmaco. Il report rimanda a ogni fonte.",
-        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+        "text": "Ogni affermazione è cercata in {literature}, e anche in {medicines} quando nomina un farmaco. Il report rimanda a ogni fonte.",
+        "tags": "{sourceTags}"
       },
       "seleccion-de-evidencia": {
         "title": "Come selezioniamo le prove",
@@ -1119,7 +1119,7 @@
       },
       "contenido-retencion": {
         "title": "Contenuto analizzato e conservazione",
-        "text": "Per generare il report, il contenuto è inviato al nostro fornitore di IA (Mistral AI), che non lo usa per addestrare modelli; a PubMed, Europe PMC, openFDA e CIMA arrivano solo i termini di ricerca. L’analisi resta nella cronologia finché non la elimini.",
+        "text": "Per generare il report, il contenuto è inviato al nostro fornitore di IA (Mistral AI), che non lo usa per addestrare modelli; a {sources} arrivano solo i termini di ricerca. L’analisi resta nella cronologia finché non la elimini.",
         "tags": "Conservazione, Cronologia, Privacy"
       },
       "eliminar-analisis": {
@@ -1191,19 +1191,17 @@
       "analyze": "Analizza gratis"
     },
     "imageLabel": "Report di credibilità di VeriTrust con un punteggio di 29 su 100 e verdetto Falso",
-    "sourcesLabel": "Fonti mediche",
-    "sourcesTitle": "Cerchiamo le prove di ogni affermazione in",
     "appDescription": "Rilevatore di disinformazione medica. Usa un sistema di IA multi-agente per esaminare testi, link e documenti medici e confronta ogni affermazione con la letteratura scientifica.",
     "capability1": "Analisi medica affermazione per affermazione",
     "capability2": "Analisi di testi, link e file PDF, TXT e MD",
-    "capability3": "Ricerca nella letteratura scientifica (PubMed, Europe PMC)",
-    "capability4": "Consultazione delle schede dei farmaci (openFDA, CIMA)",
+    "capability3": "Ricerca nella letteratura scientifica ({literature})",
+    "capability4": "Consultazione delle schede dei farmaci in {medicines}",
     "features": {
       "title": "Tutto ciò che ti serve per verificare con rigore",
       "intro": "Pensato per i team che non possono permettersi di pubblicare o diffondere una bufala medica.",
       "sources": {
         "title": "Fonti scientifiche citate",
-        "text": "Ogni affermazione è confrontata con articoli di PubMed ed Europe PMC e con le schede ufficiali dei farmaci, e il report rimanda a ogni fonte."
+        "text": "Ogni affermazione è confrontata con articoli di {literature} e con le schede ufficiali dei farmaci, e il report rimanda a ogni fonte."
       },
       "audit": {
         "title": "Verificabile affermazione per affermazione",
@@ -1256,7 +1254,7 @@
       },
       "how": {
         "q": "Come rileva VeriTrust le bufale mediche?",
-        "a": "Diversi agenti lavorano in sequenza: un <b>estrattore</b> isola le affermazioni, un <b>traduttore</b> uniforma lingua e terminologia clinica, e un <b>ricercatore</b> cerca prove in PubMed ed Europe PMC (e in openFDA e CIMA, dell’agenzia spagnola del farmaco, se si nomina un farmaco) e valuta se ogni fonte sostiene o contraddice l’affermazione. Una regola fissa decide il verdetto e un <b>esperto di salute</b> lo spiega."
+        "a": "Diversi agenti lavorano in sequenza: un <b>estrattore</b> isola le affermazioni, un <b>traduttore</b> uniforma lingua e terminologia clinica, e un <b>ricercatore</b> cerca prove in {literature}, e anche in {medicines} se si nomina un farmaco, e valuta se ogni fonte sostiene o contraddice l’affermazione. Una regola fissa decide il verdetto e un <b>esperto di salute</b> lo spiega."
       },
       "formats": {
         "q": "Quali formati posso analizzare?",
@@ -1274,6 +1272,18 @@
         "q": "Esiste una versione gratuita?",
         "a": "Sì. Il piano <b>Gratis</b> include 10 analisi al mese di <b>testi e link</b> con il sistema completo, senza bisogno di carta."
       }
+    },
+    "sourceOwner": {
+      "pubmed": "Biblioteca nazionale di medicina degli Stati Uniti",
+      "europepmc": "Istituto europeo di bioinformatica",
+      "openfda": "Agenzia del farmaco degli Stati Uniti",
+      "cima": "Agenzia spagnola del farmaco"
+    },
+    "sourcesTitle": "Da dove vengono le prove",
+    "sourcesIntro": "Cerchiamo ogni affermazione negli studi biomedici e, se nomina un farmaco, anche nella sua scheda ufficiale.",
+    "sourceUse": {
+      "literature": "Studi biomedici",
+      "medicines": "Schede dei farmaci"
     }
   },
   "homeExample": {
@@ -1328,7 +1338,7 @@
       },
       "researcher": {
         "title": "Ricercatore",
-        "text": "Cerca ogni affermazione in PubMed ed Europe PMC (e in openFDA e CIMA se nomina un farmaco). Un giudice scarta i risultati su altri temi e annota se ogni fonte sostiene o contraddice l’affermazione."
+        "text": "Cerca ogni affermazione in {literature}, e anche in {medicines} se nomina un farmaco. Un giudice scarta i risultati su altri temi e annota se ogni fonte sostiene o contraddice l’affermazione."
       },
       "expert": {
         "title": "Esperto di salute",
@@ -1372,7 +1382,7 @@
       "cited": "{count} fonti citate nel report",
       "extracts": "isola le affermazioni",
       "translates": "passa all’inglese clinico",
-      "searches": "cerca in PubMed ed Europe PMC",
+      "searches": "cerca in {literature}",
       "explains": "spiega il verdetto",
       "phrase": {
         "name": "Verificare una frase",

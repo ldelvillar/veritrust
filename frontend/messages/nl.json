@@ -933,7 +933,7 @@
       },
       "fuentes-metodologia": {
         "title": "Bronnen en methode",
-        "text": "PubMed, Europe PMC, openFDA en CIMA: zo controleren we elk gegeven."
+        "text": "{sources}: zo controleren we elk gegeven."
       },
       "cuenta-planes": {
         "title": "Account en abonnementen",
@@ -1054,8 +1054,8 @@
       },
       "fuentes-medicas": {
         "title": "Medische bronnen",
-        "text": "Elke bewering wordt gezocht in PubMed en Europe PMC, en ook in openFDA en CIMA (AEMPS, het Spaanse geneesmiddelenagentschap) als er een geneesmiddel in staat. Het rapport linkt naar elke bron.",
-        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+        "text": "Elke bewering wordt gezocht in {literature}, en ook in {medicines} als er een geneesmiddel in staat. Het rapport linkt naar elke bron.",
+        "tags": "{sourceTags}"
       },
       "seleccion-de-evidencia": {
         "title": "Hoe we bewijs selecteren",
@@ -1119,7 +1119,7 @@
       },
       "contenido-retencion": {
         "title": "Geanalyseerde inhoud en bewaring",
-        "text": "Voor het rapport gaat de inhoud naar onze AI-aanbieder (Mistral AI), die er geen modellen mee traint; PubMed, Europe PMC, openFDA en CIMA krijgen alleen de zoektermen. De analyse blijft in je geschiedenis tot je haar verwijdert.",
+        "text": "Voor het rapport gaat de inhoud naar onze AI-aanbieder (Mistral AI), die er geen modellen mee traint; {sources} krijgen alleen de zoektermen. De analyse blijft in je geschiedenis tot je haar verwijdert.",
         "tags": "Bewaring, Geschiedenis, Privacy"
       },
       "eliminar-analisis": {
@@ -1191,19 +1191,17 @@
       "analyze": "Gratis analyseren"
     },
     "imageLabel": "Geloofwaardigheidsrapport van VeriTrust met een score van 29 op 100 en het oordeel Onwaar",
-    "sourcesLabel": "Medische bronnen",
-    "sourcesTitle": "We zoeken het bewijs voor elke bewering in",
     "appDescription": "Detector van medische desinformatie. Een AI-systeem met meerdere agents onderzoekt medische teksten, links en documenten en toetst elke bewering aan de wetenschappelijke literatuur.",
     "capability1": "Medische analyse, bewering voor bewering",
     "capability2": "Analyse van teksten, links en PDF-, TXT- en MD-bestanden",
-    "capability3": "Zoeken in wetenschappelijke literatuur (PubMed, Europe PMC)",
-    "capability4": "Raadplegen van geneesmiddelinformatie (openFDA, CIMA)",
+    "capability3": "Zoeken in wetenschappelijke literatuur ({literature})",
+    "capability4": "Raadplegen van geneesmiddelinformatie in {medicines}",
     "features": {
       "title": "Alles wat je nodig hebt om grondig te controleren",
       "intro": "Voor teams die het zich niet kunnen veroorloven een medische fabel te publiceren of te verspreiden.",
       "sources": {
         "title": "Wetenschappelijke bronnen vermeld",
-        "text": "Elke bewering wordt getoetst aan artikelen uit PubMed en Europe PMC en aan officiële geneesmiddelinformatie, en het rapport linkt naar elke bron."
+        "text": "Elke bewering wordt getoetst aan artikelen uit {literature} en aan officiële geneesmiddelinformatie, en het rapport linkt naar elke bron."
       },
       "audit": {
         "title": "Controleerbaar per bewering",
@@ -1256,7 +1254,7 @@
       },
       "how": {
         "q": "Hoe herkent VeriTrust medische fabels?",
-        "a": "Meerdere agents werken na elkaar: een <b>extractor</b> haalt de beweringen eruit, een <b>vertaler</b> maakt taal en klinische termen eenduidig, en een <b>onderzoeker</b> zoekt bewijs in PubMed en Europe PMC (en in openFDA en CIMA, van het Spaanse geneesmiddelenagentschap, als er een geneesmiddel wordt genoemd) en beoordeelt of elke bron de bewering ondersteunt of tegenspreekt. Een vaste regel bepaalt het oordeel en een <b>gezondheidsexpert</b> legt het uit."
+        "a": "Meerdere agents werken na elkaar: een <b>extractor</b> haalt de beweringen eruit, een <b>vertaler</b> maakt taal en klinische termen eenduidig, en een <b>onderzoeker</b> zoekt bewijs in {literature}, en ook in {medicines} als er een geneesmiddel wordt genoemd, en beoordeelt of elke bron de bewering ondersteunt of tegenspreekt. Een vaste regel bepaalt het oordeel en een <b>gezondheidsexpert</b> legt het uit."
       },
       "formats": {
         "q": "Welke formaten kan ik analyseren?",
@@ -1274,6 +1272,18 @@
         "q": "Is er een gratis versie?",
         "a": "Ja. <b>Gratis</b> bevat 10 analyses per maand van <b>teksten en links</b> met het volledige systeem, zonder kaart."
       }
+    },
+    "sourceOwner": {
+      "pubmed": "Nationale medische bibliotheek van de VS",
+      "europepmc": "Europees Instituut voor Bio-informatica",
+      "openfda": "Geneesmiddelenagentschap van de VS",
+      "cima": "Spaans geneesmiddelenagentschap"
+    },
+    "sourcesTitle": "Waar het bewijs vandaan komt",
+    "sourcesIntro": "We zoeken elke bewering op in biomedische studies en, als er een geneesmiddel in staat, ook in de officiële informatie.",
+    "sourceUse": {
+      "literature": "Biomedische studies",
+      "medicines": "Geneesmiddelinformatie"
     }
   },
   "homeExample": {
@@ -1328,7 +1338,7 @@
       },
       "researcher": {
         "title": "Onderzoeker",
-        "text": "Zoekt elke bewering op in PubMed en Europe PMC (en in openFDA en CIMA als er een geneesmiddel in staat). Een beoordelaar verwerpt resultaten over andere onderwerpen en noteert of elke bron de bewering ondersteunt of tegenspreekt."
+        "text": "Zoekt elke bewering op in {literature}, en ook in {medicines} als er een geneesmiddel in staat. Een beoordelaar verwerpt resultaten over andere onderwerpen en noteert of elke bron de bewering ondersteunt of tegenspreekt."
       },
       "expert": {
         "title": "Gezondheidsexpert",
@@ -1372,7 +1382,7 @@
       "cited": "{count} bronnen vermeld in het rapport",
       "extracts": "haalt de beweringen eruit",
       "translates": "zet ze om in klinisch Engels",
-      "searches": "zoekt in PubMed en Europe PMC",
+      "searches": "zoekt in {literature}",
       "explains": "legt het oordeel uit",
       "phrase": {
         "name": "Een zin controleren",

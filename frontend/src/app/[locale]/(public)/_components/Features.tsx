@@ -1,10 +1,11 @@
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import CodeIcon from '@/assets/Code';
 import ListIcon from '@/assets/List';
 import LockIcon from '@/assets/Lock';
 import DocumentIcon from '@/assets/Document';
 import McpIcon from '@/assets/Mcp';
 import UserIcon from '@/assets/User';
+import { sourceValues } from '@/lib/sources';
 import { container } from './container';
 
 const features = [
@@ -18,6 +19,7 @@ const features = [
 
 export default function Features() {
   const t = useTranslations('home.features');
+  const sources = sourceValues(useFormatter());
 
   return (
     <section id="features" className="bg-surface py-24 max-md:py-18">
@@ -41,7 +43,7 @@ export default function Features() {
                 {t(`${feat.id}.title`)}
               </h3>
               <p className="relative z-2 text-sm leading-[1.55] text-muted">
-                {t(`${feat.id}.text`)}
+                {t(`${feat.id}.text`, sources)}
               </p>
             </article>
           ))}

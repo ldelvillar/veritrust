@@ -3,6 +3,8 @@ import { resolve } from 'node:path';
 import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 
+import { DATABASE_LABEL } from '@/components/analysis-result/format';
+
 import { DEFAULT_LOCALE, LOCALES, type Locale } from './locales';
 
 type Messages = { [key: string]: string | Messages };
@@ -38,6 +40,14 @@ describe.each(LOCALES)('messages in %s', locale => {
   it('has exactly the Spanish keys, none empty', () => {
     expect([...flat.keys()].sort()).toEqual([...source.keys()].sort());
     expect([...flat].filter(([, text]) => !text.trim())).toEqual([]);
+  });
+
+  it('names no source by hand, so they all come from the one list', () => {
+    const names = Object.values({ ...DATABASE_LABEL, agency: 'AEMPS' });
+    const byHand = [...flat].filter(([, text]) =>
+      names.some(name => text.includes(name))
+    );
+    expect(byHand).toEqual([]);
   });
 
   it('formats every message with the values the Spanish one takes', () => {

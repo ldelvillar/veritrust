@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
 
 import { SITE_CONFIG } from '@/config/site';
 
@@ -18,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AyudaPage() {
   const { articles, categories, faq, popular, steps } = buildHelpContent(
-    await getTranslations('help')
+    await getTranslations('help'),
+    await getFormatter()
   );
 
   return (

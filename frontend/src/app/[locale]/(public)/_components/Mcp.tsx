@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useAuth } from '@clerk/nextjs';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -24,6 +24,7 @@ import { signUpThen } from '@/config/auth';
 import { MCP_HREF, MCP_SERVER_URL } from '@/config/mcp';
 import { SITE_CONFIG } from '@/config/site';
 import { COPY_TEXT, useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { sourceValues } from '@/lib/sources';
 import { container } from './container';
 import {
   buildScenes,
@@ -215,6 +216,7 @@ const Result = memo(function Result({ scene }: { scene: McpScene }) {
 function Progress({ scene, frame }: { scene: McpScene; frame: McpFrame }) {
   const t = useTranslations('homeClient.mcp');
   const tAgent = useTranslations('homeClient.agent');
+  const sources = sourceValues(useFormatter());
   const { stage } = frame;
 
   return (
@@ -238,7 +240,7 @@ function Progress({ scene, frame }: { scene: McpScene; frame: McpFrame }) {
             )}
             <span>
               <b className="font-semibold text-ink">{tAgent(agent)}</b>{' '}
-              {t(does)}
+              {t(does, sources)}
             </span>
           </li>
         ))}

@@ -933,7 +933,7 @@
       },
       "fuentes-metodologia": {
         "title": "Kilder og metode",
-        "text": "PubMed, Europe PMC, openFDA og CIMA: sådan tjekker vi hver oplysning."
+        "text": "{sources}: sådan tjekker vi hver oplysning."
       },
       "cuenta-planes": {
         "title": "Konto og planer",
@@ -1054,8 +1054,8 @@
       },
       "fuentes-medicas": {
         "title": "Medicinske kilder",
-        "text": "Hver påstand slås op i PubMed og Europe PMC og også i openFDA og CIMA (AEMPS, den spanske lægemiddelstyrelse), når den nævner et lægemiddel. Rapporten linker til hver kilde.",
-        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+        "text": "Hver påstand slås op i {literature} og også i {medicines}, når den nævner et lægemiddel. Rapporten linker til hver kilde.",
+        "tags": "{sourceTags}"
       },
       "seleccion-de-evidencia": {
         "title": "Sådan udvælger vi evidens",
@@ -1119,7 +1119,7 @@
       },
       "contenido-retencion": {
         "title": "Analyseret indhold og opbevaring",
-        "text": "For at lave rapporten sendes indholdet til vores AI-udbyder (Mistral AI), som ikke bruger det til at træne modeller. PubMed, Europe PMC, openFDA og CIMA får kun søgeordene. Analysen ligger i din historik, indtil du sletter den.",
+        "text": "For at lave rapporten sendes indholdet til vores AI-udbyder (Mistral AI), som ikke bruger det til at træne modeller. {sources} får kun søgeordene. Analysen ligger i din historik, indtil du sletter den.",
         "tags": "Opbevaring, Historik, Privatliv"
       },
       "eliminar-analisis": {
@@ -1191,19 +1191,17 @@
       "analyze": "Analysér gratis"
     },
     "imageLabel": "Troværdighedsrapport fra VeriTrust med en score på 29 ud af 100 og vurderingen Falsk",
-    "sourcesLabel": "Medicinske kilder",
-    "sourcesTitle": "Vi søger evidens for hver påstand i",
     "appDescription": "Værktøj, der afslører medicinsk misinformation. Et AI-system med flere agenter undersøger medicinske tekster, links og dokumenter og tjekker hver påstand mod den videnskabelige litteratur.",
     "capability1": "Medicinsk analyse påstand for påstand",
     "capability2": "Analyse af tekster, links og PDF-, TXT- og MD-filer",
-    "capability3": "Søgning i videnskabelig litteratur (PubMed, Europe PMC)",
-    "capability4": "Opslag i lægemiddelinformation (openFDA, CIMA)",
+    "capability3": "Søgning i videnskabelig litteratur ({literature})",
+    "capability4": "Opslag i lægemiddelinformation i {medicines}",
     "features": {
       "title": "Alt, hvad du skal bruge til grundig faktatjek",
       "intro": "Lavet til team, der ikke har råd til at udgive eller sprede en sundhedsmyte.",
       "sources": {
         "title": "Videnskabelige kilder angivet",
-        "text": "Hver påstand tjekkes mod artikler fra PubMed og Europe PMC og officiel lægemiddelinformation, og rapporten linker til hver kilde."
+        "text": "Hver påstand tjekkes mod artikler fra {literature} og officiel lægemiddelinformation, og rapporten linker til hver kilde."
       },
       "audit": {
         "title": "Kan efterprøves påstand for påstand",
@@ -1256,7 +1254,7 @@
       },
       "how": {
         "q": "Hvordan afslører VeriTrust sundhedsmyter?",
-        "a": "Flere agenter arbejder efter hinanden: en <b>udtrækker</b> finder påstandene, en <b>oversætter</b> ensretter sprog og kliniske begreber, og en <b>researcher</b> søger evidens i PubMed og Europe PMC (og i openFDA og CIMA fra den spanske lægemiddelstyrelse, hvis et lægemiddel nævnes) og vurderer, om hver kilde støtter eller modsiger påstanden. En fast regel afgør vurderingen, og en <b>sundhedsekspert</b> forklarer den."
+        "a": "Flere agenter arbejder efter hinanden: en <b>udtrækker</b> finder påstandene, en <b>oversætter</b> ensretter sprog og kliniske begreber, og en <b>researcher</b> søger evidens i {literature}, og også i {medicines}, hvis et lægemiddel nævnes, og vurderer, om hver kilde støtter eller modsiger påstanden. En fast regel afgør vurderingen, og en <b>sundhedsekspert</b> forklarer den."
       },
       "formats": {
         "q": "Hvilke formater kan jeg analysere?",
@@ -1274,6 +1272,18 @@
         "q": "Findes der en gratis version?",
         "a": "Ja. <b>Gratis</b> giver 10 analyser om måneden af <b>tekster og links</b> med hele systemet, uden kort."
       }
+    },
+    "sourceOwner": {
+      "pubmed": "USA’s nationale medicinske bibliotek",
+      "europepmc": "Det Europæiske Bioinformatikinstitut",
+      "openfda": "USA’s lægemiddelmyndighed",
+      "cima": "Den spanske lægemiddelstyrelse"
+    },
+    "sourcesTitle": "Hvor evidensen kommer fra",
+    "sourcesIntro": "Vi slår hver påstand op i biomedicinske studier og, hvis den nævner et lægemiddel, også i den officielle information.",
+    "sourceUse": {
+      "literature": "Biomedicinske studier",
+      "medicines": "Lægemiddelinformation"
     }
   },
   "homeExample": {
@@ -1328,7 +1338,7 @@
       },
       "researcher": {
         "title": "Researcher",
-        "text": "Slår hver påstand op i PubMed og Europe PMC (og i openFDA og CIMA, hvis den nævner et lægemiddel). En dommer kasserer resultater om andre emner og noterer, om hver kilde støtter eller modsiger påstanden."
+        "text": "Slår hver påstand op i {literature}, og også i {medicines}, hvis den nævner et lægemiddel. En dommer kasserer resultater om andre emner og noterer, om hver kilde støtter eller modsiger påstanden."
       },
       "expert": {
         "title": "Sundhedsekspert",
@@ -1372,7 +1382,7 @@
       "cited": "{count} kilder angivet i rapporten",
       "extracts": "udskiller påstandene",
       "translates": "gør dem til klinisk engelsk",
-      "searches": "søger i PubMed og Europe PMC",
+      "searches": "søger i {literature}",
       "explains": "forklarer vurderingen",
       "phrase": {
         "name": "Tjek en sætning",

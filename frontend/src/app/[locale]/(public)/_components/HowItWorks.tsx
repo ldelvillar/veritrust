@@ -1,12 +1,13 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import LanguageIcon from '@/assets/Language';
 import Magnifier from '@/assets/Magnifier';
 import MedicalCrossIcon from '@/assets/MedicalCross';
 import ScanIcon from '@/assets/Scan';
+import { sourceValues } from '@/lib/sources';
 import { container } from './container';
 
 const EASE = 'ease-[cubic-bezier(0.22,0.61,0.36,1)]';
@@ -726,6 +727,7 @@ const steps = [
 
 export default function HowItWorks() {
   const t = useTranslations('homeClient.how');
+  const sources = sourceValues(useFormatter());
   const panels = useRef<(HTMLElement | null)[]>([]);
   const [revealed, setRevealed] = useState(() => steps.map(() => false));
   const [active, setActive] = useState(0);
@@ -815,7 +817,7 @@ export default function HowItWorks() {
               <p
                 className={`${rv(revealed[i], 'delay-60')} mt-3 mb-6.5 max-w-140 text-base leading-[1.65] text-muted`}
               >
-                {t(`${step.id}.text`)}
+                {t(`${step.id}.text`, sources)}
               </p>
               <div className={rv(revealed[i], 'delay-140')}>
                 <step.Art />
