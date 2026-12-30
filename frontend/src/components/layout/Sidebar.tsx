@@ -511,6 +511,9 @@ export default function Sidebar() {
 
       <ShareDialog
         open={sharing !== null}
+        reportTitle={
+          sharing ? getAnalysisTitle(sharing, tReport('untitled')) : ''
+        }
         shareUrl={shareUrl}
         isSharing={isSharing}
         error={shareError}

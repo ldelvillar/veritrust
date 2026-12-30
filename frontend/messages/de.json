@@ -454,7 +454,8 @@
     "locked": "Öffentliche Links gehören zum Pro-Tarif.",
     "link": "Öffentlicher Link",
     "remove": "Link deaktivieren",
-    "create": "Öffentlichen Link erstellen"
+    "create": "Öffentlichen Link erstellen",
+    "menuFailed": "Das Teilen-Menü konnte nicht geöffnet werden. Kopieren Sie stattdessen den Link."
   },
   "plan": {
     "upgrade": "Pro werden",

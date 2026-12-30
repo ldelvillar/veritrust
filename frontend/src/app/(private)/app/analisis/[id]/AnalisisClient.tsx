@@ -257,6 +257,7 @@ export default function AnalisisClient({
 
       <ShareDialog
         open={shareOpen}
+        reportTitle={current.title || tReport('resultTitle')}
         shareUrl={shareUrl}
         isSharing={isSharing}
         error={shareError}
