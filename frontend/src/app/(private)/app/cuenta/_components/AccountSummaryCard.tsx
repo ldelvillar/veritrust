@@ -108,25 +108,25 @@ export default function AccountSummaryCard({
             </div>
           </div>
 
-          <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-line pt-6 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-3 border-t border-line pt-6 sm:grid-cols-2">
             <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-subtle px-4 py-3.5">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-card text-accent">
                 <CalendarIcon className="size-4.5" aria-hidden />
               </span>
-              <div className="min-w-0">
+              <dl className="min-w-0">
                 <dt className="text-xs font-extrabold tracking-[0.08em] text-faint uppercase">
                   {t('since')}
                 </dt>
                 <dd className="mt-0.5 text-base font-bold text-body first-letter:uppercase">
                   {memberSince}
                 </dd>
-              </div>
+              </dl>
             </div>
             <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-subtle px-4 py-3.5">
               <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-card text-accent">
                 <ListIcon className="size-4.5" aria-hidden />
               </span>
-              <div className="min-w-0">
+              <dl className="min-w-0">
                 <dt className="text-xs font-extrabold tracking-[0.08em] text-faint uppercase">
                   {historyDays === null
                     ? tDashboard('total')
@@ -135,9 +135,9 @@ export default function AccountSummaryCard({
                 <dd className="mt-0.5 text-base font-bold text-body">
                   {formatCount(totalCount)}
                 </dd>
-              </div>
+              </dl>
             </div>
-          </dl>
+          </div>
         </>
       )}
     </section>

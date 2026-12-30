@@ -39,7 +39,7 @@ export default function FailedView({
         <div className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
           <Magnifier className="size-7" />
         </div>
-        <h3 className="text-xl font-bold text-ink">{t('noClaimsTitle')}</h3>
+        <h1 className="text-xl font-bold text-ink">{t('noClaimsTitle')}</h1>
         <p className="max-w-md text-sm leading-relaxed text-muted">
           {t('noClaimsText')}
         </p>
@@ -81,7 +81,7 @@ export default function FailedView({
   return (
     <div className="flex w-full flex-col items-center gap-4 rounded-xl border border-danger/20 bg-danger-soft p-10 text-center shadow-sm">
       <WarningIcon className="size-10 text-danger" />
-      <h3 className="text-xl font-bold text-danger-ink">{t('title')}</h3>
+      <h1 className="text-xl font-bold text-danger-ink">{t('title')}</h1>
       <p className="max-w-md text-sm leading-relaxed text-danger-ink">
         {t(`reason.${reason}`)}
       </p>

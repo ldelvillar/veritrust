@@ -29,6 +29,7 @@
     "swr": "^2.5.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@clerk/testing": "2.3.15",
     "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "^4",

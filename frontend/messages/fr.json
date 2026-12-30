@@ -337,7 +337,7 @@
       "download": "Télécharger l’original",
       "retryDownload": "Réessayer le téléchargement",
       "filename": "document",
-      "markLabel": "{text} (affirmation {number} : {verdict}. Aller à ses preuves)",
+      "markLabel": "(affirmation {number} : {verdict}. Aller à ses preuves)",
       "less": "Afficher moins",
       "more": "{count, plural, =0 {Voir le texte complet} one {Voir le texte complet · # affirmation surlignée} other {Voir le texte complet · # affirmations surlignées}}",
       "legendHint": "Cliquez sur une affirmation pour voir ses preuves",

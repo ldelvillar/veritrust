@@ -337,7 +337,7 @@
       "download": "Origineel downloaden",
       "retryDownload": "Download opnieuw proberen",
       "filename": "document",
-      "markLabel": "{text} (bewering {number}: {verdict}. Ga naar het bewijs)",
+      "markLabel": "(bewering {number}: {verdict}. Ga naar het bewijs)",
       "less": "Minder tonen",
       "more": "{count, plural, =0 {Volledige tekst tonen} one {Volledige tekst tonen · # bewering gemarkeerd} other {Volledige tekst tonen · # beweringen gemarkeerd}}",
       "legendHint": "Klik op een bewering om het bewijs te zien",

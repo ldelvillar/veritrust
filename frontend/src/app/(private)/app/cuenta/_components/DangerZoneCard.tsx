@@ -91,7 +91,7 @@ export default function DangerZoneCard({
             <TrashIcon className="size-4" aria-hidden />
             {t('button')}
             {totalCount !== null && !isEmpty ? (
-              <span className="ml-0.5 rounded-full bg-white/20 px-2 py-px text-xs font-extrabold">
+              <span className="ml-0.5 rounded-full bg-black/20 px-2 py-px text-xs font-extrabold">
                 {formatCount(totalCount)}
               </span>
             ) : null}

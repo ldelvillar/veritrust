@@ -337,7 +337,7 @@
       "download": "Scarica originale",
       "retryDownload": "Riprova il download",
       "filename": "documento",
-      "markLabel": "{text} (affermazione {number}: {verdict}. Vai alle prove)",
+      "markLabel": "(affermazione {number}: {verdict}. Vai alle prove)",
       "less": "Mostra meno",
       "more": "{count, plural, =0 {Vedi testo completo} one {Vedi testo completo · # affermazione evidenziata} other {Vedi testo completo · # affermazioni evidenziate}}",
       "legendHint": "Seleziona un’affermazione per vederne le prove",
