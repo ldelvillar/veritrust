@@ -211,6 +211,7 @@ export default function PendingAnalysis({
 }: PendingAnalysisProps) {
   const t = useTranslations('pending');
   const tFailed = useTranslations('report.failed');
+  const tAnalysis = useTranslations('analysis');
   const locale = useLocale();
   const [elapsed, setElapsed] = useState(0);
   const [trailOpen, setTrailOpen] = useState(true);
@@ -270,6 +271,7 @@ export default function PendingAnalysis({
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
+      <h1 className="sr-only">{tAnalysis('tabPending')}</h1>
       <div className="flex flex-1 flex-col gap-7">
         <p className="flex items-center justify-center gap-2 text-sm font-semibold whitespace-nowrap text-muted">
           <DocumentIcon className="size-4" />

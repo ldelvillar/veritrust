@@ -337,7 +337,7 @@
       "download": "Télécharger l’original",
       "retryDownload": "Réessayer le téléchargement",
       "filename": "document",
-      "markLabel": "{text} (affirmation {number} : {verdict}. Aller à ses preuves)",
+      "markLabel": "(affirmation {number} : {verdict}. Aller à ses preuves)",
       "less": "Afficher moins",
       "more": "{count, plural, =0 {Voir le texte complet} one {Voir le texte complet · # affirmation surlignée} other {Voir le texte complet · # affirmations surlignées}}",
       "legendHint": "Cliquez sur une affirmation pour voir ses preuves",
@@ -594,7 +594,12 @@
     "errorTitle": "L’analyse n’a pas pu être chargée",
     "errorText": "Nous n’avons pas pu charger cette analyse. Il peut s’agir d’un problème temporaire de connexion ; réessayez.",
     "backToHistory": "Retour à l’historique",
-    "loading": "Chargement de l’analyse…"
+    "loading": "Chargement de l’analyse…",
+    "previousDone": "Vous avez déjà analysé ce contenu le {date}. L’analyser à nouveau utilisera une autre de vos analyses du mois.",
+    "previousPending": "Vous analysez déjà ce contenu. Le rapport apparaîtra dès que l’analyse sera terminée.",
+    "previousView": "Voir le rapport",
+    "previousViewPending": "Voir l’analyse en cours",
+    "previousAgain": "Analyser à nouveau"
   },
   "appNotFound": {
     "noData": "Aucune donnée",

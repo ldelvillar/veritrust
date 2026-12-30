@@ -143,15 +143,10 @@ function ClaimMark({
     <JumpLink
       id={claimTextId(index)}
       to={claimCardId(index)}
-      aria-label={t('markLabel', {
-        text,
-        number: index + 1,
-        verdict: tVerdict(verdict),
-      })}
       className={`rounded-sm box-decoration-clone px-0.5 text-ink underline decoration-2 underline-offset-4 transition-colors focus:ring-2 focus:ring-primary/30 focus:outline-none ${meta.mark}`}
     >
       {head}
-      <span className="whitespace-nowrap">
+      <span className="relative whitespace-nowrap">
         {tail}
         <sup
           className="ml-1 inline-grid h-4 min-w-4 place-items-center rounded-sm bg-ink-deep px-1 align-super text-xs leading-none font-bold text-white"
@@ -159,6 +154,9 @@ function ClaimMark({
         >
           {index + 1}
         </sup>
+        <span className="sr-only select-none">
+          {` ${t('markLabel', { number: index + 1, verdict: tVerdict(verdict) })}`}
+        </span>
       </span>
     </JumpLink>
   );

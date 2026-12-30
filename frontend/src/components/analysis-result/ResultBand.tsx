@@ -284,7 +284,7 @@ export default function ResultBand({ result }: { result: ReportView }) {
 
         <div className="flex flex-col gap-3 p-6 @lg:px-9 @lg:py-7">
           <span
-            className={`inline-flex items-center gap-2 text-sm font-bold tracking-[.06em] uppercase ${meta.text}`}
+            className={`inline-flex items-center gap-2 text-sm font-bold tracking-[.06em] uppercase ${meta.onDark}`}
           >
             <span
               className={`size-2.5 rounded-full ${meta.solid}`}

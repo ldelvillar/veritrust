@@ -337,7 +337,7 @@
       "download": "Pobierz oryginał",
       "retryDownload": "Ponów pobieranie",
       "filename": "dokument",
-      "markLabel": "{text} (twierdzenie {number}: {verdict}. Przejdź do dowodów)",
+      "markLabel": "(twierdzenie {number}: {verdict}. Przejdź do dowodów)",
       "less": "Pokaż mniej",
       "more": "{count, plural, =0 {Pokaż cały tekst} one {Pokaż cały tekst · # zaznaczone twierdzenie} few {Pokaż cały tekst · # zaznaczone twierdzenia} other {Pokaż cały tekst · # zaznaczonych twierdzeń}}",
       "legendHint": "Wybierz twierdzenie, aby zobaczyć dowody",
@@ -594,7 +594,12 @@
     "errorTitle": "Nie udało się wczytać analizy",
     "errorText": "Nie udało się wczytać tej analizy. To może być chwilowy problem z połączeniem; spróbuj ponownie.",
     "backToHistory": "Wróć do historii",
-    "loading": "Wczytywanie analizy…"
+    "loading": "Wczytywanie analizy…",
+    "previousDone": "Ta treść została już przeanalizowana: {date}. Ponowna analiza zużyje kolejną z Twoich analiz w tym miesiącu.",
+    "previousPending": "Ta treść jest już analizowana. Raport pojawi się, gdy tylko analiza się zakończy.",
+    "previousView": "Zobacz raport",
+    "previousViewPending": "Zobacz trwającą analizę",
+    "previousAgain": "Przeanalizuj ponownie"
   },
   "appNotFound": {
     "noData": "Brak danych",

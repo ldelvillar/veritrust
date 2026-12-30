@@ -337,7 +337,7 @@
       "download": "Download original",
       "retryDownload": "Retry download",
       "filename": "document",
-      "markLabel": "{text} (claim {number}: {verdict}. Go to its evidence)",
+      "markLabel": "(claim {number}: {verdict}. Go to its evidence)",
       "less": "Show less",
       "more": "{count, plural, =0 {See full text} one {See full text · # claim marked} other {See full text · # claims marked}}",
       "legendHint": "Select a claim to see its evidence",
@@ -594,7 +594,12 @@
     "errorTitle": "The analysis could not be loaded",
     "errorText": "We could not load this analysis. It may be a temporary connection problem; try again.",
     "backToHistory": "Back to history",
-    "loading": "Loading analysis…"
+    "loading": "Loading analysis…",
+    "previousDone": "You already analysed this content on {date}. Analysing it again uses another of your analyses this month.",
+    "previousPending": "You are already analysing this content. The report will appear as soon as it finishes.",
+    "previousView": "View report",
+    "previousViewPending": "View analysis in progress",
+    "previousAgain": "Analyse again"
   },
   "appNotFound": {
     "noData": "No data",

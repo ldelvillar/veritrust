@@ -11,12 +11,18 @@ import psycopg
 from psycopg.rows import dict_row
 
 from app.db.pool import DatabaseError, _build_database_error, get_pool
-from app.schemas.analysis import AnalysisStatus, AnalysisStatusResponse
+from app.schemas.analysis import (
+    AnalysisRequest,
+    AnalysisStatus,
+    AnalysisStatusResponse,
+    PreviousAnalysis,
+)
 from app.schemas.history import (
     AnalysisHistoryItem,
     PendingAnalysesSummary,
     PublicAnalysisReport,
 )
+from app.utils.page_key import page_key
 
 # Columns the by-id query selects for _map_history_record.
 _HISTORY_COLUMNS = (
@@ -185,6 +191,60 @@ async def get_user_analysis_status(
         raise HiddenAnalysis(analysis_id)
 
     return AnalysisStatusResponse(status=row["status"], stage=row["stage"])
+
+
+async def find_previous_analysis(
+    *,
+    user_id: str,
+    request: AnalysisRequest,
+    max_input_chars: int,
+    visible_since: datetime | None,
+) -> PreviousAnalysis | None:
+    """Find the user's newest ``pending`` or ``done`` Analysis of the same text or page inside the History window."""
+    pool = await get_pool()
+
+    # A page cut by a lower Plan's cap is skipped, since a new Run would read more of it.
+    query = """
+        SELECT id, status, created_at, input_url
+        FROM public.analysis_history
+        WHERE user_id = %(user_id)s
+          AND source_type = %(source_type)s
+          AND status IN ('pending', 'done')
+          AND (%(since)s::timestamptz IS NULL OR created_at >= %(since)s::timestamptz)
+          AND (%(text)s::text IS NULL OR input_text = %(text)s::text)
+          AND (source_type <> 'url' OR max_input_chars >= %(max_chars)s
+               OR length(input_text) < max_input_chars)
+        ORDER BY created_at DESC
+    """
+    wanted = page_key(str(request.url)) if request.url is not None else None
+    params = {
+        "user_id": user_id,
+        "source_type": request.source_type.value,
+        "since": visible_since,
+        "text": request.text,
+        "max_chars": max_input_chars,
+    }
+
+    try:
+        async with pool.connection() as conn:
+            async with conn.cursor(row_factory=dict_row) as cur:
+                await cur.execute(query, params)
+                # The SQL only narrows a text, so links are compared here by their page key.
+                async for row in cur:
+                    if wanted is None or page_key(row["input_url"]) == wanted:
+                        return PreviousAnalysis(
+                            analysis_id=str(row["id"]),
+                            status=row["status"],
+                            created_at=row["created_at"],
+                        )
+    except psycopg.Error as exc:
+        raise DatabaseError(
+            _build_database_error(
+                "No se pudo buscar un análisis anterior en la base de datos."
+            )
+        ) from exc
+
+    return None
 
 
 async def get_analysis_file(
