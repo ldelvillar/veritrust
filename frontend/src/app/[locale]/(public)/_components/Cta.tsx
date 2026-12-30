@@ -25,11 +25,11 @@ export default function Cta() {
               {t('ctaText')}
             </p>
             <div className="flex flex-wrap justify-center gap-3.5">
-              <PublicButton href="/demo" variant="light" size="lg">
-                {t('hero.demo')}
-              </PublicButton>
-              <PublicButton href="/app/analisis" variant="outline" size="lg">
+              <PublicButton href="/app/analisis" variant="light" size="lg">
                 {t('hero.analyze')} <Arrow className="size-4 rotate-270" />
+              </PublicButton>
+              <PublicButton href="/demo" variant="outline" size="lg">
+                {t('hero.demo')}
               </PublicButton>
             </div>
           </div>
