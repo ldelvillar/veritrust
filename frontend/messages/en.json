@@ -594,7 +594,12 @@
     "errorTitle": "The analysis could not be loaded",
     "errorText": "We could not load this analysis. It may be a temporary connection problem; try again.",
     "backToHistory": "Back to history",
-    "loading": "Loading analysis…"
+    "loading": "Loading analysis…",
+    "previousDone": "You already analysed this content on {date}. Analysing it again uses another of your analyses this month.",
+    "previousPending": "You are already analysing this content. The report will appear as soon as it finishes.",
+    "previousView": "View report",
+    "previousViewPending": "View analysis in progress",
+    "previousAgain": "Analyse again"
   },
   "appNotFound": {
     "noData": "No data",

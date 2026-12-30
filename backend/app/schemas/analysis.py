@@ -1,5 +1,6 @@
 """Data schemas for analyses."""
 
+from datetime import datetime
 from enum import Enum
 from typing import Annotated, Literal, Optional
 
@@ -92,3 +93,17 @@ class AnalysisStatusResponse(BaseModel):
 
     status: AnalysisStatus
     stage: Optional[AnalysisStage] = None
+
+
+class PreviousAnalysis(BaseModel):
+    """Análisis propio, terminado o en curso, del mismo contenido que se va a enviar."""
+
+    analysis_id: str
+    status: Literal["pending", "done"]
+    created_at: datetime
+
+
+class PreviousAnalysisResponse(BaseModel):
+    """Análisis anterior más reciente del mismo contenido, o null si no hay ninguno."""
+
+    previous: Optional[PreviousAnalysis] = None

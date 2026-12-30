@@ -594,7 +594,12 @@
     "errorTitle": "Analysen kunde inte hämtas",
     "errorText": "Vi kunde inte hämta analysen. Det kan vara ett tillfälligt anslutningsproblem. Försök igen.",
     "backToHistory": "Tillbaka till historiken",
-    "loading": "Hämtar analysen…"
+    "loading": "Hämtar analysen…",
+    "previousDone": "Du analyserade redan det här innehållet {date}. En ny analys använder ännu en av dina analyser den här månaden.",
+    "previousPending": "Du analyserar redan det här innehållet. Rapporten visas så snart analysen är klar.",
+    "previousView": "Visa rapporten",
+    "previousViewPending": "Visa pågående analys",
+    "previousAgain": "Analysera igen"
   },
   "appNotFound": {
     "noData": "Inga data",

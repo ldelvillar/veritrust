@@ -4,11 +4,14 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from app.core.plans import FREE, PRO
+from app.db import analysis_transitions as transitions
 from app.db.history import (
     HiddenAnalysis,
     clear_analysis_share_token,
     delete_all_user_analyses,
     delete_user_analysis,
+    find_previous_analysis,
     get_analysis_file,
     get_pending_analyses_summary,
     get_shared_analysis_by_token,
@@ -345,3 +348,101 @@ async def test_origin_rejects_unknown_channels(db_pool):
         await seed_pending(
             user_id=USER, request=AnalysisRequest(text="Texto de prueba"), origin="api"
         )
+
+
+TEXT = AnalysisRequest(text="La vitamina C previene el resfriado")
+LINK = AnalysisRequest(url="https://www.medio.es/salud/articulo", source_type="url")
+
+
+async def _previous(request=TEXT, *, user_id=USER, visible_since=None):
+    return await find_previous_analysis(
+        user_id=user_id,
+        request=request,
+        max_input_chars=PRO.max_input_chars,
+        visible_since=visible_since,
+    )
+
+
+async def _done(request=TEXT) -> str:
+    analysis_id = await seed_pending(user_id=USER, request=request)
+    await seed_done(
+        analysis_id=analysis_id, label="falsa", confidence=0.9, explanation="Informe."
+    )
+    return analysis_id
+
+
+async def test_previous_analysis_finds_the_same_text(db_pool):
+    analysis_id = await _done()
+
+    found = await _previous()
+
+    assert found is not None
+    assert (found.analysis_id, found.status) == (analysis_id, "done")
+    assert await _previous(AnalysisRequest(text="Otro texto distinto")) is None
+    assert await _previous(user_id="user-b") is None
+
+
+async def test_previous_analysis_finds_the_same_page_through_another_link(db_pool):
+    """Neither another page's row nor the text a link's Run stored counts as the page."""
+    analysis_id = await _done(LINK)
+    await _done(AnalysisRequest(url="https://medio.es/otro", source_type="url"))
+
+    found = await _previous(
+        AnalysisRequest(
+            url="http://medio.es/salud/articulo/?utm_source=x", source_type="url"
+        )
+    )
+
+    assert found is not None and found.analysis_id == analysis_id
+
+
+async def test_previous_analysis_returns_the_newest_and_counts_a_pending_one(db_pool):
+    older = await _done()
+    await seed_created_at(
+        analysis_id=older, created_at=datetime.now(UTC) - timedelta(days=3)
+    )
+    newer = await _pending(TEXT.text)
+
+    found = await _previous()
+
+    assert found is not None
+    assert (found.analysis_id, found.status) == (newer, "pending")
+
+
+async def test_previous_analysis_skips_failed_ones(db_pool):
+    analysis_id = await _pending(TEXT.text)
+    await seed_failed(analysis_id=analysis_id, error_code="CONNECTION")
+
+    assert await _previous() is None
+
+
+async def test_previous_analysis_skips_those_outside_the_history_window(db_pool):
+    analysis_id = await _done()
+    now = datetime.now(UTC)
+    await seed_created_at(analysis_id=analysis_id, created_at=now - timedelta(days=31))
+
+    assert await _previous(visible_since=now - timedelta(days=30)) is None
+    assert await _previous() is not None
+
+
+@pytest.mark.parametrize(
+    ("read_chars", "is_found"),
+    [(FREE.max_input_chars, False), (FREE.max_input_chars - 1, True)],
+    ids=["cut-page", "whole-page"],
+)
+async def test_previous_analysis_skips_a_page_a_lower_plan_cut(
+    db_pool, read_chars, is_found
+):
+    analysis_id = await transitions.insert_pending(
+        user_id=USER,
+        origin="web",
+        source_type="url",
+        input_text=None,
+        input_url=str(LINK.url),
+        limits=FREE,
+    )
+    await transitions.set_input_text(
+        analysis_id=analysis_id, input_text="a" * read_chars
+    )
+
+    assert (await _previous(LINK) is not None) == is_found
