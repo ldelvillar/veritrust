@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { createContext, useContext, useEffect } from 'react';
 
 import { useAccountPreference } from '@/hooks/useAccountPreference';
+import { isLocaleCookie } from '@/i18n/localeCookie';
 import { isLocale } from '@/i18n/locales';
 import { queueAccountSave } from '@/lib/accountSaves';
 
@@ -32,13 +33,13 @@ export function useAnalysisEmailsState(): AnalysisEmailsState {
   const metadata = user?.unsafeMetadata;
   const saved = metadata?.analysisEmails === true;
 
-  // Without a language in the account the app follows this browser's, so the emails must too.
+  // Without a language in the account the app follows the one picked in this browser, so the emails must too.
   const isOutdated =
     saved &&
     !isLocale(metadata?.language) &&
     metadata?.emailLanguage !== locale;
   useEffect(() => {
-    if (!user || !isOutdated) return;
+    if (!user || !isOutdated || !isLocaleCookie(locale)) return;
     // If it fails, the next visit tries again.
     queueAccountSave(() =>
       user.updateMetadata({ unsafeMetadata: { emailLanguage: locale } })

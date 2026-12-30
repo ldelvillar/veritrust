@@ -2,6 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '@/test/intl';
+import { LOCALE_COOKIE } from '@/i18n/locales';
 import AnalysisEmailsProvider from '@/components/AnalysisEmailsProvider';
 import AnalysisEmailsCard from './AnalysisEmailsCard';
 
@@ -22,6 +23,7 @@ const toggle = () => act(async () => void fireEvent.click(emails()));
 
 describe('AnalysisEmailsCard', () => {
   beforeEach(() => {
+    document.cookie = `${LOCALE_COOKIE}=; path=/; max-age=0`;
     unsafeMetadata = {};
     updateMetadata.mockReset();
     updateMetadata.mockImplementation(async update => {
@@ -89,12 +91,14 @@ describe('AnalysisEmailsCard', () => {
   });
 
   it.each([
-    [{ analysisEmails: true, emailLanguage: 'de' }, 'es'],
-    [{ analysisEmails: true, emailLanguage: 'de', language: 'pl' }, 'de'],
-    [{ analysisEmails: false, emailLanguage: 'de' }, 'de'],
+    ['es', { analysisEmails: true, emailLanguage: 'de' }, 'es'],
+    [null, { analysisEmails: true, emailLanguage: 'de' }, 'de'],
+    ['es', { analysisEmails: true, emailLanguage: 'de', language: 'pl' }, 'de'],
+    ['es', { analysisEmails: false, emailLanguage: 'de' }, 'de'],
   ])(
-    'with %j, visiting the app in Spanish leaves the emails in %s',
-    async (account, emailLanguage) => {
+    'with %s picked in the browser and %j in the account, a visit in Spanish leaves the emails in %s',
+    async (picked, account, emailLanguage) => {
+      if (picked) document.cookie = `${LOCALE_COOKIE}=${picked}; path=/`;
       unsafeMetadata = account;
 
       await act(async () => void renderWithIntl(<App />));
