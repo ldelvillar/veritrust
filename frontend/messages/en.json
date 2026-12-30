@@ -454,7 +454,8 @@
     "locked": "Public links are part of the Pro plan.",
     "link": "Public link",
     "remove": "Turn off link",
-    "create": "Create public link"
+    "create": "Create public link",
+    "menuFailed": "The share menu could not be opened. Copy the link instead."
   },
   "plan": {
     "upgrade": "Get Pro",
