@@ -1200,12 +1200,8 @@
       "title": "Alt, hvad du skal bruge til grundig faktatjek",
       "intro": "Lavet til team, der ikke har råd til at udgive eller sprede en sundhedsmyte.",
       "sources": {
-        "title": "Videnskabelige kilder angivet",
-        "text": "Hver påstand tjekkes mod artikler fra {literature} og officiel lægemiddelinformation, og rapporten linker til hver kilde."
-      },
-      "audit": {
-        "title": "Kan efterprøves påstand for påstand",
-        "text": "Hver kilde er knyttet til den påstand, den støtter eller modsiger, så du kan forsvare resultatet over for en redaktør eller et udvalg."
+        "title": "Kilder, du kan efterprøve",
+        "text": "Hver påstand linker til de studier og den lægemiddelinformation, der støtter eller modsiger den, så du kan forsvare resultatet over for en redaktør eller et udvalg."
       },
       "privacy": {
         "title": "Privatliv fra starten",
@@ -1218,10 +1214,6 @@
       "support": {
         "title": "Support og oplæring",
         "text": "Vores team hjælper dig med at få mest muligt ud af VeriTrust med introduktioner og svar på spørgsmål."
-      },
-      "mcp": {
-        "title": "MCP-server",
-        "text": "Forbind VeriTrust direkte med Claude, ChatGPT og andre AI-assistenter. Tjek medicinske påstande uden at forlade din normale arbejdsgang."
       }
     },
     "useCases": {

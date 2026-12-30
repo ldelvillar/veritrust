@@ -1200,12 +1200,8 @@
       "title": "Alles wat je nodig hebt om grondig te controleren",
       "intro": "Voor teams die het zich niet kunnen veroorloven een medische fabel te publiceren of te verspreiden.",
       "sources": {
-        "title": "Wetenschappelijke bronnen vermeld",
-        "text": "Elke bewering wordt getoetst aan artikelen uit {literature} en aan officiële geneesmiddelinformatie, en het rapport linkt naar elke bron."
-      },
-      "audit": {
-        "title": "Controleerbaar per bewering",
-        "text": "Elke bron is gekoppeld aan de bewering die ze ondersteunt of tegenspreekt, zodat je het resultaat kunt verdedigen tegenover een redacteur of commissie."
+        "title": "Controleerbare bronnen",
+        "text": "Elke bewering linkt naar de onderzoeken en de geneesmiddelinformatie die haar ondersteunen of tegenspreken, zodat je het resultaat kunt verdedigen tegenover een redacteur of commissie."
       },
       "privacy": {
         "title": "Privacy als uitgangspunt",
@@ -1218,10 +1214,6 @@
       "support": {
         "title": "Ondersteuning en training",
         "text": "Ons team helpt je het meeste uit VeriTrust te halen, met introductiesessies en antwoorden op je vragen."
-      },
-      "mcp": {
-        "title": "MCP-server",
-        "text": "Verbind VeriTrust rechtstreeks met Claude, ChatGPT en andere AI-assistenten. Controleer medische beweringen zonder je vaste werkwijze te verlaten."
       }
     },
     "useCases": {

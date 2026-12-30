@@ -1200,12 +1200,8 @@
       "title": "Allt du behöver för att faktagranska noggrant",
       "intro": "För team som inte har råd att publicera eller sprida en hälsomyt.",
       "sources": {
-        "title": "Vetenskapliga källor angivna",
-        "text": "Varje påstående jämförs med artiklar från {literature} och officiell läkemedelsinformation, och rapporten länkar till varje källa."
-      },
-      "audit": {
-        "title": "Går att granska påstående för påstående",
-        "text": "Varje källa är kopplad till det påstående den stöder eller motsäger, så att du kan försvara resultatet inför en redaktör eller en kommitté."
+        "title": "Källor du kan granska",
+        "text": "Varje påstående länkar till de studier och den läkemedelsinformation som stöder eller motsäger det, så att du kan försvara resultatet inför en redaktör eller en kommitté."
       },
       "privacy": {
         "title": "Inbyggd integritet",
@@ -1218,10 +1214,6 @@
       "support": {
         "title": "Support och utbildning",
         "text": "Vårt team hjälper dig att få ut det mesta av VeriTrust, med introduktioner och svar på frågor."
-      },
-      "mcp": {
-        "title": "MCP-server",
-        "text": "Koppla VeriTrust direkt till Claude, ChatGPT och andra AI-assistenter. Granska medicinska påståenden utan att lämna ditt vanliga arbetsflöde."
       }
     },
     "useCases": {

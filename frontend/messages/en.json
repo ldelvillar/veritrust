@@ -1200,12 +1200,8 @@
       "title": "Everything you need to check facts with rigour",
       "intro": "Made for teams that cannot afford to publish or spread a health myth.",
       "sources": {
-        "title": "Scientific sources cited",
-        "text": "Every claim is checked against articles from {literature} and official medicine leaflets, and the report links to each source."
-      },
-      "audit": {
-        "title": "Auditable claim by claim",
-        "text": "Each source is linked to the specific claim it supports or contradicts, so you can defend the result before an editor or a committee."
+        "title": "Sources you can check",
+        "text": "Every claim links to the studies and medicine leaflets that support or contradict it, so you can defend the result before an editor or a committee."
       },
       "privacy": {
         "title": "Privacy by design",
@@ -1218,10 +1214,6 @@
       "support": {
         "title": "Support and training",
         "text": "Our support and training team helps you get the most out of VeriTrust, with onboarding sessions and answers to your questions."
-      },
-      "mcp": {
-        "title": "MCP server",
-        "text": "Connect VeriTrust directly to Claude, ChatGPT and other AI assistants. Check medical claims without leaving your usual workflow."
       }
     },
     "useCases": {

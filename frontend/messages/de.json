@@ -1200,12 +1200,8 @@
       "title": "Alles, was Sie für gründliches Prüfen brauchen",
       "intro": "Für Teams, die es sich nicht leisten können, einen Gesundheitsmythos zu veröffentlichen oder zu verbreiten.",
       "sources": {
-        "title": "Zitierte wissenschaftliche Quellen",
-        "text": "Jede Behauptung wird mit Artikeln aus {literature} und offiziellen Arzneimittelinformationen abgeglichen, und der Bericht verlinkt jede Quelle."
-      },
-      "audit": {
-        "title": "Nachprüfbar, Behauptung für Behauptung",
-        "text": "Jede Quelle ist mit genau der Behauptung verknüpft, die sie stützt oder der sie widerspricht. So können Sie das Ergebnis vor Redaktion oder Gremium vertreten."
+        "title": "Überprüfbare Quellen",
+        "text": "Jede Behauptung ist mit den Studien und Arzneimittelinformationen verlinkt, die sie stützen oder ihr widersprechen. So können Sie das Ergebnis vor Redaktion oder Gremium vertreten."
       },
       "privacy": {
         "title": "Datenschutz von Anfang an",
@@ -1218,10 +1214,6 @@
       "support": {
         "title": "Support und Schulung",
         "text": "Unser Team hilft Ihnen mit Einführungen und Antworten auf Ihre Fragen, das Beste aus VeriTrust herauszuholen."
-      },
-      "mcp": {
-        "title": "MCP-Server",
-        "text": "Verbinden Sie VeriTrust direkt mit Claude, ChatGPT und anderen KI-Assistenten. Prüfen Sie medizinische Behauptungen, ohne Ihren gewohnten Arbeitsablauf zu verlassen."
       }
     },
     "useCases": {

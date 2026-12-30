@@ -1200,12 +1200,8 @@
       "title": "Wszystko, czego potrzebujesz do rzetelnej weryfikacji",
       "intro": "Dla zespołów, które nie mogą sobie pozwolić na publikację lub szerzenie mitu medycznego.",
       "sources": {
-        "title": "Cytowane źródła naukowe",
-        "text": "Każde twierdzenie porównujemy z artykułami z {literature} oraz z oficjalnymi informacjami o lekach, a raport zawiera link do każdego źródła."
-      },
-      "audit": {
-        "title": "Do sprawdzenia, twierdzenie po twierdzeniu",
-        "text": "Każde źródło jest powiązane z twierdzeniem, które potwierdza lub któremu zaprzecza, dzięki czemu obronisz wynik przed redaktorem lub komisją."
+        "title": "Źródła do sprawdzenia",
+        "text": "Każde twierdzenie zawiera linki do badań i informacji o lekach, które je potwierdzają lub mu zaprzeczają, dzięki czemu obronisz wynik przed redaktorem lub komisją."
       },
       "privacy": {
         "title": "Prywatność od podstaw",
@@ -1218,10 +1214,6 @@
       "support": {
         "title": "Wsparcie i szkolenia",
         "text": "Nasz zespół pomoże Ci w pełni wykorzystać VeriTrust: wdrożenie, szkolenia i odpowiedzi na pytania."
-      },
-      "mcp": {
-        "title": "Serwer MCP",
-        "text": "Połącz VeriTrust bezpośrednio z Claude, ChatGPT i innymi asystentami AI. Weryfikuj twierdzenia medyczne bez wychodzenia ze swojego środowiska pracy."
       }
     },
     "useCases": {

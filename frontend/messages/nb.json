@@ -1200,12 +1200,8 @@
       "title": "Alt du trenger for å faktasjekke grundig",
       "intro": "Laget for team som ikke har råd til å publisere eller spre en helsemyte.",
       "sources": {
-        "title": "Vitenskapelige kilder oppgitt",
-        "text": "Hver påstand sjekkes mot artikler fra {literature} og offisiell legemiddelinformasjon, og rapporten lenker til hver kilde."
-      },
-      "audit": {
-        "title": "Etterprøvbart, påstand for påstand",
-        "text": "Hver kilde er knyttet til påstanden den støtter eller motsier, så du kan forsvare resultatet overfor en redaktør eller en komité."
+        "title": "Kilder du kan etterprøve",
+        "text": "Hver påstand lenker til studiene og legemiddelinformasjonen som støtter eller motsier den, så du kan forsvare resultatet overfor en redaktør eller en komité."
       },
       "privacy": {
         "title": "Innebygd personvern",
@@ -1218,10 +1214,6 @@
       "support": {
         "title": "Støtte og opplæring",
         "text": "Teamet vårt hjelper deg å få mest mulig ut av VeriTrust, med oppstartsøkter og svar på spørsmål."
-      },
-      "mcp": {
-        "title": "MCP-server",
-        "text": "Koble VeriTrust direkte til Claude, ChatGPT og andre KI-assistenter. Sjekk medisinske påstander uten å forlate arbeidsflyten din."
       }
     },
     "useCases": {
