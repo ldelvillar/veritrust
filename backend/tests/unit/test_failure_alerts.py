@@ -136,7 +136,8 @@ async def test_a_lasting_problem_is_repeated_a_day_later(alerts, inbox, redis):
     [sent] = await redis.keys("failure_alerts:sent:*")
     assert MIN_GAP_SECONDS < await redis.ttl(sent) <= REPEAT_AFTER_SECONDS
 
-    await redis.delete(sent)
+    # A day later both the sent mark and the shorter claim have expired.
+    await redis.delete(sent, *await redis.keys("failure_alerts:claim:*"))
     await alerts.runs_failed(ErrorCode.INTERNAL)
     await alerts.send_due()
     assert len(inbox.received) == 2
@@ -164,7 +165,7 @@ async def test_an_undelivered_alert_waits_and_is_tried_again(alerts, inbox, redi
     await alerts.send_due()
     assert inbox.received == []
 
-    [claim] = await redis.keys("failure_alerts:sent:*")
+    [claim] = await redis.keys("failure_alerts:claim:*")
     assert 0 < await redis.ttl(claim) <= 5 * 60
     await redis.delete(claim)
     await alerts.send_due()
@@ -204,7 +205,7 @@ async def test_a_send_cut_halfway_is_tried_again_soon(redis):
     with pytest.raises(asyncio.CancelledError):
         await alerts.send_due()
 
-    [claim] = await redis.keys("failure_alerts:sent:*")
+    [claim] = await redis.keys("failure_alerts:claim:*")
     assert 0 < await redis.ttl(claim) <= 5 * 60
     assert await redis.keys("failure_alerts:due:*")
 
@@ -264,3 +265,30 @@ async def test_a_value_postgres_cannot_store_is_not_a_database_problem(alerts, i
     await alerts.send_due()
 
     assert inbox.received == []
+
+
+async def test_a_run_closed_as_failed_breaks_the_refused_writes(alerts, inbox):
+    refused = _refused(psycopg.OperationalError("reinicio"))
+    for _ in range(3):
+        await alerts.save_refused(refused)
+        await alerts.save_refused(refused)
+        await alerts.runs_failed(ErrorCode.NO_MEDICAL_CLAIMS)
+    await alerts.send_due()
+
+    assert inbox.received == []
+
+
+async def test_a_new_problem_stays_due_while_an_undelivered_one_waits(
+    alerts, inbox, redis
+):
+    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+    inbox.down = True
+    await alerts.send_due()
+    await alerts.run_succeeded()
+    await alerts.runs_failed(ErrorCode.INTERNAL, count=3)
+
+    inbox.down = False
+    await redis.delete(*await redis.keys("failure_alerts:claim:*"))
+    await alerts.send_due()
+
+    assert len(inbox.received) == 1

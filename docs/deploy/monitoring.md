@@ -32,15 +32,17 @@ source down), so the worker emails `CONTACT_TO_EMAIL` through Resend:
 - after 3 analyses in a row fail with `CONNECTION`, `INTERNAL` or `SERVICE_UNAVAILABLE`,
   orphaned ones included. A page or file we cannot read, or a text without medical
   claims, neither counts nor breaks the streak;
-- after Postgres refuses 3 writes in a row to open or close an analysis, for example with
-  the disk full. While an orphaned analysis waits to be closed, the worker tries every minute.
+- after Postgres refuses 3 writes in a row to open or close an analysis. While an orphaned
+  analysis waits to be closed, the worker tries every minute.
 
 The email leaves within seconds, without waiting for the analyses in the queue, and is
 tried again 5 minutes later if Resend does not accept it. A problem that lasts is emailed
 again once a day. A finished analysis resets the count, and the same kind of problem can
 then be emailed again an hour later. The count lives in Redis, so a restart does not lose
 it. The alerts come from the worker, so they stay silent when the worker itself, Redis or
-Resend is down, and they do not cover the MCP evidence searches.
+Resend is down, and they do not cover the MCP evidence searches. A full disk can also stop
+Redis from saving; it then refuses writes and pings, so `/healthz` returns 503 and the
+uptime check of section 1 is what warns you.
 
 To read the errors behind an alert: the backend and worker log one JSON line per
 record in production (`LOG_FORMAT=json`); count the last day's errors:

@@ -70,6 +70,11 @@ def _due_key(kind: str) -> str:
     return f"failure_alerts:due:{kind}"
 
 
+def _claim_key(kind: str) -> str:
+    """Key that keeps the alert of this kind from being sent twice at once or tried again too soon."""
+    return f"failure_alerts:claim:{kind}"
+
+
 def _http_status(cause: BaseException | None) -> int | None:
     """Return the HTTP status that started the chain of errors, if any did."""
     while cause is not None:
@@ -101,6 +106,8 @@ class FailureAlerts:
         self, code: ErrorCode, *, cause: BaseException | None = None, count: int = 1
     ) -> None:
         """Count ``count`` more failures and leave an alert due on a rejected request, or after several in a row."""
+        # Closing the Analysis as failed was itself an accepted write.
+        await self._redis.delete(_REFUSED_SAVES_KEY, _due_key(_DATABASE))
         if code not in _SERVICE_FAILURES:
             return
         failures = await self._redis.incrby(_STREAK_KEY, count)
@@ -138,13 +145,14 @@ class FailureAlerts:
         """Email the alerts that are due and keep the undelivered ones for the next time."""
         for kind, (subject, _) in _MESSAGES.items():
             body = await self._redis.get(_due_key(kind))
-            if body is None:
+            if body is None or await self._redis.exists(_sent_key(kind)):
                 continue
-            sent_key = _sent_key(kind)
             # A short claim, so a send that fails or is cut halfway is tried again once it expires.
-            claimed = await self._redis.set(sent_key, 1, nx=True, ex=_CLAIM_SECONDS)
+            claimed = await self._redis.set(
+                _claim_key(kind), 1, nx=True, ex=_CLAIM_SECONDS
+            )
             if claimed and await self._send(subject, body.decode()):
-                await self._redis.expire(sent_key, REPEAT_AFTER_SECONDS)
+                await self._redis.set(_sent_key(kind), 1, ex=REPEAT_AFTER_SECONDS)
                 await self._redis.delete(_due_key(kind))
 
     async def keep_sending(self) -> None:
