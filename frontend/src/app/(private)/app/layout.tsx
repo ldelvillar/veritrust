@@ -1,5 +1,6 @@
 import { unstable_rethrow } from 'next/navigation';
 
+import AnalysisEmailsProvider from '@/components/AnalysisEmailsProvider';
 import Sidebar from '@/components/layout/Sidebar';
 import PlanProvider from '@/components/PlanProvider';
 import ThemeProvider from '@/components/ThemeProvider';
@@ -39,12 +40,14 @@ export default async function AppLayout({
   return (
     <ThemeProvider initialTheme={initialTheme}>
       <PlanProvider initialPlan={initialPlan}>
-        <div className="flex min-h-screen flex-col bg-card md:flex-row">
-          <Sidebar />
-          <main className="flex min-w-0 flex-1 flex-col bg-[linear-gradient(180deg,var(--color-surface-subtle),var(--color-surface)_360px)] print:bg-white print:bg-none">
-            {children}
-          </main>
-        </div>
+        <AnalysisEmailsProvider>
+          <div className="flex min-h-screen flex-col bg-card md:flex-row">
+            <Sidebar />
+            <main className="flex min-w-0 flex-1 flex-col bg-[linear-gradient(180deg,var(--color-surface-subtle),var(--color-surface)_360px)] print:bg-white print:bg-none">
+              {children}
+            </main>
+          </div>
+        </AnalysisEmailsProvider>
       </PlanProvider>
     </ThemeProvider>
   );

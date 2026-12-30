@@ -892,7 +892,7 @@
     "analysisEmails": {
       "title": "E-mailbeskeder",
       "text": "Få en e-mail, når en analyse er færdig, også hvis den ikke kunne fuldføres.",
-      "saveFailed": "Ændringen kunne ikke gemmes på din konto. Prøv igen."
+      "saveFailed": "Ændringen af dine e-mailbeskeder kunne ikke gemmes. Prøv igen fra din konto."
     }
   },
   "help": {

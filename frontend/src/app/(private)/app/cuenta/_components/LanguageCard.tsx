@@ -9,6 +9,7 @@ import ChevronDownIcon from '@/assets/ChevronDown';
 import WarningIcon from '@/assets/Warning';
 import { saveLocaleCookie } from '@/i18n/localeCookie';
 import { LOCALE_NAMES, LOCALES, type Locale } from '@/i18n/locales';
+import { queueAccountSave } from '@/lib/accountSaves';
 
 export default function LanguageCard() {
   const t = useTranslations('account.language');
@@ -27,7 +28,9 @@ export default function LanguageCard() {
     setFailed(false);
     setChosen(language);
     try {
-      await user.updateMetadata({ unsafeMetadata: { language } });
+      await queueAccountSave(() =>
+        user.updateMetadata({ unsafeMetadata: { language } })
+      );
     } catch {
       setChosen(null);
       setFailed(true);

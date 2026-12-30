@@ -892,7 +892,7 @@
     "analysisEmails": {
       "title": "E-postaviseringar",
       "text": "Få ett mejl när en analys är klar, även om den inte kunde slutföras.",
-      "saveFailed": "Ändringen kunde inte sparas i ditt konto. Försök igen."
+      "saveFailed": "Ändringen av dina e-postaviseringar kunde inte sparas. Försök igen från ditt konto."
     }
   },
   "help": {

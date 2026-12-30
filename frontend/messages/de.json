@@ -892,7 +892,7 @@
     "analysisEmails": {
       "title": "E-Mail-Benachrichtigungen",
       "text": "Erhalten Sie eine E-Mail, wenn eine Analyse beendet ist, auch wenn sie nicht abgeschlossen werden konnte.",
-      "saveFailed": "Die Änderung konnte nicht in Ihrem Konto gespeichert werden. Versuchen Sie es erneut."
+      "saveFailed": "Die Änderung Ihrer E-Mail-Benachrichtigungen konnte nicht gespeichert werden. Versuchen Sie es in Ihrem Konto erneut."
     }
   },
   "help": {

@@ -892,7 +892,7 @@
     "analysisEmails": {
       "title": "Powiadomienia e-mail",
       "text": "Otrzymuj e-mail po zakończeniu analizy, także gdy nie udało się jej ukończyć.",
-      "saveFailed": "Nie udało się zapisać zmiany na Twoim koncie. Spróbuj ponownie."
+      "saveFailed": "Nie udało się zapisać zmiany powiadomień e-mail. Spróbuj ponownie na swoim koncie."
     }
   },
   "help": {

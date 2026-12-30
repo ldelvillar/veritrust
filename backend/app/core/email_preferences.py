@@ -53,6 +53,6 @@ async def fetch_email_preferences(user_id: str) -> EmailPreferences:
     metadata = response.json()["unsafe_metadata"]
     return EmailPreferences(
         analysis_emails=metadata.get("analysisEmails") is True,
-        # The page's language when the emails were turned on, for accounts that never chose one.
+        # The language the app was last seen in, for accounts that never chose one.
         locale=known_locale(metadata.get("language") or metadata.get("emailLanguage")),
     )

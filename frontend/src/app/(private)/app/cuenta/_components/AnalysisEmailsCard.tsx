@@ -1,20 +1,12 @@
 'use client';
 
-import { useUser } from '@clerk/nextjs';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
-import WarningIcon from '@/assets/Warning';
-import { useAccountPreference } from '@/hooks/useAccountPreference';
+import { useAnalysisEmails } from '@/hooks/useAnalysisEmails';
 
 export default function AnalysisEmailsCard() {
   const t = useTranslations('account.analysisEmails');
-  const locale = useLocale();
-  const { user } = useUser();
-  // The emails use the account's language, and this one only until it has any.
-  const { chosen, save, failed } = useAccountPreference<boolean>(
-    analysisEmails => ({ analysisEmails, emailLanguage: locale })
-  );
-  const saved = user?.unsafeMetadata.analysisEmails === true;
+  const { enabled, canSave, setEnabled } = useAnalysisEmails();
 
   return (
     <section
@@ -42,22 +34,12 @@ export default function AnalysisEmailsCard() {
           role="switch"
           aria-labelledby="cuenta-correos-title"
           aria-describedby="cuenta-correos-help"
-          checked={chosen ?? saved}
-          disabled={!user}
-          onChange={event => void save(event.target.checked)}
+          checked={enabled}
+          disabled={!canSave}
+          onChange={event => void setEnabled(event.target.checked)}
           className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-faint transition outline-none before:absolute before:top-1 before:left-1 before:size-5 before:rounded-full before:bg-white before:transition-transform checked:bg-primary-fill checked:before:translate-x-5 focus-visible:ring-4 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
         />
       </div>
-
-      {failed ? (
-        <p
-          role="alert"
-          className="mt-4 flex items-start gap-2 rounded-xl bg-danger-soft px-3.5 py-3 text-sm font-semibold text-danger-ink"
-        >
-          <WarningIcon className="mt-px size-4 shrink-0" aria-hidden />
-          {t('saveFailed')}
-        </p>
-      ) : null}
     </section>
   );
 }

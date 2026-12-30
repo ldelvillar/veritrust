@@ -892,7 +892,7 @@
     "analysisEmails": {
       "title": "E-postvarsler",
       "text": "Få en e-post når en analyse er ferdig, også hvis den ikke kunne fullføres.",
-      "saveFailed": "Endringen kunne ikke lagres på kontoen din. Prøv igjen."
+      "saveFailed": "Endringen av e-postvarslene dine kunne ikke lagres. Prøv igjen fra kontoen din."
     }
   },
   "help": {

@@ -892,7 +892,7 @@
     "analysisEmails": {
       "title": "Notifiche via email",
       "text": "Ricevi un’email al termine di un’analisi, anche se non è stato possibile completarla.",
-      "saveFailed": "Non è stato possibile salvare la modifica nel tuo account. Riprova."
+      "saveFailed": "Non è stato possibile salvare la modifica alle notifiche via email. Riprova dal tuo account."
     }
   },
   "help": {

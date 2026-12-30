@@ -892,7 +892,7 @@
     "analysisEmails": {
       "title": "Avisos por correo",
       "text": "Recibe un correo cuando termine un análisis, también si no se pudo completar.",
-      "saveFailed": "No se pudo guardar el cambio en tu cuenta. Inténtalo de nuevo."
+      "saveFailed": "No se pudo guardar el cambio de tus avisos por correo. Inténtalo de nuevo desde tu cuenta."
     }
   },
   "help": {

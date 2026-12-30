@@ -892,7 +892,7 @@
     "analysisEmails": {
       "title": "E-mailmeldingen",
       "text": "Ontvang een e-mail wanneer een analyse klaar is, ook als die niet kon worden voltooid.",
-      "saveFailed": "De wijziging kon niet in je account worden opgeslagen. Probeer het opnieuw."
+      "saveFailed": "De wijziging van je e-mailmeldingen kon niet worden opgeslagen. Probeer het opnieuw in je account."
     }
   },
   "help": {

@@ -892,7 +892,7 @@
     "analysisEmails": {
       "title": "Email notifications",
       "text": "Get an email when an analysis finishes, even if it could not be completed.",
-      "saveFailed": "The change could not be saved to your account. Try again."
+      "saveFailed": "Your email notifications change could not be saved. Try again from your account."
     }
   },
   "help": {
