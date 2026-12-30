@@ -454,7 +454,8 @@
     "locked": "I link pubblici fanno parte del piano Pro.",
     "link": "Link pubblico",
     "remove": "Disattiva link",
-    "create": "Crea link pubblico"
+    "create": "Crea link pubblico",
+    "menuFailed": "Impossibile aprire il menu di condivisione. Copia il link."
   },
   "plan": {
     "upgrade": "Passa a Pro",

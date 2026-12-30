@@ -7,11 +7,15 @@ import Check from '@/assets/Check';
 import UploadIcon from '@/assets/Upload';
 import Button from '@/components/Button';
 import Dialog from '@/components/Dialog';
+import NativeShareButton, {
+  canShareNatively,
+} from '@/components/NativeShareButton';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 
 interface ShareDialogProps {
   open: boolean;
+  reportTitle: string;
   shareUrl: string | null;
   isSharing: boolean;
   error: string | null;
@@ -23,6 +27,7 @@ interface ShareDialogProps {
 
 export default function ShareDialog({
   open,
+  reportTitle,
   shareUrl,
   isSharing,
   error,
@@ -46,6 +51,7 @@ export default function ShareDialog({
   }
 
   if (!open) return null;
+  const nativeShare = canShareNatively();
 
   return (
     <Dialog
@@ -124,7 +130,11 @@ export default function ShareDialog({
               onFocus={event => event.target.select()}
               className="min-w-0 flex-1 rounded-xl border border-border bg-surface-subtle px-3 py-2.5 text-sm text-body focus:border-primary focus:outline-none"
             />
-            <Button onClick={() => void copy(shareUrl)} className="shrink-0">
+            <Button
+              variant={nativeShare ? 'soft' : 'primary'}
+              onClick={() => void copy(shareUrl)}
+              className="shrink-0"
+            >
               {copyState === 'copied' ? (
                 <>
                   <Check className="size-4" />
@@ -135,6 +145,13 @@ export default function ShareDialog({
               )}
             </Button>
           </div>
+          {nativeShare ? (
+            <NativeShareButton
+              key={shareUrl}
+              title={reportTitle}
+              url={shareUrl}
+            />
+          ) : null}
         </div>
       ) : null}
     </Dialog>
