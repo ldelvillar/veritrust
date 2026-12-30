@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { NumberedSource } from '@/lib/evidence';
+import { renderWithIntl } from '@/test/intl';
 import ClaimCard from './ClaimCard';
 import ReportSummary from './ReportSummary';
 import type { SourceType } from './types';
@@ -25,7 +26,9 @@ const reference: NumberedSource = {
 
 describe('model text in the report', () => {
   it('shows the summary as plain text, with only its citations as links', () => {
-    render(<ReportSummary lines={[{ text: INJECTED, cites: [reference] }]} />);
+    renderWithIntl(
+      <ReportSummary lines={[{ text: INJECTED, cites: [reference] }]} />
+    );
 
     expect(screen.getByText(INJECTED, { exact: false })).toBeInTheDocument();
     expect(screen.queryByRole('img')).toBeNull();
@@ -37,7 +40,7 @@ describe('model text in the report', () => {
   });
 
   it("shows a claim's reason as plain text, with only its citations as links", () => {
-    render(
+    renderWithIntl(
       <ClaimCard
         claim={{
           text: 'La vitamina C previene el resfriado.',

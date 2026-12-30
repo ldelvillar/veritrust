@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
@@ -20,6 +21,7 @@ export default function ActionsMenu({
   actions: MenuAction[];
   children?: ReactNode;
 }) {
+  const t = useTranslations('report');
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -59,7 +61,7 @@ export default function ActionsMenu({
         onClick={() => setOpen(value => !value)}
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label="Más acciones"
+        aria-label={t('moreActions')}
         className="grid size-7 shrink-0 place-items-center rounded-md text-muted transition hover:bg-surface hover:text-ink focus:ring-2 focus:ring-primary/20 focus:outline-none print:hidden"
       >
         <Chevron

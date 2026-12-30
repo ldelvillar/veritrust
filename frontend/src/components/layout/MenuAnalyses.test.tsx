@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { HistoryItem } from '@/lib/historyQuery';
+import { renderWithIntl } from '@/test/intl';
 import MenuAnalyses from './MenuAnalyses';
 
 vi.mock('next/link', () => ({
@@ -33,7 +34,7 @@ const actions = () => ({
 
 describe('MenuAnalyses', () => {
   it('shows its empty text without analyses', () => {
-    render(
+    renderWithIntl(
       <MenuAnalyses
         label="Recientes"
         items={[]}
@@ -48,7 +49,7 @@ describe('MenuAnalyses', () => {
   });
 
   it('links each analysis to its report and names its status', () => {
-    render(
+    renderWithIntl(
       <MenuAnalyses
         label="Recientes"
         actions={actions()}
@@ -80,7 +81,7 @@ describe('MenuAnalyses', () => {
     const user = userEvent.setup();
     const handlers = actions();
     const done = item({ input_text: 'El 5G debilita' });
-    render(
+    renderWithIntl(
       <MenuAnalyses label="Recientes" items={[done]} actions={handlers} />
     );
 
@@ -104,7 +105,7 @@ describe('MenuAnalyses', () => {
       pinned: true,
       input_text: 'Ayuno',
     });
-    render(
+    renderWithIntl(
       <MenuAnalyses label="Fijados" items={[pending]} actions={handlers} />
     );
 
@@ -121,7 +122,7 @@ describe('MenuAnalyses', () => {
 
   it('closes on Escape and returns focus to its button', async () => {
     const user = userEvent.setup();
-    render(
+    renderWithIntl(
       <MenuAnalyses
         label="Recientes"
         items={[item({ input_text: 'El 5G debilita' })]}
@@ -144,7 +145,7 @@ describe('MenuAnalyses', () => {
 
   it('leaves arrow keys outside the menu alone and closes on Tab', async () => {
     const user = userEvent.setup();
-    render(
+    renderWithIntl(
       <>
         <textarea aria-label="Texto" />
         <MenuAnalyses
@@ -172,7 +173,7 @@ describe('MenuAnalyses', () => {
 
   it('closes when focus moves to another control, but not on a click that focuses nothing', async () => {
     const user = userEvent.setup();
-    render(
+    renderWithIntl(
       <>
         <textarea aria-label="Texto" />
         <MenuAnalyses

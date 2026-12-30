@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { refreshHistory } from '@/lib/historyCache';
 import { fetchJsonWithAuth } from '@/lib/apiClient';
+import { IntlWrapper } from '@/test/intl';
 import { useAllAnalysesDeletion } from './useAllAnalysesDeletion';
 
 vi.mock('@clerk/nextjs', () => ({
@@ -29,7 +30,9 @@ describe('useAllAnalysesDeletion', () => {
   it('refreshes the pending indicator after deleting every analysis', async () => {
     mockedFetch.mockResolvedValueOnce({ status: 'deleted', deleted_count: 3 });
 
-    const { result } = renderHook(() => useAllAnalysesDeletion());
+    const { result } = renderHook(() => useAllAnalysesDeletion(), {
+      wrapper: IntlWrapper,
+    });
 
     let outcome: boolean | undefined;
     await act(async () => {
@@ -43,7 +46,9 @@ describe('useAllAnalysesDeletion', () => {
   it('leaves the pending indicator alone when the delete fails', async () => {
     mockedFetch.mockRejectedValueOnce(new Error('network down'));
 
-    const { result } = renderHook(() => useAllAnalysesDeletion());
+    const { result } = renderHook(() => useAllAnalysesDeletion(), {
+      wrapper: IntlWrapper,
+    });
 
     let outcome: boolean | undefined;
     await act(async () => {

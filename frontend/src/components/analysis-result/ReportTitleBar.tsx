@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import UploadIcon from '@/assets/Upload';
 import ActionsMenu, { type MenuAction } from './ActionsMenu';
 import AnalyzedDate from './AnalyzedDate';
@@ -21,6 +22,7 @@ export default function ReportTitleBar({
   bleed?: boolean;
   completedAt?: string | null;
 }) {
+  const t = useTranslations('report');
   return (
     <header
       // The owner's page has nothing above the report, so its bar runs to the edges of the page padding; a public one keeps to the report's width.
@@ -49,7 +51,7 @@ export default function ReportTitleBar({
           className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-body transition hover:bg-surface hover:text-ink focus:ring-2 focus:ring-primary/20 focus:outline-none print:hidden"
         >
           <UploadIcon className="size-4" aria-hidden />
-          Compartir
+          {t('share')}
         </button>
       )}
     </header>

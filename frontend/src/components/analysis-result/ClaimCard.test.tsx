@@ -1,6 +1,7 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NumberedSource } from '@/lib/evidence';
+import { renderWithIntl } from '@/test/intl';
 import ClaimCard from './ClaimCard';
 import type { ClaimType, SourceType } from './types';
 
@@ -43,7 +44,7 @@ function numbered(
 function renderCard(
   props: Partial<Parameters<typeof ClaimCard>[0]> = {}
 ): void {
-  render(
+  renderWithIntl(
     <ClaimCard
       claim={claim}
       claimIndex={0}

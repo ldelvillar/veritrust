@@ -14,6 +14,8 @@ export default defineConfig({
     pool: 'vmThreads',
     maxWorkers: Math.max(2, availableParallelism() - 1),
     globals: true,
+    // Its files import Next.js without an extension, which only Vite resolves.
+    server: { deps: { inline: ['next-intl'] } },
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
   },

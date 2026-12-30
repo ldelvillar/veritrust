@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type CopyState = 'idle' | 'copied' | 'error';
 
-export const COPY_LABEL: Record<CopyState, string> = {
-  idle: 'Copiar',
-  copied: 'Copiado',
-  error: 'No se pudo copiar',
-};
+/** The `copy` message for each state. */
+export const COPY_TEXT = {
+  idle: 'button',
+  copied: 'done',
+  error: 'failed',
+} as const satisfies Record<CopyState, string>;
 
 const RESET_MS = 2000;
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import Spinner from '@/assets/Spinner';
 import Check from '@/assets/Check';
@@ -29,6 +30,9 @@ export default function ShareDialog({
   onClose,
   locked = false,
 }: ShareDialogProps) {
+  const t = useTranslations('share');
+  const tCommon = useTranslations('common');
+  const tCopy = useTranslations('report.copy');
   const titleId = useId();
   const descriptionId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -80,14 +84,13 @@ export default function ShareDialog({
               id={titleId}
               className="text-lg font-black tracking-tight text-ink"
             >
-              Compartir informe
+              {t('title')}
             </h2>
             <p
               id={descriptionId}
               className="mt-1 text-sm font-medium text-muted"
             >
-              Cualquiera con el enlace podrá ver este informe en modo lectura,
-              sin acceder a tu cuenta. Puedes desactivarlo cuando quieras.
+              {t('text')}
             </p>
           </div>
         </div>
@@ -96,13 +99,11 @@ export default function ShareDialog({
         {locked ? (
           shareUrl ? (
             <p className="mt-4 rounded-xl bg-warning-soft px-3.5 py-3 text-sm font-semibold text-warning-ink">
-              Este informe tiene un enlace público que no funciona mientras no
-              tengas el plan Pro. Vuelve a funcionar si te pasas a Pro, o puedes
-              desactivarlo.
+              {t('lockedWithLink')}
             </p>
           ) : (
             <UpgradePrompt variant="inline" className="mt-5">
-              Los enlaces públicos son del plan Pro.
+              {t('locked')}
             </UpgradePrompt>
           )
         ) : shareUrl ? (
@@ -111,7 +112,7 @@ export default function ShareDialog({
               htmlFor={`${titleId}-url`}
               className="text-xs font-bold tracking-wide text-muted uppercase"
             >
-              Enlace público
+              {t('link')}
             </label>
             <div className="mt-1.5 flex gap-2">
               <input
@@ -126,10 +127,10 @@ export default function ShareDialog({
                 {copyState === 'copied' ? (
                   <>
                     <Check className="size-4" />
-                    Copiado
+                    {tCopy('done')}
                   </>
                 ) : (
-                  'Copiar'
+                  tCopy('button')
                 )}
               </Button>
             </div>
@@ -152,7 +153,7 @@ export default function ShareDialog({
             onClick={onClose}
             disabled={isSharing}
           >
-            Cerrar
+            {tCommon('close')}
           </Button>
           {shareUrl ? (
             <Button
@@ -164,7 +165,7 @@ export default function ShareDialog({
               {isSharing ? (
                 <Spinner className="size-4 animate-spin text-danger" />
               ) : null}
-              Desactivar enlace
+              {t('remove')}
             </Button>
           ) : (
             !locked && (
@@ -176,7 +177,7 @@ export default function ShareDialog({
                 {isSharing ? (
                   <Spinner className="size-4 animate-spin text-white" />
                 ) : null}
-                Crear enlace público
+                {t('create')}
               </Button>
             )
           )}

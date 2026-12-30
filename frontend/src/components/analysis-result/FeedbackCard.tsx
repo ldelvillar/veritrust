@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Check from '@/assets/Check';
 import Spinner from '@/assets/Spinner';
 import ThumbsDownIcon from '@/assets/ThumbsDown';
@@ -23,6 +24,9 @@ export default function FeedbackCard({
   analysisId,
   initialFeedback,
 }: FeedbackCardProps) {
+  const t = useTranslations('report.feedback');
+  const tCommon = useTranslations('common');
+  const tVerdict = useTranslations('verdict');
   const radioName = useId();
   const commentId = useId();
   const { submitFeedback, isSubmitting, error, setError } =
@@ -64,11 +68,9 @@ export default function FeedbackCard({
           <Check className="size-4.5" />
         </div>
         <div>
-          <h4 className="text-sm font-bold text-success-ink">
-            ¡Gracias por tu valoración!
-          </h4>
+          <h4 className="text-sm font-bold text-success-ink">{t('thanks')}</h4>
           <p className="mt-0.5 text-xs leading-relaxed text-success-ink">
-            Nos ayuda a mejorar la precisión del sistema de detección.
+            {t('thanksText')}
           </p>
         </div>
       </div>
@@ -79,12 +81,8 @@ export default function FeedbackCard({
     <div className="rounded-xl border border-line bg-card p-5 shadow-sm print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-ink">
-            ¿Es correcto este veredicto?
-          </h3>
-          <p className="mt-0.5 text-xs text-muted">
-            Tu valoración nos ayuda a mejorar el sistema de detección.
-          </p>
+          <h3 className="text-base font-bold text-ink">{t('question')}</h3>
+          <p className="mt-0.5 text-xs text-muted">{t('questionText')}</p>
         </div>
         {!reporting && (
           <div className="flex gap-2">
@@ -99,7 +97,7 @@ export default function FeedbackCard({
               ) : (
                 <ThumbsUpIcon className="size-4" />
               )}
-              Sí
+              {t('yes')}
             </Button>
             <Button
               variant="soft"
@@ -110,7 +108,7 @@ export default function FeedbackCard({
               disabled={isSubmitting}
             >
               <ThumbsDownIcon className="size-4" />
-              No
+              {t('no')}
             </Button>
           </div>
         )}
@@ -126,7 +124,7 @@ export default function FeedbackCard({
         >
           <fieldset>
             <legend className="text-sm font-semibold text-body">
-              ¿Cuál crees que es el veredicto correcto?
+              {t('whichVerdict')}
             </legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {VERDICT_OPTIONS.map(verdict => (
@@ -146,7 +144,7 @@ export default function FeedbackCard({
                     onChange={() => setSuggestedVerdict(verdict)}
                     className="sr-only"
                   />
-                  {VERDICT_META[verdict].label}
+                  {tVerdict(verdict)}
                 </label>
               ))}
             </div>
@@ -157,7 +155,7 @@ export default function FeedbackCard({
               htmlFor={commentId}
               className="text-sm font-semibold text-body"
             >
-              Comentario (opcional)
+              {t('comment')}
             </label>
             <textarea
               id={commentId}
@@ -165,7 +163,7 @@ export default function FeedbackCard({
               maxLength={1000}
               disabled={isSubmitting}
               onChange={e => setComment(e.target.value)}
-              placeholder="Ej.: la fuente citada desmiente esta afirmación…"
+              placeholder={t('placeholder')}
               className="mt-2 min-h-20 w-full resize-y rounded-lg border border-line-strong bg-surface-subtle px-3.5 py-2.5 font-[inherit] text-sm leading-relaxed text-body transition-all placeholder:text-faint focus:border-primary focus:bg-card focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
@@ -177,14 +175,14 @@ export default function FeedbackCard({
               aria-busy={isSubmitting}
             >
               {isSubmitting && <Spinner className="size-4 animate-spin" />}
-              Enviar valoración
+              {t('send')}
             </Button>
             <Button
               variant="soft"
               onClick={handleReportCancel}
               disabled={isSubmitting}
             >
-              Cancelar
+              {tCommon('cancel')}
             </Button>
           </div>
         </form>

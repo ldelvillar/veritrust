@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -20,6 +21,7 @@ export default function UpgradePrompt({
   variant = 'card',
   className = '',
 }: UpgradePromptProps) {
+  const t = useTranslations('plan');
   if (variant === 'inline') {
     return (
       <p
@@ -31,7 +33,7 @@ export default function UpgradePrompt({
           href={UPGRADE_HREF}
           className="font-bold text-primary underline-offset-2 hover:underline"
         >
-          Hazte Pro
+          {t('upgrade')}
         </Link>
       </p>
     );
@@ -49,7 +51,7 @@ export default function UpgradePrompt({
         {children}
       </p>
       <Button href={UPGRADE_HREF} className="mt-4">
-        Hazte Pro
+        {t('upgrade')}
       </Button>
     </div>
   );

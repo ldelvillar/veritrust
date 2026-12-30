@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useTranslations } from 'next-intl';
 import { useAuth } from '@clerk/nextjs';
 import Chevron from '@/assets/Chevron';
 import DocumentIcon from '@/assets/Document';
@@ -29,6 +30,7 @@ const GHOST_BUTTON =
   'inline-flex items-center gap-1.5 rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1.5 text-xs font-bold text-primary transition hover:bg-primary/10 focus:ring-2 focus:ring-primary/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60';
 
 function OriginalPdf({ analysisId }: { analysisId: string }) {
+  const t = useTranslations('report');
   const { getToken } = useAuth();
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -57,7 +59,7 @@ function OriginalPdf({ analysisId }: { analysisId: string }) {
     return (
       <p className="flex items-center gap-2 text-sm font-medium text-faint">
         <WarningIcon className="size-4 shrink-0 text-danger" />
-        No se pudo cargar el PDF.
+        {t('pdf.loadFailed')}
       </p>
     );
   }
@@ -78,6 +80,7 @@ function DownloadOriginalFile({
   analysisId: string;
   filename?: string | null;
 }) {
+  const t = useTranslations('report.text');
   const { getToken } = useAuth();
   const [downloading, setDownloading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -93,7 +96,7 @@ function DownloadOriginalFile({
       const objectUrl = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = objectUrl;
-      anchor.download = filename || 'documento';
+      anchor.download = filename || t('filename');
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -117,7 +120,7 @@ function DownloadOriginalFile({
       ) : (
         <DownloadIcon className="size-3.5" />
       )}
-      {failed ? 'Reintentar descarga' : 'Descargar original'}
+      {failed ? t('retryDownload') : t('download')}
     </button>
   );
 }
@@ -131,6 +134,8 @@ function ClaimMark({
   index: number;
   verdict: Verdict;
 }) {
+  const t = useTranslations('report.text');
+  const tVerdict = useTranslations('verdict');
   const meta = VERDICT_META[verdict];
   // The last word rides with the badge, so a line never starts with a lone number.
   const [, head = '', tail = text] = /^([\s\S]*\s)?(\S+\s*)$/.exec(text) ?? [];
@@ -138,7 +143,11 @@ function ClaimMark({
     <JumpLink
       id={claimTextId(index)}
       to={claimCardId(index)}
-      aria-label={`${text} (afirmación ${index + 1}: ${meta.label}. Ir a su evidencia)`}
+      aria-label={t('markLabel', {
+        text,
+        number: index + 1,
+        verdict: tVerdict(verdict),
+      })}
       className={`rounded-sm box-decoration-clone px-0.5 text-ink underline decoration-2 underline-offset-4 transition-colors focus:ring-2 focus:ring-primary/30 focus:outline-none ${meta.mark}`}
     >
       {head}
@@ -165,6 +174,8 @@ export default function AnalyzedContent({
   // The analysed text split at each marked claim, as `annotate` returns it.
   segments: Segment[];
 }) {
+  const t = useTranslations('report.text');
+  const tVerdict = useTranslations('verdict');
   const headingId = useId();
   const pdfPanelId = useId();
   const [pdfOpen, setPdfOpen] = useState(false);
@@ -234,7 +245,7 @@ export default function AnalyzedContent({
             className="flex items-center gap-2 text-sm font-bold text-ink"
           >
             <SourceIcon className="size-4 text-primary" aria-hidden />
-            Texto analizado
+            {t('title')}
           </h2>
           <p className="mt-0.5 text-xs text-muted">
             {url ? (
@@ -249,9 +260,9 @@ export default function AnalyzedContent({
             ) : filename ? (
               <span className="font-semibold text-body">{filename}</span>
             ) : (
-              'Tal y como se envió a verificar'
+              t('asSent')
             )}
-            {(url || filename) && ' · texto extraído'}
+            {(url || filename) && ` · ${t('extracted')}`}
           </p>
           {url && (
             <p className="mt-0.5 hidden text-xs break-all text-muted print:block">
@@ -269,7 +280,7 @@ export default function AnalyzedContent({
                 aria-controls={pdfPanelId}
                 className={GHOST_BUTTON}
               >
-                {pdfOpen ? 'Ocultar' : 'Ver'} PDF original
+                {pdfOpen ? t('hidePdf') : t('showPdf')}
                 <Chevron
                   className={`size-3.5 transition-transform ${pdfOpen ? 'rotate-180' : ''}`}
                   aria-hidden
@@ -322,9 +333,7 @@ export default function AnalyzedContent({
             aria-controls={textId}
             className={`mt-3 ${GHOST_BUTTON} print:hidden`}
           >
-            {expanded
-              ? 'Mostrar menos'
-              : `Ver texto completo${located > 0 ? ` · ${located} ${located === 1 ? 'afirmación marcada' : 'afirmaciones marcadas'}` : ''}`}
+            {expanded ? t('less') : t('more', { count: located })}
             <Chevron
               className={`size-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`}
               aria-hidden
@@ -339,20 +348,21 @@ export default function AnalyzedContent({
                   className={`h-2.5 w-4 rounded-sm border-b-2 ${VERDICT_META[verdict].swatch}`}
                   aria-hidden
                 />
-                {VERDICT_META[verdict].label}
+                {tVerdict(verdict)}
               </span>
             ))}
             <span className="ml-auto text-faint print:hidden">
-              Pulsa una afirmación para ver su evidencia
+              {t('legendHint')}
             </span>
           </div>
         )}
         {located < claimCount && (
           <p className="mt-3 text-xs text-muted">
-            {located} de {claimCount} afirmaciones localizadas en el texto.{' '}
-            {claimCount - located === 1
-              ? 'La otra se evalúa igualmente, pero no se puede señalar con exactitud.'
-              : 'Las demás se evalúan igualmente, pero no se pueden señalar con exactitud.'}
+            {t('located', {
+              located,
+              total: claimCount,
+              missing: claimCount - located,
+            })}
           </p>
         )}
       </div>

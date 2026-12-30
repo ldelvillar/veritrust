@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
@@ -13,9 +14,8 @@ type AnalysisRequest = components['schemas']['AnalysisRequest'];
 type CreateAnalysisResponse =
   paths['/analysis']['post']['responses']['200']['content']['application/json'];
 
-const NO_ID_ERROR = 'No se generó un ID de análisis válido.';
-
 export function useAnalysisSubmission() {
+  const t = useTranslations('analysis');
   const router = useRouter();
   const { getToken } = useAuth();
   const { mutate, isPending, error, setError } = useApiMutation();
@@ -25,13 +25,13 @@ export function useAnalysisSubmission() {
       const data = await mutate(request);
       if (!data) return;
       if (!data.analysis_id) {
-        setError(NO_ID_ERROR);
+        setError(t('noId'));
         return;
       }
       void refreshHistory();
       router.push(`/app/analisis/${data.analysis_id}`);
     },
-    [mutate, router, setError]
+    [mutate, router, setError, t]
   );
 
   const submit = useCallback(

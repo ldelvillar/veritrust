@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Show, SignInButton, UserButton, useUser } from '@clerk/nextjs';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -50,10 +51,10 @@ interface MenuLists {
 }
 
 const navItems = [
-  { href: '/app/analisis', label: 'Nuevo análisis', Icon: NewIcon },
-  { href: '/app/historial', label: 'Análisis anteriores', Icon: HistoryIcon },
-  { href: '/app/dashboard', label: 'Dashboard', Icon: DashboardIcon },
-];
+  { href: '/app/analisis', label: 'new', Icon: NewIcon },
+  { href: '/app/historial', label: 'history', Icon: HistoryIcon },
+  { href: '/app/dashboard', label: 'dashboard', Icon: DashboardIcon },
+] as const;
 
 function Brand({
   onNavigate,
@@ -66,12 +67,13 @@ function Brand({
   onExpand?: () => void;
   collapsed?: boolean;
 }) {
+  const t = useTranslations('sidebar');
   if (collapsed) {
     return (
       <button
         onClick={onExpand}
-        aria-label="Expandir menú"
-        title="Expandir menú"
+        aria-label={t('expand')}
+        title={t('expand')}
         className="group relative mx-auto mt-1 mb-5.5 flex size-10 items-center justify-center rounded-xl transition hover:bg-surface"
       >
         <Logo className="h-6 w-auto transition-opacity group-hover:opacity-0" />
@@ -95,8 +97,8 @@ function Brand({
         <button
           onClick={onCollapse}
           className="-mr-1.5 flex size-8 items-center justify-center rounded-lg text-faint transition hover:bg-surface hover:text-body"
-          aria-label="Colapsar menú"
-          title="Colapsar menú"
+          aria-label={t('collapse')}
+          title={t('collapse')}
         >
           <SidebarIcon />
         </button>
@@ -115,8 +117,8 @@ function PendingRailLink({
   newestId: string | null;
   canFilter: boolean;
 }) {
-  const label =
-    count === 1 ? '1 análisis en curso' : `${count} análisis en curso`;
+  const t = useTranslations('sidebar');
+  const label = t('pendingCount', { count });
   // Several open the History filtered by status, a Pro tool, so Free opens the newest one.
   const href =
     newestId && (count === 1 || !canFilter)
@@ -148,6 +150,8 @@ function SidebarContent({
   collapsed?: boolean;
 }) {
   const pathname = usePathname();
+  const t = useTranslations('sidebar');
+  const tNav = useTranslations('nav');
   const { user } = useUser();
 
   const isActive = (href: string) =>
@@ -164,7 +168,7 @@ function SidebarContent({
 
       {!collapsed && (
         <div className="px-3 pt-4.5 pb-2 text-xs font-bold tracking-[0.13em] text-faint uppercase">
-          Menú
+          {t('menu')}
         </div>
       )}
       <div className={collapsed ? 'flex flex-col items-center gap-2' : ''}>
@@ -176,7 +180,7 @@ function SidebarContent({
               href={href}
               onClick={onNavigate}
               aria-current={active ? 'page' : undefined}
-              title={collapsed ? label : undefined}
+              title={collapsed ? t(label) : undefined}
               className={`mb-0.5 flex items-center rounded-xl py-2.5 text-sm font-semibold transition ${
                 collapsed ? 'h-11 w-11 justify-center' : 'gap-3.5 px-3.5'
               } ${
@@ -188,7 +192,7 @@ function SidebarContent({
               <Icon
                 className={`size-4.75 shrink-0 ${active ? 'text-primary' : ''}`}
               />
-              {!collapsed && <span className="leading-none">{label}</span>}
+              {!collapsed && <span className="leading-none">{t(label)}</span>}
             </Link>
           );
         })}
@@ -214,7 +218,7 @@ function SidebarContent({
           )}
           {lists.pinned.length > 0 && (
             <MenuAnalyses
-              label="Fijados"
+              label={t('pinned')}
               items={lists.pinned}
               actions={lists.actions}
               onNavigate={onNavigate}
@@ -225,7 +229,7 @@ function SidebarContent({
                     onClick={onNavigate}
                     className="text-xs font-semibold tracking-normal whitespace-nowrap text-accent normal-case transition hover:text-primary-strong"
                   >
-                    Ver todos
+                    {t('seeAllPinned')}
                   </Link>
                 )
               }
@@ -233,11 +237,11 @@ function SidebarContent({
           )}
           {lists.recent && (
             <MenuAnalyses
-              label="Recientes"
+              label={t('recent')}
               items={lists.recent}
               actions={lists.actions}
               onNavigate={onNavigate}
-              emptyText="Aún no hay análisis recientes."
+              emptyText={t('noRecent')}
               compact
               headerAction={
                 <Link
@@ -245,7 +249,7 @@ function SidebarContent({
                   onClick={onNavigate}
                   className="text-xs font-semibold tracking-normal whitespace-nowrap text-accent normal-case transition hover:text-primary-strong"
                 >
-                  Ver todo
+                  {t('seeAll')}
                 </Link>
               }
             />
@@ -280,12 +284,12 @@ function SidebarContent({
             >
               <UserButton.MenuItems>
                 <UserButton.Link
-                  label="Cuenta y plan"
+                  label={t('account')}
                   labelIcon={<UserIcon className="size-4" />}
                   href="/app/cuenta"
                 />
                 <UserButton.Link
-                  label="Ayuda"
+                  label={t('help')}
                   labelIcon={<QuestionIcon className="size-4" />}
                   href="/app/ayuda"
                 />
@@ -294,7 +298,7 @@ function SidebarContent({
             {!collapsed && (
               <div className="pointer-events-none min-w-0 flex-1">
                 <div className="truncate text-sm leading-tight font-bold text-body">
-                  {user?.fullName ?? 'Mi cuenta'}
+                  {user?.fullName ?? t('myAccount')}
                 </div>
                 <div className="overflow-hidden mask-r-from-[calc(100%-1.75rem)] text-xs whitespace-nowrap text-faint">
                   {user?.primaryEmailAddress?.emailAddress ?? ''}
@@ -307,7 +311,7 @@ function SidebarContent({
           <SignInButton>
             {collapsed ? (
               <button
-                aria-label="Iniciar sesión"
+                aria-label={tNav('signIn')}
                 className="mx-auto flex size-11 cursor-pointer items-center justify-center rounded-xl border border-line-strong text-body transition hover:border-primary hover:text-primary"
               >
                 <svg
@@ -326,7 +330,7 @@ function SidebarContent({
               </button>
             ) : (
               <button className="w-full cursor-pointer rounded-lg border border-line-strong px-3 py-2.5 text-sm font-semibold text-body transition hover:border-primary hover:text-primary">
-                Iniciar sesión
+                {tNav('signIn')}
               </button>
             )}
           </SignInButton>
@@ -337,6 +341,9 @@ function SidebarContent({
 }
 
 export default function Sidebar() {
+  const t = useTranslations('sidebar');
+  const tReport = useTranslations('report');
+  const tDeletion = useTranslations('deletion');
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   // A single poll instance shared by desktop, drawer and mobile launcher.
@@ -461,7 +468,7 @@ export default function Sidebar() {
       <div className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-line bg-card/90 px-4 backdrop-blur-sm md:hidden print:hidden">
         <button
           type="button"
-          aria-label="Abrir menú"
+          aria-label={t('open')}
           aria-expanded={open}
           onClick={() => setOpen(true)}
           className="relative inline-flex size-9 items-center justify-center rounded-lg border border-line text-body transition hover:bg-surface"
@@ -515,10 +522,12 @@ export default function Sidebar() {
 
       <ConfirmDialog
         open={deleting !== null}
-        title="¿Eliminar este análisis?"
+        title={tDeletion('title')}
         description={
           deleting
-            ? `«${getAnalysisTitle(deleting)}» se borrará de tu historial. Esta acción no se puede deshacer.`
+            ? tDeletion('text', {
+                title: getAnalysisTitle(deleting, tReport('untitled')),
+              })
             : ''
         }
         isConfirming={isDeleting}

@@ -1,0 +1,1439 @@
+{
+  "verdict": {
+    "real": "Sant",
+    "fake": "Usant",
+    "uncertain": "Usikkert",
+    "mixed": "Delvis usant"
+  },
+  "common": {
+    "language": "Språk",
+    "backHome": "Tilbake til forsiden",
+    "connectionError": "Ingen kontakt med serveren. Sjekk tilkoblingen og prøv igjen.",
+    "cancel": "Avbryt",
+    "delete": "Slett",
+    "retry": "Prøv igjen",
+    "close": "Lukk",
+    "unknownError": "Det oppstod en feil. Prøv igjen.",
+    "clearSearch": "Tøm søket"
+  },
+  "nav": {
+    "label": "Hovedmeny",
+    "howItWorks": "Slik fungerer det",
+    "example": "Eksempel",
+    "myths": "Myter",
+    "useCases": "Bruksområder",
+    "pricing": "Priser",
+    "contact": "Kontakt",
+    "signIn": "Logg inn",
+    "goToApp": "Gå til appen",
+    "menu": "Meny",
+    "close": "Lukk",
+    "openMenu": "Åpne navigasjonsmenyen",
+    "closeMenu": "Lukk menyen"
+  },
+  "footer": {
+    "tagline": "Verktøyet som avdekker medisinsk feilinformasjon med et KI-system med flere agenter. Sjekk grundig, oppgi kildene.",
+    "product": "Produkt",
+    "company": "Selskap",
+    "features": "Funksjoner",
+    "sampleReport": "Eksempelrapport",
+    "healthMyths": "Helsemyter",
+    "analyze": "Analyser",
+    "journalists": "Journalister",
+    "publicHealth": "Folkehelse",
+    "institutions": "Institusjoner",
+    "requestDemo": "Be om en demo",
+    "privacy": "Personvern",
+    "termsShort": "Vilkår",
+    "legalNotice": "Juridisk informasjon",
+    "terms": "Vilkår og betingelser",
+    "privacyPolicy": "Personvernerklæring",
+    "disclaimer": "© 2026 VeriTrust. Kun veiledende informasjon; erstatter ikke profesjonelle medisinske råd.",
+    "faq": "FAQ"
+  },
+  "contact": {
+    "metaTitle": "Kontakt og støtte",
+    "metaDescription": "Ta kontakt med VeriTrust-teamet: støtte, presse, samarbeid og salg av KI-verktøyet som avdekker medisinsk feilinformasjon.",
+    "title": "La oss snakke sammen",
+    "intro": "Har du et spørsmål om VeriTrust, et forslag til samarbeid eller trenger du hjelp? Velg kanalen som passer best, eller skriv direkte til oss.",
+    "salesTitle": "Salg og demoer",
+    "salesText": "For team og institusjoner som vil sjekke innhold i stor skala.",
+    "supportTitle": "Støtte",
+    "supportText": "Er det noe som ikke fungerer, eller har du spørsmål om kontoen din? Vi hjelper deg.",
+    "pressTitle": "Presse og samarbeid",
+    "pressText": "Medier, helseorganisasjoner og forskningssamarbeid.",
+    "otherTitle": "Andre måter å nå oss på",
+    "otherText": "Direkte kontaktinformasjon til VeriTrust-teamet.",
+    "generalEmail": "Generell e-post",
+    "phone": "Telefon",
+    "location": "Sted",
+    "locationText": "Madrid, Spania.",
+    "responseTime": "Svartid",
+    "responseTimeText": "Under 24 arbeidstimer i alle kanaler",
+    "map": "Skjematisk kart over kontorets plassering i Madrid"
+  },
+  "contactForm": {
+    "title": "Send oss en <em>melding</em>",
+    "intro": "Fyll ut skjemaet, så svarer vi innen 24 arbeidstimer.",
+    "name": "Navn",
+    "namePlaceholder": "Navnet ditt",
+    "nameError": "Oppgi navnet ditt.",
+    "email": "E-post",
+    "emailPlaceholder": "deg@email.com",
+    "emailError": "Oppgi en gyldig e-postadresse.",
+    "reason": "Henvendelsen gjelder",
+    "reasonPlaceholder": "Velg et tema…",
+    "reasonError": "Velg et tema.",
+    "reasons": {
+      "general": "Generelt spørsmål",
+      "support": "Teknisk støtte",
+      "sales": "Salg / abonnementer",
+      "press": "Presse",
+      "partnership": "Partnerskap / samarbeid"
+    },
+    "message": "Melding",
+    "messagePlaceholder": "Hva kan vi hjelpe deg med?",
+    "messageError": "Skriv meldingen din.",
+    "consent": "Jeg godtar <link>personvernerklæringen</link> og at opplysningene mine behandles for å besvare henvendelsen min.",
+    "consentError": "Du må godta for å fortsette.",
+    "submit": "Send melding",
+    "sending": "Sender…",
+    "safe": "Opplysningene dine er trygge",
+    "sentTitle": "Meldingen er sendt",
+    "sentText": "Takk, {name}. Teamet vårt svarer deg innen 24 arbeidstimer.",
+    "messageTooLong": "Meldingen kan ikke være lengre enn {max, number} tegn."
+  },
+  "demo": {
+    "metaTitle": "Demo for redaksjoner og institusjoner",
+    "metaDescription": "Be om en demo av VeriTrust, KI-verktøyet som avdekker medisinsk feilinformasjon. Vi viser hvordan dere sjekker medisinske påstander i redaksjonen eller institusjonen.",
+    "title": "Be om en <em>demo</em> av VeriTrust",
+    "intro": "Vi viser hvordan dere sjekker medisinske påstander med flere samarbeidende agenter, tilpasset arbeidsflyten i redaksjonen eller institusjonen.",
+    "asideTitle": "Dette får du se i demoen",
+    "asideText": "30 minutter, direkte, med dine egne eksempler på innhold.",
+    "agentsTitle": "Systemet med flere agenter i praksis",
+    "agentsText": "Hvordan ekstraktoren, oversetteren, researcheren og helseeksperten kommer fram til en konklusjon.",
+    "apiTitle": "API-integrasjon",
+    "apiText": "Hvordan du kobler VeriTrust til publiseringssystemet eller overvåkingen.",
+    "reportsTitle": "Rapporter og eksport",
+    "reportsText": "Rapportformatet som underbygger faktasjekken eller kampanjen din.",
+    "privacyTitle": "Personvern og regeletterlevelse",
+    "privacyText": "Hvordan vi behandler opplysningene dine, og databehandleravtalen vi inngår med hver organisasjon.",
+    "preferFirst": "Vil du se det først?",
+    "seeReal": "Se en ekte analyse"
+  },
+  "demoForm": {
+    "title": "Bestill din <em>demo</em>",
+    "workEmail": "Jobb-e-post",
+    "workEmailPlaceholder": "navn@redaksjon.no",
+    "organization": "Organisasjon",
+    "organizationPlaceholder": "Navnet på mediet eller institusjonen",
+    "organizationError": "Oppgi organisasjonen din.",
+    "role": "Stilling",
+    "rolePlaceholder": "Redaktør, kommunikasjonsansvarlig…",
+    "optional": "(valgfritt)",
+    "profile": "Hva beskriver teamet ditt best?",
+    "profileLabel": "Type team",
+    "profileError": "Velg et alternativ.",
+    "profiles": {
+      "journalism": "Journalistikk / faktasjekk",
+      "publicHealth": "Folkehelse",
+      "institution": "Institusjon / annet"
+    },
+    "volume": "Anslått volum",
+    "volumes": {
+      "under100": "Færre enn 100 analyser / måned",
+      "to500": "100 – 500 analyser / måned",
+      "to2000": "500 – 2 000 analyser / måned",
+      "over2000": "Mer enn 2 000 analyser / måned"
+    },
+    "teamSize": "Teamstørrelse",
+    "teamSizes": {
+      "to5": "1 – 5 personer",
+      "to20": "6 – 20 personer",
+      "to100": "21 – 100 personer",
+      "over100": "Mer enn 100 personer"
+    },
+    "select": "Velg…",
+    "message": "Hva vil du løse med VeriTrust?",
+    "messagePlaceholder": "Fortell om behovet ditt: type innhold, språk, API-integrasjon…",
+    "consent": "Jeg godtar at VeriTrust behandler opplysningene mine for å kontakte meg om demoen, i tråd med <link>personvernerklæringen</link>.",
+    "submit": "Be om en demo",
+    "noCommitment": "Uforpliktende · vi svarer innen 24 timer",
+    "sentTitle": "Forespørselen er mottatt!",
+    "sentText": "Takk, {name}. En spesialist fra VeriTrust skriver til deg innen 24 arbeidstimer for å avtale demoen.",
+    "eyebrow": "Fortell oss om deg",
+    "intro": "En spesialist kontakter deg innen 24 arbeidstimer for å avtale en økt.",
+    "tryMeanwhile": "Analyser gratis i mellomtiden →"
+  },
+  "notFound": {
+    "metaTitle": "Siden finnes ikke (404)",
+    "metaDescription": "Siden du leter etter finnes ikke eller har flyttet. Gå tilbake til forsiden av VeriTrust, eller analyser medisinsk innhold gratis.",
+    "eyebrow": "Feil 404 · Siden finnes ikke",
+    "title": "Denne adressen <em>besto ikke sjekken</em>",
+    "text": "Lenken du fulgte finnes ikke, er flyttet eller ble kopiert ufullstendig. Resten av VeriTrust står fortsatt.",
+    "goHome": "Gå til forsiden",
+    "goBack": "Gå tilbake",
+    "shortcuts": "Eller gå rett til"
+  },
+  "site": {
+    "metaTitle": "KI-verktøy mot medisinsk feilinformasjon",
+    "metaDescription": "Sjekk helsemyter og helsenyheter med KI. VeriTrust kontrollerer hver påstand i en tekst eller lenke og oppgir vitenskapelige kilder. Start gratis.",
+    "imageAlt": "VeriTrust, KI-verktøy mot medisinsk feilinformasjon",
+    "home": "Forside"
+  },
+  "auth": {
+    "legalNotice": "Ved å fortsette godtar du <terms>vilkårene</terms> og <privacy>personvernerklæringen</privacy>.",
+    "signInTitle": "Logg inn",
+    "signUpTitle": "Opprett konto"
+  },
+  "status": {
+    "done": "Fullført",
+    "pending": "Pågår",
+    "failed": "Mislykket",
+    "failed_no_claims": "Ingen påstander"
+  },
+  "report": {
+    "untitled": "Analyse uten tittel",
+    "content": {
+      "real": "Sant innhold",
+      "fake": "Usant innhold",
+      "mixed": "Delvis usant innhold",
+      "uncertain": "Usikkert innhold"
+    },
+    "stance": {
+      "supports": "Støtter",
+      "contradicts": "Motsier",
+      "inconclusive": "Ikke entydig"
+    },
+    "studyType": {
+      "meta_analysis": "Metaanalyse",
+      "systematic_review": "Systematisk oversikt",
+      "guideline": "Klinisk retningslinje",
+      "rct": "Randomisert studie",
+      "clinical_trial": "Klinisk studie",
+      "observational": "Observasjonsstudie",
+      "case_report": "Kasuistikk",
+      "review": "Oversiktsartikkel",
+      "drug_label": "Preparatomtale",
+      "animal": "Dyrestudie",
+      "in_vitro": "Laboratoriestudie"
+    },
+    "studyTypeUnknown": "Studietype ikke oppgitt",
+    "stanceFirst": {
+      "contradicts": "{count, plural, one {# kilde imot} other {# kilder imot}}",
+      "supports": "{count, plural, one {# kilde for} other {# kilder for}}",
+      "inconclusive": "{count, plural, one {# kilde ikke entydig} other {# kilder ikke entydige}}",
+      "unjudged": "{count, plural, one {# kilde ikke vurdert} other {# kilder ikke vurdert}}"
+    },
+    "stanceRest": {
+      "contradicts": "{count} imot",
+      "supports": "{count} for",
+      "inconclusive": "{count, plural, one {# ikke entydig} other {# ikke entydige}}",
+      "unjudged": "{count} ikke vurdert"
+    },
+    "doubt": {
+      "noSources": {
+        "lead": "Vi har ingen kilder om denne påstanden.",
+        "rest": "Det betyr ikke at det ikke finnes studier."
+      },
+      "split": {
+        "lead": "Kildene motsier hverandre.",
+        "rest": "Ingen av sidene veier tungt nok."
+      },
+      "oneInconclusive": {
+        "lead": "Det finnes én studie, men den er ikke entydig.",
+        "rest": "Den kan verken bekrefte eller avkrefte påstanden."
+      },
+      "inconclusive": {
+        "lead": "Det finnes studier, men de er ikke entydige.",
+        "rest": "De kan verken bekrefte eller avkrefte påstanden."
+      }
+    },
+    "copy": {
+      "claim": "Påstand: «{text}»",
+      "verdict": "Vurdering: {verdict}",
+      "reason": "Grunn: {text}",
+      "why": "Hvorfor: {text}",
+      "sources": "Kilder:",
+      "noSources": "ingen kilder",
+      "signature": "Sjekket med VeriTrust",
+      "button": "Kopier",
+      "done": "Kopiert",
+      "failed": "Kunne ikke kopiere",
+      "buttonLabel": "{state}: påstand {number}",
+      "buttonTitle": "Kopier vurdering, forklaring og kilder"
+    },
+    "pdfLocked": "Eksport av rapporten som PDF er en funksjon i Pro-planen",
+    "exportPdf": "Eksporter PDF",
+    "reanalyze": "Analyser på nytt",
+    "delete": "Slett",
+    "share": "Del",
+    "moreActions": "Flere handlinger",
+    "documentTitle": "VeriTrust-rapport - {date}",
+    "resultTitle": "Analyseresultat",
+    "analyzedOn": "Analysert {date}",
+    "sourceLabel": "Kilde {number}: {origin} (åpnes i en ny fane)",
+    "sourceTitleLabel": "[{number}] {title} (åpnes i en ny fane)",
+    "via": "via {database}",
+    "machineTranslation": "Maskinoversettelse til spansk",
+    "noSources": "Ingen kilder",
+    "seeInText": "Se i teksten",
+    "why": "Hvorfor",
+    "evidence": "Dokumentasjon",
+    "claimSources": "Kilder om denne påstanden",
+    "sources": "Kilder",
+    "sourcesCaption": "Biomedisinsk litteratur hentet fra kildene våre for å kontrollere analysen. Sikkerheten i vurderingen avhenger av hvor mange påstander som har relevant litteratur i disse kildene.",
+    "sourcesNote": "Kildene er foreslått automatisk. Sjekk alltid originalreferansen.",
+    "claimByClaim": "Påstand for påstand",
+    "claimsWithEvidence": "Hva teksten sier, hva litteraturen sier og hvor hver konklusjon kommer fra.",
+    "claimsAlone": "Hver påstand som kan kontrolleres, vurderes for seg.",
+    "otherSources": "Andre relaterte kilder",
+    "otherSourcesCaption": "Kilder funnet for teksten som helhet som ikke er knyttet til en bestemt påstand.",
+    "summary": "Kort oppsummert",
+    "references": "Referanser",
+    "sourceCount": "{count, plural, one {# kilde} other {# kilder}}",
+    "databaseCount": "{count, plural, one {# database gjennomsøkt} other {# databaser gjennomsøkt}}",
+    "databases": "Databaser som ble søkt i",
+    "databaseEmpty": "Søkt i, ingen kilder i rapporten",
+    "disclaimer": "<b>Kun til veiledning.</b> VeriTrust vurderer hvor troverdig informasjon er. Tjenesten stiller ikke diagnoser og erstatter ikke helsepersonell.",
+    "howToRead": "Slik leser du rapporten",
+    "print": {
+      "title": "Troverdighetsrapport",
+      "footer": "Rapport laget av VeriTrust · <site></site>. Veiledende verktøy for troverdighet: stiller ikke diagnoser og erstatter ikke råd fra helsepersonell."
+    },
+    "band": {
+      "label": "Vurdering",
+      "claims": "Påstander",
+      "claimCount": "{count, plural, one {# påstand} other {# påstander}}",
+      "noScoreHelp": "Hvorfor rapporten ikke har poengsum",
+      "noScore": {
+        "mixed": "Delvis usant innhold får ingen poengsum: et gjennomsnitt ville skjult hvilken del som er usann.",
+        "uncertain": "Usikkert innhold får ingen poengsum: dokumentasjonen kan ikke bekrefte alle påstandene."
+      },
+      "countFake": "{count, plural, one {# usann} other {# usanne}}",
+      "countUncertain": "{count, plural, one {# ubekreftet} other {# ubekreftede}}",
+      "countReal": "{count, plural, one {# sann} other {# sanne}}",
+      "ofTotal": "av {count, plural, one {# påstand} other {# påstander}}",
+      "areFalse": "{count, plural, one {er usann} other {er usanne}}",
+      "oneClaim": "påstand",
+      "unconfirmed": "{count, plural, one {ubekreftet} other {ubekreftet}}",
+      "none": "Ingen",
+      "noneConfirmed": "av de {count} påstandene kunne bekreftes",
+      "credibility": "Troverdighet",
+      "scoreHelp": "Hva poengsummen for troverdighet er",
+      "scoreText": "Poengsum for troverdighet (0-100): jo høyere, desto mer sannsynlig er det at innholdet er sant.",
+      "scoreLabel": "Poengsum for troverdighet: {score} av 100",
+      "noScoreLabel": "Poengsum for troverdighet: ikke nok til en poengsum",
+      "noScoreShort": "Ingen poengsum",
+      "noneFalse": "{count, plural, one {Den er ikke vurdert som usann.} other {Ingen er vurdert som usanne.}}",
+      "coverage": "Dekning i dokumentasjonen"
+    },
+    "text": {
+      "title": "Analysert tekst",
+      "asSent": "Akkurat slik den ble sendt inn",
+      "extracted": "hentet tekst",
+      "showPdf": "Vis original PDF",
+      "hidePdf": "Skjul original PDF",
+      "download": "Last ned original",
+      "retryDownload": "Prøv nedlastingen på nytt",
+      "filename": "dokument",
+      "markLabel": "{text} (påstand {number}: {verdict}. Gå til dokumentasjonen)",
+      "less": "Vis mindre",
+      "more": "{count, plural, =0 {Vis hele teksten} one {Vis hele teksten · # påstand markert} other {Vis hele teksten · # påstander markert}}",
+      "legendHint": "Velg en påstand for å se dokumentasjonen",
+      "located": "{located} av {total} påstander funnet i teksten. {missing, plural, one {Den andre vurderes også, men kan ikke markeres nøyaktig.} other {De andre vurderes også, men kan ikke markeres nøyaktig.}}"
+    },
+    "pdf": {
+      "loadFailed": "PDF-en kunne ikke lastes inn.",
+      "showFailed": "PDF-en kunne ikke vises.",
+      "previous": "Forrige side",
+      "next": "Neste side",
+      "page": "Side {page} av {total}"
+    },
+    "failed": {
+      "noClaimsTitle": "Vi fant ingen medisinske påstander å sjekke",
+      "noClaimsText": "Vi gikk gjennom innholdet, men det hadde ingen konkrete medisinske påstander som kan sjekkes mot biomedisinsk litteratur. Prøv en tekst som sier noe om en behandling, et symptom, en matvare eller forebygging.",
+      "analyzeOther": "Analyser annet innhold",
+      "title": "Analysen kunne ikke fullføres",
+      "retrying": "Prøver på nytt…",
+      "retryAnyway": "Prøv på nytt likevel",
+      "retry": "Prøv analysen på nytt",
+      "reason": {
+        "URL_EXTRACTION": "Innholdet på adressen kunne ikke hentes. Sjekk at lenken er gyldig og tilgjengelig.",
+        "CONNECTION": "Fikk ikke kontakt med analysemotoren. Prøv igjen om noen minutter.",
+        "SERVICE_UNAVAILABLE": "Analysetjenesten var utilgjengelig, og innholdet kunne ikke behandles. Prøv igjen.",
+        "INTERNAL": "Det oppstod en uventet feil under analysen. Prøv igjen.",
+        "ANALYSIS_SAVE_FAILED": "Analysen kunne ikke lagres. Prøv igjen om litt.",
+        "FILE_EXTRACTION": "Det kunne ikke hentes tekst fra filen. Den kan være beskyttet, skadet, tom eller et skannet dokument uten valgbar tekst."
+      }
+    },
+    "feedback": {
+      "thanks": "Takk for tilbakemeldingen!",
+      "thanksText": "Den hjelper oss å gjøre systemet mer presist.",
+      "question": "Er vurderingen riktig?",
+      "questionText": "Tilbakemeldingen din hjelper oss å forbedre systemet.",
+      "yes": "Ja",
+      "no": "Nei",
+      "whichVerdict": "Hvilken vurdering mener du er riktig?",
+      "comment": "Kommentar (valgfritt)",
+      "placeholder": "F.eks.: den siterte kilden avkrefter påstanden…",
+      "send": "Send tilbakemelding"
+    }
+  },
+  "shared": {
+    "imageAlt": "Troverdighetsrapport fra VeriTrust",
+    "title": "Delt rapport",
+    "description": "Troverdighetsrapport delt offentlig fra VeriTrust.",
+    "about": "Analyse av medisinsk troverdighet, sjekket påstand for påstand med VeriTrust.",
+    "banner": "Rapport laget med <b>VeriTrust</b> · KI-verktøyet som avdekker medisinsk feilinformasjon",
+    "cta": "Sjekk ditt eget innhold",
+    "detector": "Avdekker medisinsk feilinformasjon",
+    "detectorAi": "Avdekker medisinsk feilinformasjon med KI",
+    "checked": "Sjekket påstand for påstand, med kildehenvisninger"
+  },
+  "pending": {
+    "source": {
+      "text": "Tekstanalyse",
+      "url": "Lenkeanalyse",
+      "file": "Filanalyse"
+    },
+    "sentAt": "sendt kl. {time}",
+    "prepUrl": "Laster ned artikkelen og henter ut teksten",
+    "prepFile": "Leser filen og henter ut teksten",
+    "step": {
+      "preparing": {
+        "name": "Klargjør innholdet",
+        "doing": "Henter og klargjør teksten som skal analyseres",
+        "done": "Innholdet er klart"
+      },
+      "extractor": {
+        "name": "Uttrekksagent",
+        "doing": "Henter de medisinske påstandene ut av teksten",
+        "done": "Medisinske påstander hentet ut"
+      },
+      "translator": {
+        "name": "Oversettelsesagent",
+        "doing": "Oversetter påstandene til klinisk engelsk",
+        "done": "Påstandene er oversatt til klinisk engelsk"
+      },
+      "investigator": {
+        "name": "Forskningsagent",
+        "doing": "Søker etter dokumentasjon i de biomedisinske kildene våre",
+        "done": "Dokumentasjon samlet fra de biomedisinske kildene våre"
+      },
+      "health_expert": {
+        "name": "Medisinsk agent",
+        "doing": "Vurderer dokumentasjonen og skriver rapporten",
+        "done": "Rapporten er skrevet"
+      }
+    },
+    "uploadedFile": "Opplastet fil",
+    "slow": "Dette tar lengre tid enn vanlig",
+    "slowText": "Analysen pågår fortsatt, og siden oppdateres av seg selv når den er ferdig. Du kan vente her eller komme tilbake senere: vi lagrer den i historikken din. Hvis den ikke fullføres, merkes den som mislykket, og du kan prøve på nytt.",
+    "goToHistory": "Gå til historikken",
+    "interrupted": "Forbindelsen ble brutt",
+    "retryNow": "Prøv igjen nå",
+    "steps": "Trinn i analysen",
+    "now": "pågår",
+    "stepsLeft": "{count, plural, one {# trinn igjen før rapporten} other {# trinn igjen før rapporten}}",
+    "willAppear": "Rapporten vises her så snart analysen er ferdig",
+    "canClose": "Du kan lukke denne fanen. Vi lagrer den i historikken din.",
+    "willNotify": "Vi sier fra når den er ferdig",
+    "notifyMe": "Varsle meg når den er ferdig"
+  },
+  "notification": {
+    "doneTitle": "Analysen er fullført",
+    "doneText": "Rapporten din er klar. Klikk for å se den.",
+    "failedTitle": "Analysen mislyktes",
+    "failedText": "Vi kunne ikke fullføre analysen. Klikk for å prøve på nytt."
+  },
+  "share": {
+    "title": "Del rapporten",
+    "text": "Alle som har lenken, kan lese rapporten uten tilgang til kontoen din. Du kan slå den av når du vil.",
+    "lockedWithLink": "Rapporten har en offentlig lenke som ikke virker uten Pro-planen. Den virker igjen hvis du går over til Pro, eller du kan slå den av.",
+    "locked": "Offentlige lenker er en del av Pro-planen.",
+    "link": "Offentlig lenke",
+    "remove": "Slå av lenken",
+    "create": "Opprett offentlig lenke"
+  },
+  "plan": {
+    "upgrade": "Skaff Pro",
+    "left": "{count, plural, one {Du har 1 analyse igjen denne måneden} other {Du har {number} analyser igjen denne måneden}}",
+    "usedLabel": "Brukte analyser denne måneden",
+    "used": "{used}/{total} brukt",
+    "renewsOn": "De fornyes {date}",
+    "renewsShort": "Fornyes {date}",
+    "improve": "Oppgrader planen for høyere grenser",
+    "seePlans": "Se planer"
+  },
+  "sidebar": {
+    "new": "Ny analyse",
+    "history": "Tidligere analyser",
+    "dashboard": "Oversikt",
+    "menu": "Meny",
+    "expand": "Utvid menyen",
+    "collapse": "Skjul menyen",
+    "open": "Åpne menyen",
+    "pendingCount": "{count, plural, one {# analyse pågår} other {# analyser pågår}}",
+    "pinned": "Festet",
+    "seeAllPinned": "Se alle",
+    "recent": "Nylige",
+    "noRecent": "Ingen nylige analyser ennå.",
+    "seeAll": "Se alle",
+    "account": "Konto og plan",
+    "help": "Hjelp",
+    "myAccount": "Min konto",
+    "actions": "Handlinger: {title}",
+    "moreActions": "Flere handlinger: {title}",
+    "pin": "Fest",
+    "unpin": "Løsne"
+  },
+  "deletion": {
+    "title": "Slette analysen?",
+    "text": "«{title}» slettes fra historikken din. Dette kan ikke angres."
+  },
+  "apiError": {
+    "CONNECTION": "Serverne er under vedlikehold eller svarer ikke. Prøv igjen senere.",
+    "INTERNAL": "Det oppstod en intern feil. Prøv igjen senere, og kontakt oss hvis den fortsetter.",
+    "NO_MEDICAL_CLAIMS": "Det ble ikke funnet medisinske påstander som kan sjekkes i teksten.",
+    "ANALYSIS_SAVE_FAILED": "Analysen kunne ikke lagres. Prøv igjen om litt.",
+    "SERVICE_UNAVAILABLE": "Analysetjenesten er midlertidig utilgjengelig.",
+    "URL_EXTRACTION": "Innholdet på adressen kunne ikke hentes.",
+    "INVALID_FILE": "Filen er ikke gyldig. Last opp en PDF, TXT eller MD.",
+    "FILE_TOO_LARGE": "Filen er større enn det som er tillatt (10 MB).",
+    "FILE_EXTRACTION": "Det kunne ikke hentes tekst fra filen. Den kan være beskyttet, skadet, tom eller et skannet dokument uten valgbar tekst.",
+    "INVALID_ANALYSIS_ID": "Analyse-ID-en er ikke gyldig.",
+    "ANALYSIS_NOT_FOUND": "Fant ikke analysen.",
+    "EVIDENCE_SEARCH_NOT_FOUND": "Søket etter dokumentasjon finnes ikke eller er utløpt.",
+    "ANALYSIS_FETCH_FAILED": "Analysen kunne ikke hentes.",
+    "ANALYSIS_DELETE_FAILED": "Analysen kunne ikke slettes.",
+    "ANALYSIS_NOT_RETRYABLE": "Bare mislykkede analyser kan prøves på nytt.",
+    "ANALYSIS_RETRY_FAILED": "Analysen kunne ikke prøves på nytt.",
+    "ANALYSIS_NOT_REANALYZABLE": "Bare fullførte analyser kan analyseres på nytt.",
+    "ANALYSIS_REANALYZE_FAILED": "Innholdet kunne ikke analyseres på nytt.",
+    "FEEDBACK_NOT_ALLOWED": "Du kan bare vurdere en fullført analyse.",
+    "FEEDBACK_ALREADY_SUBMITTED": "Du har allerede vurdert dette resultatet.",
+    "FEEDBACK_SAVE_FAILED": "Tilbakemeldingen kunne ikke lagres.",
+    "ANALYSIS_NOT_SHAREABLE": "Bare fullførte analyser kan deles.",
+    "SHARE_FAILED": "Delingslenken kunne ikke oppdateres.",
+    "PIN_FAILED": "Analysen kunne ikke festes eller løsnes.",
+    "SHARED_REPORT_NOT_FOUND": "Den delte rapporten finnes ikke eller er ikke lenger tilgjengelig.",
+    "HISTORY_FETCH_FAILED": "Analysehistorikken kunne ikke hentes.",
+    "HISTORY_DELETE_FAILED": "Analysehistorikken kunne ikke slettes.",
+    "DASHBOARD_FETCH_FAILED": "Oversikten kunne ikke hentes.",
+    "CONTACT_SEND_FAILED": "Meldingen kunne ikke sendes. Prøv igjen om litt.",
+    "PLAN_REQUIRED": "Denne funksjonen er tilgjengelig i Pro-planen.",
+    "ALLOWANCE_EXHAUSTED": "Du har brukt alle analysene denne måneden. De fornyes den 1., eller du kan gå over til Pro.",
+    "TEXT_TOO_LONG_FOR_PLAN": "Teksten er lengre enn planen din tillater.",
+    "ALREADY_SUBSCRIBED": "Du har allerede Pro-planen.",
+    "BILLING_ACCOUNT_NOT_FOUND": "Du har ikke noe abonnement ennå.",
+    "BILLING_UNAVAILABLE": "Fikk ikke kontakt med betalingssystemet. Prøv igjen.",
+    "BILLING_FETCH_FAILED": "Planen din kunne ikke hentes.",
+    "INVALID_WEBHOOK": "Webhook-signaturen er ikke gyldig.",
+    "VALIDATION": "Dataene som ble sendt, er ikke gyldige.",
+    "RATE_LIMIT": "For mange forespørsler. Prøv igjen om et minutt.",
+    "UNAUTHENTICATED": "Du er ikke logget inn. Logg inn på nytt.",
+    "INVALID_TOKEN": "Økten er ikke gyldig. Logg inn på nytt.",
+    "EXPIRED_TOKEN": "Økten er utløpt. Logg inn på nytt.",
+    "AUTH_MISCONFIGURED": "Innloggingen er ikke riktig satt opp. Kontakt oss hvis dette fortsetter."
+  },
+  "analysis": {
+    "noId": "Det ble ikke opprettet en gyldig analyse-ID.",
+    "metaNew": "Ny analyse",
+    "heading": "Før du deler det,<br></br><em>sjekk det</em>.",
+    "fileTooLarge": "Filen er for stor. Maksimal størrelse er {size}.",
+    "needFile": "Velg en fil først.",
+    "needUrl": "Skriv inn en nettadresse.",
+    "badUrl": "Skriv inn en gyldig lenke, for eksempel www.avis.no/helse/artikkel.",
+    "needText": "Skriv inn en tekst.",
+    "type": {
+      "text": "Tekst",
+      "url": "Lenke",
+      "file": "Fil"
+    },
+    "inputMethod": "Hvordan du legger inn innholdet",
+    "proPlan": "Pro-plan",
+    "submit": "Analyser troverdigheten",
+    "textLabel": "Lim inn teksten eller påstanden som skal sjekkes",
+    "textPlaceholder": "F.eks.: «Å drikke sitronvann på tom mage fjerner giftstoffer og forebygger kreft.»",
+    "textTooLong": "Teksten er lengre enn grensen på {max} tegn.",
+    "textTooLongFree": "Teksten er lengre enn grensen på {max} tegn i Gratis-planen.",
+    "urlLabel": "Skriv inn nettadressen til artikkelen",
+    "urlPlaceholder": "www.avis.no/helse/artikkel",
+    "urlHint": "Skriv et fullstendig domene, f.eks. avis.no",
+    "urlFree": "Gratis-planen analyserer de første {max} tegnene på siden.",
+    "filesLockedTitle": "Analyser filer med Pro",
+    "filesLockedText": "Last opp PDF-, TXT- eller MD-dokumenter og sjekk dem på samme måte som tekst. Tilgjengelig i Pro-planen.",
+    "fileReady": "<name>{file}</name> · klar til analyse",
+    "dropFile": "Dra en fil hit eller <b>bla gjennom</b>",
+    "fileTypes": "PDF-dokumenter eller ren tekst (.txt eller .md).",
+    "fileMax": "maks. {size}",
+    "pdfPreview": "Forhåndsvisning av PDF",
+    "exhaustedTitle": "Du har brukt opp analysene denne måneden",
+    "exhaustedFree": "De fornyes {date}, eller gå over til Pro for å fortsette nå.",
+    "exhausted": "Du har brukt alle analysene denne måneden. De fornyes {date}.",
+    "try": "Prøv:",
+    "example1Name": "C-vitamin og forkjølelse",
+    "example1": "Daglig inntak av C-vitamin i høye doser forhindrer forkjølelse fullstendig og styrker immunforsvaret uten noen risiko, ifølge en fersk studie.",
+    "example2Name": "Sol og D-vitamin",
+    "example2": "20 minutter i sola hver dag uten beskyttelse er nok til å få all D-vitaminen kroppen trenger.",
+    "metaDescription": "Resultatet av analysen, med samlet vurdering, poengsum, oversikt over kildene og forklaring på hver påstand.",
+    "hiddenTitle": "Analysen er ikke i den synlige historikken din",
+    "hiddenTitleDays": "Analysen er mer enn {days} dager gammel",
+    "hiddenText": "Ingenting er slettet: med Pro får du tilbake hele historikken.",
+    "hiddenTextDays": "Med Gratis-planen ser du analysene fra de siste {days} dagene. Ingenting er slettet: med Pro får du tilbake hele historikken.",
+    "pollError": "Ingen kontakt med serveren. Vi prøver igjen automatisk.",
+    "tabPending": "Analyserer…",
+    "tabFailed": "Analysen mislyktes",
+    "irreversible": "Dette kan ikke angres.",
+    "reanalyzeTitle": "Analysere innholdet på nytt?",
+    "reanalyzeText": "Det lages en ny rapport med den nyeste medisinske dokumentasjonen. Den erstatter det nåværende resultatet, og dette kan ikke angres.",
+    "reanalyzeNoneLeft": "Du har ingen analyser igjen denne måneden. De fornyes {date}.",
+    "reanalyzeUsesOne": "{count, plural, one {Dette bruker den siste analysen du har igjen denne måneden.} other {Dette bruker én av de # analysene du har igjen denne måneden.}}",
+    "errorTitle": "Analysen kunne ikke hentes",
+    "errorText": "Vi kunne ikke hente analysen. Det kan være et midlertidig tilkoblingsproblem. Prøv igjen.",
+    "backToHistory": "Tilbake til historikken",
+    "loading": "Henter analysen…"
+  },
+  "appNotFound": {
+    "noData": "Ingen data",
+    "title": "Det er ingenting å analysere på denne adressen",
+    "text": "Siden du åpnet, finnes ikke, er flyttet, eller lenken ble ikke kopiert i sin helhet.",
+    "analyze": "Analyser innhold",
+    "myAnalyses": "Se analysene mine",
+    "footer": "Feil 404 · Ikke funnet"
+  },
+  "history": {
+    "eyebrow": "Historikk",
+    "metaTitle": "Analysehistorikk",
+    "metaDescription": "Se analysehistorikken din i VeriTrust, med detaljer og resultat for hver analyse.",
+    "title": "Tidligere analyser",
+    "subtitle": "Se gjennom, filtrer og administrer tidligere troverdighetsrapporter.",
+    "windowNote": "Viser de siste {days} dagene. Full historikk, søk, filtre etter type, status, dato og vurdering, sortering og CSV-eksport er en del av Pro-planen.",
+    "emptyEyebrow": "Tom historikk",
+    "emptyTitle": "Du har ikke analysert noe ennå",
+    "emptyLead": "Når du sjekker ditt første innhold, vises troverdighetsrapporten her, klar til å leses, filtreres og eksporteres.",
+    "analyzeFirst": "Analyser mitt første innhold",
+    "seeSample": "Se en eksempelrapport",
+    "exportLocked": "CSV-eksport er en funksjon i Pro-planen",
+    "export": "Eksporter alt",
+    "exporting": "Eksporterer…",
+    "exportFailed": "Historikken kunne ikke eksporteres. Prøv igjen.",
+    "exportOnlyDone": "Bare fullførte analyser eksporteres",
+    "count": "{count, plural, one {<b>#</b> analyse} other {<b>#</b> analyser}}",
+    "countMatching": "{count, plural, one {<b>#</b> analyse samsvarer} other {<b>#</b> analyser samsvarer}}",
+    "noneMatch": "Ingen analyser samsvarer",
+    "clearFilters": "Fjern filtre",
+    "errorEyebrow": "Tilkoblingsfeil",
+    "errorTitle": "Historikken din kunne ikke hentes",
+    "errorLead": "Vi kunne ikke hente de lagrede rapportene akkurat nå. Analysene dine er fortsatt <b>trygge</b>. Det er bare et midlertidig tilkoblingsproblem.",
+    "goToNew": "Gå til ny analyse",
+    "errorService": "Historikktjenesten svarte ikke",
+    "loading": "Henter historikken din…",
+    "loadingAnalyses": "Henter analyser…",
+    "search": "Søk etter tittel eller kilde…",
+    "filterType": "Filtrer etter type",
+    "filterStatus": "Filtrer etter status",
+    "filterDate": "Filtrer etter periode",
+    "filterPinned": "Filtrer etter festede",
+    "sort": "Sorter",
+    "allTypes": "Alle typer",
+    "allStatuses": "Alle statuser",
+    "allDates": "Hele perioden",
+    "lastDays": "Siste {days} dager",
+    "pinnedAll": "Festet og ikke festet",
+    "pinned": "Festet",
+    "unpinned": "Ikke festet",
+    "sortBy": {
+      "recent": "Nyeste først",
+      "oldest": "Eldste først",
+      "credibility_high": "Høyest troverdighet",
+      "credibility_low": "Lavest troverdighet"
+    },
+    "pageEmpty": "Denne siden har ingen analyser lenger",
+    "pageEmptyMatching": "Analysene som samsvarer, er på tidligere sider.",
+    "pageEmptyText": "Analysene dine er på tidligere sider.",
+    "lastPage": "Gå til siste side",
+    "noResults": "Ingen treff",
+    "noResultsText": "Ingen analyser samsvarer med de valgte filtrene.",
+    "emptyText": "Når du sjekker ditt første medisinske innhold, vises rapportene her.",
+    "stage": {
+      "preparing": "Klargjør innholdet",
+      "extractor": "Henter ut påstander",
+      "translator": "Oversetter til klinisk engelsk",
+      "investigator": "Søker etter dokumentasjon",
+      "health_expert": "Vurderer og skriver"
+    },
+    "source": {
+      "file": "Opplastet fil",
+      "text": "Limt inn tekst"
+    },
+    "sourceLine": "Kilde: <b>{source}</b>",
+    "credibility": "Troverdighet: {score}/100",
+    "coverage": "{percent} dekning",
+    "mcpTitle": "Analyse startet fra en KI-assistent koblet til via MCP",
+    "sharedTitle": "Rapporten har en aktiv offentlig lenke",
+    "shared": "Delt",
+    "seeStatus": "Se status",
+    "seeDetail": "Se detaljer",
+    "seeReport": "Se rapport",
+    "pinAnalysis": "Fest analysen",
+    "unpinAnalysis": "Løsne analysen",
+    "deleteAnalysis": "Slett analysen",
+    "showing": "Viser {from}–{to} av {total}",
+    "previousPage": "Forrige side",
+    "nextPage": "Neste side"
+  },
+  "verdictPlural": {
+    "all": "Analyser totalt",
+    "real": "Sanne",
+    "uncertain": "Usikre",
+    "mixed": "Delvis usanne",
+    "fake": "Usanne"
+  },
+  "dashboard": {
+    "eyebrow": "Overblikk",
+    "title": "Oversikt",
+    "subtitle": "Aktivitet, troverdighet og risikoer i alle analysene dine.",
+    "lockedTitle": "Oversikten er en del av Pro-planen",
+    "lockedText": "Følg antall analyser, andelen pålitelig innhold, de vanligste kildene og domenene og varsler om lav troverdighet.",
+    "rangeFailed": "Tallene for perioden kunne ikke hentes",
+    "rangeFailedText": "Det var et midlertidig problem med beregningen. Velg en annen periode eller prøv igjen.",
+    "volume": "Omfang og risiko",
+    "total": "Analyser totalt",
+    "totalSub": "totalt",
+    "totalHint": "Totalt antall fullførte analyser.",
+    "alerts": "Varsler funnet",
+    "alertsSub": "usanne eller delvis usanne",
+    "alertsHint": "Totalt antall analyser vurdert som «usant» eller «delvis usant» (de inneholder usanne påstander).",
+    "quality": "Kvaliteten på dokumentasjonen",
+    "reliable": "Andel pålitelig",
+    "reliableSub": "vurdert som «sant»",
+    "reliableHint": "Andelen fullførte analyser som er vurdert som «sant».",
+    "average": "Gjennomsnittlig troverdighet",
+    "averageSub": "bare sanne og usanne",
+    "averageHint": "Gjennomsnittlig troverdighet for innholdet ditt (0 = usant, 100 = sant), for analyser vurdert som sant eller usant.",
+    "coverage": "Dekning i dokumentasjonen",
+    "coverageSub": "gjennomsnitt med litteratur",
+    "coverageHint": "Gjennomsnittlig andel påstander med relevant biomedisinsk litteratur i de fullførte analysene.",
+    "trend": "Trend ({days} dager)",
+    "trendText": "Antall analyser per dag og gjennomsnittlig troverdighet i perioden.",
+    "trendVolume": "Antall",
+    "trendCredibility": "Troverdighet",
+    "trendEmpty": "Ingen trenddata ennå.",
+    "trendLabel": "Analysetrend",
+    "dateRange": "Periode",
+    "rangeShort": "{days} d",
+    "howCalculated": "Slik beregnes det: {label}",
+    "week": "uke",
+    "errorEyebrow": "Feil ved henting av tallene",
+    "errorTitle": "Oversikten din kunne ikke hentes",
+    "errorLead": "Vi kunne ikke beregne tallene dine akkurat nå. Analysene dine er fortsatt <b>trygge</b>. Det er bare et midlertidig tilkoblingsproblem.",
+    "errorService": "Statistikktjenesten svarte ikke",
+    "loading": "Beregner tallene dine…",
+    "emptyEyebrow": "Ingen data ennå",
+    "emptyTitle": "Det er ingenting å måle ennå",
+    "emptyText": "Oversikten fylles med den første analysen din. Etter hvert som du sjekker innhold, ser du antall, andel pålitelig og varsler om lav troverdighet her.",
+    "seeDemo": "Se en demonstrasjon",
+    "recentAlerts": "Nylige varsler",
+    "recentAlertsText": "De siste analysene der usanne påstander ble funnet.",
+    "alertCount": "{count, plural, one {# varsel} other {# varsler}}",
+    "noAlerts": "Ingen varsler nå.",
+    "seeFake": "Se usanne",
+    "seeMixed": "Se delvis usanne",
+    "sources": "Kilder",
+    "sourcesText": "Fordeling etter type innhold.",
+    "analysisCount": "{count, plural, one {# analyse} other {# analyser}}",
+    "verdicts": "Fordeling av vurderinger",
+    "verdictsText": "De fullførte analysene dine etter vurdering.",
+    "domains": "Vanlige domener",
+    "domainsText": "Lenkene du analyserer oftest.",
+    "noDomains": "Ingen domener ennå.",
+    "noDomainScore": "Ingen troverdighet: ingen av analysene er sanne eller usanne"
+  },
+  "planName": {
+    "free": "Gratis",
+    "pro": "Pro"
+  },
+  "planFeatures": {
+    "free": {
+      "count": "10 analyser i måneden",
+      "length": "Tekster på opptil 3 000 tegn",
+      "types": "Sjekk tekster og lenker",
+      "history": "Historikk for de siste 30 dagene",
+      "models": "De samme modellene og kildene som Pro"
+    },
+    "pro": {
+      "count": "300 analyser i måneden",
+      "length": "Tekster på opptil 10 000 tegn",
+      "types": "Sjekk innholdet i filer",
+      "history": "Full historikk med søk, filtre og oversikt",
+      "pdf": "Last ned rapporter som PDF",
+      "csv": "CSV-eksport",
+      "share": "Offentlige lenker for å dele rapporter",
+      "mcp": "Bruk det fra KI-assistenter (MCP)"
+    }
+  },
+  "account": {
+    "eyebrow": "Data",
+    "subtitle": "Se kontoen din og administrer personopplysningene dine. Du har full kontroll over informasjonen VeriTrust lagrer om deg.",
+    "metaDescription": "Se VeriTrust-kontoen din, eksporter analysehistorikken og administrer personopplysningene dine.",
+    "exportFailed": "Dataene dine kunne ikke eksporteres. Prøv igjen.",
+    "errorTitle": "Kontoen din kunne ikke hentes",
+    "errorText": "Det var et midlertidig problem med å hente kontoen. Prøv igjen.",
+    "summary": {
+      "title": "Kontosammendrag",
+      "text": "Profilen din slik VeriTrust kjenner den. Bare lesing.",
+      "edit": "Rediger fra kontoen din",
+      "since": "Medlem siden",
+      "lastDays": "Analyser (siste {days} dager)"
+    },
+    "danger": {
+      "title": "Faresone",
+      "text": "Slett <b>alle</b> analysene og rapportene dine for godt. Dette kan ikke angres og påvirker ikke resten av kontoen.",
+      "deletedAll": "Alle analysene dine er slettet. Aktiviteten din er nå tom.",
+      "deleted": "{count, plural, one {{number} analyse er slettet.} other {{number} analyser er slettet.}} Aktiviteten din er nå tom.",
+      "nothing": "Du har ingen aktivitet å slette.",
+      "willDeleteAll": "Alle analysene dine slettes for godt, også de planen din ikke viser i historikken.",
+      "willDelete": "{count, plural, one {{number} analyse slettes for godt.} other {{number} analyser slettes for godt.}}",
+      "button": "Slett all aktiviteten min"
+    },
+    "deleteAll": {
+      "phrase": "SLETT",
+      "title": "Slette all aktiviteten din?",
+      "textAll": "<b>Alle analysene dine</b> og alle rapportene slettes for godt. Dette kan ikke angres.",
+      "text": "{count, plural, one {<b>{number} analyse</b> og rapporten slettes for godt.} other {<b>{number} analyser</b> og alle rapportene slettes for godt.}} Dette kan ikke angres.",
+      "type": "Skriv <b>{phrase}</b> for å bekrefte",
+      "typeLabel": "Skriv {phrase} for å bekrefte at alt skal slettes",
+      "confirming": "Sletter…",
+      "confirm": "Slett alt"
+    },
+    "export": {
+      "title": "Eksporter dataene dine",
+      "text": "Last ned hele analysehistorikken som en CSV-fil: hver vurdering, troverdighetspoengsummen, kildene som ble brukt, og datoen.",
+      "note": "Filen lages med en gang og lastes ned til enheten din. Den deles ikke med tredjeparter.",
+      "button": "Eksporter alle dataene mine",
+      "empty": "Du har ingen analyser å eksportere ennå. Sjekk ditt første innhold for å komme i gang."
+    },
+    "theme": {
+      "title": "Utseende",
+      "text": "«System» bruker temaet på enheten din. Vi lagrer valget i kontoen, så det gjelder på alle enhetene dine.",
+      "system": "System",
+      "light": "Lyst",
+      "dark": "Mørkt",
+      "saveFailed": "Temaet kunne ikke lagres i kontoen. Prøv igjen."
+    },
+    "language": {
+      "text": "Appen bruker dette språket på alle enhetene dine. Analyserapportene skrives alltid på spansk.",
+      "saveFailed": "Språket kunne ikke lagres i kontoen. Prøv igjen."
+    },
+    "plan": {
+      "title": "Planen din",
+      "usage": "{used} av {total} analyser brukt denne måneden · fornyes {date}",
+      "monthly": "Månedlig",
+      "yearly": "Årlig",
+      "perMonth": "{price} / måned",
+      "perYear": "{price} / år",
+      "billedMonthly": "Månedlig fakturering",
+      "billedYearly": "Årlig fakturering",
+      "cancelled": "Du forlot betalingen uten å abonnere. Ingenting er belastet.",
+      "activated": "Nå har du Pro-planen! Takk for at du abonnerer.",
+      "slow": "Pro-planen din er ikke aktiv ennå. Det kan ta noen minutter. Last inn siden på nytt senere, og skriv til oss hvis ingenting endrer seg.",
+      "activating": "Aktiverer Pro-planen din…",
+      "withPro": "Med Pro får du:",
+      "interval": "Faktureringsperiode",
+      "terms": "Mva. inkludert. Avslutt når du vil: du beholder Pro til den betalte perioden er over.",
+      "pastDue": "Vi kunne ikke belaste abonnementet. Oppdater betalingsmåten din.",
+      "period": "Periode",
+      "cancellation": "Avslutning",
+      "cancelsOn": "Avsluttes {date}",
+      "nextRenewal": "Neste fornyelse",
+      "portal": "Bytt periode, oppdater kortet, last ned fakturaer eller avslutt fra betalingsportalen.",
+      "manage": "Administrer abonnementet"
+    },
+    "mcp": {
+      "title": "Koble til KI-assistenten din",
+      "address": "Serveradresse",
+      "tools": "Verktøy den tilbyr",
+      "tool": {
+        "verify_claim": "Sjekker en tekst eller lenke og gir vurderingen, påstandene og kildene.",
+        "get_verification": "Henter resultatet av en sjekk som fortsatt pågår.",
+        "search_evidence": "Søker etter dokumentasjon om påstandene i en tekst, uten å gi en vurdering.",
+        "get_evidence": "Henter resultatet av et pågående søk etter dokumentasjon."
+      },
+      "quota": "Hver sjekk eller hvert søk etter dokumentasjon teller som én analyse av månedskvoten, og sjekkene vises i historikken din.",
+      "locked": "Å koble til assistenten er en funksjon i Pro-planen. <a>Se Pro-planen</a>",
+      "claudeName": "Claude (nett og skrivebord)",
+      "claude": {
+        "open": "Åpne <b>Customize → Connectors</b>, trykk på <b>+ Add</b> og velg <b>Add custom connector</b>.",
+        "paste": "Skriv navnet «VeriTrust», lim inn serveradressen og bekreft.",
+        "signIn": "Logg inn med VeriTrust-kontoen når du blir bedt om det. Slå deretter på koblingen i hver chat med knappen <b>+</b> → <b>Connectors</b>."
+      },
+      "chatgpt": {
+        "open": "Trykk på <b>+</b> i <b>Plugins</b> og velg <b>Add custom MCP server</b>. Valget er kanskje ikke tilgjengelig i din ChatGPT-plan.",
+        "paste": "Lim inn serveradressen som <em>Server URL</em> og velg <b>OAuth</b>-autentisering.",
+        "signIn": "Opprett pluginen, installer den og logg inn med VeriTrust-kontoen din."
+      },
+      "claudeCode": {
+        "run": "Kjør <command></command>",
+        "signIn": "Skriv <command></command> i Claude Code, velg VeriTrust og logg inn med kontoen din i nettleseren."
+      },
+      "cursor": {
+        "add": "Legg til serveren i filen <file></file>: <code></code>",
+        "signIn": "Koble til VeriTrust i MCP-innstillingene i Cursor og logg inn med kontoen din i nettleseren."
+      },
+      "grok": {
+        "open": "Åpne <b>grok.com/connectors</b>, opprett en ny kobling og velg alternativet <em>Custom</em>.",
+        "signIn": "Lim inn serveradressen og logg inn med VeriTrust-kontoen din."
+      },
+      "text": "Sjekk medisinske påstander fra Claude, ChatGPT, Cursor eller Grok uten å forlate samtalen."
+    }
+  },
+  "help": {
+    "metaTitle": "Hjelpesenter",
+    "metaDescription": "Hjelpesenteret til VeriTrust med brukerveiledning, vanlige spørsmål og støtte.",
+    "title": "Hva kan vi hjelpe deg med?",
+    "intro": "Veiledninger, kilder og svar som hjelper deg å sjekke medisinsk informasjon.",
+    "explore": "Utforsk",
+    "categoriesTitle": "Utforsk etter kategori",
+    "categoriesText": "Seks områder som dekker alt fra din første analyse til fakturering.",
+    "articleCount": "{count, plural, one {# artikkel} other {# artikler}}",
+    "articles": "Artikler",
+    "catalogTitle": "Veiledninger i hjelpesenteret",
+    "catalogText": "Alle artiklene etter kategori, med trinn, kriterier og feilsøking.",
+    "start": "Kom i gang",
+    "stepsTitle": "Din første analyse i 3 trinn",
+    "stepsText": "Slik arbeider systemet av agenter med innholdet ditt.",
+    "faqEyebrow": "Spørsmål",
+    "faqTitle": "Vanlige spørsmål",
+    "faqText": "Det vi oftest får spørsmål om: bruk, personvern og rapporter.",
+    "contactTitle": "Finner du ikke det du leter etter?",
+    "contactText": "Teamet vårt svarer innen 24 arbeidstimer. Skriv til oss eller avtal et møte.",
+    "contactSupport": "Kontakt støtte",
+    "bookDemo": "Avtal demo",
+    "category": {
+      "primeros-pasos": {
+        "title": "Første steg",
+        "text": "Start din første analyse på under ett minutt."
+      },
+      "leer-informe": {
+        "title": "Slik leser du en rapport",
+        "text": "Poengsum, påstander, vurderinger og kilder."
+      },
+      "fuentes-metodologia": {
+        "title": "Kilder og metode",
+        "text": "PubMed, Europe PMC, openFDA og CIMA: slik sjekker vi hver opplysning."
+      },
+      "cuenta-planes": {
+        "title": "Konto og planer",
+        "text": "Kontoen din, bruksgrenser og planer."
+      },
+      "privacidad-datos": {
+        "title": "Personvern og data",
+        "text": "Slik behandler og beskytter vi innholdet ditt."
+      },
+      "solucion-problemas": {
+        "title": "Feilsøking",
+        "text": "Vanlige feil og hvordan du løser dem."
+      }
+    },
+    "step": {
+      "content": {
+        "title": "Legg inn innholdet",
+        "text": "Lim inn en tekst, skriv inn en lenke eller last opp et dokument (PDF, TXT eller MD). Uttrekkeren leser innholdet.",
+        "tags": "Tekst, Lenke, Fil"
+      },
+      "check": {
+        "title": "Agentene sjekker",
+        "text": "Uttrekkeren finner påstandene, Oversetteren gjør kliniske begreper ensartet, Granskeren søker etter biomedisinsk dokumentasjon og vurderer hver kilde, og Eksperten forklarer vurderingen.",
+        "tags": "Uttrekker, Oversetter, Gransker, Ekspert"
+      },
+      "read": {
+        "title": "Les rapporten",
+        "text": "Få en forklart troverdighetspoengsum, påstand for påstand og med kilder.",
+        "tags": "Poengsum, Påstander, Kilder"
+      }
+    },
+    "topic": {
+      "use": "Bruk",
+      "privacy": "Personvern",
+      "report": "Rapport"
+    },
+    "faq": {
+      "advice": {
+        "q": "Erstatter VeriTrust medisinske råd?",
+        "a": "Nei. VeriTrust er et veiledende verktøy som vurderer hvor troverdig informasjon er. Det <b>erstatter ikke</b> diagnose eller råd fra helsepersonell."
+      },
+      "stored": {
+        "q": "Lagres innholdet jeg analyserer?",
+        "a": "Ja, det ligger i historikken til du sletter det, og <b>brukes ikke til å trene modeller</b>. Du kan slette én analyse fra «Tidligere analyser», eller all aktivitet fra «Konto og plan»."
+      },
+      "score": {
+        "q": "Hvordan beregnes troverdighetspoengsummen?",
+        "a": "Hver påstand sammenlignes med biomedisinsk litteratur: kildene som støtter eller motsier den, avgjør vurderingen. Poengsummen fra 0 til 100 kommer fra analysens vurdering og hvor sikker den er (nær 100 sant, nær 0 usant), og dempes når det er lite dokumentasjon. Usikre eller delvis usanne analyser har ingen poengsum: rapporten teller i stedet hvor mange påstander som er usanne eller ikke kunne bekreftes."
+      },
+      "time": {
+        "q": "Hvor lang tid tar en analyse?",
+        "a": "En analyse tar vanligvis under ett minutt. Lange tekster med mange påstander, eller tekster som står i kø, kan ta noen minutter."
+      },
+      "images": {
+        "q": "Kan jeg analysere bilder eller skjermbilder?",
+        "a": "Vi støtter ikke bilder eller skjermbilder som fil ennå. Gyldige formater er <b>PDF, TXT og MD</b> (opptil 10 MB). Har du et skjermbilde, kopier teksten og lim den inn."
+      },
+      "counts": {
+        "q": "Hva betyr kildetellingen for hver påstand?",
+        "a": "Hver påstand viser hvor mange av kildene som er imot, for eller ikke entydige. Kilder som ikke kunne vurderes, er merket. Bare kilder for og imot avgjør vurderingen. Er en påstand usikker fordi vi mangler kilder, eller fordi de ikke er entydige eller motsier hverandre, står det i rapporten."
+      }
+    },
+    "article": {
+      "mi-primer-analisis": {
+        "title": "Min første analyse",
+        "text": "Lim inn en medisinsk påstand, legg til en lenke eller last opp et dokument, sjekk at innholdet er lesbart, og start analysen fra hovedvisningen.",
+        "tags": "Start, Tekst, Lenke"
+      },
+      "elegir-texto-enlace-archivo": {
+        "title": "Velge tekst, lenke eller fil",
+        "text": "Bruk innlimt tekst for korte meldinger, lenker for offentlige artikler og filer når du skal analysere hele dokumenter.",
+        "tags": "Tekst, URL, Fil"
+      },
+      "preparar-documentos-largos": {
+        "title": "Forberede lange dokumenter",
+        "text": "De første 10 000 tegnene analyseres, og det søkes etter kilder for opptil 8 påstander per analyse. Del lange rapporter i deler, og unngå å blande flere medisinske temaer.",
+        "tags": "PDF, TXT, Format"
+      },
+      "analisis-pendiente": {
+        "title": "Hva skjer mens analysen pågår",
+        "text": "Analysen står i kø mens agentene henter ut påstander, gjør språket ensartet og sammenligner dokumentasjonen før resultatet lagres.",
+        "tags": "Pågår, Kø, Prosess"
+      },
+      "estado-de-un-analisis": {
+        "title": "Forstå statusen til en analyse",
+        "text": "Pågår betyr at arbeidet fortsatt er i gang, fullført viser den ferdige rapporten, og mislykket betyr at du bør se på innholdet eller prøve igjen.",
+        "tags": "Status, Rapport, Feil"
+      },
+      "guardar-resultados-anteriores": {
+        "title": "Lagre og se tidligere resultater",
+        "text": "Bruk historikken til å finne tidligere analyser, filtrere etter opphav, sortere etter poengsum og slette det du ikke trenger.",
+        "tags": "Historikk, Filtre, Slett"
+      },
+      "leer-la-puntuacion": {
+        "title": "Lese poengsummen",
+        "text": "Poengsummen oppsummerer hvor troverdig innholdet er fra 0 til 100, og må leses sammen med vurderingen og kildene til hver påstand. Usikre eller delvis usanne rapporter har ingen poengsum: de viser hvor mange påstander som er usanne eller ubekreftede.",
+        "tags": "Poengsum, Troverdighet, Rapport"
+      },
+      "veredicto-verdadera-falsa": {
+        "title": "Forstå vurderingen sant eller usant",
+        "text": "Vurderingen viser hovedretningen i dokumentasjonen. Blander teksten usanne og støttede påstander, er den «delvis usant». Les «Kort oppsummert» og «Hvorfor» for hver påstand når det finnes nyanser.",
+        "tags": "Vurdering, Dokumentasjon, Kontekst"
+      },
+      "nivel-de-confianza": {
+        "title": "Kilder for hver påstand",
+        "text": "Hver påstand viser hvor mange kilder som er imot, for, ikke entydige eller ikke vurdert, og hver kilde oppgir studietype. Dekningen sier hvor mange påstander som har kilder. Ingen av delene måler studiekvalitet eller medisinsk alvor.",
+        "tags": "Kilder, Studietype, Risiko"
+      },
+      "afirmaciones-detectadas": {
+        "title": "Påstander som ble funnet",
+        "text": "Hver påstand vurderes for seg for å skille opplysninger som kan sjekkes, fra meninger, generelle råd og setninger uten medisinsk innhold som kan sjekkes.",
+        "tags": "Påstander, Uttrekker, Detalj"
+      },
+      "explicacion-recomendaciones": {
+        "title": "Kort oppsummert og hvorfor",
+        "text": "«Kort oppsummert» sier i få setninger hva kildene sier, med nummer som åpner referansen, og «Hvorfor» forklarer vurderingen av hver påstand.",
+        "tags": "Sammendrag, Kilder, Forklaring"
+      },
+      "fuentes-medicas": {
+        "title": "Medisinske kilder",
+        "text": "Hver påstand søkes opp i PubMed og Europe PMC, og også i openFDA og CIMA (AEMPS, det spanske legemiddelverket) når den nevner et legemiddel. Rapporten lenker til hver kilde.",
+        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+      },
+      "seleccion-de-evidencia": {
+        "title": "Slik velger vi dokumentasjon",
+        "text": "For hver påstand hentes opptil 3 treff fra hver kilde. En KI-modell vurderer om hvert treff støtter den, motsier den eller ikke er entydig, og forkaster dem som ikke handler om den. En fast regel avgjør vurderingen, uten å vekte studiekvalitet. Er dokumentasjonen for svak, blir den «Usikkert». En tekst er bare «Sant» hvis alle påstandene er det: kunne én ikke sjekkes, er teksten «Usikkert».",
+        "tags": "Metode, Dokumentasjon, Vurdering"
+      },
+      "actualizacion-referencias": {
+        "title": "Oppdaterte referanser",
+        "text": "Resultatene kan endre seg når det kommer nye retningslinjer eller studier. Gjenta analysen hvis innholdet bygger på helt ny dokumentasjon.",
+        "tags": "Oppdatering, Retningslinjer, Studier"
+      },
+      "limites-metodologicos": {
+        "title": "Metodens begrensninger",
+        "text": "Verktøyet stiller ikke diagnoser og erstatter ikke helsehjelp. Det kan ta feil, særlig ved påstander med nektelse, og svarer «Usikkert» når faglitteraturen ikke dekker temaet, slik det er med mange folkelige myter.",
+        "tags": "Begrensninger, Diagnose, Kontekst"
+      },
+      "crear-configurar-cuenta": {
+        "title": "Opprette og sette opp konto",
+        "text": "Registrer deg og bekreft e-postadressen. Analysene og historikken hører til kontoen din, og bare du kan se dem, unntatt det du deler med en offentlig lenke.",
+        "tags": "Konto, Profil, Tilgang"
+      },
+      "uso-en-equipo": {
+        "title": "Bruke VeriTrust i team",
+        "text": "Teamkontoer er ikke tilgjengelige ennå: hver person bruker sin egen konto og historikk. Vil du prøve VeriTrust med redaksjonen, trykk på «Avtal demo».",
+        "tags": "Team, Konto, Demo"
+      },
+      "limites-de-uso": {
+        "title": "Bruksgrenser",
+        "text": "Du kan starte opptil 5 analyser i minuttet. Går du over, vent litt og prøv igjen. Innlimte tekster kan ha 3 000 tegn i Gratis og 10 000 i Pro, og fra en lenke analyseres like mange av de første tegnene. Filer, bare i Pro, kan være opptil 10 MB.",
+        "tags": "Grenser, Bruk, Størrelse"
+      },
+      "planes-de-pago": {
+        "title": "Betalte planer",
+        "text": "Gratis gir 10 analyser i måneden av tekster og lenker og 30 dagers historikk. Pro koster 29 € i måneden eller 290 € i året, inkludert mva., og gir 300 analyser i måneden, filer, full historikk med oversikt, PDF, CSV, offentlige lenker og MCP. Abonner fra «Konto og plan». Team-planen er fortsatt i tidlig tilgang.",
+        "tags": "Plan, Pro, Team"
+      },
+      "analisis-del-mes": {
+        "title": "Månedens analyser",
+        "text": "Hver analyse som fullføres, teller, også hver «Analyser på nytt». Mislykkede teller ikke, og et nytt forsøk teller bare hvis det lykkes. Telleren fornyes den 1. hver måned kl. 00:00, Madrid-tid, og vises i sidemenyen.",
+        "tags": "Plan, Grenser, Fornyelse"
+      },
+      "cambiar-cancelar-suscripcion": {
+        "title": "Endre eller avslutte abonnementet",
+        "text": "Trykk på «Administrer abonnementet» i «Konto og plan» for å åpne betalingsportalen: bytt mellom månedlig og årlig betaling, oppdater kortet eller avslutt. Avslutter du, beholder du Pro ut den betalte perioden og går så over til Gratis uten å miste analyser.",
+        "tags": "Abonnement, Avslutt, Betaling"
+      },
+      "facturas": {
+        "title": "Fakturaer",
+        "text": "Hver betaling gir en faktura med spesifisert mva. Last dem ned fra betalingsportalen («Konto og plan» › «Administrer abonnementet»). Oppga du skattenummer da du abonnerte, står det på fakturaen.",
+        "tags": "Fakturaer, Mva., Skattenummer"
+      },
+      "conectar-asistente-ia": {
+        "title": "Koble til KI-assistenten (MCP)",
+        "text": "Med Pro kan du bruke VeriTrust fra Claude, ChatGPT, Claude Code, Cursor eller Grok. I «Konto og plan» viser kortet «Koble til KI-assistenten din» serveradressen og trinnene. Hver sjekk eller hvert søk etter dokumentasjon teller som én analyse av månedskvoten, og sjekkene vises i historikken.",
+        "tags": "MCP, Pro, Assistenter"
+      },
+      "cerrar-cuenta": {
+        "title": "Avslutte kontoen",
+        "text": "Last ned det du vil beholde med «Eksporter alle dataene mine» i «Konto og plan». Åpne så profilmenyen, gå til kontoadministrasjon og slett kontoen: analyser, tilbakemeldinger og bruksdata slettes, og et eventuelt Pro-abonnement avsluttes. Du trenger ikke skrive til oss.",
+        "tags": "Konto, Avslutning, Data"
+      },
+      "contenido-retencion": {
+        "title": "Analysert innhold og lagring",
+        "text": "For å lage rapporten sendes innholdet til KI-leverandøren vår (Mistral AI), som ikke bruker det til å trene modeller. PubMed, Europe PMC, openFDA og CIMA får bare søkeordene. Analysen ligger i historikken til du sletter den.",
+        "tags": "Lagring, Historikk, Personvern"
+      },
+      "eliminar-analisis": {
+        "title": "Slette analyser",
+        "text": "Fra historikken kan du slette analyser du ikke trenger. Bekreft bare når du ikke skal bruke resultatet igjen.",
+        "tags": "Slett, Historikk, Data"
+      },
+      "datos-sensibles": {
+        "title": "Beskytte sensitive data",
+        "text": "Unngå unødvendige personopplysninger, og anonymiser kliniske tilfeller før analyse når du arbeider med sensitive data.",
+        "tags": "Anonymisering, Data, Sikkerhet"
+      },
+      "analisis-lento": {
+        "title": "Analysen tar lengre tid enn ventet",
+        "text": "Lange tekster, dokumenter med mange påstander eller lang kø kan forsinke resultatet. Vent noen minutter før du prøver igjen.",
+        "tags": "Pågår, Tid, Kø"
+      },
+      "enlace-no-legible": {
+        "title": "En lenke kan ikke leses",
+        "text": "Noen nettsteder blokkerer uthenting eller krever innlogging. Kopier den aktuelle teksten eller last opp et dokument hvis lenken ikke virker.",
+        "tags": "URL, Uthenting, Tilgang"
+      },
+      "archivo-no-soportado": {
+        "title": "Filen støttes ikke",
+        "text": "Sjekk at filen er PDF, TXT eller MD og ikke er større enn tillatt, før du laster den opp igjen.",
+        "tags": "Fil, Format, Opplasting"
+      },
+      "baja-confianza": {
+        "title": "Usikre påstander",
+        "text": "En påstand er usikker når vi mangler kilder, eller når de ikke er entydige eller motsier hverandre. Det skjer ofte med vage påstander eller helt nye temaer. Legg til kontekst og gjenta analysen.",
+        "tags": "Usikker, Dokumentasjon, Kontekst"
+      },
+      "falsos-positivos": {
+        "title": "Falske positive",
+        "text": "Blir en riktig påstand merket som usann, sjekk om det manglet kontekst, var ironi eller om teksten blandet flere påstander.",
+        "tags": "Vurdering, Kontekst, Gjennomgang"
+      },
+      "errores-autenticacion": {
+        "title": "Innloggingsfeil",
+        "text": "Logg ut og inn igjen, og sjekk at kontoen fortsatt er aktiv hvis appen viser feil når beskyttede data hentes.",
+        "tags": "Tilgang, Økt, Konto"
+      },
+      "limite-tamano": {
+        "title": "Størrelsesgrense",
+        "text": "Kort ned innholdet til de viktige delene eller del opp dokumentet hvis du får en feil om størrelse, lengde eller opplasting.",
+        "tags": "Grense, Dokument, Opplasting"
+      },
+      "contactar-soporte-contexto": {
+        "title": "Kontakte støtte med kontekst",
+        "text": "Oppgi type innhold, omtrentlig tidspunkt, statusen som vises, og feilmeldingen, så støtte raskt kan undersøke saken.",
+        "tags": "Støtte, Feil, Kontekst"
+      }
+    }
+  },
+  "helpSearch": {
+    "searchLabel": "Søk i hjelpesenteret",
+    "searchPlaceholder": "Søk i veiledninger, spørsmål og kilder…",
+    "search": "Søk",
+    "kindArticle": "Artikkel",
+    "kindFaq": "FAQ",
+    "noResults": "Ingen treff på «{query}».",
+    "popular": "Populært:"
+  },
+  "home": {
+    "hero": {
+      "title": "Verktøyet som avslører medisinsk feilinformasjon, <em>drevet av KI</em>",
+      "intro": "Sjekk grundig om en medisinsk tekst stemmer. Systemet vårt analyserer hver påstand og lager en rapport som bygger på vitenskapelige kilder.",
+      "demo": "Be om en demo",
+      "analyze": "Analyser gratis"
+    },
+    "imageLabel": "Troverdighetsrapport fra VeriTrust med 29 av 100 poeng og vurderingen Usant",
+    "sourcesLabel": "Medisinske kilder",
+    "sourcesTitle": "Vi søker etter dokumentasjon for hver påstand i",
+    "appDescription": "Verktøy som avslører medisinsk feilinformasjon. Et KI-system med flere agenter undersøker medisinske tekster, lenker og dokumenter og sjekker hver påstand mot vitenskapelig litteratur.",
+    "capability1": "Medisinsk analyse påstand for påstand",
+    "capability2": "Analyse av tekster, lenker og PDF-, TXT- og MD-filer",
+    "capability3": "Søk i vitenskapelig litteratur (PubMed, Europe PMC)",
+    "capability4": "Oppslag i legemiddelinformasjon (openFDA, CIMA)",
+    "features": {
+      "eyebrow": "Funksjoner",
+      "title": "Alt du trenger for å faktasjekke grundig",
+      "intro": "Laget for team som ikke har råd til å publisere eller spre en helsemyte.",
+      "sources": {
+        "title": "Vitenskapelige kilder oppgitt",
+        "text": "Hver påstand sjekkes mot artikler fra PubMed og Europe PMC og offisiell legemiddelinformasjon, og rapporten lenker til hver kilde."
+      },
+      "audit": {
+        "title": "Etterprøvbart, påstand for påstand",
+        "text": "Hver kilde er knyttet til påstanden den støtter eller motsier, så du kan forsvare resultatet overfor en redaktør eller en komité."
+      },
+      "privacy": {
+        "title": "Innebygd personvern",
+        "text": "Innholdet behandles fortrolig og brukes ikke til å trene modeller. Databehandleravtaler for institusjoner."
+      },
+      "api": {
+        "title": "API og integrasjon",
+        "text": "Koble VeriTrust via API til publiseringssystemet eller overvåkingen din. Inkludert i Institusjon-planen."
+      },
+      "support": {
+        "title": "Støtte og opplæring",
+        "text": "Teamet vårt hjelper deg å få mest mulig ut av VeriTrust, med oppstartsøkter og svar på spørsmål."
+      },
+      "mcp": {
+        "title": "MCP-server",
+        "text": "Koble VeriTrust direkte til Claude, ChatGPT og andre KI-assistenter. Sjekk medisinske påstander uten å forlate arbeidsflyten din."
+      }
+    },
+    "useCases": {
+      "eyebrow": "Bruksområder",
+      "title": "Laget for dem som bekjemper feilinformasjon",
+      "intro": "Fra redaksjoner til helsemyndigheter: VeriTrust gjør faktasjekk raskere uten å gå på akkord med grundigheten.",
+      "press": {
+        "title": "Journalister og faktasjekkere",
+        "text": "Sjekk helsepåstander før du publiserer, og få en rapport med kilder som støtter faktasjekken din.",
+        "item1": "Sjekk på minutter, ikke timer",
+        "item2": "Rapport du kan eksportere som dokumentasjon",
+        "item3": "Historikk over alt du har analysert"
+      },
+      "health": {
+        "title": "Folkehelse og institusjoner",
+        "text": "Koble VeriTrust via API til publiseringssystemet eller overvåkingen, og eksporter rapporter til kampanjene dine.",
+        "item1": "API med egen nøkkel (Institusjon-planen)",
+        "item2": "Bruk fra KI-assistenter (MCP)",
+        "item3": "Databehandleravtaler"
+      }
+    },
+    "ctaTitle": "Stopp medisinsk feilinformasjon før den sprer seg",
+    "ctaText": "Be om en demo for redaksjonen eller institusjonen din, eller begynn å analysere gratis nå.",
+    "faqTitle": "Alt om verktøyet mot medisinsk feilinformasjon",
+    "faqOther": "Har du et annet spørsmål?",
+    "faqWrite": "Skriv til oss",
+    "faq": {
+      "what": {
+        "q": "Hva er et verktøy mot medisinsk feilinformasjon?",
+        "a": "Det er et verktøy som analyserer helseinnhold (tekst, lenker eller dokumenter) og anslår hvor troverdig det er, ved å sjekke hver påstand mot vitenskapelig litteratur. <b>VeriTrust</b> gjør det med et KI-system med flere agenter og oppgir kildene, slik at resultatet kan etterprøves."
+      },
+      "how": {
+        "q": "Hvordan avslører VeriTrust helsemyter?",
+        "a": "Flere agenter arbeider etter hverandre: en <b>uttrekker</b> skiller ut påstandene, en <b>oversetter</b> gjør språk og kliniske begreper ensartet, og en <b>gransker</b> søker etter dokumentasjon i PubMed og Europe PMC (og i openFDA og CIMA fra det spanske legemiddelverket hvis et legemiddel nevnes) og vurderer om hver kilde støtter eller motsier påstanden. En fast regel avgjør vurderingen, og en <b>helseekspert</b> forklarer den."
+      },
+      "formats": {
+        "q": "Hvilke formater kan jeg analysere?",
+        "a": "Du kan lime inn <b>tekst</b>, legge inn en <b>lenke</b> (URL til en artikkel) eller laste opp en <b>fil</b>: PDF, TXT eller MD. Gratis omfatter tekst og lenker, filer følger med Pro. Foreløpig skrives rapportene på <b>spansk</b>."
+      },
+      "accuracy": {
+        "q": "Hvor nøyaktig er verktøyet?",
+        "a": "På 50 helsepåstander på spansk som faktasjekkere og helsemyndigheter allerede hadde sjekket, og som vi ikke brukte til å justere systemet, ga VeriTrust en klar vurdering av 32 og traff riktig på 29 (91 %). Det kalte aldri en usann påstand sann. På de andre 18 svarte det <b>«Usikkert»</b>, mest for husråd som faglitteraturen ikke studerer. Det kan ta feil: sjekk kildene før du publiserer eller deler et resultat."
+      },
+      "privacy": {
+        "q": "Er dataene mine og organisasjonens data trygge?",
+        "a": "Ja. Innholdet brukes bare til å lage rapporten din og vise den i historikken, og <b>brukes ikke til å trene modeller</b>. Vi inngår databehandleravtale med organisasjoner."
+      },
+      "free": {
+        "q": "Finnes det en gratisversjon?",
+        "a": "Ja. <b>Gratis</b> gir 10 analyser i måneden av <b>tekster og lenker</b> med hele systemet, uten kort."
+      }
+    }
+  },
+  "homeExample": {
+    "claim1": "Daglig inntak av høye doser vitamin C forebygger forkjølelse fullstendig.",
+    "claim2": "Daglig inntak av høye doser vitamin C styrker immunforsvaret helt uten risiko.",
+    "short1": "Forebygger forkjølelse fullstendig",
+    "short2": "Styrker immunforsvaret helt uten risiko",
+    "verdict": "Vurdering",
+    "low": "Lav troverdighet",
+    "contradicted": "Kildene som ble funnet, motsier begge påstandene."
+  },
+  "example": {
+    "metaTitle": "Forebygger vitamin C forkjølelse? Eksempel",
+    "metaDescription": "Se en ekte rapport fra VeriTrust: den sjekker om høye doser vitamin C forebygger forkjølelse, påstand for påstand og med vitenskapelige kilder.",
+    "breadcrumb": "Eksempelrapport",
+    "note": "Dette er en <b>ekte analyse</b> fra VeriTrust av en testtekst, laget 14. oktober 2026. Sammendraget og forklaringene er tilpasset fra den opprinnelige rapporten. Foreløpig skrives rapportene på spansk.",
+    "analyzeMine": "Analyser innholdet mitt"
+  },
+  "homeClient": {
+    "sample": {
+      "eyebrow": "En ekte rapport",
+      "title": "Se hvordan VeriTrust plukker en myte fra hverandre",
+      "intro": "Vi analyserte en vanlig myte: «høye doser vitamin C forebygger forkjølelse fullstendig og styrker immunforsvaret helt uten risiko». Dette svarte systemet.",
+      "score": "Forklart poengsum",
+      "scoreText": "29/100 · «Usant»: kildene som ble funnet, motsier begge påstandene i teksten.",
+      "separate": "Hver påstand for seg",
+      "separateText": "Sant, usant eller usikkert: hver påstand får sin egen vurdering i samme tekst.",
+      "sources": "Kilder å støtte seg på",
+      "sourcesText": "Fire vitenskapelige artikler, hver knyttet til påstanden den vurderer, med sitt standpunkt.",
+      "full": "Se hele analysen",
+      "report": "Troverdighetsrapport",
+      "claims": "Påstander som ble funnet"
+    },
+    "agent": {
+      "extractor": "Uttrekker",
+      "translator": "Oversetter",
+      "researcher": "Gransker",
+      "expert": "Helseekspert"
+    },
+    "how": {
+      "eyebrow": "Slik fungerer det",
+      "title1": "Spesialiserte agenter,",
+      "title2": "en pålitelig vurdering",
+      "intro": "Hver påstand går gjennom fire trinn. Slik ble eksempelteksten om vitamin C analysert.",
+      "step": "Trinn {number}",
+      "extractor": {
+        "title": "Informasjonsuttrekker",
+        "text": "Leser innholdet, skiller ut hver medisinsk påstand som en hel setning og skriver søket på engelsk."
+      },
+      "translator": {
+        "title": "Oversetter",
+        "text": "Oversetter hver påstand til engelsk akkurat slik den er skrevet, uten å rette den, fordi nesten all biomedisinsk litteratur er på engelsk."
+      },
+      "researcher": {
+        "title": "Gransker",
+        "text": "Søker opp hver påstand i PubMed og Europe PMC (og i openFDA og CIMA hvis den nevner et legemiddel). En dommer forkaster treff om andre temaer og noterer om hver kilde støtter eller motsier påstanden."
+      },
+      "expert": {
+        "title": "Helseekspert",
+        "text": "En fast regel gjør kildenes standpunkter om til vurdering og poengsum. Helseeksperten forklarer hver vurdering med det som står i kildenes sammendrag."
+      },
+      "found": "{count, plural, one {# påstand hentet ut} other {# påstander hentet ut}}",
+      "input": "Inndata · innlimt tekst",
+      "claims": "Påstander",
+      "query": "søk: {query}",
+      "text1": "Daglig inntak av høye doser vitamin C forebygger forkjølelse fullstendig",
+      "text2": "og",
+      "text3": "styrker immunforsvaret helt uten risiko,",
+      "text4": "ifølge en ny studie.",
+      "translated": "{count} / 2 oversatt",
+      "untouched": "uten å rette påstanden",
+      "compared": "dommeren sammenligner hver kilde med den engelske versjonen",
+      "sources": "{count} / 4 kilder · 12 treff",
+      "queries": "Uttrekkerens søk · 2 databaser",
+      "searched": "2 søk · 2 databaser → <b>12 treff</b>",
+      "filtered": "dommeren forkaster 8 om andre temaer → <b>4 kilder</b>",
+      "coverage": "dekning · 2/2 påstander med vitenskapelig dokumentasjon",
+      "decided": "{count} / 2 avgjort",
+      "rule": "fast regel · sannsynlighet for at den er usann",
+      "basis1": "0 støtter · 1 motsier · 1 ikke entydig",
+      "basis2": "0 støtter · 2 motsier",
+      "average": "snitt (67 + 75) / 2 = <b>71 % usann</b>",
+      "credibility": "troverdighet 100 − 71 = <b>29</b>",
+      "excerptTitle": "Rapport · utdrag",
+      "excerpt": "Det finnes ingen dokumentasjon for at høye doser vitamin C med sikkerhet forebygger forkjølelse."
+    },
+    "mcp": {
+      "title": "Sjekk helsemyter uten å forlate assistenten din",
+      "intro": "Koble hvilken som helst MCP-klient til VeriTrust, og la agentene dine ta seg av analysene",
+      "connect": "Koble til assistenten min",
+      "copyAddress": "Kopier serveradressen",
+      "examples": "Eksempler",
+      "pause": "Sett animasjonen på pause",
+      "play": "Spill av animasjonen",
+      "worksWith": "Fungerer med",
+      "outOf": "av 100",
+      "cited": "{count} kilder oppgitt i rapporten",
+      "extracts": "skiller ut påstandene",
+      "translates": "gjør dem om til klinisk engelsk",
+      "searches": "søker i PubMed og Europe PMC",
+      "explains": "forklarer vurderingen",
+      "phrase": {
+        "name": "Sjekke en setning",
+        "prompt": "Sjekk: antibiotika kurerer influensa og forkjølelse",
+        "reply": "Usant i begge tilfeller. Influensa og forkjølelse skyldes virus, og antibiotika virker bare mot bakterier. Rapporten oppgir 8 kilder, blant dem en Cochrane-oversikt fra 2025.",
+        "progress": "Analyserer setningen",
+        "headline": "Antibiotika kurerer verken influensa eller forkjølelse",
+        "claim1": "Antibiotika kurerer influensa.",
+        "claim2": "Antibiotika kurerer forkjølelse.",
+        "study": "Metaanalyse · 2025"
+      },
+      "search": {
+        "name": "Finne studier",
+        "prompt": "Finn studier om mobiltelefoner gir hjernekreft",
+        "reply": "Jeg fant 5 studier. Fire motsier påstanden, og én er ikke entydig. COSMOS (2024) fulgte over 260 000 personer og fant ingen sammenheng.",
+        "progress": "Leter etter studier",
+        "headline": "5 studier om mobiltelefoner og hjernekreft"
+      },
+      "text": {
+        "name": "Gå gjennom en tekst",
+        "prompt": "Sjekk dette avsnittet om glutenfri kost",
+        "reply": "Jeg ville ikke publisert det slik. To av de tre påstandene er usanne. Den tredje er usikker: å slutte med gluten før prøvene kan endre resultatet.",
+        "progress": "Analyserer avsnittet",
+        "headline": "To usanne påstander og én usikker",
+        "claim1": "Glutenfri kost gjør friske idrettsutøvere bedre.",
+        "claim2": "Glutenfri kost senker risikoen for hjerteinfarkt hos personer uten cøliaki.",
+        "claim3": "Har du symptomer, trenger du ikke gå til legen: du kan slutte med gluten før du testes for cøliaki, for prøvesvaret endrer seg ikke."
+      }
+    },
+    "pricing": {
+      "title": "Start gratis, voks når du trenger det",
+      "intro": "Prisene inkluderer mva. Team-planen er i tidlig tilgang: meld deg på, så sier vi fra når den åpner.",
+      "audience": "Kundetype",
+      "individual": "Privatperson",
+      "teams": "Team og bedrifter",
+      "perMonth": "/ måned",
+      "perPerson": "/ person / måned",
+      "freeDesc": "For nysgjerrige og de første sjekkene.",
+      "freeNote": "Prøv uten kort",
+      "freeCta": "Start gratis",
+      "proDesc": "For journalister og profesjonelle faktasjekkere.",
+      "proNote": "eller {price} i året (2 måneder gratis)",
+      "proIntro": "Alt i Gratis, og i tillegg:",
+      "proCta": "Bli Pro",
+      "team": {
+        "name": "Team",
+        "desc": "For redaksjoner, faktasjekkere og kommunikasjonsbyråer.",
+        "note": "eller {price} per person i året (2 måneder gratis)",
+        "badge": "2-150 brukere",
+        "intro": "Alt i Pro, og i tillegg:",
+        "item1": "300 analyser i måneden per person, delt",
+        "item2": "Databehandleravtale",
+        "item3": "Sentral administrasjon og fakturering",
+        "item4": "Kommer snart: felles historikk og oversikt for teamet",
+        "cta": "Tidlig tilgang"
+      },
+      "institution": {
+        "name": "Institusjon",
+        "desc": "For folkehelseorganisasjoner og institusjoner.",
+        "price": "Tilpasset",
+        "badge": "20+ brukere",
+        "intro": "Alt i Team, og i tillegg:",
+        "item1": "Antall analyser tilpasset organisasjonen",
+        "item2": "Hjelp til å komme i gang",
+        "item3": "Prioritert tilgang til nye funksjoner",
+        "item4": "API-tilgang med egen nøkkel",
+        "item5": "Kommer snart: SSO, rollebaserte tilganger og forbruksgrenser",
+        "cta": "Ta en prat"
+      }
+    }
+  }
+}

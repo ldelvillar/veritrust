@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, postJsonPublic } from '@/lib/apiClient';
+import { IntlWrapper } from '@/test/intl';
 import { useContactSubmission } from './useContactSubmission';
 
 vi.mock('@/lib/apiClient', async importOriginal => {
@@ -26,7 +27,9 @@ describe('useContactSubmission', () => {
   it('returns true and POSTs to /contact on success', async () => {
     mockedPost.mockResolvedValueOnce({ status: 'sent' });
 
-    const { result } = renderHook(() => useContactSubmission());
+    const { result } = renderHook(() => useContactSubmission(), {
+      wrapper: IntlWrapper,
+    });
 
     let outcome: boolean | undefined;
     await act(async () => {
@@ -43,7 +46,9 @@ describe('useContactSubmission', () => {
       new ApiError('No se pudo enviar tu mensaje.', 'CONTACT_SEND_FAILED', 500)
     );
 
-    const { result } = renderHook(() => useContactSubmission());
+    const { result } = renderHook(() => useContactSubmission(), {
+      wrapper: IntlWrapper,
+    });
 
     let outcome: boolean | undefined;
     await act(async () => {
@@ -52,7 +57,7 @@ describe('useContactSubmission', () => {
 
     expect(outcome).toBe(false);
     await waitFor(() =>
-      expect(result.current.error).toBe('No se pudo enviar tu mensaje.')
+      expect(result.current.error).toMatch(/No se pudo enviar tu mensaje/)
     );
   });
 });

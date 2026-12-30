@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import BookIcon from '@/assets/Book';
 import ShieldIcon from '@/assets/Shield';
 import SourceRow from './SourceRow';
@@ -12,6 +13,7 @@ export default function SourcesCard({
   title: string;
   caption: string;
 }) {
+  const t = useTranslations('report');
   return (
     <div className="rounded-xl border border-line bg-card p-6 shadow-sm">
       <h3 className="flex items-center gap-2 text-base font-bold text-ink">
@@ -28,8 +30,7 @@ export default function SourcesCard({
 
       <p className="mt-4 flex items-center gap-2 text-xs leading-relaxed text-faint">
         <ShieldIcon className="size-3.5 shrink-0" />
-        Fuentes sugeridas automáticamente; verifica siempre la referencia
-        original.
+        {t('sourcesNote')}
       </p>
     </div>
   );

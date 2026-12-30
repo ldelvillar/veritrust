@@ -1,9 +1,10 @@
 import 'server-only';
 
-import { auth, currentUser } from '@clerk/nextjs/server';
+import { auth } from '@clerk/nextjs/server';
 import { cache } from 'react';
 
 import { serverEnv } from '@/env/server';
+import { fetchAccountPreferences } from '@/lib/accountPreferences';
 import { throwIfNotOk } from '@/lib/apiClient';
 import { PLAN_PATH, type PlanResponse } from '@/lib/plan';
 import { savedTheme, type Theme } from '@/lib/theme';
@@ -53,6 +54,5 @@ export const fetchPlanServer = cache(() =>
 
 // Theme saved in the account, so the first paint already wears it.
 export async function fetchThemeServer(): Promise<Theme> {
-  const user = await currentUser();
-  return savedTheme(user?.unsafeMetadata);
+  return savedTheme(await fetchAccountPreferences());
 }

@@ -1,12 +1,10 @@
 'use client';
 
 import { useUser } from '@clerk/nextjs';
+import { useTranslations } from 'next-intl';
 import { createContext, useContext, useRef, useState } from 'react';
 
 import { savedTheme, type Theme } from '@/lib/theme';
-
-const SAVE_ERROR =
-  'No se pudo guardar el tema en tu cuenta. Inténtalo de nuevo.';
 
 interface ThemeState {
   theme: Theme;
@@ -19,6 +17,7 @@ interface ThemeState {
 export const ThemeContext = createContext<ThemeState | null>(null);
 
 export function useThemeState(initialTheme: Theme): ThemeState {
+  const t = useTranslations('account.theme');
   const { user } = useUser();
   // Shown at once, until the account holds it or its save fails.
   const [chosen, setChosen] = useState<Theme | null>(null);
@@ -38,7 +37,7 @@ export function useThemeState(initialTheme: Theme): ThemeState {
       try {
         await user.updateMetadata({ unsafeMetadata: { theme } });
       } catch {
-        if (lastChoice.current === choice) setError(SAVE_ERROR);
+        if (lastChoice.current === choice) setError(t('saveFailed'));
       }
       if (lastChoice.current === choice) setChosen(null);
     });

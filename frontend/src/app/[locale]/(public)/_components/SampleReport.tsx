@@ -1,0 +1,137 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import Arrow from '@/assets/Arrow';
+import CheckIcon from '@/assets/Check';
+import CrossIcon from '@/assets/Cross';
+import PublicButton from '@/components/PublicButton';
+import { container } from './container';
+
+const highlights = [
+  { title: 'score', text: 'scoreText' },
+  { title: 'separate', text: 'separateText' },
+  { title: 'sources', text: 'sourcesText' },
+] as const;
+
+// The two claims of the real Analysis /ejemplo shows.
+const claims = ['claim1', 'claim2'] as const;
+
+export default function SampleReport() {
+  const t = useTranslations('homeClient.sample');
+  const tExample = useTranslations('homeExample');
+  const tVerdict = useTranslations('verdict');
+
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const node = gridRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(node);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section id="ejemplo" className="py-24 max-md:py-18">
+      <div
+        ref={gridRef}
+        className={`${container} grid items-center gap-12 md:grid-cols-[0.9fr_1.1fr]`}
+      >
+        <div className={isVisible ? 'animate-slide-in-left' : 'opacity-0'}>
+          <span className="text-sm font-extrabold tracking-[0.12em] text-primary uppercase">
+            {t('eyebrow')}
+          </span>
+          <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
+            {t('title')}
+          </h2>
+          <p className="mb-5 text-base leading-relaxed text-muted">
+            {t('intro')}
+          </p>
+          <div className="mt-6 flex flex-col gap-3.5">
+            {highlights.map(li => (
+              <div key={li.title} className="flex items-start gap-3.25">
+                <span className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-verdict-real-soft text-verdict-real-ink">
+                  <CheckIcon className="size-4" />
+                </span>
+                <div>
+                  <b className="font-semibold text-ink">{t(li.title)}</b>
+                  <p className="mt-0.75 text-sm text-muted">{t(li.text)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-7.5">
+            <PublicButton href="/ejemplo" size="lg">
+              {t('full')} <Arrow className="size-4 rotate-270" />
+            </PublicButton>
+          </div>
+        </div>
+
+        <div
+          className={`overflow-hidden rounded-2xl border border-line bg-white shadow-[0_24px_60px_rgba(18,33,31,0.16)] ${isVisible ? 'animate-slide-in-right' : 'opacity-0'}`}
+        >
+          <div className="flex items-center gap-1.75 border-b border-line bg-surface-subtle px-4.5 py-3.5">
+            <i className="size-2.75 rounded-full bg-verdict-fake-soft" />
+            <i className="size-2.75 rounded-full bg-verdict-uncertain-soft" />
+            <i className="size-2.75 rounded-full bg-verdict-real-soft" />
+            <span className="ml-3 rounded-lg bg-primary-soft px-3 py-1.25 text-xs font-bold text-primary">
+              {t('report')}
+            </span>
+          </div>
+          <div className="p-6">
+            <div className="mb-5 flex items-center gap-4.5">
+              <div className="flex size-30 shrink-0 flex-col items-center justify-center rounded-2xl bg-[linear-gradient(150deg,var(--color-verdict-fake-g1),var(--color-verdict-fake-g2))] text-white shadow-[0_12px_26px_rgba(210,60,93,0.3)]">
+                <b className="text-4xl leading-none font-bold">29</b>
+                <small className="text-xs opacity-85">/ 100</small>
+              </div>
+              <div>
+                <span className="text-xs font-extrabold tracking-[0.06em] text-verdict-fake-ink uppercase">
+                  {tVerdict('fake')}
+                </span>
+                <p className="my-1.5 text-2xl font-semibold text-ink">
+                  {tExample('low')}
+                </p>
+                <p className="text-sm leading-snug text-muted">
+                  {tExample('contradicted')}
+                </p>
+              </div>
+            </div>
+            <div className="mt-1.5 mb-3 text-xs font-extrabold tracking-[0.06em] text-faint uppercase">
+              {t('claims')}
+            </div>
+            {claims.map((claim, idx) => (
+              <div
+                key={claim}
+                className={`flex gap-3 py-3.25 ${idx > 0 ? 'border-t border-line' : ''}`}
+              >
+                <span className="mt-px grid size-6 shrink-0 place-items-center rounded-lg bg-verdict-fake-soft text-verdict-fake-ink">
+                  <CrossIcon className="size-3.25" />
+                </span>
+                <div>
+                  <div className="text-sm leading-snug font-semibold text-body">
+                    {tExample(claim)}
+                  </div>
+                  <span className="mt-1 inline-block text-xs font-extrabold tracking-[0.04em] text-verdict-fake-ink uppercase">
+                    {tVerdict('fake')}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

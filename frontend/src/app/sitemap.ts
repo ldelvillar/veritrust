@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
-import { absoluteUrl } from '@/lib/seo';
-import { MYTHS, MYTHS_PAGE } from './(public)/bulos/myths';
+import { LOCALES } from '@/i18n/locales';
+import { isSpanishOnly } from '@/i18n/paths';
+import { absoluteUrl, languageUrls, localizedUrl } from '@/lib/seo';
+import { MYTHS, MYTHS_PAGE } from './[locale]/(public)/(spanish)/bulos/myths';
 
 const PATHS = [
   '/',
@@ -16,5 +18,12 @@ const PATHS = [
 
 // No lastModified, since the build date is not when a page changed and Google ignores dates it finds unreliable.
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PATHS.map(path => ({ url: absoluteUrl(path) }));
+  return PATHS.flatMap(path =>
+    isSpanishOnly(path)
+      ? [{ url: absoluteUrl(path) }]
+      : LOCALES.map(locale => ({
+          url: localizedUrl(path, locale),
+          alternates: { languages: languageUrls(path) },
+        }))
+  );
 }

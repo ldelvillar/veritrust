@@ -1,104 +1,103 @@
-import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+
 import Logo from '@/assets/Logo';
+import LocaleLink from '@/components/LocaleLink';
+import { DEFAULT_LOCALE } from '@/i18n/locales';
+import { isSpanishOnly } from '@/i18n/paths';
 
 const columns = [
   {
-    title: 'Producto',
+    key: 'footer.product',
     links: [
-      { label: 'Cómo funciona', href: '/#como-funciona' },
-      { label: 'Características', href: '/#features' },
-      { label: 'Precios', href: '/#precios' },
-      { label: 'Informe de ejemplo', href: '/ejemplo' },
-      { label: 'Bulos de salud', href: '/bulos' },
-      { label: 'Analizar', href: '/app/analisis' },
+      { key: 'nav.howItWorks', href: '/#como-funciona' },
+      { key: 'footer.features', href: '/#features' },
+      { key: 'nav.pricing', href: '/#precios' },
+      { key: 'footer.sampleReport', href: '/ejemplo' },
+      { key: 'footer.healthMyths', href: '/bulos' },
+      { key: 'footer.analyze', href: '/app/analisis' },
     ],
   },
   {
-    title: 'Casos de uso',
+    key: 'nav.useCases',
     links: [
-      { label: 'Periodistas', href: '/#casos' },
-      { label: 'Salud pública', href: '/#casos' },
-      { label: 'Instituciones', href: '/#casos' },
-      { label: 'FAQ', href: '/#faq' },
+      { key: 'footer.journalists', href: '/#casos' },
+      { key: 'footer.publicHealth', href: '/#casos' },
+      { key: 'footer.institutions', href: '/#casos' },
+      { key: 'footer.faq', href: '/#faq' },
     ],
   },
   {
-    title: 'Empresa',
+    key: 'footer.company',
     links: [
-      { label: 'Contacto', href: '/contacto' },
-      { label: 'Solicitar demo', href: '/demo' },
-      { label: 'Privacidad', href: '/politica-de-privacidad' },
-      { label: 'Términos', href: '/terminos-y-condiciones' },
+      { key: 'nav.contact', href: '/contacto' },
+      { key: 'footer.requestDemo', href: '/demo' },
+      { key: 'footer.privacy', href: '/politica-de-privacidad' },
+      { key: 'footer.termsShort', href: '/terminos-y-condiciones' },
     ],
   },
-];
+] as const;
 
 const bottomLinks = [
-  { label: 'Aviso legal', href: '/aviso-legal' },
-  { label: 'Términos y condiciones', href: '/terminos-y-condiciones' },
-  { label: 'Política de privacidad', href: '/politica-de-privacidad' },
-];
+  { key: 'footer.legalNotice', href: '/aviso-legal' },
+  { key: 'footer.terms', href: '/terminos-y-condiciones' },
+  { key: 'footer.privacyPolicy', href: '/politica-de-privacidad' },
+] as const;
 
 export default function Footer() {
+  const t = useTranslations();
+  const locale = useLocale();
+  const linkLanguage = (href: string) =>
+    locale !== DEFAULT_LOCALE && isSpanishOnly(href)
+      ? DEFAULT_LOCALE
+      : undefined;
+
   return (
     <footer className="bg-ink pt-16 pb-7.5 text-white">
       <div className="mx-auto w-full max-w-345 px-5 md:px-8">
         <div className="mb-12 grid gap-10 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div>
-            <Link href="/" className="flex items-center gap-2">
+            <LocaleLink href="/" className="flex items-center gap-2">
               <Logo className="h-6 w-auto" />
               <span className="font-display text-lg font-semibold text-white italic">
                 VeriTrust
               </span>
-            </Link>
+            </LocaleLink>
             <p className="mt-4 max-w-70 text-sm leading-relaxed text-white/60">
-              El detector de desinformación médica impulsado por un sistema
-              multiagente de IA. Verifica con rigor, cita tus fuentes.
+              {t('footer.tagline')}
             </p>
           </div>
 
           {columns.map(column => (
-            <div key={column.title}>
+            <div key={column.key}>
               <p className="mb-4 text-sm font-bold tracking-[0.06em] text-white uppercase">
-                {column.title}
+                {t(column.key)}
               </p>
-              {column.links.map(link =>
-                link.href.startsWith('mailto:') ? (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    className="mb-2.75 block text-sm text-white/60 transition duration-150 hover:text-white"
-                  >
-                    {link.label}
-                  </a>
-                ) : (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    className="mb-2.75 block text-sm text-white/60 transition duration-150 hover:text-white"
-                  >
-                    {link.label}
-                  </Link>
-                )
-              )}
+              {column.links.map(link => (
+                <LocaleLink
+                  key={link.key}
+                  href={link.href}
+                  hrefLang={linkLanguage(link.href)}
+                  className="mb-2.75 block text-sm text-white/60 transition duration-150 hover:text-white"
+                >
+                  {t(link.key)}
+                </LocaleLink>
+              ))}
             </div>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3.5 border-t border-white/10 pt-6">
-          <p className="text-sm text-white/60">
-            © 2026 VeriTrust. Información orientativa; no sustituye el consejo
-            médico profesional.
-          </p>
+          <p className="text-sm text-white/60">{t('footer.disclaimer')}</p>
           <div className="flex flex-wrap gap-x-5.5 gap-y-2">
             {bottomLinks.map(link => (
-              <Link
-                key={link.label}
+              <LocaleLink
+                key={link.key}
                 href={link.href}
+                hrefLang={linkLanguage(link.href)}
                 className="text-sm text-white/60 transition duration-150 hover:text-white"
               >
-                {link.label}
-              </Link>
+                {t(link.key)}
+              </LocaleLink>
             ))}
           </div>
         </div>

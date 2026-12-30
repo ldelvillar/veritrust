@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useId, useRef } from 'react';
 import Spinner from '@/assets/Spinner';
 import Warning from '@/assets/Warning';
@@ -21,14 +22,15 @@ export default function ConfirmDialog({
   open,
   title,
   description,
-  confirmLabel = 'Eliminar',
-  cancelLabel = 'Cancelar',
+  confirmLabel,
+  cancelLabel,
   isConfirming = false,
   confirmDisabled = false,
   errorMessage = null,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const t = useTranslations('common');
   const titleId = useId();
   const descriptionId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -100,7 +102,7 @@ export default function ConfirmDialog({
             disabled={isConfirming}
             className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-bold text-body transition hover:bg-surface-subtle focus:ring-2 focus:ring-line focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {cancelLabel}
+            {cancelLabel ?? t('cancel')}
           </button>
           <button
             type="button"
@@ -112,7 +114,7 @@ export default function ConfirmDialog({
             {isConfirming ? (
               <Spinner className="size-4 animate-spin text-white" />
             ) : null}
-            {confirmLabel}
+            {confirmLabel ?? t('delete')}
           </button>
         </div>
       </div>

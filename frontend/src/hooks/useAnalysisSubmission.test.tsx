@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, fetchJsonWithAuth } from '@/lib/apiClient';
+import { IntlWrapper, spanish } from '@/test/intl';
 import { useAnalysisSubmission } from './useAnalysisSubmission';
 
 const push = vi.fn();
@@ -38,7 +39,9 @@ describe('useAnalysisSubmission', () => {
       analysis_id: 'abc',
     });
 
-    const { result } = renderHook(() => useAnalysisSubmission());
+    const { result } = renderHook(() => useAnalysisSubmission(), {
+      wrapper: IntlWrapper,
+    });
 
     await act(async () => {
       await result.current.submit(BODY);
@@ -51,7 +54,9 @@ describe('useAnalysisSubmission', () => {
   it('reports the missing id instead of navigating to an undefined report', async () => {
     mockedFetch.mockResolvedValueOnce({ status: 'pending' });
 
-    const { result } = renderHook(() => useAnalysisSubmission());
+    const { result } = renderHook(() => useAnalysisSubmission(), {
+      wrapper: IntlWrapper,
+    });
 
     await act(async () => {
       await result.current.submit(BODY);
@@ -67,10 +72,12 @@ describe('useAnalysisSubmission', () => {
 
   it('keeps the ApiError message distinct from the missing-id message', async () => {
     mockedFetch.mockRejectedValueOnce(
-      new ApiError('Has superado el límite diario.', 'RATE_LIMITED', 429)
+      new ApiError('Too many requests.', 'RATE_LIMIT', 429)
     );
 
-    const { result } = renderHook(() => useAnalysisSubmission());
+    const { result } = renderHook(() => useAnalysisSubmission(), {
+      wrapper: IntlWrapper,
+    });
 
     await act(async () => {
       await result.current.submit(BODY);
@@ -78,7 +85,7 @@ describe('useAnalysisSubmission', () => {
 
     expect(push).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(result.current.error).toBe('Has superado el límite diario.')
+      expect(result.current.error).toBe(spanish('apiError')('RATE_LIMIT'))
     );
   });
 });

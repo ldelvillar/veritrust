@@ -1,5 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { renderWithIntl } from '@/test/intl';
 import ResultBand from './ResultBand';
 import type { ClaimType, ReportView } from './types';
 
@@ -32,7 +33,7 @@ function renderUnscored(
   verdict: 'mixed' | 'uncertain',
   claims: ClaimType['verdict'][]
 ) {
-  render(
+  renderWithIntl(
     <ResultBand
       result={{
         ...report,
@@ -47,7 +48,7 @@ function renderUnscored(
 
 describe('verdict band', () => {
   it("shows the report's own headline under the verdict label", () => {
-    render(<ResultBand result={report} />);
+    renderWithIntl(<ResultBand result={report} />);
 
     expect(
       screen.getByRole('heading', {
@@ -59,7 +60,7 @@ describe('verdict band', () => {
   });
 
   it("falls back to the verdict's generic headline when the report has none", () => {
-    render(<ResultBand result={{ ...report, headline: null }} />);
+    renderWithIntl(<ResultBand result={{ ...report, headline: null }} />);
 
     expect(
       screen.getByRole('heading', { name: 'Contenido falso' })
@@ -68,7 +69,7 @@ describe('verdict band', () => {
   });
 
   it('keeps the score and the claims meter for a scored verdict', () => {
-    render(
+    renderWithIntl(
       <ResultBand
         result={{ ...report, claims: [claim('fake'), claim('fake')] }}
       />
@@ -134,7 +135,7 @@ describe('verdict band', () => {
   });
 
   it('keeps the unscored score panel for an uncertain report without claims', () => {
-    render(
+    renderWithIntl(
       <ResultBand
         result={{ ...report, verdict: 'uncertain', credibility: null }}
       />

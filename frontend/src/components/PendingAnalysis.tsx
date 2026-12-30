@@ -8,6 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { type Locale, useLocale, useTranslations } from 'next-intl';
 import Button from '@/components/Button';
 import Bell from '@/assets/Bell';
 import Check from '@/assets/Check';
@@ -41,66 +42,17 @@ interface PendingAnalysisProps {
   actions?: ReactNode;
 }
 
-const STEPS = [
-  {
-    name: 'Preparando el contenido',
-    description: 'Obteniendo y preparando el texto a analizar.',
-    done: 'Contenido preparado',
-    Icon: Scan,
-  },
-  {
-    name: 'Agente Extractor',
-    description: 'Extrayendo las afirmaciones médicas del texto.',
-    done: 'Afirmaciones médicas extraídas',
-    Icon: Magnifier,
-  },
-  {
-    name: 'Agente Traductor',
-    description: 'Traduciendo las afirmaciones al inglés clínico.',
-    done: 'Afirmaciones traducidas al inglés clínico',
-    Icon: LanguageIcon,
-  },
-  {
-    name: 'Agente Investigador',
-    description: 'Buscando evidencia en nuestras fuentes biomédicas.',
-    done: 'Evidencia reunida de nuestras fuentes biomédicas',
-    Icon: Newspaper,
-  },
-  {
-    name: 'Agente Médico',
-    description: 'Sopesando la evidencia y redactando el informe.',
-    done: 'Informe redactado',
-    Icon: Heart,
-  },
-] as const;
-
-// Links and files replace the first step's description with their own.
-const SOURCE_COPY: Record<
-  ReportView['source_type'],
-  { meta: string; prep?: string }
-> = {
-  text: { meta: 'Análisis de texto' },
-  url: {
-    meta: 'Análisis de enlace',
-    prep: 'Descargando el artículo y extrayendo su texto.',
-  },
-  file: {
-    meta: 'Análisis de archivo',
-    prep: 'Leyendo el archivo y extrayendo su texto.',
-  },
-};
+// The worker reports the real stage, each shown as one step.
+const STEPS: { stage: AnalysisStage; Icon: typeof Scan }[] = [
+  { stage: 'preparing', Icon: Scan },
+  { stage: 'extractor', Icon: Magnifier },
+  { stage: 'translator', Icon: LanguageIcon },
+  { stage: 'investigator', Icon: Newspaper },
+  { stage: 'health_expert', Icon: Heart },
+];
 
 // Past this many seconds, warn that it is slower than usual and offer a way out.
 const SLOW_AFTER_SECONDS = 240;
-
-// The worker reports the real stage, translated here to the visible step.
-const STAGE_INDEX: Record<AnalysisStage, number> = {
-  preparing: 0,
-  extractor: 1,
-  translator: 2,
-  investigator: 3,
-  health_expert: 4,
-};
 
 function formatElapsed(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -110,14 +62,12 @@ function formatElapsed(totalSeconds: number): string {
 
 // Local time only exists in the browser, so it is not rendered during SSR to avoid a hydration mismatch.
 const subscribeNever = () => () => {};
-const SENT_AT_FORMAT = new Intl.DateTimeFormat('es-ES', {
-  hour: '2-digit',
-  minute: '2-digit',
-});
 
-function formatSentAt(createdAt: string): string | null {
+function formatSentAt(createdAt: string, locale: Locale): string | null {
   const date = new Date(createdAt);
-  return Number.isNaN(date.getTime()) ? null : SENT_AT_FORMAT.format(date);
+  return Number.isNaN(date.getTime())
+    ? null
+    : date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 
 type NotifyPermission = NotificationPermission | 'unsupported';
@@ -194,6 +144,7 @@ function SubmittedContent({
   PendingAnalysisProps,
   'sourceType' | 'inputText' | 'inputUrl' | 'fileFilename'
 >) {
+  const t = useTranslations('pending');
   const bubble =
     'self-end border border-line bg-card rounded-tl-3xl rounded-tr-3xl rounded-br-md rounded-bl-3xl';
 
@@ -230,7 +181,7 @@ function SubmittedContent({
         <span className="flex min-w-0 flex-col gap-0.5">
           <b className="truncate text-sm font-bold text-ink">{fileFilename}</b>
           <span className="text-xs font-semibold text-muted">
-            Archivo subido
+            {t('uploadedFile')}
           </span>
         </span>
       </div>
@@ -258,6 +209,9 @@ export default function PendingAnalysis({
   onRetry,
   actions,
 }: PendingAnalysisProps) {
+  const t = useTranslations('pending');
+  const tFailed = useTranslations('report.failed');
+  const locale = useLocale();
   const [elapsed, setElapsed] = useState(0);
   const [trailOpen, setTrailOpen] = useState(true);
 
@@ -279,12 +233,15 @@ export default function PendingAnalysis({
   );
   const sentAt = useSyncExternalStore(
     subscribeNever,
-    () => formatSentAt(createdAt),
+    () => formatSentAt(createdAt, locale),
     () => null
   );
 
   // No stage yet (just enqueued), so the first step shows as active.
-  const activeStep = stage != null ? STAGE_INDEX[stage] : 0;
+  const activeStep = Math.max(
+    0,
+    STEPS.findIndex(step => step.stage === stage)
+  );
 
   // Only time the steps whose start this tab has seen.
   const [seenStep, setSeenStep] = useState(activeStep);
@@ -299,24 +256,25 @@ export default function PendingAnalysis({
     return start != null && end != null ? formatElapsed(end - start) : null;
   };
 
-  const copy = SOURCE_COPY[sourceType];
-  const descriptionOf = (index: number) =>
-    (index === 0 && copy.prep) || STEPS[index].description;
+  // Links and files replace the first step's description with their own.
+  const descriptionOf = (index: number) => {
+    if (index === 0 && sourceType === 'url') return t('prepUrl');
+    if (index === 0 && sourceType === 'file') return t('prepFile');
+    return t(`step.${STEPS[index].stage}.doing`);
+  };
   const lastStep = STEPS.length - 1;
   const stepsLeft = lastStep - activeStep;
 
   const isSlow = elapsed >= SLOW_AFTER_SECONDS;
-  const status = isSlow
-    ? 'Está tardando más de lo habitual…'
-    : `${descriptionOf(activeStep).replace(/\.$/, '')}…`;
+  const status = `${isSlow ? t('slow') : descriptionOf(activeStep)}…`;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
       <div className="flex flex-1 flex-col gap-7">
         <p className="flex items-center justify-center gap-2 text-sm font-semibold whitespace-nowrap text-muted">
           <DocumentIcon className="size-4" />
-          {copy.meta}
-          {sentAt && ` · enviado a las ${sentAt}`}
+          {t(`source.${sourceType}`)}
+          {sentAt && ` · ${t('sentAt', { time: sentAt })}`}
         </p>
 
         <SubmittedContent
@@ -343,12 +301,12 @@ export default function PendingAnalysis({
                 role="alert"
                 tone="danger"
                 Icon={WarningIcon}
-                title="Se ha interrumpido la conexión"
+                title={t('interrupted')}
                 actions={
                   onRetry ? (
                     <Button variant="soft" onClick={onRetry}>
                       <RefreshIcon />
-                      Reintentar ahora
+                      {t('retryNow')}
                     </Button>
                   ) : null
                 }
@@ -369,7 +327,7 @@ export default function PendingAnalysis({
               </span>
               <button
                 type="button"
-                aria-label="Pasos del análisis"
+                aria-label={t('steps')}
                 aria-expanded={trailOpen}
                 aria-controls="pending-trail"
                 onClick={() => setTrailOpen(open => !open)}
@@ -393,7 +351,7 @@ export default function PendingAnalysis({
                 const StepIcon = isDone ? Check : step.Icon;
                 return (
                   <li
-                    key={step.name}
+                    key={step.stage}
                     aria-current={isDone ? undefined : 'step'}
                     className="grid grid-cols-[22px_minmax(0,1fr)_auto] items-start gap-2.5 py-1.75"
                   >
@@ -410,14 +368,16 @@ export default function PendingAnalysis({
                       <b
                         className={`text-sm font-bold ${isDone ? 'text-body' : 'text-ink'}`}
                       >
-                        {step.name}
+                        {t(`step.${step.stage}.name`)}
                       </b>
-                      {isDone ? step.done : descriptionOf(index)}
+                      {isDone
+                        ? t(`step.${step.stage}.done`)
+                        : `${descriptionOf(index)}.`}
                     </span>
                     <span
                       className={`pt-0.5 text-xs font-semibold tabular-nums ${isDone ? 'text-muted' : 'text-primary'}`}
                     >
-                      {isDone ? stepDuration(index) : 'en curso'}
+                      {isDone ? stepDuration(index) : t('now')}
                     </span>
                   </li>
                 );
@@ -426,8 +386,7 @@ export default function PendingAnalysis({
                 <li className="grid grid-cols-[22px_minmax(0,1fr)] items-start gap-2.5 py-1.75">
                   <span className="size-5.5 rounded-full border-[1.5px] border-dashed border-line-strong" />
                   <span className="text-sm leading-snug text-muted">
-                    {stepsLeft} {stepsLeft === 1 ? 'paso más' : 'pasos más'}{' '}
-                    antes del informe
+                    {t('stepsLeft', { count: stepsLeft })}
                   </span>
                 </li>
               )}
@@ -437,22 +396,19 @@ export default function PendingAnalysis({
               <Notice
                 tone="warning"
                 Icon={ClockIcon}
-                title="Está tardando más de lo habitual"
+                title={t('slow')}
                 actions={
                   <>
                     <Button href="/app/historial" variant="soft">
-                      Ir al historial
+                      {t('goToHistory')}
                     </Button>
                     <Button href="/app/analisis" variant="soft">
-                      Analizar otro contenido
+                      {tFailed('analyzeOther')}
                     </Button>
                   </>
                 }
               >
-                El análisis sigue en marcha y esta página se actualizará sola al
-                terminar. Puedes esperar aquí o volver más tarde: lo guardamos
-                en tu historial. Si no llegara a completarse, se marcará como
-                fallido y podrás reintentarlo.
+                {t('slowText')}
               </Notice>
             )}
 
@@ -472,22 +428,20 @@ export default function PendingAnalysis({
 
       <div className="sticky bottom-6 mt-8 flex flex-wrap items-center gap-3 rounded-3xl border border-line-strong bg-card py-3.5 pr-3.5 pl-5 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.08)]">
         <div className="min-w-0 flex-[1_1_300px]">
-          <p className="text-sm font-semibold text-ink">
-            El informe aparecerá aquí en cuanto termine el análisis
-          </p>
+          <p className="text-sm font-semibold text-ink">{t('willAppear')}</p>
           <p className="mt-0.5 text-xs leading-snug text-muted">
-            Puedes cerrar esta pestaña; lo guardamos en tu historial.
+            {t('canClose')}
           </p>
         </div>
         {notifyPermission === 'granted' ? (
           <span className="inline-flex items-center gap-1.75 px-1 py-2.25 text-sm font-semibold whitespace-nowrap text-success-ink">
             <Check className="size-3.75" />
-            Te avisaremos cuando termine
+            {t('willNotify')}
           </span>
         ) : notifyPermission === 'default' ? (
           <Button variant="soft" onClick={() => void requestNotifyPermission()}>
             <Bell />
-            Avísame al terminar
+            {t('notifyMe')}
           </Button>
         ) : null}
         {actions}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NumberedSource } from '@/lib/evidence';
-import { claimCopyText, summarizeClaim } from './claimEvidence';
+import { spanish } from '@/test/intl';
+import { claimCopyText, countLabels, summarizeClaim } from './claimEvidence';
 import type { ClaimType, SourceType } from './types';
 
 type Stance = 'supports' | 'contradicts' | 'inconclusive' | null;
@@ -37,8 +38,9 @@ const claim = (verdict: ClaimType['verdict'], why?: string): ClaimType => ({
 });
 
 const labels = (sources: NumberedSource[], claimIndex = 0) =>
-  summarizeClaim(claim('fake'), claimIndex, sources, true).countItems.map(
-    item => item.label
+  countLabels(
+    summarizeClaim(claim('fake'), claimIndex, sources, true).countItems,
+    spanish('report')
   );
 
 describe('stance count', () => {
@@ -81,10 +83,7 @@ describe('doubt reason', () => {
     summarizeClaim(claim('uncertain'), 0, sources, known).doubt;
 
   it('says there are no sources without implying a search found nothing', () => {
-    expect(reason([])).toEqual({
-      lead: 'No tenemos fuentes sobre esta afirmación.',
-      rest: 'Eso no significa que no existan estudios.',
-    });
+    expect(reason([])).toBe('noSources');
   });
 
   it('says nothing about missing sources in a report from before sources existed', () => {
@@ -92,24 +91,15 @@ describe('doubt reason', () => {
   });
 
   it('says the studies are inconclusive, in the singular for one', () => {
-    expect(reason([source(1, 'inconclusive')])?.lead).toBe(
-      'Hay un estudio, pero no es concluyente.'
+    expect(reason([source(1, 'inconclusive')])).toBe('oneInconclusive');
+    expect(reason([source(1, 'inconclusive'), source(2, 'inconclusive')])).toBe(
+      'inconclusive'
     );
-    expect(
-      reason([source(1, 'inconclusive'), source(2, 'inconclusive')])
-    ).toEqual({
-      lead: 'Hay estudios, pero no son concluyentes.',
-      rest: 'No permiten confirmarla ni descartarla.',
-    });
   });
 
   it('says the sources contradict each other, also in a near tie', () => {
-    const split = {
-      lead: 'Las fuentes se contradicen.',
-      rest: 'Ninguna postura tiene ventaja suficiente.',
-    };
-    expect(reason([source(1, 'supports'), source(2, 'contradicts')])).toEqual(
-      split
+    expect(reason([source(1, 'supports'), source(2, 'contradicts')])).toBe(
+      'split'
     );
     expect(
       reason([
@@ -118,13 +108,13 @@ describe('doubt reason', () => {
         source(3, 'contradicts'),
         source(4, 'inconclusive'),
       ])
-    ).toEqual(split);
+    ).toBe('split');
   });
 
   it('does not call sources the judge never rated inconclusive', () => {
     expect(reason([source(1, null), source(2, null)])).toBeNull();
-    expect(reason([source(1, 'inconclusive'), source(2, null)])?.lead).toBe(
-      'Hay un estudio, pero no es concluyente.'
+    expect(reason([source(1, 'inconclusive'), source(2, null)])).toBe(
+      'oneInconclusive'
     );
   });
 
@@ -135,7 +125,14 @@ describe('doubt reason', () => {
 
 describe('claim copy text', () => {
   const copyText = (c: ClaimType, sources: NumberedSource[], known: boolean) =>
-    claimCopyText(c, sources, summarizeClaim(c, 0, sources, known), known);
+    claimCopyText(
+      c,
+      sources,
+      summarizeClaim(c, 0, sources, known),
+      known,
+      spanish('report'),
+      spanish('verdict')
+    );
 
   it('has the claim, verdict, count, reason, why and linked sources, without quotes or doubled full stops', () => {
     const sources = [
@@ -162,7 +159,7 @@ describe('claim copy text', () => {
         'Por qué: Un ensayo encontró mejora y otro no.',
         '',
         'Fuentes:',
-        '[1] Study 1. Journal, 2020 (ensayo aleatorizado). https://doi.org/10.1000/1',
+        '[1] Study 1. Journal, 2020 (Ensayo aleatorizado). https://doi.org/10.1000/1',
         '[3] Study 3. Europe PMC. https://doi.org/10.1000/3',
         '',
         'Verificado con VeriTrust',

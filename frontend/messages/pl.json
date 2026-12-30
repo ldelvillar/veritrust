@@ -1,0 +1,1439 @@
+{
+  "verdict": {
+    "real": "Prawda",
+    "fake": "Fałsz",
+    "uncertain": "Niepewne",
+    "mixed": "Częściowy fałsz"
+  },
+  "common": {
+    "language": "Język",
+    "backHome": "Wróć na stronę główną",
+    "connectionError": "Brak połączenia z serwerem. Sprawdź połączenie i spróbuj ponownie.",
+    "cancel": "Anuluj",
+    "delete": "Usuń",
+    "retry": "Spróbuj ponownie",
+    "close": "Zamknij",
+    "unknownError": "Wystąpił błąd. Spróbuj ponownie.",
+    "clearSearch": "Wyczyść wyszukiwanie"
+  },
+  "nav": {
+    "label": "Główna",
+    "howItWorks": "Jak to działa",
+    "example": "Przykład",
+    "myths": "Mity",
+    "useCases": "Zastosowania",
+    "pricing": "Cennik",
+    "contact": "Kontakt",
+    "signIn": "Zaloguj się",
+    "goToApp": "Przejdź do aplikacji",
+    "menu": "Menu",
+    "close": "Zamknij",
+    "openMenu": "Otwórz menu nawigacji",
+    "closeMenu": "Zamknij menu"
+  },
+  "footer": {
+    "tagline": "Wykrywacz dezinformacji medycznej oparty na wieloagentowym systemie AI. Sprawdzaj rzetelnie, podawaj źródła.",
+    "product": "Produkt",
+    "company": "Firma",
+    "features": "Funkcje",
+    "sampleReport": "Przykładowy raport",
+    "healthMyths": "Mity o zdrowiu",
+    "analyze": "Analizuj",
+    "journalists": "Dziennikarze",
+    "publicHealth": "Zdrowie publiczne",
+    "institutions": "Instytucje",
+    "requestDemo": "Poproś o demo",
+    "privacy": "Prywatność",
+    "termsShort": "Regulamin",
+    "legalNotice": "Nota prawna",
+    "terms": "Regulamin i warunki",
+    "privacyPolicy": "Polityka prywatności",
+    "disclaimer": "© 2026 VeriTrust. Informacje orientacyjne; nie zastępują profesjonalnej porady medycznej.",
+    "faq": "FAQ"
+  },
+  "contact": {
+    "metaTitle": "Kontakt i pomoc",
+    "metaDescription": "Skontaktuj się z zespołem VeriTrust: pomoc, prasa, współpraca i sprzedaż wykrywacza dezinformacji medycznej opartego na AI.",
+    "title": "Porozmawiajmy",
+    "intro": "Masz pytanie o VeriTrust, propozycję współpracy lub potrzebujesz pomocy? Wybierz najlepszy kanał albo napisz do nas bezpośrednio.",
+    "salesTitle": "Sprzedaż i prezentacje",
+    "salesText": "Dla zespołów i instytucji, które chcą weryfikować treści na dużą skalę.",
+    "supportTitle": "Pomoc",
+    "supportText": "Coś nie działa lub masz pytania dotyczące konta? Pomożemy.",
+    "pressTitle": "Prasa i współpraca",
+    "pressText": "Media, instytucje zdrowia i współpraca badawcza.",
+    "otherTitle": "Inne sposoby kontaktu",
+    "otherText": "Bezpośrednie dane zespołu VeriTrust.",
+    "generalEmail": "Ogólny e-mail",
+    "phone": "Telefon",
+    "location": "Lokalizacja",
+    "locationText": "Madryt, Hiszpania.",
+    "responseTime": "Czas odpowiedzi",
+    "responseTimeText": "Do 24 godzin roboczych we wszystkich kanałach",
+    "map": "Schematyczna mapa lokalizacji biura w Madrycie"
+  },
+  "contactForm": {
+    "title": "Wyślij nam <em>wiadomość</em>",
+    "intro": "Wypełnij formularz, a odpowiemy w ciągu 24 godzin roboczych.",
+    "name": "Imię i nazwisko",
+    "namePlaceholder": "Twoje imię i nazwisko",
+    "nameError": "Podaj imię i nazwisko.",
+    "email": "E-mail",
+    "emailPlaceholder": "ty@email.com",
+    "emailError": "Podaj prawidłowy adres e-mail.",
+    "reason": "Temat",
+    "reasonPlaceholder": "Wybierz temat…",
+    "reasonError": "Wybierz temat.",
+    "reasons": {
+      "general": "Pytanie ogólne",
+      "support": "Pomoc techniczna",
+      "sales": "Sprzedaż / plany",
+      "press": "Prasa",
+      "partnership": "Partnerstwo / współpraca"
+    },
+    "message": "Wiadomość",
+    "messagePlaceholder": "W czym możemy pomóc?",
+    "messageError": "Wpisz wiadomość.",
+    "consent": "Akceptuję <link>politykę prywatności</link> i przetwarzanie moich danych w celu udzielenia odpowiedzi na moje pytanie.",
+    "consentError": "Aby kontynuować, musisz wyrazić zgodę.",
+    "submit": "Wyślij wiadomość",
+    "sending": "Wysyłanie…",
+    "safe": "Twoje dane są bezpieczne",
+    "sentTitle": "Wiadomość wysłana",
+    "sentText": "Dziękujemy, {name}. Nasz zespół odpowie w ciągu 24 godzin roboczych.",
+    "messageTooLong": "Wiadomość nie może przekraczać {max, number} znaków."
+  },
+  "demo": {
+    "metaTitle": "Prezentacja dla redakcji i instytucji",
+    "metaDescription": "Poproś o prezentację VeriTrust, wykrywacza dezinformacji medycznej opartego na AI. Pokażemy, jak weryfikować twierdzenia medyczne w redakcji lub instytucji.",
+    "title": "Poproś o <em>prezentację</em> VeriTrust",
+    "intro": "Pokażemy, jak weryfikować twierdzenia medyczne za pomocą systemu wieloagentowego, dostosowanego do pracy Twojej redakcji lub instytucji.",
+    "asideTitle": "Co zobaczysz podczas prezentacji",
+    "asideText": "30 minut, na żywo, na Twoich własnych przykładach treści.",
+    "agentsTitle": "System wieloagentowy na żywo",
+    "agentsText": "Jak ekstraktor, tłumacz, badacz i ekspert ds. zdrowia dochodzą do werdyktu.",
+    "apiTitle": "Integracja przez API",
+    "apiText": "Jak połączyć VeriTrust z Twoim CMS-em lub monitoringiem treści.",
+    "reportsTitle": "Raporty i eksport",
+    "reportsText": "Format raportu, który wesprze Twój fact-checking lub kampanię.",
+    "privacyTitle": "Prywatność i zgodność z przepisami",
+    "privacyText": "Jak przetwarzamy Twoje dane i jaką umowę powierzenia podpisujemy z każdą organizacją.",
+    "preferFirst": "Wolisz najpierw zobaczyć?",
+    "seeReal": "Zobacz prawdziwą analizę"
+  },
+  "demoForm": {
+    "title": "Zarezerwuj <em>prezentację</em>",
+    "workEmail": "Służbowy e-mail",
+    "workEmailPlaceholder": "imie@redakcja.pl",
+    "organization": "Organizacja",
+    "organizationPlaceholder": "Nazwa Twojej redakcji lub instytucji",
+    "organizationError": "Podaj nazwę organizacji.",
+    "role": "Stanowisko",
+    "rolePlaceholder": "Redakcja, kierownictwo komunikacji…",
+    "optional": "(opcjonalnie)",
+    "profile": "Co najlepiej opisuje Twój zespół?",
+    "profileLabel": "Rodzaj zespołu",
+    "profileError": "Wybierz jedną z opcji.",
+    "profiles": {
+      "journalism": "Dziennikarstwo / fact-checking",
+      "publicHealth": "Zdrowie publiczne",
+      "institution": "Instytucja / inne"
+    },
+    "volume": "Szacowana liczba",
+    "volumes": {
+      "under100": "Mniej niż 100 analiz / miesiąc",
+      "to500": "100 – 500 analiz / miesiąc",
+      "to2000": "500 – 2000 analiz / miesiąc",
+      "over2000": "Ponad 2000 analiz / miesiąc"
+    },
+    "teamSize": "Wielkość zespołu",
+    "teamSizes": {
+      "to5": "1 – 5 osób",
+      "to20": "6 – 20 osób",
+      "to100": "21 – 100 osób",
+      "over100": "Ponad 100 osób"
+    },
+    "select": "Wybierz…",
+    "message": "Co chcesz rozwiązać dzięki VeriTrust?",
+    "messagePlaceholder": "Opisz swój przypadek: rodzaj treści, języki, integracja przez API…",
+    "consent": "Zgadzam się na przetwarzanie moich danych przez VeriTrust w celu kontaktu w sprawie prezentacji, zgodnie z <link>polityką prywatności</link>.",
+    "submit": "Poproś o prezentację",
+    "noCommitment": "Bez zobowiązań · odpowiadamy w 24 godziny",
+    "sentTitle": "Otrzymaliśmy zgłoszenie!",
+    "sentText": "Dziękujemy, {name}. Specjalista VeriTrust napisze do Ciebie w ciągu 24 godzin roboczych, aby umówić prezentację.",
+    "eyebrow": "Opowiedz nam o sobie",
+    "intro": "Specjalista skontaktuje się z Tobą w ciągu 24 godzin roboczych, aby umówić spotkanie.",
+    "tryMeanwhile": "W międzyczasie analizuj za darmo →"
+  },
+  "notFound": {
+    "metaTitle": "Nie znaleziono strony (404)",
+    "metaDescription": "Strona, której szukasz, nie istnieje lub zmieniła adres. Wróć na stronę główną VeriTrust albo bezpłatnie przeanalizuj treść medyczną.",
+    "eyebrow": "Błąd 404 · Nie znaleziono strony",
+    "title": "Ten adres <em>nie przeszedł weryfikacji</em>",
+    "text": "Link, którego użyto, nie istnieje, został przeniesiony lub skopiowany niekompletnie. Reszta VeriTrust działa dalej.",
+    "goHome": "Przejdź na stronę główną",
+    "goBack": "Wróć",
+    "shortcuts": "Albo przejdź od razu do"
+  },
+  "site": {
+    "metaTitle": "Wykrywacz dezinformacji medycznej z AI",
+    "metaDescription": "Sprawdzaj mity i wiadomości o zdrowiu z pomocą AI. VeriTrust weryfikuje każde twierdzenie w tekście lub linku i podaje źródła naukowe. Zacznij za darmo.",
+    "imageAlt": "VeriTrust, wykrywacz dezinformacji medycznej z AI",
+    "home": "Strona główna"
+  },
+  "auth": {
+    "legalNotice": "Kontynuując, akceptujesz <terms>regulamin</terms> i <privacy>politykę prywatności</privacy>.",
+    "signInTitle": "Zaloguj się",
+    "signUpTitle": "Utwórz konto"
+  },
+  "status": {
+    "done": "Zakończona",
+    "pending": "W toku",
+    "failed": "Nieudana",
+    "failed_no_claims": "Brak twierdzeń"
+  },
+  "report": {
+    "untitled": "Analiza bez tytułu",
+    "content": {
+      "real": "Prawdziwa treść",
+      "fake": "Fałszywa treść",
+      "mixed": "Częściowo fałszywa treść",
+      "uncertain": "Niepewna treść"
+    },
+    "stance": {
+      "supports": "Potwierdza",
+      "contradicts": "Zaprzecza",
+      "inconclusive": "Niejednoznaczne"
+    },
+    "studyType": {
+      "meta_analysis": "Metaanaliza",
+      "systematic_review": "Przegląd systematyczny",
+      "guideline": "Wytyczne kliniczne",
+      "rct": "Badanie z randomizacją",
+      "clinical_trial": "Badanie kliniczne",
+      "observational": "Badanie obserwacyjne",
+      "case_report": "Opis przypadku",
+      "review": "Przegląd",
+      "drug_label": "Charakterystyka leku",
+      "animal": "Badanie na zwierzętach",
+      "in_vitro": "Badanie laboratoryjne"
+    },
+    "studyTypeUnknown": "Nie podano rodzaju badania",
+    "stanceFirst": {
+      "contradicts": "{count, plural, one {# źródło przeciw} few {# źródła przeciw} other {# źródeł przeciw}}",
+      "supports": "{count, plural, one {# źródło za} few {# źródła za} other {# źródeł za}}",
+      "inconclusive": "{count, plural, one {# źródło niejednoznaczne} few {# źródła niejednoznaczne} other {# źródeł niejednoznacznych}}",
+      "unjudged": "{count, plural, one {# źródło nieocenione} few {# źródła nieocenione} other {# źródeł nieocenionych}}"
+    },
+    "stanceRest": {
+      "contradicts": "{count} przeciw",
+      "supports": "{count} za",
+      "inconclusive": "{count, plural, one {# niejednoznaczne} few {# niejednoznaczne} other {# niejednoznacznych}}",
+      "unjudged": "{count, plural, one {# nieocenione} few {# nieocenione} other {# nieocenionych}}"
+    },
+    "doubt": {
+      "noSources": {
+        "lead": "Nie mamy źródeł na temat tego twierdzenia.",
+        "rest": "To nie znaczy, że badania nie istnieją."
+      },
+      "split": {
+        "lead": "Źródła są ze sobą sprzeczne.",
+        "rest": "Żadna ze stron nie ma wystarczającej przewagi."
+      },
+      "oneInconclusive": {
+        "lead": "Istnieje jedno badanie, ale jest niejednoznaczne.",
+        "rest": "Nie pozwala potwierdzić ani odrzucić twierdzenia."
+      },
+      "inconclusive": {
+        "lead": "Istnieją badania, ale są niejednoznaczne.",
+        "rest": "Nie pozwalają potwierdzić ani odrzucić twierdzenia."
+      }
+    },
+    "copy": {
+      "claim": "Twierdzenie: „{text}”",
+      "verdict": "Werdykt: {verdict}",
+      "reason": "Powód: {text}",
+      "why": "Dlaczego: {text}",
+      "sources": "Źródła:",
+      "noSources": "brak źródeł",
+      "signature": "Sprawdzono w VeriTrust",
+      "button": "Kopiuj",
+      "done": "Skopiowano",
+      "failed": "Nie udało się skopiować",
+      "buttonLabel": "{state}: twierdzenie {number}",
+      "buttonTitle": "Kopiuj werdykt, wyjaśnienie i źródła"
+    },
+    "pdfLocked": "Eksport raportu do PDF jest funkcją planu Pro",
+    "exportPdf": "Eksportuj PDF",
+    "reanalyze": "Analizuj ponownie",
+    "delete": "Usuń",
+    "share": "Udostępnij",
+    "moreActions": "Więcej działań",
+    "documentTitle": "Raport VeriTrust - {date}",
+    "resultTitle": "Wynik analizy",
+    "analyzedOn": "Przeanalizowano: {date}",
+    "sourceLabel": "Źródło {number}: {origin} (otwiera się w nowej karcie)",
+    "sourceTitleLabel": "[{number}] {title} (otwiera się w nowej karcie)",
+    "via": "przez {database}",
+    "machineTranslation": "Tłumaczenie maszynowe na hiszpański",
+    "noSources": "Brak źródeł",
+    "seeInText": "Zobacz w tekście",
+    "why": "Dlaczego",
+    "evidence": "Dowody",
+    "claimSources": "Źródła dotyczące tego twierdzenia",
+    "sources": "Źródła",
+    "sourcesCaption": "Literatura biomedyczna z naszych źródeł, użyta do weryfikacji analizy. Pewność werdyktu zależy od tego, dla ilu twierdzeń w tych źródłach jest powiązana literatura.",
+    "sourcesNote": "Źródła są sugerowane automatycznie; zawsze sprawdzaj oryginalną publikację.",
+    "claimByClaim": "Twierdzenie po twierdzeniu",
+    "claimsWithEvidence": "Co mówi tekst, co mówi literatura i skąd bierze się każdy wniosek.",
+    "claimsAlone": "Każde twierdzenie, które można sprawdzić, jest oceniane osobno.",
+    "otherSources": "Inne powiązane źródła",
+    "otherSourcesCaption": "Źródła znalezione dla całego tekstu, nieprzypisane do konkretnego twierdzenia.",
+    "summary": "W skrócie",
+    "references": "Bibliografia",
+    "sourceCount": "{count, plural, one {# źródło} few {# źródła} other {# źródeł}}",
+    "databaseCount": "{count, plural, one {# przeszukana baza} few {# przeszukane bazy} other {# przeszukanych baz}}",
+    "databases": "Przeszukane bazy",
+    "databaseEmpty": "Przeszukana, brak źródeł w raporcie",
+    "disclaimer": "<b>Narzędzie pomocnicze.</b> VeriTrust ocenia wiarygodność informacji. Nie stawia diagnoz i nie zastępuje konsultacji z pracownikiem ochrony zdrowia.",
+    "howToRead": "Jak czytać ten raport",
+    "print": {
+      "title": "Raport wiarygodności",
+      "footer": "Raport wygenerowany przez VeriTrust · <site></site>. Pomocnicze narzędzie oceny wiarygodności: nie stawia diagnoz i nie zastępuje porady pracownika ochrony zdrowia."
+    },
+    "band": {
+      "label": "Werdykt",
+      "claims": "Twierdzenia",
+      "claimCount": "{count, plural, one {# twierdzenie} few {# twierdzenia} other {# twierdzeń}}",
+      "noScoreHelp": "Dlaczego ten raport nie ma punktacji",
+      "noScore": {
+        "mixed": "Częściowo fałszywa treść nie ma punktacji wiarygodności: średnia ukryłaby, która część jest fałszywa.",
+        "uncertain": "Niepewna treść nie ma punktacji wiarygodności: dowody nie pozwalają potwierdzić wszystkich twierdzeń."
+      },
+      "countFake": "{count, plural, one {# fałszywe} few {# fałszywe} other {# fałszywych}}",
+      "countUncertain": "{count, plural, one {# niepotwierdzone} few {# niepotwierdzone} other {# niepotwierdzonych}}",
+      "countReal": "{count, plural, one {# prawdziwe} few {# prawdziwe} other {# prawdziwych}}",
+      "ofTotal": "z {count, plural, one {# twierdzenia} other {# twierdzeń}}",
+      "areFalse": "{count, plural, one {jest fałszywe} few {są fałszywe} other {jest fałszywych}}",
+      "oneClaim": "twierdzenie",
+      "unconfirmed": "{count, plural, one {niepotwierdzone} few {niepotwierdzone} other {niepotwierdzonych}}",
+      "none": "Żadnego",
+      "noneConfirmed": "z {count} twierdzeń nie udało się potwierdzić",
+      "credibility": "Wiarygodność",
+      "scoreHelp": "Czym jest punktacja wiarygodności",
+      "scoreText": "Punktacja wiarygodności (0-100): im wyższa, tym bardziej prawdopodobne, że treść jest prawdziwa.",
+      "scoreLabel": "Punktacja wiarygodności: {score} na 100",
+      "noScoreLabel": "Punktacja wiarygodności: zbyt mało danych",
+      "noScoreShort": "Brak punktacji",
+      "noneFalse": "{count, plural, one {Nie zostało ocenione jako fałszywe.} other {Żadne nie zostało ocenione jako fałszywe.}}",
+      "coverage": "Pokrycie dowodami"
+    },
+    "text": {
+      "title": "Analizowany tekst",
+      "asSent": "Dokładnie tak, jak go przesłano",
+      "extracted": "wyodrębniony tekst",
+      "showPdf": "Pokaż oryginalny PDF",
+      "hidePdf": "Ukryj oryginalny PDF",
+      "download": "Pobierz oryginał",
+      "retryDownload": "Ponów pobieranie",
+      "filename": "dokument",
+      "markLabel": "{text} (twierdzenie {number}: {verdict}. Przejdź do dowodów)",
+      "less": "Pokaż mniej",
+      "more": "{count, plural, =0 {Pokaż cały tekst} one {Pokaż cały tekst · # zaznaczone twierdzenie} few {Pokaż cały tekst · # zaznaczone twierdzenia} other {Pokaż cały tekst · # zaznaczonych twierdzeń}}",
+      "legendHint": "Wybierz twierdzenie, aby zobaczyć dowody",
+      "located": "W tekście odnaleziono {located} z {total} twierdzeń. {missing, plural, one {Pozostałe też jest oceniane, ale nie da się go dokładnie zaznaczyć.} other {Pozostałe też są oceniane, ale nie da się ich dokładnie zaznaczyć.}}"
+    },
+    "pdf": {
+      "loadFailed": "Nie udało się wczytać pliku PDF.",
+      "showFailed": "Nie udało się wyświetlić pliku PDF.",
+      "previous": "Poprzednia strona",
+      "next": "Następna strona",
+      "page": "Strona {page} z {total}"
+    },
+    "failed": {
+      "noClaimsTitle": "Nie znaleźliśmy twierdzeń medycznych do sprawdzenia",
+      "noClaimsText": "Przejrzeliśmy treść, ale nie zawierała konkretnych twierdzeń medycznych, które można porównać z literaturą biomedyczną. Spróbuj z tekstem, który mówi coś o leczeniu, objawie, żywności lub profilaktyce.",
+      "analyzeOther": "Analizuj inną treść",
+      "title": "Nie udało się ukończyć analizy",
+      "retrying": "Ponawianie…",
+      "retryAnyway": "Ponów mimo to",
+      "retry": "Ponów analizę",
+      "reason": {
+        "URL_EXTRACTION": "Nie udało się pobrać treści z adresu URL. Sprawdź, czy link jest prawidłowy i dostępny.",
+        "CONNECTION": "Nie udało się połączyć z silnikiem analizy. Spróbuj ponownie za kilka minut.",
+        "SERVICE_UNAVAILABLE": "Usługa analizy była niedostępna i nie udało się przetworzyć treści. Spróbuj ponownie.",
+        "INTERNAL": "Podczas analizy wystąpił nieoczekiwany błąd. Spróbuj ponownie.",
+        "ANALYSIS_SAVE_FAILED": "Nie udało się zapisać analizy. Spróbuj ponownie za chwilę.",
+        "FILE_EXTRACTION": "Nie udało się odczytać tekstu z pliku. Może być zabezpieczony, uszkodzony, pusty lub być skanem bez zaznaczalnego tekstu."
+      }
+    },
+    "feedback": {
+      "thanks": "Dziękujemy za opinię!",
+      "thanksText": "Pomaga nam zwiększać dokładność systemu wykrywania.",
+      "question": "Czy ten werdykt jest poprawny?",
+      "questionText": "Twoja opinia pomaga nam ulepszać system wykrywania.",
+      "yes": "Tak",
+      "no": "Nie",
+      "whichVerdict": "Jaki werdykt jest Twoim zdaniem poprawny?",
+      "comment": "Komentarz (opcjonalnie)",
+      "placeholder": "Np. cytowane źródło obala to twierdzenie…",
+      "send": "Wyślij opinię"
+    }
+  },
+  "shared": {
+    "imageAlt": "Raport wiarygodności VeriTrust",
+    "title": "Udostępniony raport",
+    "description": "Raport wiarygodności udostępniony publicznie z VeriTrust.",
+    "about": "Analiza wiarygodności medycznej, sprawdzona twierdzenie po twierdzeniu w VeriTrust.",
+    "banner": "Raport wykonany w <b>VeriTrust</b> · wykrywacz dezinformacji medycznej oparty na AI",
+    "cta": "Sprawdź własną treść",
+    "detector": "Wykrywacz dezinformacji medycznej",
+    "detectorAi": "Wykrywacz dezinformacji medycznej oparty na AI",
+    "checked": "Sprawdzone twierdzenie po twierdzeniu, z podanymi źródłami"
+  },
+  "pending": {
+    "source": {
+      "text": "Analiza tekstu",
+      "url": "Analiza linku",
+      "file": "Analiza pliku"
+    },
+    "sentAt": "wysłano o {time}",
+    "prepUrl": "Pobieranie artykułu i odczytywanie tekstu",
+    "prepFile": "Odczytywanie pliku i jego tekstu",
+    "step": {
+      "preparing": {
+        "name": "Przygotowanie treści",
+        "doing": "Pobieranie i przygotowywanie tekstu do analizy",
+        "done": "Treść przygotowana"
+      },
+      "extractor": {
+        "name": "Agent ekstrakcji",
+        "doing": "Wyodrębnianie twierdzeń medycznych z tekstu",
+        "done": "Wyodrębniono twierdzenia medyczne"
+      },
+      "translator": {
+        "name": "Agent tłumaczenia",
+        "doing": "Tłumaczenie twierdzeń na angielski kliniczny",
+        "done": "Przetłumaczono twierdzenia na angielski kliniczny"
+      },
+      "investigator": {
+        "name": "Agent badawczy",
+        "doing": "Szukanie dowodów w naszych źródłach biomedycznych",
+        "done": "Zebrano dowody z naszych źródeł biomedycznych"
+      },
+      "health_expert": {
+        "name": "Agent medyczny",
+        "doing": "Ocena dowodów i pisanie raportu",
+        "done": "Raport gotowy"
+      }
+    },
+    "uploadedFile": "Przesłany plik",
+    "slow": "To trwa dłużej niż zwykle",
+    "slowText": "Analiza nadal trwa, a ta strona sama się odświeży po jej zakończeniu. Możesz poczekać lub wrócić później: zapisujemy ją w historii. Jeśli się nie zakończy, zostanie oznaczona jako nieudana i będzie można ją ponowić.",
+    "goToHistory": "Przejdź do historii",
+    "interrupted": "Połączenie zostało przerwane",
+    "retryNow": "Ponów teraz",
+    "steps": "Etapy analizy",
+    "now": "w toku",
+    "stepsLeft": "{count, plural, one {Jeszcze # etap do raportu} few {Jeszcze # etapy do raportu} other {Jeszcze # etapów do raportu}}",
+    "willAppear": "Raport pojawi się tutaj, gdy tylko analiza się zakończy",
+    "canClose": "Możesz zamknąć tę kartę; zapiszemy go w historii.",
+    "willNotify": "Powiadomimy Cię, gdy się zakończy",
+    "notifyMe": "Powiadom mnie po zakończeniu"
+  },
+  "notification": {
+    "doneTitle": "Analiza zakończona",
+    "doneText": "Twój raport jest gotowy. Kliknij, aby go zobaczyć.",
+    "failedTitle": "Analiza nie powiodła się",
+    "failedText": "Nie udało się ukończyć analizy. Kliknij, aby spróbować ponownie."
+  },
+  "share": {
+    "title": "Udostępnij raport",
+    "text": "Każdy, kto ma link, może przeczytać ten raport bez dostępu do Twojego konta. Możesz go wyłączyć w dowolnej chwili.",
+    "lockedWithLink": "Ten raport ma publiczny link, który nie działa bez planu Pro. Zacznie znów działać po przejściu na Pro albo możesz go wyłączyć.",
+    "locked": "Publiczne linki są częścią planu Pro.",
+    "link": "Publiczny link",
+    "remove": "Wyłącz link",
+    "create": "Utwórz publiczny link"
+  },
+  "plan": {
+    "upgrade": "Przejdź na Pro",
+    "left": "{count, plural, one {Pozostała Ci 1 analiza w tym miesiącu} few {Pozostały Ci {number} analizy w tym miesiącu} other {Pozostało Ci {number} analiz w tym miesiącu}}",
+    "usedLabel": "Analizy wykorzystane w tym miesiącu",
+    "used": "Wykorzystano {used}/{total}",
+    "renewsOn": "Odnowią się {date}",
+    "renewsShort": "Odnowienie {date}",
+    "improve": "Zmień plan, aby zwiększyć limity",
+    "seePlans": "Zobacz plany"
+  },
+  "sidebar": {
+    "new": "Nowa analiza",
+    "history": "Poprzednie analizy",
+    "dashboard": "Panel",
+    "menu": "Menu",
+    "expand": "Rozwiń menu",
+    "collapse": "Zwiń menu",
+    "open": "Otwórz menu",
+    "pendingCount": "{count, plural, one {# analiza w toku} few {# analizy w toku} other {# analiz w toku}}",
+    "pinned": "Przypięte",
+    "seeAllPinned": "Zobacz wszystkie",
+    "recent": "Ostatnie",
+    "noRecent": "Nie ma jeszcze ostatnich analiz.",
+    "seeAll": "Zobacz wszystkie",
+    "account": "Konto i plan",
+    "help": "Pomoc",
+    "myAccount": "Moje konto",
+    "actions": "Działania: {title}",
+    "moreActions": "Więcej działań: {title}",
+    "pin": "Przypnij",
+    "unpin": "Odepnij"
+  },
+  "deletion": {
+    "title": "Usunąć tę analizę?",
+    "text": "„{title}” zostanie usunięta z historii. Tej operacji nie można cofnąć."
+  },
+  "apiError": {
+    "CONNECTION": "Serwery są w trakcie konserwacji lub nie odpowiadają. Spróbuj później.",
+    "INTERNAL": "Wystąpił błąd wewnętrzny. Spróbuj później, a jeśli się powtórzy, skontaktuj się z nami.",
+    "NO_MEDICAL_CLAIMS": "W tekście nie znaleziono twierdzeń medycznych, które można sprawdzić.",
+    "ANALYSIS_SAVE_FAILED": "Nie udało się zapisać analizy. Spróbuj ponownie za chwilę.",
+    "SERVICE_UNAVAILABLE": "Usługa analizy jest chwilowo niedostępna.",
+    "URL_EXTRACTION": "Nie udało się pobrać treści z tego adresu URL.",
+    "INVALID_FILE": "Plik jest nieprawidłowy. Prześlij PDF, TXT lub MD.",
+    "FILE_TOO_LARGE": "Plik przekracza maksymalny dozwolony rozmiar (10 MB).",
+    "FILE_EXTRACTION": "Nie udało się odczytać tekstu z pliku. Może być zabezpieczony, uszkodzony, pusty lub być skanem bez zaznaczalnego tekstu.",
+    "INVALID_ANALYSIS_ID": "Identyfikator analizy jest nieprawidłowy.",
+    "ANALYSIS_NOT_FOUND": "Nie znaleziono analizy.",
+    "EVIDENCE_SEARCH_NOT_FOUND": "Nie znaleziono wyszukiwania dowodów lub wygasło.",
+    "ANALYSIS_FETCH_FAILED": "Nie udało się wczytać analizy.",
+    "ANALYSIS_DELETE_FAILED": "Nie udało się usunąć analizy.",
+    "ANALYSIS_NOT_RETRYABLE": "Ponowić można tylko nieudane analizy.",
+    "ANALYSIS_RETRY_FAILED": "Nie udało się ponowić analizy.",
+    "ANALYSIS_NOT_REANALYZABLE": "Ponownie analizować można tylko zakończone analizy.",
+    "ANALYSIS_REANALYZE_FAILED": "Nie udało się ponownie przeanalizować treści.",
+    "FEEDBACK_NOT_ALLOWED": "Ocenić można tylko zakończoną analizę.",
+    "FEEDBACK_ALREADY_SUBMITTED": "Ten wynik został już przez Ciebie oceniony.",
+    "FEEDBACK_SAVE_FAILED": "Nie udało się zapisać opinii.",
+    "ANALYSIS_NOT_SHAREABLE": "Udostępniać można tylko zakończone analizy.",
+    "SHARE_FAILED": "Nie udało się zaktualizować linku do udostępniania.",
+    "PIN_FAILED": "Nie udało się przypiąć ani odpiąć analizy.",
+    "SHARED_REPORT_NOT_FOUND": "Ten udostępniony raport nie istnieje lub nie jest już dostępny.",
+    "HISTORY_FETCH_FAILED": "Nie udało się wczytać historii analiz.",
+    "HISTORY_DELETE_FAILED": "Nie udało się usunąć historii analiz.",
+    "DASHBOARD_FETCH_FAILED": "Nie udało się wczytać panelu.",
+    "CONTACT_SEND_FAILED": "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.",
+    "PLAN_REQUIRED": "Ta funkcja jest dostępna w planie Pro.",
+    "ALLOWANCE_EXHAUSTED": "Wykorzystano wszystkie analizy w tym miesiącu. Odnowią się 1. dnia miesiąca albo możesz przejść na Pro.",
+    "TEXT_TOO_LONG_FOR_PLAN": "Tekst przekracza limit Twojego planu.",
+    "ALREADY_SUBSCRIBED": "Masz już plan Pro.",
+    "BILLING_ACCOUNT_NOT_FOUND": "Nie masz jeszcze subskrypcji.",
+    "BILLING_UNAVAILABLE": "Nie udało się połączyć z systemem płatności. Spróbuj ponownie.",
+    "BILLING_FETCH_FAILED": "Nie udało się wczytać Twojego planu.",
+    "INVALID_WEBHOOK": "Podpis webhooka jest nieprawidłowy.",
+    "VALIDATION": "Przesłane dane są nieprawidłowe.",
+    "RATE_LIMIT": "Zbyt wiele żądań. Spróbuj ponownie za minutę.",
+    "UNAUTHENTICATED": "Nie jesteś zalogowany(-a). Zaloguj się ponownie.",
+    "INVALID_TOKEN": "Twoja sesja jest nieprawidłowa. Zaloguj się ponownie.",
+    "EXPIRED_TOKEN": "Twoja sesja wygasła. Zaloguj się ponownie.",
+    "AUTH_MISCONFIGURED": "Logowanie nie jest poprawnie skonfigurowane. Jeśli to się powtarza, skontaktuj się z nami."
+  },
+  "analysis": {
+    "noId": "Nie utworzono prawidłowego identyfikatora analizy.",
+    "metaNew": "Nowa analiza",
+    "heading": "Zanim to udostępnisz,<br></br><em>sprawdź to</em>.",
+    "fileTooLarge": "Plik jest za duży. Maksymalny rozmiar to {size}.",
+    "needFile": "Najpierw wybierz plik.",
+    "needUrl": "Podaj adres URL.",
+    "badUrl": "Podaj prawidłowy link, na przykład www.gazeta.pl/zdrowie/artykul.",
+    "needText": "Wpisz tekst.",
+    "type": {
+      "text": "Tekst",
+      "url": "Link",
+      "file": "Plik"
+    },
+    "inputMethod": "Sposób dodania treści",
+    "proPlan": "Plan Pro",
+    "submit": "Analizuj wiarygodność",
+    "textLabel": "Wklej tekst lub twierdzenie do sprawdzenia",
+    "textPlaceholder": "Np. „Picie wody z cytryną na czczo usuwa toksyny i zapobiega rakowi.”",
+    "textTooLong": "Tekst przekracza limit {max} znaków.",
+    "textTooLongFree": "Tekst przekracza limit {max} znaków planu Darmowego.",
+    "urlLabel": "Podaj adres URL artykułu",
+    "urlPlaceholder": "www.gazeta.pl/zdrowie/artykul",
+    "urlHint": "Wpisz pełną domenę, np. gazeta.pl",
+    "urlFree": "Plan Darmowy analizuje pierwsze {max} znaków strony.",
+    "filesLockedTitle": "Analizuj pliki z Pro",
+    "filesLockedText": "Prześlij dokumenty PDF, TXT lub MD i sprawdź je tak samo jak tekst. Dostępne w planie Pro.",
+    "fileReady": "<name>{file}</name> · gotowy do analizy",
+    "dropFile": "Przeciągnij plik tutaj lub <b>wybierz go</b>",
+    "fileTypes": "Dokumenty PDF lub zwykły tekst (.txt lub .md).",
+    "fileMax": "maks. {size}",
+    "pdfPreview": "Podgląd pliku PDF",
+    "exhaustedTitle": "Wykorzystano analizy w tym miesiącu",
+    "exhaustedFree": "Odnowią się {date}. Przejdź na Pro, aby analizować dalej już teraz.",
+    "exhausted": "Wykorzystano wszystkie analizy w tym miesiącu. Odnowią się {date}.",
+    "try": "Wypróbuj:",
+    "example1Name": "Witamina C i przeziębienie",
+    "example1": "Codzienne przyjmowanie wysokich dawek witaminy C całkowicie zapobiega przeziębieniu i wzmacnia odporność bez żadnego ryzyka, jak wynika z najnowszego badania.",
+    "example2Name": "Słońce i witamina D",
+    "example2": "20 minut dziennie na słońcu bez ochrony wystarcza, by dostarczyć organizmowi całą potrzebną witaminę D.",
+    "metaDescription": "Wynik analizy z ogólnym werdyktem, punktacją, przeglądem źródeł i uzasadnieniem każdego twierdzenia.",
+    "hiddenTitle": "Tej analizy nie ma w Twojej widocznej historii",
+    "hiddenTitleDays": "Ta analiza ma ponad {days} dni",
+    "hiddenText": "Nic nie zostało usunięte: z Pro odzyskasz całą historię.",
+    "hiddenTextDays": "Plan Darmowy pokazuje analizy z ostatnich {days} dni. Nic nie zostało usunięte: z Pro odzyskasz całą historię.",
+    "pollError": "Brak połączenia z serwerem. Będziemy automatycznie ponawiać próby.",
+    "tabPending": "Analizowanie…",
+    "tabFailed": "Analiza nieudana",
+    "irreversible": "Tej operacji nie można cofnąć.",
+    "reanalyzeTitle": "Przeanalizować tę treść ponownie?",
+    "reanalyzeText": "Powstanie nowy raport oparty na najnowszych dowodach medycznych. Zastąpi obecny wynik, a tej operacji nie można cofnąć.",
+    "reanalyzeNoneLeft": "Nie masz już analiz w tym miesiącu. Odnowią się {date}.",
+    "reanalyzeUsesOne": "{count, plural, one {Wykorzysta Twoją ostatnią analizę w tym miesiącu.} few {Wykorzysta jedną z # analiz pozostałych w tym miesiącu.} other {Wykorzysta jedną z # analiz pozostałych w tym miesiącu.}}",
+    "errorTitle": "Nie udało się wczytać analizy",
+    "errorText": "Nie udało się wczytać tej analizy. To może być chwilowy problem z połączeniem; spróbuj ponownie.",
+    "backToHistory": "Wróć do historii",
+    "loading": "Wczytywanie analizy…"
+  },
+  "appNotFound": {
+    "noData": "Brak danych",
+    "title": "Pod tym adresem nie ma czego analizować",
+    "text": "Otwarta strona nie istnieje, została przeniesiona lub link skopiowano w niepełnej postaci.",
+    "analyze": "Analizuj treść",
+    "myAnalyses": "Zobacz moje analizy",
+    "footer": "Błąd 404 · Nie znaleziono"
+  },
+  "history": {
+    "eyebrow": "Historia",
+    "metaTitle": "Historia analiz",
+    "metaDescription": "Przejrzyj historię analiz w VeriTrust ze szczegółami i wynikiem każdej z nich.",
+    "title": "Poprzednie analizy",
+    "subtitle": "Przeglądaj, filtruj i porządkuj swoje wcześniejsze raporty wiarygodności.",
+    "windowNote": "Widoczne są ostatnie {days} dni. Pełna historia, wyszukiwanie, filtry typu, stanu, daty i werdyktu, sortowanie oraz eksport do CSV są częścią planu Pro.",
+    "emptyEyebrow": "Pusta historia",
+    "emptyTitle": "Nie masz jeszcze żadnych analiz",
+    "emptyLead": "Gdy sprawdzisz pierwszą treść, jej raport wiarygodności pojawi się tutaj, gotowy do przeglądania, filtrowania i eksportu.",
+    "analyzeFirst": "Analizuj moją pierwszą treść",
+    "seeSample": "Zobacz przykładowy raport",
+    "exportLocked": "Eksport do CSV jest funkcją planu Pro",
+    "export": "Eksportuj wszystko",
+    "exporting": "Eksportowanie…",
+    "exportFailed": "Nie udało się wyeksportować historii. Spróbuj ponownie.",
+    "exportOnlyDone": "Eksportowane są tylko zakończone analizy",
+    "count": "{count, plural, one {<b>#</b> analiza} few {<b>#</b> analizy} other {<b>#</b> analiz}}",
+    "countMatching": "{count, plural, one {<b>#</b> pasująca analiza} few {<b>#</b> pasujące analizy} other {<b>#</b> pasujących analiz}}",
+    "noneMatch": "Brak pasujących analiz",
+    "clearFilters": "Wyczyść filtry",
+    "errorEyebrow": "Błąd połączenia",
+    "errorTitle": "Nie udało się wczytać Twojej historii",
+    "errorLead": "Nie udało się teraz wczytać zapisanych raportów. Twoje analizy są nadal <b>bezpieczne</b>; to tylko chwilowy problem z połączeniem z serwerem.",
+    "goToNew": "Przejdź do nowej analizy",
+    "errorService": "Nie udało się połączyć z usługą historii",
+    "loading": "Wczytywanie historii…",
+    "loadingAnalyses": "Wczytywanie analiz…",
+    "search": "Szukaj po tytule lub źródle…",
+    "filterType": "Filtruj według typu",
+    "filterStatus": "Filtruj według stanu",
+    "filterDate": "Filtruj według okresu",
+    "filterPinned": "Filtruj według przypiętych",
+    "sort": "Sortuj",
+    "allTypes": "Wszystkie typy",
+    "allStatuses": "Wszystkie stany",
+    "allDates": "Cały okres",
+    "lastDays": "Ostatnie {days} dni",
+    "pinnedAll": "Przypięte i nieprzypięte",
+    "pinned": "Przypięte",
+    "unpinned": "Nieprzypięte",
+    "sortBy": {
+      "recent": "Od najnowszych",
+      "oldest": "Od najstarszych",
+      "credibility_high": "Najwyższa wiarygodność",
+      "credibility_low": "Najniższa wiarygodność"
+    },
+    "pageEmpty": "Na tej stronie nie ma już analiz",
+    "pageEmptyMatching": "Pasujące analizy są na wcześniejszych stronach.",
+    "pageEmptyText": "Twoje analizy są na wcześniejszych stronach.",
+    "lastPage": "Przejdź do ostatniej strony",
+    "noResults": "Brak wyników",
+    "noResultsText": "Żadna analiza nie pasuje do wybranych filtrów.",
+    "emptyText": "Gdy sprawdzisz pierwszą treść medyczną, raporty pojawią się tutaj.",
+    "stage": {
+      "preparing": "Przygotowywanie treści",
+      "extractor": "Wyodrębnianie twierdzeń",
+      "translator": "Tłumaczenie na angielski kliniczny",
+      "investigator": "Szukanie dowodów",
+      "health_expert": "Ocena i pisanie"
+    },
+    "source": {
+      "file": "Przesłany plik",
+      "text": "Wklejony tekst"
+    },
+    "sourceLine": "Źródło: <b>{source}</b>",
+    "credibility": "Wiarygodność: {score}/100",
+    "coverage": "{percent} pokrycia",
+    "mcpTitle": "Analiza uruchomiona z asystenta AI połączonego przez MCP",
+    "sharedTitle": "Ten raport ma aktywny publiczny link",
+    "shared": "Udostępniony",
+    "seeStatus": "Zobacz stan",
+    "seeDetail": "Zobacz szczegóły",
+    "seeReport": "Zobacz raport",
+    "pinAnalysis": "Przypnij analizę",
+    "unpinAnalysis": "Odepnij analizę",
+    "deleteAnalysis": "Usuń analizę",
+    "showing": "{from}–{to} z {total}",
+    "previousPage": "Poprzednia strona",
+    "nextPage": "Następna strona"
+  },
+  "verdictPlural": {
+    "all": "Wszystkie analizy",
+    "real": "Prawda",
+    "uncertain": "Niepewne",
+    "mixed": "Częściowy fałsz",
+    "fake": "Fałsz"
+  },
+  "dashboard": {
+    "eyebrow": "Podsumowanie",
+    "title": "Panel",
+    "subtitle": "Aktywność, wiarygodność i wykryte zagrożenia we wszystkich Twoich analizach.",
+    "lockedTitle": "Panel jest częścią planu Pro",
+    "lockedText": "Śledź liczbę analiz, odsetek wiarygodnych treści, najczęstsze źródła i domeny oraz alerty o niskiej wiarygodności.",
+    "rangeFailed": "Nie udało się wczytać danych z tego okresu",
+    "rangeFailedText": "Wystąpił chwilowy problem z obliczeniami. Wybierz inny okres lub spróbuj ponownie.",
+    "volume": "Liczba i ryzyko",
+    "total": "Wszystkie analizy",
+    "totalSub": "łącznie",
+    "totalHint": "Łączna liczba zakończonych analiz.",
+    "alerts": "Wykryte alerty",
+    "alertsSub": "fałszywe lub częściowo fałszywe",
+    "alertsHint": "Łączna liczba analiz z werdyktem „fałsz” lub „częściowy fałsz” (zawierają fałszywe twierdzenia).",
+    "quality": "Jakość dowodów",
+    "reliable": "Wskaźnik rzetelności",
+    "reliableSub": "werdykt „prawda”",
+    "reliableHint": "Odsetek zakończonych analiz z werdyktem „prawda”.",
+    "average": "Średnia wiarygodność",
+    "averageSub": "tylko prawda i fałsz",
+    "averageHint": "Średnia wiarygodność treści (0 = fałsz, 100 = prawda) dla analiz z werdyktem prawda lub fałsz.",
+    "coverage": "Pokrycie dowodami",
+    "coverageSub": "średnio z literaturą",
+    "coverageHint": "Średni odsetek twierdzeń z powiązaną literaturą biomedyczną w zakończonych analizach.",
+    "trend": "Trend ({days} dni)",
+    "trendText": "Dzienna liczba analiz i średnia wiarygodność w okresie.",
+    "trendVolume": "Liczba",
+    "trendCredibility": "Wiarygodność",
+    "trendEmpty": "Brak danych o trendzie.",
+    "trendLabel": "Trend analiz",
+    "dateRange": "Zakres dat",
+    "rangeShort": "{days} dni",
+    "howCalculated": "Jak to obliczamy: {label}",
+    "week": "tydz.",
+    "errorEyebrow": "Błąd wczytywania danych",
+    "errorTitle": "Nie udało się wczytać Twojego panelu",
+    "errorLead": "Nie udało się teraz obliczyć Twoich danych. Twoje analizy są nadal <b>bezpieczne</b>; to tylko chwilowy problem z połączeniem z serwerem.",
+    "errorService": "Nie udało się połączyć z usługą statystyk",
+    "loading": "Obliczanie danych…",
+    "emptyEyebrow": "Brak danych",
+    "emptyTitle": "Nie ma jeszcze czego mierzyć",
+    "emptyText": "Panel ożywa wraz z pierwszą analizą. W miarę sprawdzania treści zobaczysz tu liczbę analiz, wskaźnik rzetelności i alerty o niskiej wiarygodności.",
+    "seeDemo": "Zobacz przykład",
+    "recentAlerts": "Ostatnie alerty",
+    "recentAlertsText": "Ostatnie analizy, w których wykryto fałszywe twierdzenia.",
+    "alertCount": "{count, plural, one {# alert} few {# alerty} other {# alertów}}",
+    "noAlerts": "Na razie brak alertów.",
+    "seeFake": "Zobacz fałszywe",
+    "seeMixed": "Zobacz częściowo fałszywe",
+    "sources": "Źródła",
+    "sourcesText": "Podział według rodzaju treści.",
+    "analysisCount": "{count, plural, one {# analiza} few {# analizy} other {# analiz}}",
+    "verdicts": "Rozkład werdyktów",
+    "verdictsText": "Twoje zakończone analizy według werdyktu.",
+    "domains": "Częste domeny",
+    "domainsText": "Najczęściej analizowane linki.",
+    "noDomains": "Nie ma jeszcze domen.",
+    "noDomainScore": "Brak wiarygodności: żadna z analiz nie ma werdyktu prawda ani fałsz"
+  },
+  "planName": {
+    "free": "Darmowy",
+    "pro": "Pro"
+  },
+  "planFeatures": {
+    "free": {
+      "count": "10 analiz miesięcznie",
+      "length": "Teksty do 3000 znaków",
+      "types": "Sprawdzaj teksty i linki",
+      "history": "Historia z ostatnich 30 dni",
+      "models": "Te same modele i źródła co w Pro"
+    },
+    "pro": {
+      "count": "300 analiz miesięcznie",
+      "length": "Teksty do 10 000 znaków",
+      "types": "Sprawdzaj treść plików",
+      "history": "Pełna historia z wyszukiwaniem, filtrami i panelem",
+      "pdf": "Pobieranie raportów w PDF",
+      "csv": "Eksport do CSV",
+      "share": "Publiczne linki do udostępniania raportów",
+      "mcp": "Używaj z asystentów AI (MCP)"
+    }
+  },
+  "account": {
+    "eyebrow": "Dane",
+    "subtitle": "Zobacz swoje konto i zarządzaj danymi osobowymi. Masz pełną kontrolę nad informacjami, które VeriTrust o Tobie przechowuje.",
+    "metaDescription": "Zobacz swoje konto VeriTrust, wyeksportuj historię analiz i zarządzaj danymi osobowymi.",
+    "exportFailed": "Nie udało się wyeksportować Twoich danych. Spróbuj ponownie.",
+    "errorTitle": "Nie udało się wczytać Twojego konta",
+    "errorText": "Wystąpił chwilowy problem z wczytaniem konta. Spróbuj ponownie.",
+    "summary": {
+      "title": "Podsumowanie konta",
+      "text": "Twój profil widziany przez VeriTrust. Tylko do odczytu.",
+      "edit": "Edytuj na swoim koncie",
+      "since": "Na VeriTrust od",
+      "lastDays": "Analizy (ostatnie {days} dni)"
+    },
+    "danger": {
+      "title": "Strefa zagrożenia",
+      "text": "Trwale usuń <b>wszystkie</b> swoje analizy i raporty. Tej operacji nie można cofnąć i nie wpływa ona na resztę konta.",
+      "deletedAll": "Wszystkie Twoje analizy zostały usunięte. Twoja aktywność jest teraz pusta.",
+      "deleted": "{count, plural, one {Usunięto {number} analizę.} few {Usunięto {number} analizy.} other {Usunięto {number} analiz.}} Twoja aktywność jest teraz pusta.",
+      "nothing": "Nie masz aktywności do usunięcia.",
+      "willDeleteAll": "Wszystkie Twoje analizy zostaną trwale usunięte, także te, których Twój plan nie pokazuje w historii.",
+      "willDelete": "{count, plural, one {{number} analiza zostanie trwale usunięta.} few {{number} analizy zostaną trwale usunięte.} other {{number} analiz zostanie trwale usuniętych.}}",
+      "button": "Usuń całą moją aktywność"
+    },
+    "deleteAll": {
+      "phrase": "USUŃ",
+      "title": "Usunąć całą Twoją aktywność?",
+      "textAll": "<b>Wszystkie Twoje analizy</b> i wszystkie raporty zostaną trwale usunięte. Tej operacji nie można cofnąć.",
+      "text": "{count, plural, one {<b>{number} analiza</b> i jej raport zostaną trwale usunięte.} few {<b>{number} analizy</b> i wszystkie raporty zostaną trwale usunięte.} other {<b>{number} analiz</b> i wszystkie raporty zostaną trwale usunięte.}} Tej operacji nie można cofnąć.",
+      "type": "Wpisz <b>{phrase}</b>, aby potwierdzić",
+      "typeLabel": "Wpisz {phrase}, aby potwierdzić usunięcie wszystkiego",
+      "confirming": "Usuwanie…",
+      "confirm": "Usuń wszystko"
+    },
+    "export": {
+      "title": "Eksportuj swoje dane",
+      "text": "Pobierz całą historię analiz w pliku CSV: każdy werdykt, jego punktację wiarygodności, użyte źródła i datę.",
+      "note": "Plik powstaje od razu i jest pobierany na Twoje urządzenie. Nie jest udostępniany osobom trzecim.",
+      "button": "Eksportuj wszystkie moje dane",
+      "empty": "Nie masz jeszcze analiz do eksportu. Sprawdź pierwszą treść, aby zacząć."
+    },
+    "theme": {
+      "title": "Wygląd",
+      "text": "„System” używa motywu urządzenia. Zapisujemy wybór na Twoim koncie, więc obowiązuje na wszystkich urządzeniach.",
+      "system": "System",
+      "light": "Jasny",
+      "dark": "Ciemny",
+      "saveFailed": "Nie udało się zapisać motywu na Twoim koncie. Spróbuj ponownie."
+    },
+    "language": {
+      "text": "Aplikacja używa tego języka na wszystkich Twoich urządzeniach. Raporty z analiz są zawsze pisane po hiszpańsku.",
+      "saveFailed": "Nie udało się zapisać języka na Twoim koncie. Spróbuj ponownie."
+    },
+    "plan": {
+      "title": "Twój plan",
+      "usage": "Wykorzystano {used} z {total} analiz w tym miesiącu · odnowienie {date}",
+      "monthly": "Miesięcznie",
+      "yearly": "Rocznie",
+      "perMonth": "{price} / miesiąc",
+      "perYear": "{price} / rok",
+      "billedMonthly": "Rozliczenie miesięczne",
+      "billedYearly": "Rozliczenie roczne",
+      "cancelled": "Płatność została przerwana bez zakupu subskrypcji. Nic nie pobrano.",
+      "activated": "Masz już plan Pro! Dziękujemy za subskrypcję.",
+      "slow": "Twój plan Pro nie jest jeszcze aktywny. Może to potrwać kilka minut: odśwież stronę później, a jeśli nic się nie zmieni, napisz do nas.",
+      "activating": "Aktywowanie planu Pro…",
+      "withPro": "W planie Pro masz:",
+      "interval": "Okres rozliczeniowy",
+      "terms": "Z VAT. Zrezygnuj, kiedy chcesz: zachowasz Pro do końca opłaconego okresu.",
+      "pastDue": "Nie udało się pobrać opłaty za subskrypcję, zaktualizuj metodę płatności.",
+      "period": "Okres",
+      "cancellation": "Rezygnacja",
+      "cancelsOn": "Kończy się {date}",
+      "nextRenewal": "Następne odnowienie",
+      "portal": "Zmień okres, zaktualizuj kartę, pobierz faktury lub zrezygnuj w portalu płatności.",
+      "manage": "Zarządzaj subskrypcją"
+    },
+    "mcp": {
+      "title": "Połącz swojego asystenta AI",
+      "address": "Adres serwera",
+      "tools": "Dostępne narzędzia",
+      "tool": {
+        "verify_claim": "Sprawdza tekst lub link i zwraca werdykt, twierdzenia i źródła.",
+        "get_verification": "Pobiera wynik sprawdzania, które wciąż trwa.",
+        "search_evidence": "Szuka dowodów dotyczących twierdzeń z tekstu, bez wydawania werdyktu.",
+        "get_evidence": "Pobiera wynik trwającego wyszukiwania dowodów."
+      },
+      "quota": "Każde sprawdzenie lub wyszukiwanie dowodów liczy się jako jedna analiza z miesięcznego limitu, a sprawdzenia pojawiają się w Twojej historii.",
+      "locked": "Łączenie asystenta jest funkcją planu Pro. <a>Zobacz plan Pro</a>",
+      "claudeName": "Claude (przeglądarka i komputer)",
+      "claude": {
+        "open": "Otwórz <b>Customize → Connectors</b>, naciśnij <b>+ Add</b> i wybierz <b>Add custom connector</b>.",
+        "paste": "Wpisz nazwę „VeriTrust”, wklej adres serwera i potwierdź.",
+        "signIn": "Zaloguj się na konto VeriTrust, gdy pojawi się prośba. Potem włącz konektor w każdym czacie przyciskiem <b>+</b> → <b>Connectors</b>."
+      },
+      "chatgpt": {
+        "open": "W <b>Plugins</b> naciśnij <b>+</b> i wybierz <b>Add custom MCP server</b>. W zależności od planu ChatGPT ta opcja może być niedostępna.",
+        "paste": "Wklej adres serwera jako <em>Server URL</em> i wybierz uwierzytelnianie <b>OAuth</b>.",
+        "signIn": "Utwórz wtyczkę, zainstaluj ją i zaloguj się na konto VeriTrust."
+      },
+      "claudeCode": {
+        "run": "Uruchom <command></command>",
+        "signIn": "W Claude Code wpisz <command></command>, wybierz VeriTrust i zaloguj się na swoje konto w przeglądarce."
+      },
+      "cursor": {
+        "add": "Dodaj serwer do pliku <file></file>: <code></code>",
+        "signIn": "W ustawieniach MCP w Cursor połącz VeriTrust i zaloguj się na swoje konto w przeglądarce."
+      },
+      "grok": {
+        "open": "Otwórz <b>grok.com/connectors</b>, utwórz nowy konektor i wybierz opcję <em>Custom</em>.",
+        "signIn": "Wklej adres serwera i zaloguj się na konto VeriTrust."
+      },
+      "text": "Sprawdzaj twierdzenia medyczne w Claude, ChatGPT, Cursor lub Grok bez opuszczania rozmowy."
+    }
+  },
+  "help": {
+    "metaTitle": "Centrum pomocy",
+    "metaDescription": "Centrum pomocy VeriTrust z przewodnikiem, częstymi pytaniami i wsparciem.",
+    "title": "W czym możemy pomóc?",
+    "intro": "Przewodniki, źródła i odpowiedzi, które pomogą Ci sprawdzać informacje medyczne.",
+    "explore": "Przeglądaj",
+    "categoriesTitle": "Przeglądaj według kategorii",
+    "categoriesText": "Sześć obszarów, od pierwszej analizy po rozliczenia.",
+    "articleCount": "{count, plural, one {# artykuł} few {# artykuły} other {# artykułów}}",
+    "articles": "Artykuły",
+    "catalogTitle": "Przewodniki centrum pomocy",
+    "catalogText": "Wszystkie artykuły według kategorii: kroki, kryteria i rozwiązywanie problemów.",
+    "start": "Na początek",
+    "stepsTitle": "Twoja pierwsza analiza w 3 krokach",
+    "stepsText": "Tak system wieloagentowy pracuje z Twoją treścią.",
+    "faqEyebrow": "Pytania",
+    "faqTitle": "Częste pytania",
+    "faqText": "O co najczęściej pytacie: używanie, prywatność i raporty.",
+    "contactTitle": "Nie możesz znaleźć tego, czego szukasz?",
+    "contactText": "Nasz zespół odpowiada w ciągu 24 godzin roboczych. Napisz do nas lub umów spotkanie.",
+    "contactSupport": "Kontakt z pomocą",
+    "bookDemo": "Umów demo",
+    "category": {
+      "primeros-pasos": {
+        "title": "Pierwsze kroki",
+        "text": "Rozpocznij pierwszą analizę w mniej niż minutę."
+      },
+      "leer-informe": {
+        "title": "Jak czytać raport",
+        "text": "Punktacja, twierdzenia, werdykty i źródła."
+      },
+      "fuentes-metodologia": {
+        "title": "Źródła i metodologia",
+        "text": "PubMed, Europe PMC, openFDA i CIMA: jak sprawdzamy każdą informację."
+      },
+      "cuenta-planes": {
+        "title": "Konto i plany",
+        "text": "Twoje konto, limity i plany."
+      },
+      "privacidad-datos": {
+        "title": "Prywatność i dane",
+        "text": "Jak przetwarzamy i chronimy Twoje treści."
+      },
+      "solucion-problemas": {
+        "title": "Rozwiązywanie problemów",
+        "text": "Częste błędy i jak je naprawić."
+      }
+    },
+    "step": {
+      "content": {
+        "title": "Dodaj treść",
+        "text": "Wklej tekst, podaj link lub prześlij dokument (PDF, TXT lub MD). Ekstraktor odczyta treść.",
+        "tags": "Tekst, Link, Plik"
+      },
+      "check": {
+        "title": "Agenci sprawdzają",
+        "text": "Ekstraktor wyodrębnia twierdzenia, Tłumacz ujednolica terminy kliniczne, Badacz szuka dowodów biomedycznych i ocenia każde źródło, a Ekspert wyjaśnia werdykt.",
+        "tags": "Ekstraktor, Tłumacz, Badacz, Ekspert"
+      },
+      "read": {
+        "title": "Przeczytaj raport",
+        "text": "Otrzymasz wyjaśnioną punktację wiarygodności, twierdzenie po twierdzeniu, z podanymi źródłami.",
+        "tags": "Punktacja, Twierdzenia, Źródła"
+      }
+    },
+    "topic": {
+      "use": "Używanie",
+      "privacy": "Prywatność",
+      "report": "Raport"
+    },
+    "faq": {
+      "advice": {
+        "q": "Czy VeriTrust zastępuje poradę lekarską?",
+        "a": "Nie. VeriTrust to narzędzie pomocnicze, które ocenia wiarygodność informacji. <b>Nie zastępuje</b> diagnozy ani porady pracownika ochrony zdrowia."
+      },
+      "stored": {
+        "q": "Czy analizowana przeze mnie treść jest zapisywana?",
+        "a": "Tak: pozostaje w historii, dopóki jej nie usuniesz, i <b>nie służy do trenowania modeli</b>. Jedną analizę usuniesz w „Poprzednie analizy”, a całą aktywność w „Konto i plan”."
+      },
+      "score": {
+        "q": "Jak obliczana jest punktacja wiarygodności?",
+        "a": "Każde twierdzenie porównujemy z literaturą biomedyczną: o werdykcie decydują źródła, które je potwierdzają lub mu zaprzeczają. Punktacja od 0 do 100 wynika z werdyktu analizy i jego pewności (blisko 100 prawda, blisko 0 fałsz) i jest łagodzona, gdy dowodów jest mało. Analizy niepewne lub częściowo fałszywe nie mają punktacji: raport podaje wtedy, ile twierdzeń jest fałszywych lub niepotwierdzonych."
+      },
+      "time": {
+        "q": "Ile trwa analiza?",
+        "a": "Analiza trwa zwykle mniej niż minutę. Długie teksty z wieloma twierdzeniami lub czekające w kolejce mogą zająć kilka minut."
+      },
+      "images": {
+        "q": "Czy mogę analizować obrazy lub zrzuty ekranu?",
+        "a": "Nie obsługujemy jeszcze obrazów ani zrzutów ekranu. Dozwolone formaty to <b>PDF, TXT i MD</b> (do 10 MB); jeśli masz zrzut, skopiuj tekst i wklej go."
+      },
+      "counts": {
+        "q": "Co oznacza liczba źródeł przy każdym twierdzeniu?",
+        "a": "Przy każdym twierdzeniu widać, ile źródeł jest przeciw, za lub niejednoznacznych; źródła, których nie dało się ocenić, są oznaczone. O werdykcie decydują tylko źródła za i przeciw. Jeśli twierdzenie jest niepewne, bo brakuje źródeł, są niejednoznaczne lub sprzeczne, raport o tym informuje."
+      }
+    },
+    "article": {
+      "mi-primer-analisis": {
+        "title": "Moja pierwsza analiza",
+        "text": "Wklej twierdzenie medyczne, dodaj link lub prześlij dokument, sprawdź, czy treść jest czytelna, i uruchom analizę z widoku głównego.",
+        "tags": "Start, Tekst, Link"
+      },
+      "elegir-texto-enlace-archivo": {
+        "title": "Wybór: tekst, link czy plik",
+        "text": "Wklejaj tekst przy krótkich wiadomościach, używaj linków do publicznych artykułów, a plików do analizy całych dokumentów.",
+        "tags": "Tekst, URL, Plik"
+      },
+      "preparar-documentos-largos": {
+        "title": "Przygotowanie długich dokumentów",
+        "text": "Analizujemy pierwsze 10 000 znaków i szukamy źródeł dla maksymalnie 8 twierdzeń na analizę: dziel długie raporty na części i nie łącz kilku tematów medycznych.",
+        "tags": "PDF, TXT, Format"
+      },
+      "analisis-pendiente": {
+        "title": "Co się dzieje w trakcie analizy",
+        "text": "Analiza czeka w kolejce, a agenci wyodrębniają twierdzenia, ujednolicają język i porównują dowody, zanim wynik zostanie zapisany.",
+        "tags": "W toku, Kolejka, Proces"
+      },
+      "estado-de-un-analisis": {
+        "title": "Jak rozumieć stan analizy",
+        "text": "W toku oznacza, że praca trwa, zakończona pokazuje gotowy raport, a nieudana sugeruje sprawdzenie treści lub ponowienie próby.",
+        "tags": "Stan, Raport, Błąd"
+      },
+      "guardar-resultados-anteriores": {
+        "title": "Zapisywanie i przeglądanie wyników",
+        "text": "W historii znajdziesz poprzednie analizy, przefiltrujesz je według pochodzenia, posortujesz według punktacji i usuniesz niepotrzebne.",
+        "tags": "Historia, Filtry, Usuwanie"
+      },
+      "leer-la-puntuacion": {
+        "title": "Jak czytać punktację",
+        "text": "Punktacja podsumowuje wiarygodność treści w skali od 0 do 100 i należy ją czytać razem z werdyktem i źródłami każdego twierdzenia. Raporty niepewne lub częściowo fałszywe nie mają punktacji: pokazują, ile twierdzeń jest fałszywych lub niepotwierdzonych.",
+        "tags": "Punktacja, Wiarygodność, Raport"
+      },
+      "veredicto-verdadera-falsa": {
+        "title": "Jak rozumieć werdykt prawda lub fałsz",
+        "text": "Werdykt pokazuje główny kierunek dostępnych dowodów; jeśli tekst łączy twierdzenia fałszywe z potwierdzonymi, to „częściowy fałsz”. Przy niuansach przeczytaj „W skrócie” i „Dlaczego” przy każdym twierdzeniu.",
+        "tags": "Werdykt, Dowody, Kontekst"
+      },
+      "nivel-de-confianza": {
+        "title": "Źródła każdego twierdzenia",
+        "text": "Przy twierdzeniu widać, ile źródeł jest przeciw, za, niejednoznacznych lub nieocenionych, a każde źródło podaje rodzaj badania; pokrycie dowodami mówi, ile twierdzeń ma źródła. Żadna z tych liczb nie mierzy jakości badań ani medycznej wagi problemu.",
+        "tags": "Źródła, Rodzaj badania, Ryzyko"
+      },
+      "afirmaciones-detectadas": {
+        "title": "Wykryte twierdzenia",
+        "text": "Każde twierdzenie sprawdzamy osobno, aby odróżnić weryfikowalne dane od opinii, ogólnych zaleceń i zdań bez sprawdzalnej treści medycznej.",
+        "tags": "Twierdzenia, Ekstraktor, Szczegóły"
+      },
+      "explicacion-recomendaciones": {
+        "title": "W skrócie i dlaczego",
+        "text": "„W skrócie” podaje w kilku zdaniach, co mówią źródła, z numerami otwierającymi odnośniki, a „Dlaczego” wyjaśnia werdykt każdego twierdzenia.",
+        "tags": "Podsumowanie, Źródła, Wyjaśnienie"
+      },
+      "fuentes-medicas": {
+        "title": "Źródła medyczne",
+        "text": "Każdego twierdzenia szukamy w PubMed i Europe PMC, a gdy wymienia lek, także w openFDA i CIMA (AEMPS, hiszpańska agencja leków). Raport zawiera link do każdego źródła.",
+        "tags": "PubMed, Europe PMC, openFDA, CIMA"
+      },
+      "seleccion-de-evidencia": {
+        "title": "Jak wybieramy dowody",
+        "text": "Dla każdego twierdzenia pobieramy do 3 wyników z każdego źródła; model AI ocenia, czy każdy je potwierdza, zaprzecza mu, czy jest niejednoznaczny, i odrzuca te nie na temat. Stała reguła ustala werdykt bez ważenia jakości badań; gdy dowodów jest za mało, werdykt to „Niepewne”. Tekst jest „Prawdą” tylko wtedy, gdy prawdziwe są wszystkie twierdzenia: jeśli któregoś nie dało się sprawdzić, tekst jest „Niepewny”.",
+        "tags": "Metodologia, Dowody, Werdykt"
+      },
+      "actualizacion-referencias": {
+        "title": "Aktualność źródeł",
+        "text": "Wyniki mogą się zmienić, gdy pojawią się nowe wytyczne lub badania; powtórz analizę, jeśli treść zależy od bardzo świeżych dowodów.",
+        "tags": "Aktualizacja, Wytyczne, Badania"
+      },
+      "limites-metodologicos": {
+        "title": "Ograniczenia metody",
+        "text": "Narzędzie nie stawia diagnoz i nie zastępuje opieki medycznej. Może się mylić, zwłaszcza przy twierdzeniach w formie przeczącej, i odpowiada „Niepewne”, gdy literatura naukowa nie porusza tematu, jak w przypadku wielu popularnych mitów.",
+        "tags": "Ograniczenia, Diagnoza, Kontekst"
+      },
+      "crear-configurar-cuenta": {
+        "title": "Zakładanie i ustawianie konta",
+        "text": "Zarejestruj się i potwierdź adres e-mail. Analizy i historia są przypisane do Twojego konta i tylko Ty je widzisz, poza tymi, które udostępnisz publicznym linkiem.",
+        "tags": "Konto, Profil, Dostęp"
+      },
+      "uso-en-equipo": {
+        "title": "VeriTrust w zespole",
+        "text": "Konta zespołowe nie są jeszcze dostępne: każdy używa własnego konta i historii. Jeśli chcesz wypróbować VeriTrust w redakcji, naciśnij „Umów demo”.",
+        "tags": "Zespół, Konto, Demo"
+      },
+      "limites-de-uso": {
+        "title": "Limity użycia",
+        "text": "Możesz uruchomić do 5 analiz na minutę; po przekroczeniu odczekaj chwilę. Wklejony tekst może mieć do 3000 znaków w planie Darmowym i 10 000 w Pro, a z linku analizujemy tyle samo pierwszych znaków. Pliki, tylko w Pro, mogą mieć do 10 MB.",
+        "tags": "Limity, Używanie, Rozmiar"
+      },
+      "planes-de-pago": {
+        "title": "Plany płatne",
+        "text": "Plan Darmowy obejmuje 10 analiz tekstów i linków miesięcznie oraz historię z 30 dni. Pro kosztuje 29 € miesięcznie lub 290 € rocznie z VAT i daje 300 analiz miesięcznie, pliki, pełną historię z panelem, PDF, CSV, publiczne linki i MCP. Subskrypcję kupisz w „Konto i plan”. Plan Zespół jest wciąż we wczesnym dostępie.",
+        "tags": "Plan, Pro, Zespół"
+      },
+      "analisis-del-mes": {
+        "title": "Analizy w miesiącu",
+        "text": "Liczy się każda pomyślnie zakończona analiza, także każde „Analizuj ponownie”. Nieudane się nie liczą, a ponowienie liczy się tylko wtedy, gdy się uda. Licznik odnawia się 1. dnia miesiąca o 00:00 czasu madryckiego i widać go w menu bocznym.",
+        "tags": "Plan, Limity, Odnowienie"
+      },
+      "cambiar-cancelar-suscripcion": {
+        "title": "Zmiana lub anulowanie subskrypcji",
+        "text": "W „Konto i plan” naciśnij „Zarządzaj subskrypcją”, aby otworzyć portal płatności: zmień płatność miesięczną na roczną lub odwrotnie, zaktualizuj kartę albo zrezygnuj. Po rezygnacji zachowasz Pro do końca opłaconego okresu, a potem przejdziesz na plan Darmowy bez utraty analiz.",
+        "tags": "Subskrypcja, Rezygnacja, Płatność"
+      },
+      "facturas": {
+        "title": "Faktury",
+        "text": "Każda płatność tworzy fakturę z wyszczególnionym VAT. Pobierzesz je w portalu płatności („Konto i plan” › „Zarządzaj subskrypcją”). Numer podatkowy podany przy zakupie widnieje na fakturze.",
+        "tags": "Faktury, VAT, Numer podatkowy"
+      },
+      "conectar-asistente-ia": {
+        "title": "Łączenie asystenta AI (MCP)",
+        "text": "W planie Pro możesz używać VeriTrust w Claude, ChatGPT, Claude Code, Cursor lub Grok. W „Konto i plan” karta „Połącz swojego asystenta AI” pokazuje adres serwera i kolejne kroki. Każde sprawdzenie lub wyszukiwanie dowodów liczy się jako jedna analiza z miesięcznego limitu, a sprawdzenia widać w historii.",
+        "tags": "MCP, Pro, Asystenci"
+      },
+      "cerrar-cuenta": {
+        "title": "Zamknięcie konta",
+        "text": "Pobierz to, co chcesz zachować, przez „Eksportuj wszystkie moje dane” w „Konto i plan”. Potem otwórz menu profilu, przejdź do zarządzania kontem i usuń je: znikną analizy, opinie i dane użycia, a subskrypcja Pro zostanie anulowana. Nie musisz do nas pisać.",
+        "tags": "Konto, Zamknięcie, Dane"
+      },
+      "contenido-retencion": {
+        "title": "Analizowana treść i przechowywanie",
+        "text": "Aby przygotować raport, wysyłamy treść do naszego dostawcy AI (Mistral AI), który nie używa jej do trenowania modeli; PubMed, Europe PMC, openFDA i CIMA otrzymują tylko wyszukiwane hasła. Analiza pozostaje w historii, dopóki jej nie usuniesz.",
+        "tags": "Przechowywanie, Historia, Prywatność"
+      },
+      "eliminar-analisis": {
+        "title": "Usuwanie analiz",
+        "text": "W historii możesz usunąć niepotrzebne analizy; potwierdź tylko wtedy, gdy wynik nie będzie Ci już potrzebny.",
+        "tags": "Usuwanie, Historia, Dane"
+      },
+      "datos-sensibles": {
+        "title": "Ochrona danych wrażliwych",
+        "text": "Unikaj zbędnych danych osobowych i anonimizuj przypadki kliniczne przed analizą, gdy pracujesz z danymi wrażliwymi.",
+        "tags": "Anonimizacja, Dane, Bezpieczeństwo"
+      },
+      "analisis-lento": {
+        "title": "Analiza trwa dłużej niż zwykle",
+        "text": "Długie teksty, dokumenty z wieloma twierdzeniami lub duża kolejka mogą opóźnić wynik; odczekaj kilka minut przed ponowieniem.",
+        "tags": "W toku, Czas, Kolejka"
+      },
+      "enlace-no-legible": {
+        "title": "Nie można odczytać linku",
+        "text": "Niektóre strony blokują pobieranie lub wymagają logowania; skopiuj odpowiedni tekst lub prześlij dokument, jeśli link nie działa.",
+        "tags": "URL, Pobieranie, Dostęp"
+      },
+      "archivo-no-soportado": {
+        "title": "Nieobsługiwany plik",
+        "text": "Sprawdź, czy plik to PDF, TXT lub MD i czy nie przekracza maksymalnego rozmiaru, zanim prześlesz go ponownie.",
+        "tags": "Plik, Format, Przesyłanie"
+      },
+      "baja-confianza": {
+        "title": "Niepewne twierdzenia",
+        "text": "Twierdzenie jest niepewne, gdy brakuje źródeł albo są niejednoznaczne lub sprzeczne; zdarza się to przy ogólnikowych twierdzeniach i bardzo nowych tematach. Dodaj kontekst i powtórz analizę.",
+        "tags": "Niepewne, Dowody, Kontekst"
+      },
+      "falsos-positivos": {
+        "title": "Fałszywe alarmy",
+        "text": "Jeśli poprawne twierdzenie oznaczono jako fałszywe, sprawdź, czy nie brakowało kontekstu, nie było ironii lub czy tekst nie mieszał kilku twierdzeń.",
+        "tags": "Werdykt, Kontekst, Przegląd"
+      },
+      "errores-autenticacion": {
+        "title": "Błędy logowania",
+        "text": "Wyloguj się, zaloguj ponownie i sprawdź, czy konto jest nadal aktywne, jeśli aplikacja pokazuje błędy przy wczytywaniu chronionych danych.",
+        "tags": "Dostęp, Sesja, Konto"
+      },
+      "limite-tamano": {
+        "title": "Limit rozmiaru",
+        "text": "Ogranicz treść do istotnych części lub podziel dokument, jeśli pojawi się błąd dotyczący rozmiaru, długości lub przesyłania.",
+        "tags": "Limit, Dokument, Przesyłanie"
+      },
+      "contactar-soporte-contexto": {
+        "title": "Kontakt z pomocą z kontekstem",
+        "text": "Podaj rodzaj treści, przybliżoną godzinę, widoczny stan i komunikat błędu, aby pomoc mogła szybko zbadać sprawę.",
+        "tags": "Pomoc, Błąd, Kontekst"
+      }
+    }
+  },
+  "helpSearch": {
+    "searchLabel": "Szukaj w centrum pomocy",
+    "searchPlaceholder": "Szukaj w przewodnikach, pytaniach i źródłach…",
+    "search": "Szukaj",
+    "kindArticle": "Artykuł",
+    "kindFaq": "FAQ",
+    "noResults": "Brak wyników dla „{query}”.",
+    "popular": "Popularne:"
+  },
+  "home": {
+    "hero": {
+      "title": "Wykrywacz dezinformacji medycznej <em>oparty na AI</em>",
+      "intro": "Rzetelnie sprawdź, czy tekst medyczny jest prawdziwy. Nasz system analizuje każde twierdzenie i tworzy raport oparty na źródłach naukowych.",
+      "demo": "Poproś o prezentację",
+      "analyze": "Analizuj za darmo"
+    },
+    "imageLabel": "Raport wiarygodności VeriTrust z wynikiem 29 na 100 i werdyktem Fałsz",
+    "sourcesLabel": "Źródła medyczne",
+    "sourcesTitle": "Dowodów dla każdego twierdzenia szukamy w",
+    "appDescription": "Wykrywacz dezinformacji medycznej. Wieloagentowy system AI bada teksty, linki i dokumenty medyczne i porównuje każde twierdzenie z literaturą naukową.",
+    "capability1": "Analiza medyczna twierdzenie po twierdzeniu",
+    "capability2": "Analiza tekstów, linków oraz plików PDF, TXT i MD",
+    "capability3": "Wyszukiwanie w literaturze naukowej (PubMed, Europe PMC)",
+    "capability4": "Sprawdzanie informacji o lekach (openFDA, CIMA)",
+    "features": {
+      "eyebrow": "Funkcje",
+      "title": "Wszystko, czego potrzebujesz do rzetelnej weryfikacji",
+      "intro": "Dla zespołów, które nie mogą sobie pozwolić na publikację lub szerzenie mitu medycznego.",
+      "sources": {
+        "title": "Cytowane źródła naukowe",
+        "text": "Każde twierdzenie porównujemy z artykułami z PubMed i Europe PMC oraz z oficjalnymi informacjami o lekach, a raport zawiera link do każdego źródła."
+      },
+      "audit": {
+        "title": "Do sprawdzenia, twierdzenie po twierdzeniu",
+        "text": "Każde źródło jest powiązane z twierdzeniem, które potwierdza lub któremu zaprzecza, dzięki czemu obronisz wynik przed redaktorem lub komisją."
+      },
+      "privacy": {
+        "title": "Prywatność od podstaw",
+        "text": "Treść przetwarzamy poufnie i nie używamy jej do trenowania modeli. Umowy powierzenia danych dla instytucji."
+      },
+      "api": {
+        "title": "API i integracja",
+        "text": "Połącz VeriTrust przez API ze swoim CMS-em lub monitoringiem. W planie Instytucja."
+      },
+      "support": {
+        "title": "Wsparcie i szkolenia",
+        "text": "Nasz zespół pomoże Ci w pełni wykorzystać VeriTrust: wdrożenie, szkolenia i odpowiedzi na pytania."
+      },
+      "mcp": {
+        "title": "Serwer MCP",
+        "text": "Połącz VeriTrust bezpośrednio z Claude, ChatGPT i innymi asystentami AI. Weryfikuj twierdzenia medyczne bez wychodzenia ze swojego środowiska pracy."
+      }
+    },
+    "useCases": {
+      "eyebrow": "Zastosowania",
+      "title": "Dla tych, którzy walczą z dezinformacją",
+      "intro": "Od redakcji po instytucje zdrowia publicznego: VeriTrust przyspiesza weryfikację bez utraty rzetelności.",
+      "press": {
+        "title": "Dziennikarze i fact-checkerzy",
+        "text": "Sprawdzaj twierdzenia o zdrowiu przed publikacją i otrzymuj raport ze źródłami, który wesprze Twój fact-checking.",
+        "item1": "Weryfikacja w minuty, nie w godziny",
+        "item2": "Raport do eksportu jako dowód",
+        "item3": "Historia wszystkich analiz"
+      },
+      "health": {
+        "title": "Zdrowie publiczne i instytucje",
+        "text": "Połącz VeriTrust przez API z CMS-em lub monitoringiem i eksportuj raporty do swoich kampanii.",
+        "item1": "API z własnym kluczem (plan Instytucja)",
+        "item2": "Używanie z asystentów AI (MCP)",
+        "item3": "Umowy powierzenia danych"
+      }
+    },
+    "ctaTitle": "Zatrzymaj dezinformację medyczną, zanim się rozprzestrzeni",
+    "ctaText": "Poproś o prezentację dla swojej redakcji lub instytucji albo zacznij analizować za darmo już teraz.",
+    "faqTitle": "Wszystko o wykrywaczu dezinformacji medycznej",
+    "faqOther": "Masz inne pytanie?",
+    "faqWrite": "Napisz do nas",
+    "faq": {
+      "what": {
+        "q": "Czym jest wykrywacz dezinformacji medycznej?",
+        "a": "To narzędzie, które analizuje treści o zdrowiu (tekst, linki lub dokumenty) i szacuje ich wiarygodność, porównując każde twierdzenie z literaturą naukową. <b>VeriTrust</b> robi to za pomocą wieloagentowego systemu AI i podaje użyte źródła, aby wynik można było sprawdzić."
+      },
+      "how": {
+        "q": "Jak VeriTrust wykrywa mity medyczne?",
+        "a": "Kilku agentów pracuje kolejno: <b>ekstraktor</b> wyodrębnia twierdzenia, <b>tłumacz</b> ujednolica język i terminologię kliniczną, a <b>badacz</b> szuka dowodów w PubMed i Europe PMC (oraz w openFDA i CIMA hiszpańskiej agencji leków, jeśli mowa o leku) i ocenia, czy każde źródło potwierdza twierdzenie, czy mu zaprzecza. Stała reguła ustala werdykt, a <b>ekspert ds. zdrowia</b> go wyjaśnia."
+      },
+      "formats": {
+        "q": "Jakie formaty mogę analizować?",
+        "a": "Możesz wkleić <b>tekst</b>, podać <b>link</b> (adres URL artykułu) lub przesłać <b>plik</b>: PDF, TXT lub MD. Plan Darmowy obejmuje teksty i linki, a pliki są w planie Pro. Na razie raporty są pisane po <b>hiszpańsku</b>."
+      },
+      "accuracy": {
+        "q": "Jak dokładne jest to narzędzie?",
+        "a": "Na 50 twierdzeniach o zdrowiu w języku hiszpańskim, sprawdzonych wcześniej przez fact-checkerów i instytucje zdrowia i nieużytych do strojenia systemu, VeriTrust wydał jednoznaczny werdykt w 32 przypadkach i miał rację w 29 (91%). Nigdy nie uznał fałszywego twierdzenia za prawdziwe. W pozostałych 18 odpowiedział <b>„Niepewne”</b>, głównie przy domowych sposobach, których literatura naukowa nie bada. Może się mylić: sprawdź źródła, zanim opublikujesz lub udostępnisz wynik."
+      },
+      "privacy": {
+        "q": "Czy dane moje i mojej organizacji są bezpieczne?",
+        "a": "Tak. Treść służy tylko do przygotowania raportu i pokazania go w Twojej historii i <b>nie jest używana do trenowania modeli</b>. Z organizacjami podpisujemy umowę powierzenia danych."
+      },
+      "free": {
+        "q": "Czy jest wersja darmowa?",
+        "a": "Tak. Plan <b>Darmowy</b> obejmuje 10 analiz <b>tekstów i linków</b> miesięcznie z pełnym systemem, bez karty."
+      }
+    }
+  },
+  "homeExample": {
+    "claim1": "Codzienne przyjmowanie dużych dawek witaminy C całkowicie zapobiega przeziębieniu.",
+    "claim2": "Codzienne przyjmowanie dużych dawek witaminy C wzmacnia układ odpornościowy bez żadnego ryzyka.",
+    "short1": "Całkowicie zapobiega przeziębieniu",
+    "short2": "Wzmacnia układ odpornościowy bez żadnego ryzyka",
+    "verdict": "Werdykt",
+    "low": "Niska wiarygodność",
+    "contradicted": "Znalezione źródła zaprzeczają obu twierdzeniom."
+  },
+  "example": {
+    "metaTitle": "Czy witamina C zapobiega przeziębieniu? Przykład",
+    "metaDescription": "Zobacz prawdziwy raport VeriTrust: sprawdza, czy duże dawki witaminy C zapobiegają przeziębieniu, twierdzenie po twierdzeniu i ze źródłami naukowymi.",
+    "breadcrumb": "Przykładowy raport",
+    "note": "To <b>prawdziwa analiza</b> tekstu testowego wykonana przez VeriTrust 14 października 2026 r.; podsumowanie i wyjaśnienia dostosowano z oryginalnego raportu. Na razie raporty są pisane po hiszpańsku.",
+    "analyzeMine": "Analizuj moją treść"
+  },
+  "homeClient": {
+    "sample": {
+      "eyebrow": "Prawdziwy raport",
+      "title": "Zobacz, jak VeriTrust obala mit",
+      "intro": "Przeanalizowaliśmy popularny mit: „duże dawki witaminy C całkowicie zapobiegają przeziębieniu i wzmacniają układ odpornościowy bez żadnego ryzyka”. Oto wynik systemu.",
+      "score": "Wyjaśniona punktacja",
+      "scoreText": "29/100 · „Fałsz”: znalezione źródła zaprzeczają obu twierdzeniom z tekstu.",
+      "separate": "Każde twierdzenie osobno",
+      "separateText": "Prawda, fałsz lub niepewne: każde twierdzenie w tym samym tekście ma własny werdykt.",
+      "sources": "Źródła na poparcie",
+      "sourcesText": "Cztery artykuły naukowe, każdy powiązany z ocenianym twierdzeniem i ze swoim stanowiskiem.",
+      "full": "Zobacz pełną analizę",
+      "report": "Raport wiarygodności",
+      "claims": "Wykryte twierdzenia"
+    },
+    "agent": {
+      "extractor": "Ekstraktor",
+      "translator": "Tłumacz",
+      "researcher": "Badacz",
+      "expert": "Ekspert ds. zdrowia"
+    },
+    "how": {
+      "eyebrow": "Jak to działa",
+      "title1": "Wyspecjalizowani agenci,",
+      "title2": "wiarygodny werdykt",
+      "intro": "Każde twierdzenie przechodzi cztery kroki. Tak przeanalizowano przykładowy tekst o witaminie C.",
+      "step": "Krok {number}",
+      "extractor": {
+        "title": "Ekstraktor informacji",
+        "text": "Czyta treść, wyodrębnia każde twierdzenie medyczne jako pełne zdanie i pisze zapytanie po angielsku."
+      },
+      "translator": {
+        "title": "Tłumacz",
+        "text": "Tłumaczy każde twierdzenie na angielski dokładnie tak, jak je napisano, bez poprawiania, bo prawie cała literatura biomedyczna jest po angielsku."
+      },
+      "researcher": {
+        "title": "Badacz",
+        "text": "Szuka każdego twierdzenia w PubMed i Europe PMC (oraz w openFDA i CIMA, jeśli wymienia lek). Sędzia odrzuca wyniki na inny temat i zapisuje, czy każde źródło potwierdza twierdzenie, czy mu zaprzecza."
+      },
+      "expert": {
+        "title": "Ekspert ds. zdrowia",
+        "text": "Stała reguła zamienia stanowiska źródeł w werdykt i punktację. Ekspert ds. zdrowia wyjaśnia każdy werdykt na podstawie streszczeń źródeł."
+      },
+      "found": "{count, plural, one {# wyodrębnione twierdzenie} few {# wyodrębnione twierdzenia} other {# wyodrębnionych twierdzeń}}",
+      "input": "Wejście · wklejony tekst",
+      "claims": "Twierdzenia",
+      "query": "zapytanie: {query}",
+      "text1": "Codzienne przyjmowanie dużych dawek witaminy C całkowicie zapobiega przeziębieniu",
+      "text2": "i",
+      "text3": "wzmacnia układ odpornościowy bez żadnego ryzyka,",
+      "text4": "według nowego badania.",
+      "translated": "{count} / 2 przetłumaczone",
+      "untouched": "bez poprawiania twierdzenia",
+      "compared": "sędzia porównuje każde źródło z wersją angielską",
+      "sources": "{count} / 4 źródła · 12 wyników",
+      "queries": "Zapytania ekstraktora · 2 bazy",
+      "searched": "2 zapytania · 2 bazy → <b>12 wyników</b>",
+      "filtered": "sędzia odrzuca 8 na inny temat → <b>4 źródła</b>",
+      "coverage": "pokrycie dowodami · 2/2 twierdzenia z dowodami naukowymi",
+      "decided": "{count} / 2 rozstrzygnięte",
+      "rule": "stała reguła · prawdopodobieństwo fałszu",
+      "basis1": "0 potwierdza · 1 zaprzecza · 1 niejednoznaczne",
+      "basis2": "0 potwierdza · 2 zaprzeczają",
+      "average": "średnia (67 + 75) / 2 = <b>71% fałszu</b>",
+      "credibility": "wiarygodność 100 − 71 = <b>29</b>",
+      "excerptTitle": "Raport · fragment",
+      "excerpt": "Nie ma dowodów, że duże dawki witaminy C z całą pewnością zapobiegają przeziębieniu."
+    },
+    "mcp": {
+      "title": "Weryfikuj mity medyczne bez wychodzenia z asystenta",
+      "intro": "Połącz dowolnego klienta MCP z VeriTrust i pozwól swoim agentom zarządzać analizami",
+      "connect": "Połącz mojego asystenta",
+      "copyAddress": "Skopiuj adres serwera",
+      "examples": "Przykłady",
+      "pause": "Wstrzymaj animację",
+      "play": "Odtwórz animację",
+      "worksWith": "Działa z",
+      "outOf": "na 100",
+      "cited": "Źródła cytowane w raporcie: {count}",
+      "extracts": "wyodrębnia twierdzenia",
+      "translates": "przekłada na angielski kliniczny",
+      "searches": "szuka w PubMed i Europe PMC",
+      "explains": "wyjaśnia werdykt",
+      "phrase": {
+        "name": "Sprawdź zdanie",
+        "prompt": "Sprawdź: antybiotyki leczą grypę i przeziębienie",
+        "reply": "Fałsz w obu przypadkach. Grypę i przeziębienie wywołują wirusy, a antybiotyki działają tylko na bakterie. Raport cytuje 8 źródeł, w tym przegląd Cochrane z 2025 r.",
+        "progress": "Analiza zdania",
+        "headline": "Antybiotyki nie leczą ani grypy, ani przeziębienia",
+        "claim1": "Antybiotyki leczą grypę.",
+        "claim2": "Antybiotyki leczą przeziębienie.",
+        "study": "Metaanaliza · 2025"
+      },
+      "search": {
+        "name": "Szukaj badań",
+        "prompt": "Znajdź badania o tym, czy telefon wywołuje raka mózgu",
+        "reply": "Znalazłem 5 badań. Cztery zaprzeczają twierdzeniu, a jedno jest niejednoznaczne. W COSMOS (2024) obserwowano ponad 260 000 osób i nie znaleziono związku.",
+        "progress": "Szukanie badań",
+        "headline": "5 badań o telefonach i raku mózgu"
+      },
+      "text": {
+        "name": "Przejrzyj tekst",
+        "prompt": "Sprawdź ten akapit o diecie bezglutenowej",
+        "reply": "Nie publikowałbym tego w tej formie. Dwa z trzech twierdzeń są fałszywe. Trzecie jest niepewne: odstawienie glutenu przed badaniami może zmienić wynik.",
+        "progress": "Analiza akapitu",
+        "headline": "Dwa fałszywe twierdzenia i jedno niepewne",
+        "claim1": "Dieta bezglutenowa poprawia wyniki zdrowych sportowców.",
+        "claim2": "Dieta bezglutenowa zmniejsza ryzyko zawału u osób bez celiakii.",
+        "claim3": "Jeśli masz objawy, nie musisz iść do lekarza: możesz odstawić gluten przed badaniami na celiakię, bo wynik się nie zmieni."
+      }
+    },
+    "pricing": {
+      "title": "Zacznij za darmo, rozwijaj się w swoim tempie",
+      "intro": "Ceny zawierają VAT. Plan Zespół jest we wczesnym dostępie: zapisz się, a damy znać, gdy ruszy.",
+      "audience": "Typ klienta",
+      "individual": "Indywidualny",
+      "teams": "Zespoły i firmy",
+      "perMonth": "/ miesiąc",
+      "perPerson": "/ osoba / miesiąc",
+      "freeDesc": "Dla ciekawych i na pierwsze sprawdzenia.",
+      "freeNote": "Wypróbuj bez karty",
+      "freeCta": "Zacznij za darmo",
+      "proDesc": "Dla dziennikarzy i zawodowych fact-checkerów.",
+      "proNote": "lub {price} rocznie (2 miesiące gratis)",
+      "proIntro": "Wszystko z planu Darmowego, a także:",
+      "proCta": "Przejdź na Pro",
+      "team": {
+        "name": "Zespół",
+        "desc": "Dla redakcji, fact-checkerów i agencji komunikacji.",
+        "note": "lub {price} rocznie za osobę (2 miesiące gratis)",
+        "badge": "2-150 użytkowników",
+        "intro": "Wszystko z planu Pro, a także:",
+        "item1": "300 analiz miesięcznie na osobę, wspólnych",
+        "item2": "Umowa powierzenia danych",
+        "item3": "Centralna administracja i rozliczenia",
+        "item4": "Wkrótce: wspólna historia i panel zespołu",
+        "cta": "Wczesny dostęp"
+      },
+      "institution": {
+        "name": "Instytucja",
+        "desc": "Dla organizacji zdrowia publicznego i instytucji.",
+        "price": "Indywidualnie",
+        "badge": "20+ użytkowników",
+        "intro": "Wszystko z planu Zespół, a także:",
+        "item1": "Liczba analiz dopasowana do Twojej organizacji",
+        "item2": "Wsparcie przy wdrożeniu",
+        "item3": "Pierwszeństwo w dostępie do nowych funkcji",
+        "item4": "Dostęp przez API z własnym kluczem",
+        "item5": "Wkrótce: SSO, uprawnienia według ról i limity wydatków",
+        "cta": "Porozmawiajmy"
+      }
+    }
+  }
+}
