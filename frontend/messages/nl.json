@@ -454,7 +454,8 @@
     "locked": "Openbare links horen bij het Pro-abonnement.",
     "link": "Openbare link",
     "remove": "Link uitzetten",
-    "create": "Openbare link maken"
+    "create": "Openbare link maken",
+    "menuFailed": "Het deelmenu kon niet worden geopend. Kopieer in plaats daarvan de link."
   },
   "plan": {
     "upgrade": "Word Pro",

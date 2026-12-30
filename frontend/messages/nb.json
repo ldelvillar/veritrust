@@ -454,7 +454,8 @@
     "locked": "Offentlige lenker er en del av Pro-planen.",
     "link": "Offentlig lenke",
     "remove": "Slå av lenken",
-    "create": "Opprett offentlig lenke"
+    "create": "Opprett offentlig lenke",
+    "menuFailed": "Kunne ikke åpne delingsmenyen. Kopier lenken i stedet."
   },
   "plan": {
     "upgrade": "Skaff Pro",

@@ -41,6 +41,35 @@ test('a shared report opens for a visitor without an account', async ({
   await visitor.close();
 });
 
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("a report's link goes to the device's own share menu", async ({
+    page,
+  }) => {
+    // Headless Chromium has no share menu, so the test keeps what it would receive.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async (data: ShareData) => {
+          document.documentElement.dataset.shared = JSON.stringify(data);
+        },
+      });
+    });
+    await page.goto('/app/analisis/done-fake');
+    await page.getByRole('button', { name: 'Compartir' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Compartir informe' });
+    await dialog.getByRole('button', { name: 'Crear enlace público' }).click();
+    const url = await dialog.getByLabel('Enlace público').inputValue();
+    await dialog.getByRole('button', { name: 'Compartir' }).click();
+
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-shared',
+      JSON.stringify({ title: 'Vitamina C y resfriado común', url })
+    );
+  });
+});
+
 test.describe('on the Free plan', () => {
   test.use({ mockPlan: { plan: 'free', used: 0 } });
 

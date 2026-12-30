@@ -454,7 +454,8 @@
     "locked": "Offentliga länkar ingår i Pro-planen.",
     "link": "Offentlig länk",
     "remove": "Stäng av länken",
-    "create": "Skapa offentlig länk"
+    "create": "Skapa offentlig länk",
+    "menuFailed": "Det gick inte att öppna delningsmenyn. Kopiera länken i stället."
   },
   "plan": {
     "upgrade": "Skaffa Pro",

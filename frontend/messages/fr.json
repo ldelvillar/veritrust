@@ -454,7 +454,8 @@
     "locked": "Les liens publics font partie de l’offre Pro.",
     "link": "Lien public",
     "remove": "Désactiver le lien",
-    "create": "Créer un lien public"
+    "create": "Créer un lien public",
+    "menuFailed": "Impossible d’ouvrir le menu de partage. Copiez plutôt le lien."
   },
   "plan": {
     "upgrade": "Passer à Pro",
