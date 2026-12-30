@@ -1199,7 +1199,6 @@
     "capability3": "Ricerca nella letteratura scientifica (PubMed, Europe PMC)",
     "capability4": "Consultazione delle schede dei farmaci (openFDA, CIMA)",
     "features": {
-      "eyebrow": "Caratteristiche",
       "title": "Tutto ciò che ti serve per verificare con rigore",
       "intro": "Pensato per i team che non possono permettersi di pubblicare o diffondere una bufala medica.",
       "sources": {
@@ -1228,7 +1227,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Casi d’uso",
       "title": "Fatto per chi combatte la disinformazione",
       "intro": "Dalle redazioni agli enti di sanità pubblica, VeriTrust accelera la verifica senza rinunciare al rigore.",
       "press": {
@@ -1296,9 +1294,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "Un report reale",
       "title": "Guarda come VeriTrust smonta una bufala",
-      "intro": "Abbiamo analizzato una bufala comune: «la vitamina C ad alte dosi previene del tutto il raffreddore e rafforza il sistema immunitario senza alcun rischio». Ecco cosa ha restituito il sistema.",
+      "intro": "Questo è un report reale: abbiamo analizzato una bufala comune, «la vitamina C ad alte dosi previene del tutto il raffreddore e rafforza il sistema immunitario senza alcun rischio». Ecco cosa ha restituito il sistema.",
       "score": "Punteggio spiegato",
       "scoreText": "29/100 · «Falso»: le fonti trovate contraddicono entrambe le affermazioni del testo.",
       "separate": "Ogni affermazione a sé",

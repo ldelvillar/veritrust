@@ -23,10 +23,7 @@ export default function Features() {
     <section id="features" className="bg-surface py-24 max-md:py-18">
       <div className={container}>
         <div className="mx-auto mb-14 max-w-170 text-center">
-          <span className="text-sm font-extrabold tracking-[0.12em] text-primary uppercase">
-            {t('eyebrow')}
-          </span>
-          <h2 className="my-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
+          <h2 className="mb-4 font-display text-display-sm font-normal tracking-[-0.005em] text-ink md:text-display-md">
             {t('title')}
           </h2>
           <p className="text-lg leading-relaxed text-muted">{t('intro')}</p>

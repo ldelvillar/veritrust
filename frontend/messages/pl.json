@@ -1199,7 +1199,6 @@
     "capability3": "Wyszukiwanie w literaturze naukowej (PubMed, Europe PMC)",
     "capability4": "Sprawdzanie informacji o lekach (openFDA, CIMA)",
     "features": {
-      "eyebrow": "Funkcje",
       "title": "Wszystko, czego potrzebujesz do rzetelnej weryfikacji",
       "intro": "Dla zespołów, które nie mogą sobie pozwolić na publikację lub szerzenie mitu medycznego.",
       "sources": {
@@ -1228,7 +1227,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Zastosowania",
       "title": "Dla tych, którzy walczą z dezinformacją",
       "intro": "Od redakcji po instytucje zdrowia publicznego: VeriTrust przyspiesza weryfikację bez utraty rzetelności.",
       "press": {
@@ -1296,9 +1294,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "Prawdziwy raport",
       "title": "Zobacz, jak VeriTrust obala mit",
-      "intro": "Przeanalizowaliśmy popularny mit: „duże dawki witaminy C całkowicie zapobiegają przeziębieniu i wzmacniają układ odpornościowy bez żadnego ryzyka”. Oto wynik systemu.",
+      "intro": "To prawdziwy raport: przeanalizowaliśmy popularny mit, „duże dawki witaminy C całkowicie zapobiegają przeziębieniu i wzmacniają układ odpornościowy bez żadnego ryzyka”. Oto wynik systemu.",
       "score": "Wyjaśniona punktacja",
       "scoreText": "29/100 · „Fałsz”: znalezione źródła zaprzeczają obu twierdzeniom z tekstu.",
       "separate": "Każde twierdzenie osobno",

@@ -1199,7 +1199,6 @@
     "capability3": "Søgning i videnskabelig litteratur (PubMed, Europe PMC)",
     "capability4": "Opslag i lægemiddelinformation (openFDA, CIMA)",
     "features": {
-      "eyebrow": "Funktioner",
       "title": "Alt, hvad du skal bruge til grundig faktatjek",
       "intro": "Lavet til team, der ikke har råd til at udgive eller sprede en sundhedsmyte.",
       "sources": {
@@ -1228,7 +1227,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Anvendelser",
       "title": "Lavet til dem, der bekæmper misinformation",
       "intro": "Fra redaktioner til sundhedsmyndigheder: VeriTrust gør faktatjek hurtigere uden at gå på kompromis med grundigheden.",
       "press": {
@@ -1296,9 +1294,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "En ægte rapport",
       "title": "Se, hvordan VeriTrust piller en myte fra hinanden",
-      "intro": "Vi analyserede en udbredt myte: »høje doser C-vitamin forebygger forkølelse fuldstændigt og styrker immunforsvaret helt uden risiko«. Det her svarede systemet.",
+      "intro": "Dette er en ægte rapport: Vi analyserede en udbredt myte, »høje doser C-vitamin forebygger forkølelse fuldstændigt og styrker immunforsvaret helt uden risiko«. Det her svarede systemet.",
       "score": "Forklaret score",
       "scoreText": "29/100 · »Falsk«: de fundne kilder modsiger begge påstande i teksten.",
       "separate": "Hver påstand for sig",

@@ -1199,7 +1199,6 @@
     "capability3": "Zoeken in wetenschappelijke literatuur (PubMed, Europe PMC)",
     "capability4": "Raadplegen van geneesmiddelinformatie (openFDA, CIMA)",
     "features": {
-      "eyebrow": "Functies",
       "title": "Alles wat je nodig hebt om grondig te controleren",
       "intro": "Voor teams die het zich niet kunnen veroorloven een medische fabel te publiceren of te verspreiden.",
       "sources": {
@@ -1228,7 +1227,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Toepassingen",
       "title": "Gemaakt voor wie desinformatie bestrijdt",
       "intro": "Van redacties tot gezondheidsinstanties: VeriTrust versnelt het controleren zonder aan grondigheid in te boeten.",
       "press": {
@@ -1296,9 +1294,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "Een echt rapport",
       "title": "Zie hoe VeriTrust een fabel ontkracht",
-      "intro": "We analyseerden een bekende fabel: “een hoge dosis vitamine C voorkomt verkoudheid volledig en versterkt het immuunsysteem zonder enig risico”. Dit gaf het systeem terug.",
+      "intro": "Dit is een echt rapport: we analyseerden een bekende fabel, “een hoge dosis vitamine C voorkomt verkoudheid volledig en versterkt het immuunsysteem zonder enig risico”. Dit gaf het systeem terug.",
       "score": "Score met uitleg",
       "scoreText": "29/100 · “Onwaar”: de gevonden bronnen spreken beide beweringen in de tekst tegen.",
       "separate": "Elke bewering apart",

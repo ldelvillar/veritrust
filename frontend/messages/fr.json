@@ -1199,7 +1199,6 @@
     "capability3": "Recherche dans la littérature scientifique (PubMed, Europe PMC)",
     "capability4": "Consultation des fiches de médicaments (openFDA, CIMA)",
     "features": {
-      "eyebrow": "Fonctionnalités",
       "title": "Tout ce qu’il faut pour vérifier avec rigueur",
       "intro": "Pensé pour les équipes qui ne peuvent pas se permettre de publier ou de diffuser une fausse information médicale.",
       "sources": {
@@ -1228,7 +1227,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Cas d’usage",
       "title": "Conçu pour celles et ceux qui combattent la désinformation",
       "intro": "Des rédactions aux organismes de santé publique, VeriTrust accélère la vérification sans renoncer à la rigueur.",
       "press": {
@@ -1296,9 +1294,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "Un vrai rapport",
       "title": "Voyez comment VeriTrust démonte une idée reçue",
-      "intro": "Nous avons analysé une idée courante : « la vitamine C à forte dose prévient totalement le rhume et renforce le système immunitaire sans aucun risque ». Voici ce que le système a renvoyé.",
+      "intro": "Ce rapport est réel : nous avons analysé une idée courante, « la vitamine C à forte dose prévient totalement le rhume et renforce le système immunitaire sans aucun risque ». Voici ce que le système a renvoyé.",
       "score": "Un score expliqué",
       "scoreText": "29/100 · « Faux » : les sources trouvées contredisent les deux affirmations du texte.",
       "separate": "Chaque affirmation séparément",

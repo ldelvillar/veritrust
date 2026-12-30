@@ -1199,7 +1199,6 @@
     "capability3": "Búsqueda en literatura científica (PubMed, Europe PMC)",
     "capability4": "Consulta de fichas de medicamentos (openFDA, CIMA)",
     "features": {
-      "eyebrow": "Características",
       "title": "Todo lo que necesitas para verificar con rigor",
       "intro": "Pensado para equipos que no pueden permitirse publicar o difundir un bulo médico.",
       "sources": {
@@ -1228,7 +1227,6 @@
       }
     },
     "useCases": {
-      "eyebrow": "Casos de uso",
       "title": "Hecho para quienes combaten la desinformación",
       "intro": "Desde redacciones hasta organismos de salud pública, VeriTrust acelera la verificación sin renunciar al rigor.",
       "press": {
@@ -1296,9 +1294,8 @@
   },
   "homeClient": {
     "sample": {
-      "eyebrow": "Un informe real",
       "title": "Mira cómo VeriTrust desmonta un bulo",
-      "intro": "Analizamos un bulo habitual: «la vitamina C en dosis altas previene por completo el resfriado y refuerza el sistema inmunitario sin ningún riesgo». Esto es lo que devolvió el sistema.",
+      "intro": "Este es un informe real: analizamos un bulo habitual, «la vitamina C en dosis altas previene por completo el resfriado y refuerza el sistema inmunitario sin ningún riesgo». Esto es lo que devolvió el sistema.",
       "score": "Puntuación explicada",
       "scoreText": "29/100 · «Falso»: las fuentes recuperadas contradicen las dos afirmaciones del texto.",
       "separate": "Cada afirmación, por separado",
