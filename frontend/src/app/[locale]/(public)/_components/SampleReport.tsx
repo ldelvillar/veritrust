@@ -62,7 +62,7 @@ export default function SampleReport() {
           <div className="mt-6 flex flex-col gap-3.5">
             {highlights.map(li => (
               <div key={li.title} className="flex items-start gap-3.25">
-                <span className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-verdict-real-soft text-verdict-real-ink">
+                <span className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
                   <CheckIcon className="size-4" />
                 </span>
                 <div>
