@@ -1200,12 +1200,8 @@
       "title": "Todo lo que necesitas para verificar con rigor",
       "intro": "Pensado para equipos que no pueden permitirse publicar o difundir un bulo médico.",
       "sources": {
-        "title": "Fuentes científicas citadas",
-        "text": "Cada afirmación se contrasta con artículos de {literature} y con fichas oficiales de medicamentos, y el informe enlaza cada fuente."
-      },
-      "audit": {
-        "title": "Auditable afirmación por afirmación",
-        "text": "Cada fuente queda enlazada a la afirmación concreta que respalda o contradice, para que puedas defender el resultado ante un editor o un comité."
+        "title": "Fuentes verificables",
+        "text": "Cada afirmación enlaza los estudios y las fichas de medicamentos que la respaldan o la contradicen, para que puedas defender el resultado ante un editor o un comité."
       },
       "privacy": {
         "title": "Privacidad por diseño",
@@ -1218,10 +1214,6 @@
       "support": {
         "title": "Soporte y formación",
         "text": "Nuestro equipo de soporte y formación te ayuda a sacar el máximo partido a VeriTrust, con sesiones de onboarding y resolución de dudas."
-      },
-      "mcp": {
-        "title": "Servidor MCP",
-        "text": "Conecta VeriTrust directamente con Claude, ChatGPT y otros asistentes de IA. Verifica afirmaciones médicas sin salir de tu flujo de trabajo habitual."
       }
     },
     "useCases": {

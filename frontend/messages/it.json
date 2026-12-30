@@ -1200,12 +1200,8 @@
       "title": "Tutto ciò che ti serve per verificare con rigore",
       "intro": "Pensato per i team che non possono permettersi di pubblicare o diffondere una bufala medica.",
       "sources": {
-        "title": "Fonti scientifiche citate",
-        "text": "Ogni affermazione è confrontata con articoli di {literature} e con le schede ufficiali dei farmaci, e il report rimanda a ogni fonte."
-      },
-      "audit": {
-        "title": "Verificabile affermazione per affermazione",
-        "text": "Ogni fonte è collegata all’affermazione precisa che sostiene o contraddice, così puoi difendere il risultato davanti a un redattore o a un comitato."
+        "title": "Fonti verificabili",
+        "text": "Ogni affermazione rimanda agli studi e alle schede dei farmaci che la sostengono o la contraddicono, così puoi difendere il risultato davanti a un redattore o a un comitato."
       },
       "privacy": {
         "title": "Privacy fin dalla progettazione",
@@ -1218,10 +1214,6 @@
       "support": {
         "title": "Supporto e formazione",
         "text": "Il nostro team ti aiuta a sfruttare al meglio VeriTrust, con sessioni di avvio e risposte alle tue domande."
-      },
-      "mcp": {
-        "title": "Server MCP",
-        "text": "Collega VeriTrust direttamente a Claude, ChatGPT e altri assistenti IA. Verifica affermazioni mediche senza uscire dal tuo flusso di lavoro."
       }
     },
     "useCases": {
