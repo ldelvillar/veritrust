@@ -16,6 +16,7 @@ import GlobeIcon from '@/assets/Globe';
 import RefreshIcon from '@/assets/Refresh';
 import AnalysisMenu, { useAnalysisMenu } from '@/components/AnalysisMenu';
 import Button from '@/components/Button';
+import CredibilityRing from '@/components/analysis-result/CredibilityRing';
 import {
   formatCoverage,
   getAnalysisTitle,
@@ -73,9 +74,8 @@ function getSource(
   }
 }
 
-// Credibility as a ring coloured by the Verdict, or the state of an Analysis without one.
+// The Credibility ring, or the state of an Analysis without a result.
 function RowFigure({ item }: { item: HistoryItem }) {
-  const t = useTranslations('history');
   const statusKey = getStatusKey(item);
 
   if (statusKey) {
@@ -92,42 +92,8 @@ function RowFigure({ item }: { item: HistoryItem }) {
     );
   }
 
-  const score = item.credibility ?? null;
-  const circumference = 2 * Math.PI * 20;
   return (
-    <div
-      className="relative grid size-10 shrink-0 place-items-center"
-      {...(score === null
-        ? { 'aria-hidden': true }
-        : { role: 'img', 'aria-label': t('credibility', { score }) })}
-    >
-      <svg
-        viewBox="0 0 48 48"
-        className="absolute inset-0 size-full"
-        fill="none"
-        strokeWidth="4"
-        aria-hidden
-      >
-        <circle cx="24" cy="24" r="20" className="stroke-line" />
-        {score !== null && (
-          <circle
-            cx="24"
-            cy="24"
-            r="20"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - score / 100)}
-            transform="rotate(-90 24 24)"
-            className={VERDICT_META[item.verdict].stroke}
-          />
-        )}
-      </svg>
-      <span
-        className={`text-xs font-bold tabular-nums ${VERDICT_META[item.verdict].ink}`}
-      >
-        {score ?? '—'}
-      </span>
-    </div>
+    <CredibilityRing verdict={item.verdict} score={item.credibility ?? null} />
   );
 }
 

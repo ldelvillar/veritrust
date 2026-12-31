@@ -1,50 +1,12 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import ArrowRightIcon from '@/assets/ArrowRight';
+import CredibilityRing from '@/components/analysis-result/CredibilityRing';
 import { VERDICT_META } from '@/components/analysis-result/format';
 import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import { historyPagePath } from '@/lib/historyQuery';
 import DashboardCard from './DashboardCard';
 import type { DashboardAlertItem } from './types';
-
-const RING_RADIUS = 20;
-const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
-
-function CredibilityRing({
-  verdict,
-  credibility,
-}: Pick<DashboardAlertItem, 'verdict' | 'credibility'>) {
-  return (
-    <span className="relative grid size-10 shrink-0 place-items-center">
-      <svg
-        viewBox="0 0 48 48"
-        fill="none"
-        strokeWidth={4}
-        className="absolute inset-0 size-full"
-        aria-hidden
-      >
-        <circle cx={24} cy={24} r={RING_RADIUS} className="stroke-line" />
-        {credibility !== null && (
-          <circle
-            cx={24}
-            cy={24}
-            r={RING_RADIUS}
-            strokeLinecap="round"
-            strokeDasharray={RING_LENGTH}
-            strokeDashoffset={RING_LENGTH * (1 - credibility / 100)}
-            transform="rotate(-90 24 24)"
-            className={VERDICT_META[verdict].stroke}
-          />
-        )}
-      </svg>
-      <span
-        className={`text-xs font-bold tabular-nums ${VERDICT_META[verdict].ink}`}
-      >
-        {credibility ?? '—'}
-      </span>
-    </span>
-  );
-}
 
 export default function AlertsCard({ items }: { items: DashboardAlertItem[] }) {
   const t = useTranslations('dashboard');
@@ -71,7 +33,7 @@ export default function AlertsCard({ items }: { items: DashboardAlertItem[] }) {
               href={`/app/analisis/${id}`}
               className="flex min-w-0 flex-1 items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-5 sm:py-2.5"
             >
-              <CredibilityRing verdict={verdict} credibility={credibility} />
+              <CredibilityRing verdict={verdict} score={credibility} />
               <span className="grid min-w-0 flex-1 grid-cols-[auto_1fr] items-center gap-x-2.5 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4 sm:gap-y-0.5">
                 <span className="col-span-2 line-clamp-2 text-base leading-snug font-semibold text-ink sm:col-span-1 sm:line-clamp-1">
                   {title}
