@@ -555,6 +555,7 @@
     "inputMethod": "Mode de saisie du contenu",
     "proPlan": "Offre Pro",
     "submit": "Analyser la crédibilité",
+    "submitShort": "Analyser",
     "textLabel": "Collez le texte ou l’affirmation à vérifier",
     "textPlaceholder": "Ex. : « Boire de l’eau citronnée à jeun élimine les toxines et prévient le cancer. »",
     "textTooLong": "Le texte dépasse le maximum de {max} caractères.",
