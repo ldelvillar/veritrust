@@ -17,6 +17,7 @@ interface FilterSelectProps<T extends string> {
   icon: ReactNode;
   ariaLabel: string;
   className?: string;
+  alignList?: 'left' | 'right';
   disabled?: boolean;
 }
 
@@ -27,6 +28,7 @@ export default function FilterSelect<T extends string>({
   icon,
   ariaLabel,
   className = '',
+  alignList = 'left',
   disabled = false,
 }: FilterSelectProps<T>) {
   const [open, setOpen] = useState(false);
@@ -116,7 +118,7 @@ export default function FilterSelect<T extends string>({
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={onButtonKeyDown}
-        className={`group flex h-11.5 w-full cursor-pointer items-center gap-2.25 rounded-xl border bg-card pr-3.25 pl-3.5 text-sm font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary enabled:hover:border-primary enabled:hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${
+        className={`group flex h-11.5 w-full cursor-pointer items-center gap-2.25 rounded-xl border bg-card pr-3.25 pl-3.5 text-sm font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary enabled:hover:border-primary enabled:hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 ${
           open
             ? 'border-primary text-primary ring-1 ring-primary'
             : 'border-line-strong text-body'
@@ -129,7 +131,9 @@ export default function FilterSelect<T extends string>({
         >
           {icon}
         </span>
-        <span className="flex-1 text-left">{current.label}</span>
+        <span className="min-w-0 flex-1 truncate text-left">
+          {current.label}
+        </span>
         <ChevronDownIcon
           aria-hidden
           className={`size-3.75 shrink-0 transition-transform group-hover:text-primary ${
@@ -146,7 +150,7 @@ export default function FilterSelect<T extends string>({
           aria-label={ariaLabel}
           aria-activedescendant={`${listId}-opt-${active}`}
           onKeyDown={onListKeyDown}
-          className="animate-select-in absolute top-[calc(100%+7px)] right-0 left-0 z-40 m-0 max-h-80 min-w-full list-none overflow-y-auto rounded-xl border border-line-strong bg-card p-1.5 shadow-[0_10px_30px_rgba(92,80,200,0.10),0_4px_12px_rgba(20,20,40,0.06)] outline-none sm:right-auto"
+          className={`animate-select-in absolute top-[calc(100%+7px)] z-40 m-0 max-h-80 min-w-full list-none overflow-y-auto rounded-xl border border-line-strong bg-card p-1.5 shadow-[0_10px_30px_rgba(92,80,200,0.10),0_4px_12px_rgba(20,20,40,0.06)] outline-none ${alignList === 'right' ? 'right-0' : 'right-0 left-0 sm:right-auto'}`}
         >
           {options.map((opt, i) => {
             const isSelected = opt.value === value;

@@ -1,27 +1,22 @@
 import { useTranslations } from 'next-intl';
 import PageHeader from '@/components/PageHeader';
 
-// Skeleton rows with the same silhouette as a result card.
-export function SkeletonRows({ count = 5 }: { count?: number }) {
+// Skeleton rows with the same silhouette as the results list.
+export function SkeletonRows({ count = 8 }: { count?: number }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="relative flex items-center gap-4.5 overflow-hidden rounded-2xl border border-line bg-card py-4.5 pr-5.5 pl-6 shadow-sm"
+          className="flex items-center gap-4 px-4 py-3 lg:py-2.5 lg:pr-3 lg:pl-5"
         >
-          <span
-            className="absolute inset-y-0 left-0 w-1 bg-line-strong"
-            aria-hidden
-          />
-          <div className="skeleton size-12.5 shrink-0 rounded-full" />
+          <div className="skeleton size-10 shrink-0 rounded-full" />
           <div className="flex min-w-0 flex-1 flex-col gap-2.25">
-            <div className="skeleton h-3 w-30 rounded-md" />
             <div className="skeleton h-3.5 w-[70%] rounded-md" />
             <div className="skeleton h-3 w-[38%] rounded-md" />
           </div>
-          <div className="skeleton h-7 w-23 shrink-0 rounded-full" />
-          <div className="skeleton h-8.5 w-26 shrink-0 rounded-lg" />
+          <div className="skeleton hidden h-6 w-23 shrink-0 rounded-full lg:block" />
+          <div className="skeleton size-9 shrink-0 rounded-lg lg:w-18" />
         </div>
       ))}
     </div>
@@ -49,26 +44,12 @@ export default function HistorySkeleton() {
         <span>{t('loading')}</span>
       </div>
 
-      <div className="mb-5.5 grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="relative overflow-hidden rounded-2xl border border-line bg-card p-[18px_20px_20px] shadow-sm"
-          >
-            <div className="skeleton mb-3.5 h-7.5 w-11.5 rounded-lg" />
-            <div className="skeleton h-3.25 w-[72%] rounded-md" />
-            <span
-              className="absolute inset-x-0 bottom-0 h-0.75 bg-line"
-              aria-hidden
-            />
-          </div>
-        ))}
-      </div>
+      <div className="skeleton mb-3 h-11 rounded-xl" />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="skeleton h-11.5 min-w-55 flex-1 rounded-xl" />
-        <div className="skeleton h-11.5 w-70 rounded-xl" />
-        <div className="skeleton h-11.5 w-37.5 rounded-xl" />
+      <div className="mb-4 flex flex-wrap items-center gap-2.5">
+        <div className="skeleton h-11.5 min-w-0 flex-[1_1_100%] rounded-xl lg:flex-1" />
+        <div className="skeleton h-11.5 flex-1 rounded-xl lg:w-28 lg:flex-none" />
+        <div className="skeleton h-11.5 flex-1 rounded-xl lg:w-43 lg:flex-none" />
       </div>
 
       <SkeletonRows />
