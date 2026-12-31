@@ -166,7 +166,6 @@ export default function HistoryToolbar({
         options={sortOptions}
         icon={<SortIcon className="size-4" aria-hidden />}
         ariaLabel={t('sort')}
-        alignList="right"
         className="min-w-0 flex-1 lg:flex-none"
         disabled={disabled}
       />

@@ -2,11 +2,13 @@
 
 import { useTranslations } from 'next-intl';
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
 import ThumbtackIcon from '@/assets/Thumbtack';
@@ -18,10 +20,30 @@ import type { HistoryItem } from '@/lib/historyQuery';
 // Room the menu needs below its button before it opens upwards.
 const MENU_HEIGHT = 160;
 
-interface AnalysisMenuActions {
+export interface AnalysisMenuActions {
   onPin: (item: HistoryItem) => void;
   onShare?: (item: HistoryItem) => void;
   onDelete: (item: HistoryItem) => void;
+}
+
+// Open state of a row's menu, whose anchor is the button that toggles it.
+export function useAnalysisMenu() {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+
+  const toggle = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    setAnchor(current => (current ? null : button));
+  };
+
+  const close = useCallback(
+    (refocus: boolean) => {
+      if (refocus) anchor?.focus();
+      setAnchor(null);
+    },
+    [anchor]
+  );
+
+  return { anchor, toggle, close };
 }
 
 // Menu of an Analysis in a list, opened by its row's "more actions" button.

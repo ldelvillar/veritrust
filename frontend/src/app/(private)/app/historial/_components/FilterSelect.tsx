@@ -17,7 +17,6 @@ interface FilterSelectProps<T extends string> {
   icon: ReactNode;
   ariaLabel: string;
   className?: string;
-  alignList?: 'left' | 'right';
   disabled?: boolean;
 }
 
@@ -28,7 +27,6 @@ export default function FilterSelect<T extends string>({
   icon,
   ariaLabel,
   className = '',
-  alignList = 'left',
   disabled = false,
 }: FilterSelectProps<T>) {
   const [open, setOpen] = useState(false);
@@ -150,7 +148,7 @@ export default function FilterSelect<T extends string>({
           aria-label={ariaLabel}
           aria-activedescendant={`${listId}-opt-${active}`}
           onKeyDown={onListKeyDown}
-          className={`animate-select-in absolute top-[calc(100%+7px)] z-40 m-0 max-h-80 min-w-full list-none overflow-y-auto rounded-xl border border-line-strong bg-card p-1.5 shadow-[0_10px_30px_rgba(92,80,200,0.10),0_4px_12px_rgba(20,20,40,0.06)] outline-none ${alignList === 'right' ? 'right-0' : 'right-0 left-0 sm:right-auto'}`}
+          className="animate-select-in absolute top-[calc(100%+7px)] right-0 z-40 m-0 max-h-80 min-w-full list-none overflow-y-auto rounded-xl border border-line-strong bg-card p-1.5 shadow-[0_10px_30px_rgba(92,80,200,0.10),0_4px_12px_rgba(20,20,40,0.06)] outline-none"
         >
           {options.map((opt, i) => {
             const isSelected = opt.value === value;

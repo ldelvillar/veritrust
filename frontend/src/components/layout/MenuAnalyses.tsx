@@ -3,10 +3,13 @@
 import { useTranslations } from 'next-intl';
 import type { Verdict } from '@/components/analysis-result/types';
 import Link from 'next/link';
-import { useCallback, useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import DotsIcon from '@/assets/Dots';
 import Spinner from '@/assets/Spinner';
-import AnalysisMenu from '@/components/AnalysisMenu';
+import AnalysisMenu, {
+  useAnalysisMenu,
+  type AnalysisMenuActions,
+} from '@/components/AnalysisMenu';
 import {
   getAnalysisTitle,
   getStatusKey,
@@ -18,11 +21,7 @@ import type { HistoryItem } from '@/lib/historyQuery';
 // Short windows only fit this many recent analyses without pushing the menu footer.
 const COMPACT_LIMIT = 3;
 
-export interface MenuAnalysisActions {
-  onPin: (item: HistoryItem) => void;
-  onShare: (item: HistoryItem) => void;
-  onDelete: (item: HistoryItem) => void;
-}
+export type MenuAnalysisActions = Required<AnalysisMenuActions>;
 
 function dotFor(item: HistoryItem): {
   className: string;
@@ -52,19 +51,11 @@ function AnalysisRow({
   className?: string;
 }) {
   const t = useTranslations();
-  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const { anchor, toggle, close } = useAnalysisMenu();
   const open = anchor !== null;
   const title = getAnalysisTitle(item, t('report.untitled'));
   const dot = dotFor(item);
   const isPending = item.status === 'pending';
-
-  const closeMenu = useCallback(
-    (refocus: boolean) => {
-      if (refocus) anchor?.focus();
-      setAnchor(null);
-    },
-    [anchor]
-  );
 
   return (
     <li
@@ -93,10 +84,7 @@ function AnalysisRow({
         aria-label={t('sidebar.moreActions', { title })}
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={event => {
-          const button = event.currentTarget;
-          setAnchor(current => (current ? null : button));
-        }}
+        onClick={toggle}
         className="absolute top-1/2 right-1.5 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-muted opacity-0 transition group-focus-within:opacity-100 group-hover:opacity-100 group-data-open:bg-line-strong group-data-open:text-ink group-data-open:opacity-100 hover:bg-line-strong hover:text-ink focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent [@media(hover:none)]:opacity-100"
       >
         <DotsIcon className="size-4" />
@@ -115,7 +103,7 @@ function AnalysisRow({
           title={title}
           anchor={anchor}
           actions={actions}
-          onClose={closeMenu}
+          onClose={close}
         />
       )}
     </li>

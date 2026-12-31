@@ -9,6 +9,7 @@ export const VERDICT_META: Record<
   Verdict,
   {
     solid: string;
+    stroke: string;
     soft: string;
     ink: string;
     onDark: string;
@@ -20,6 +21,7 @@ export const VERDICT_META: Record<
 > = {
   real: {
     solid: 'bg-verdict-real',
+    stroke: 'stroke-verdict-real',
     soft: 'bg-verdict-real-soft',
     ink: 'text-verdict-real-ink',
     onDark: 'text-verdict-real-on-dark',
@@ -29,6 +31,7 @@ export const VERDICT_META: Record<
   },
   fake: {
     solid: 'bg-verdict-fake',
+    stroke: 'stroke-verdict-fake',
     soft: 'bg-verdict-fake-soft',
     ink: 'text-verdict-fake-ink',
     onDark: 'text-verdict-fake-on-dark',
@@ -38,6 +41,7 @@ export const VERDICT_META: Record<
   },
   uncertain: {
     solid: 'bg-verdict-uncertain',
+    stroke: 'stroke-verdict-uncertain',
     soft: 'bg-verdict-uncertain-soft',
     ink: 'text-verdict-uncertain-ink',
     onDark: 'text-verdict-uncertain-on-dark',
@@ -47,6 +51,7 @@ export const VERDICT_META: Record<
   },
   mixed: {
     solid: 'bg-verdict-mixed',
+    stroke: 'stroke-verdict-mixed',
     soft: 'bg-verdict-mixed-soft',
     ink: 'text-verdict-mixed-ink',
     onDark: 'text-verdict-mixed-on-dark',

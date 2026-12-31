@@ -1,6 +1,6 @@
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useCallback, useState } from 'react';
+import type { ReactNode } from 'react';
 import Spinner from '@/assets/Spinner';
 import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import ChevronDownIcon from '@/assets/ChevronDown';
@@ -14,7 +14,7 @@ import TypeIcon from '@/assets/Type';
 import DocumentIcon from '@/assets/Document';
 import GlobeIcon from '@/assets/Globe';
 import RefreshIcon from '@/assets/Refresh';
-import AnalysisMenu from '@/components/AnalysisMenu';
+import AnalysisMenu, { useAnalysisMenu } from '@/components/AnalysisMenu';
 import Button from '@/components/Button';
 import {
   formatCoverage,
@@ -57,13 +57,6 @@ const STATUS_PILL = {
   failed: 'bg-danger-soft text-danger-ink',
 } as const satisfies Record<AnalysisStatusKey, string>;
 
-const RING_STROKE = {
-  real: 'stroke-verdict-real',
-  uncertain: 'stroke-verdict-uncertain',
-  mixed: 'stroke-verdict-mixed',
-  fake: 'stroke-verdict-fake',
-} as const satisfies Record<HistoryItem['verdict'], string>;
-
 function getSource(
   item: HistoryItem,
   t: Translator<'history'>,
@@ -85,19 +78,16 @@ function RowFigure({ item }: { item: HistoryItem }) {
   const t = useTranslations('history');
   const statusKey = getStatusKey(item);
 
-  if (statusKey === 'pending') {
-    return (
-      <div className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
-        <Spinner className="size-4 animate-spin" />
-      </div>
-    );
-  }
   if (statusKey) {
     return (
       <div
         className={`grid size-10 shrink-0 place-items-center rounded-full ${STATUS_PILL[statusKey]}`}
       >
-        <Warning className="size-4.5" aria-hidden />
+        {statusKey === 'pending' ? (
+          <Spinner className="size-4 animate-spin" />
+        ) : (
+          <Warning className="size-4.5" aria-hidden />
+        )}
       </div>
     );
   }
@@ -107,9 +97,9 @@ function RowFigure({ item }: { item: HistoryItem }) {
   return (
     <div
       className="relative grid size-10 shrink-0 place-items-center"
-      role={score !== null ? 'img' : undefined}
-      aria-label={score !== null ? t('credibility', { score }) : undefined}
-      aria-hidden={score === null || undefined}
+      {...(score === null
+        ? { 'aria-hidden': true }
+        : { role: 'img', 'aria-label': t('credibility', { score }) })}
     >
       <svg
         viewBox="0 0 48 48"
@@ -128,7 +118,7 @@ function RowFigure({ item }: { item: HistoryItem }) {
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - score / 100)}
             transform="rotate(-90 24 24)"
-            className={RING_STROKE[item.verdict]}
+            className={VERDICT_META[item.verdict].stroke}
           />
         )}
       </svg>
@@ -143,10 +133,15 @@ function RowFigure({ item }: { item: HistoryItem }) {
 
 function MetaDot() {
   return (
-    <span
-      className="hidden size-0.75 shrink-0 rounded-full bg-faint lg:block"
-      aria-hidden
-    />
+    <span className="size-0.75 shrink-0 rounded-full bg-faint" aria-hidden />
+  );
+}
+
+function MetaTag({ children }: { children: ReactNode }) {
+  return (
+    <span className="shrink-0 rounded-full bg-primary-soft px-2 font-semibold text-primary">
+      {children}
+    </span>
   );
 }
 
@@ -174,15 +169,7 @@ function HistoryRow({
   const format = useFormatter();
   const timeZone = useViewerTimeZone();
   const now = useNow();
-  const [menuAnchor, setMenuAnchor] = useState<HTMLButtonElement | null>(null);
-
-  const closeMenu = useCallback(
-    (refocus: boolean) => {
-      if (refocus) menuAnchor?.focus();
-      setMenuAnchor(null);
-    },
-    [menuAnchor]
-  );
+  const menu = useAnalysisMenu();
 
   const togglePin = () => {
     if (!isPinning) onTogglePin(item);
@@ -227,40 +214,41 @@ function HistoryRow({
         </span>
 
         <div className="flex min-w-0 items-center gap-2 text-xs font-medium whitespace-nowrap text-muted lg:col-start-1 lg:row-start-2">
-          <span className="hidden min-w-0 items-center gap-1.5 lg:flex">
-            <SourceIcon className="size-3.5 shrink-0 text-faint" aria-hidden />
-            <span className="truncate">{getSource(item, t, tType('url'))}</span>
+          <span className="hidden lg:contents">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <SourceIcon
+                className="size-3.5 shrink-0 text-faint"
+                aria-hidden
+              />
+              <span className="truncate">
+                {getSource(item, t, tType('url'))}
+              </span>
+            </span>
+            <MetaDot />
           </span>
-          <MetaDot />
           <span className="truncate lg:shrink-0">{date}</span>
-          {statusKey === 'pending' && item.stage && (
-            <>
-              <MetaDot />
-              <span className="hidden shrink-0 font-semibold text-primary lg:inline">
-                {t(`stage.${item.stage}`)}
-              </span>
-            </>
-          )}
-          {!statusKey && item.evidence_coverage != null && (
-            <>
-              <MetaDot />
-              <span className="hidden shrink-0 lg:inline">
-                {t('coverage', {
-                  percent: formatCoverage(item.evidence_coverage),
-                })}
-              </span>
-            </>
-          )}
-          {item.origin === 'mcp' && (
-            <span className="hidden shrink-0 rounded-full bg-primary-soft px-2 font-semibold text-primary lg:inline">
-              MCP
-            </span>
-          )}
-          {item.share_token && (
-            <span className="hidden shrink-0 rounded-full bg-primary-soft px-2 font-semibold text-primary lg:inline">
-              {t('shared')}
-            </span>
-          )}
+          <span className="hidden lg:contents">
+            {statusKey === 'pending' && item.stage && (
+              <>
+                <MetaDot />
+                <span className="shrink-0 font-semibold text-primary">
+                  {t(`stage.${item.stage}`)}
+                </span>
+              </>
+            )}
+            {!statusKey && item.evidence_coverage != null && (
+              <>
+                <MetaDot />
+                <span className="shrink-0">
+                  {t('coverage', {
+                    percent: formatCoverage(item.evidence_coverage),
+                  })}
+                </span>
+              </>
+            )}
+            {item.origin === 'mcp' && <MetaTag>MCP</MetaTag>}
+            {item.share_token && <MetaTag>{t('shared')}</MetaTag>}
+          </span>
           {item.pinned && (
             <ThumbtackIcon
               className="size-3.5 shrink-0 text-primary lg:hidden"
@@ -306,12 +294,9 @@ function HistoryRow({
         type="button"
         aria-label={tSidebar('moreActions', { title })}
         aria-haspopup="menu"
-        aria-expanded={menuAnchor !== null}
+        aria-expanded={menu.anchor !== null}
         disabled={isDeleting}
-        onClick={event => {
-          const button = event.currentTarget;
-          setMenuAnchor(current => (current ? null : button));
-        }}
+        onClick={menu.toggle}
         className="relative -mr-2 grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors duration-150 hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 lg:hidden"
       >
         {isDeleting ? (
@@ -320,13 +305,13 @@ function HistoryRow({
           <DotsIcon className="size-4" />
         )}
       </button>
-      {menuAnchor && (
+      {menu.anchor && (
         <AnalysisMenu
           item={item}
           title={title}
-          anchor={menuAnchor}
+          anchor={menu.anchor}
           actions={{ onPin: togglePin, onDelete }}
-          onClose={closeMenu}
+          onClose={menu.close}
         />
       )}
     </li>
