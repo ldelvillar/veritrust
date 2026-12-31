@@ -555,6 +555,7 @@
     "inputMethod": "Metodo di inserimento del contenuto",
     "proPlan": "Piano Pro",
     "submit": "Analizza la credibilità",
+    "submitShort": "Analizza",
     "textLabel": "Incolla il testo o l’affermazione da verificare",
     "textPlaceholder": "Es.: «Bere acqua e limone a digiuno elimina le tossine e previene il cancro.»",
     "textTooLong": "Il testo supera il massimo di {max} caratteri.",

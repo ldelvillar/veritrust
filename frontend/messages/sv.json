@@ -555,6 +555,7 @@
     "inputMethod": "Hur du lägger in innehållet",
     "proPlan": "Pro-plan",
     "submit": "Analysera trovärdigheten",
+    "submitShort": "Analysera",
     "textLabel": "Klistra in texten eller påståendet som ska granskas",
     "textPlaceholder": "T.ex.: ”Att dricka citronvatten på fastande mage tar bort gifter och förebygger cancer.”",
     "textTooLong": "Texten är längre än gränsen på {max} tecken.",

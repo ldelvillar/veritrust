@@ -555,6 +555,7 @@
     "inputMethod": "Sposób dodania treści",
     "proPlan": "Plan Pro",
     "submit": "Analizuj wiarygodność",
+    "submitShort": "Analizuj",
     "textLabel": "Wklej tekst lub twierdzenie do sprawdzenia",
     "textPlaceholder": "Np. „Picie wody z cytryną na czczo usuwa toksyny i zapobiega rakowi.”",
     "textTooLong": "Tekst przekracza limit {max} znaków.",
