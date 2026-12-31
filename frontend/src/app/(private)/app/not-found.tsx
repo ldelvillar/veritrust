@@ -51,7 +51,7 @@ export default function AppNotFound() {
             </div>
             <div className="text-center">
               <div className="text-xs font-extrabold tracking-[0.12em] text-faint uppercase">
-                {tDashboard('trendCredibility')}
+                {tDashboard('credibility')}
               </div>
               <div className="mt-0.75 text-sm font-bold text-body">
                 {t('noData')}

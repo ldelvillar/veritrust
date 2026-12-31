@@ -312,6 +312,72 @@ function seed(): Map<string, Row> {
   return new Map(rows.map(row => [row.analysis.analysis_id, row]));
 }
 
+// Fixed all-time figures, with a trend as long as the range asks for and a day without analyses in it.
+function dashboardSummary(
+  trendDays: number
+): Schemas['DashboardSummaryResponse'] {
+  const alert = (
+    id: string,
+    title: string,
+    verdict: 'fake' | 'mixed',
+    credibility: number | null,
+    hours: number
+  ) => ({
+    id,
+    title,
+    label: verdict === 'fake' ? 'falsa' : 'parcialmente falsa',
+    confidence: 0.8,
+    created_at: hoursAgo(hours),
+    verdict,
+    credibility,
+  });
+  return {
+    status: 'success',
+    kpis: {
+      total_analyses: 48,
+      reliable_rate: 43.8,
+      average_credibility: 60,
+      week_over_week_delta: 10,
+      active_alerts: 20,
+      average_evidence_coverage: 80,
+    },
+    verdict_distribution: { real: 21, uncertain: 7, mixed: 6, fake: 14 },
+    trend: Array.from({ length: trendDays }, (_, i) => {
+      const total = [3, 4, 0, 2, 5, 1, 4][i % 7];
+      return {
+        date: hoursAgo(24 * (trendDays - 1 - i)).slice(0, 10),
+        total,
+        average_credibility: total === 0 ? null : 40 + ((i * 17) % 45),
+      };
+    }),
+    source_breakdown: [
+      { source_type: 'text', total: 20, average_credibility: 55 },
+      { source_type: 'url', total: 16, average_credibility: 64 },
+      { source_type: 'file', total: 12, average_credibility: 61 },
+    ],
+    domain_breakdown: [
+      { domain: 'www.example.org', total: 9, average_credibility: 78 },
+      {
+        domain: 'noticias-de-salud-y-bienestar.example.org',
+        total: 5,
+        average_credibility: 31,
+      },
+      { domain: 'foro.example', total: 2, average_credibility: null },
+    ],
+    alerts: [
+      alert('done-fake', 'Vitamina C y resfriado común', 'fake', 18, 2),
+      alert(
+        'alert-mixed',
+        'Dieta sin gluten en personas sin celiaquía ni sensibilidad al gluten',
+        'mixed',
+        null,
+        30
+      ),
+      alert('alert-fake', 'Vacunas y autismo en la infancia', 'fake', 14, 50),
+    ],
+  };
+}
+
 let store = seed();
 let billing: Billing = { plan: 'pro', used: 0, upgradesAt: null };
 
@@ -753,24 +819,11 @@ const ROUTES: Route[] = [
   {
     method: 'GET',
     pattern: /^\/dashboard\/summary$/,
-    handle: () => {
+    handle: (_id, _req, url) => {
       if (!limits().dashboard) return fail(403, 'PLAN_REQUIRED');
-      return ok<'/dashboard/summary', 'get'>({
-        status: 'success',
-        kpis: {
-          total_analyses: 0,
-          reliable_rate: 0,
-          average_credibility: null,
-          week_over_week_delta: 0,
-          active_alerts: 0,
-          average_evidence_coverage: 0,
-        },
-        verdict_distribution: { real: 0, uncertain: 0, mixed: 0, fake: 0 },
-        trend: [],
-        source_breakdown: [],
-        domain_breakdown: [],
-        alerts: [],
-      });
+      return ok<'/dashboard/summary', 'get'>(
+        dashboardSummary(Number(url.searchParams.get('trend_days') ?? 14))
+      );
     },
   },
   {

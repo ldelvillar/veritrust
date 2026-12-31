@@ -1,99 +1,51 @@
 import { useTranslations } from 'next-intl';
-import type { components } from '@/types/api';
+import DocumentIcon from '@/assets/Document';
+import GlobeIcon from '@/assets/Globe';
+import TypeIcon from '@/assets/Type';
+import DashboardCard from './DashboardCard';
 import type { DashboardPayload } from './types';
 
-const SOURCE_COLOR: Record<components['schemas']['SourceType'], string> = {
-  text: 'var(--color-primary)',
-  url: 'var(--color-accent)',
-  file: 'var(--color-primary-strong)',
-};
+const SOURCE_ICON = { text: TypeIcon, url: GlobeIcon, file: DocumentIcon };
 
 export default function SourcesCard({
   items,
-  averageCredibility,
 }: {
   items: DashboardPayload['source_breakdown'];
-  averageCredibility: DashboardPayload['kpis']['average_credibility'];
 }) {
   const t = useTranslations('dashboard');
   const tType = useTranslations('analysis.type');
-  const total = items.reduce((a, s) => a + s.total, 0) || 1;
+  const total = items.reduce((sum, item) => sum + item.total, 0) || 1;
 
   return (
-    <section className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
-      <div className="mb-5 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg leading-tight font-bold tracking-[-0.015em] text-ink">
-            {t('sources')}
-          </h2>
-          <p className="mt-1 text-sm leading-snug text-muted">
-            {t('sourcesText')}
-          </p>
-        </div>
-        <span className="shrink-0 rounded-full border border-primary-soft-strong bg-surface px-2.75 py-1.5 text-xs font-bold text-accent">
-          {t('analysisCount', { count: total })}
-        </span>
-      </div>
-
-      <div className="mb-5 flex h-3.5 gap-0.5 overflow-hidden rounded-full">
-        {items.map(s => {
-          const color = SOURCE_COLOR[s.source_type];
+    <DashboardCard title={t('sources')}>
+      <ul className="divide-y divide-line px-5 pb-3">
+        {items.map(item => {
+          const Icon = SOURCE_ICON[item.source_type];
           return (
-            <div
-              key={s.source_type}
-              style={{ flex: s.total, background: color }}
-            />
-          );
-        })}
-      </div>
-
-      <div className="flex flex-col">
-        {items.map(s => {
-          const color = SOURCE_COLOR[s.source_type];
-          return (
-            <div
-              key={s.source_type}
-              className="flex items-center gap-3.5 border-t border-line py-3 first:border-t-0"
+            <li
+              key={item.source_type}
+              className="flex items-center gap-3 py-2.5 text-sm"
             >
+              <Icon className="size-4 shrink-0 text-faint" aria-hidden />
+              <span className="w-16 shrink-0 font-semibold text-body">
+                {tType(item.source_type)}
+              </span>
               <span
-                className="size-2.75 shrink-0 rounded-sm"
-                style={{ background: color }}
-              />
-              <span className="shrink-0 text-sm font-bold text-ink">
-                {tType(s.source_type)}
-              </span>
-              <div
-                className="h-2 flex-1 overflow-hidden rounded-full"
-                style={{ background: 'var(--color-surface)' }}
+                className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
+                aria-hidden
               >
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${(s.total / total) * 100}%`,
-                    background: color,
-                  }}
+                <span
+                  className="block h-full rounded-full bg-primary"
+                  style={{ width: `${(item.total / total) * 100}%` }}
                 />
-              </div>
-              <span className="w-7 shrink-0 text-right text-sm font-bold text-ink">
-                {s.total}
               </span>
-            </div>
+              <span className="min-w-6 text-right font-bold text-ink tabular-nums">
+                {item.total}
+              </span>
+            </li>
           );
         })}
-      </div>
-
-      {items.length > 0 && (
-        <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-          <span className="text-xs font-semibold text-muted">
-            {t('average')}
-          </span>
-          <span className="text-sm font-bold text-ink">
-            {averageCredibility === null
-              ? '—'
-              : `${Math.round(averageCredibility)}%`}
-          </span>
-        </div>
-      )}
-    </section>
+      </ul>
+    </DashboardCard>
   );
 }

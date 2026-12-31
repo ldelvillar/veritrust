@@ -5,6 +5,25 @@ function Sk({ className }: { className: string }) {
   return <span className={`skeleton block rounded-lg ${className}`} />;
 }
 
+const CARD = 'rounded-2xl border border-line bg-card shadow-sm';
+const ROW = 'grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]';
+
+function SkCard({ rows }: { rows: number }) {
+  return (
+    <div className={`${CARD} p-5`}>
+      <Sk className="mb-4 h-5 w-32" />
+      <div className="divide-y divide-line">
+        {Array.from({ length: rows }, (_, i) => (
+          <div key={i} className="flex items-center gap-3 py-3">
+            <Sk className="h-4 flex-1" />
+            <Sk className="h-4 w-8" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Loading() {
   const t = useTranslations('dashboard');
   return (
@@ -13,109 +32,51 @@ export default function Loading() {
         eyebrow={t('eyebrow')}
         title={t('title')}
         subtitle={t('subtitle')}
-        actions={<Sk className="h-11 w-47 rounded-xl" />}
       />
+      <p role="status" className="sr-only">
+        {t('loading')}
+      </p>
 
-      <div className="flex items-center gap-2.5 text-sm font-semibold text-muted">
-        <span className="size-4.5 shrink-0 animate-spin rounded-full border-[2.5px] border-line-strong border-t-accent" />
-        <span>{t('loading')}</span>
+      <div className={`${CARD} grid grid-cols-2 xl:grid-cols-4`}>
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="flex flex-col gap-2.5 px-5 py-4">
+            <Sk className="h-4 w-3/5" />
+            <Sk className="h-7 w-16" />
+          </div>
+        ))}
       </div>
 
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2.25">
-          <Sk className="h-2.75 w-30 rounded-md" />
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {Array.from({ length: 2 }, (_, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-5 rounded-2xl border border-line bg-card p-5.5 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]"
-              >
-                <Sk className="size-11.5 shrink-0 rounded-xl" />
-                <div className="flex flex-1 flex-col gap-2.5">
-                  <Sk className="h-2.75 w-[48%] rounded-md" />
-                  <Sk className="h-9.5 w-24 rounded-lg" />
-                  <Sk className="h-2.75 w-[40%] rounded-md" />
-                </div>
-                <Sk className="h-8.5 w-22 shrink-0 rounded-lg" />
+      <div className={ROW}>
+        <div className={`${CARD} divide-y divide-line`}>
+          <div className="p-5">
+            <Sk className="h-5 w-40" />
+          </div>
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="flex items-center gap-4 px-5 py-3.5">
+              <span className="skeleton block size-10 shrink-0 rounded-full" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Sk className="h-4 w-3/5" />
+                <Sk className="h-3 w-24" />
               </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2.25">
-          <Sk className="h-2.75 w-37.5 rounded-md" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 3 }, (_, i) => (
-              <div
-                key={i}
-                className="flex flex-col gap-2.75 rounded-2xl border border-line bg-card p-5 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]"
-              >
-                <div className="flex items-center gap-2.75">
-                  <Sk className="size-8.5 shrink-0 rounded-lg" />
-                  <Sk className="h-2.75 w-[62%] rounded-md" />
-                </div>
-                <Sk className="h-7.5 w-18.5 rounded-lg" />
-                <Sk className="h-2.75 w-[46%] rounded-md" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.62fr_1fr]">
-        <div className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
-          <div className="mb-5">
-            <Sk className="mb-2.5 h-4.5 w-40 rounded-lg" />
-            <Sk className="h-3 w-60 rounded-md" />
-          </div>
-          <Sk className="h-67.5 w-full rounded-xl" />
-        </div>
-
-        <div className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]">
-          <div className="mb-5">
-            <Sk className="mb-2.5 h-4.5 w-22.5 rounded-lg" />
-            <Sk className="h-3 w-42.5 rounded-md" />
-          </div>
-          <Sk className="mb-5.5 h-3.5 rounded-full" />
-          {Array.from({ length: 3 }, (_, i) => (
-            <div
-              key={i}
-              className="flex items-center gap-3.5 border-t border-line py-3"
-            >
-              <Sk className="size-2.5 shrink-0 rounded" />
-              <Sk className="h-3 w-13.5 rounded-md" />
-              <Sk className="h-2 flex-1 rounded-full" />
-              <Sk className="h-3 w-6 rounded-md" />
+              <Sk className="h-6 w-16" />
             </div>
           ))}
         </div>
+        <div className="flex flex-col gap-5">
+          <SkCard rows={4} />
+          <SkCard rows={3} />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_1.1fr]">
-        {Array.from({ length: 2 }, (_, col) => (
-          <div
-            key={col}
-            className="flex flex-col rounded-2xl border border-line bg-card p-6 shadow-[0_1px_2px_rgba(18,33,31,.05),0_10px_30px_rgba(18,33,31,.06)]"
-          >
-            <div className="mb-5">
-              <Sk className="mb-2.5 h-4.5 w-37.5 rounded-lg" />
-              <Sk className="h-3 w-50 rounded-md" />
-            </div>
-            {Array.from({ length: 3 }, (_, i) => (
-              <div
-                key={i}
-                className={`flex items-center gap-3.5 py-3.5 ${i > 0 ? 'border-t border-line' : ''}`}
-              >
-                <Sk className="size-9.5 shrink-0 rounded-xl" />
-                <div className="flex flex-1 flex-col gap-2">
-                  <Sk className="h-3 w-[62%] rounded-md" />
-                  <Sk className="h-2.5 w-[40%] rounded-md" />
-                </div>
-                <Sk className="h-6 w-14 shrink-0 rounded-full" />
-              </div>
-            ))}
+      <div className={ROW}>
+        <div className={`${CARD} p-5`}>
+          <Sk className="mb-6 h-5 w-40" />
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Sk className="h-56" />
+            <Sk className="h-56" />
           </div>
-        ))}
+        </div>
+        <SkCard rows={5} />
       </div>
     </section>
   );

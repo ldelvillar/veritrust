@@ -92,7 +92,7 @@ test.describe('on the Pro plan', () => {
     await page.goto('/app/dashboard');
 
     await expect(
-      page.getByRole('heading', { name: 'Aún no hay nada que medir' })
+      page.getByRole('heading', { name: 'Alertas recientes' })
     ).toBeVisible();
   });
 });
