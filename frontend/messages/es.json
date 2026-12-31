@@ -555,6 +555,7 @@
     "inputMethod": "Método de entrada del contenido",
     "proPlan": "Plan Pro",
     "submit": "Analizar credibilidad",
+    "submitShort": "Analizar",
     "textLabel": "Pega el texto o la afirmación a verificar",
     "textPlaceholder": "Ej.: «Beber agua con limón en ayunas elimina las toxinas y previene el cáncer.»",
     "textTooLong": "El texto supera el máximo de {max} caracteres.",

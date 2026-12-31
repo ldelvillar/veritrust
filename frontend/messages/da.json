@@ -555,6 +555,7 @@
     "inputMethod": "Hvordan du tilføjer indholdet",
     "proPlan": "Pro-plan",
     "submit": "Analysér troværdigheden",
+    "submitShort": "Analysér",
     "textLabel": "Indsæt teksten eller påstanden, der skal tjekkes",
     "textPlaceholder": "F.eks.: »Citronvand på tom mave fjerner giftstoffer og forebygger kræft.«",
     "textTooLong": "Teksten er længere end grænsen på {max} tegn.",

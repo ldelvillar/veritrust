@@ -555,6 +555,7 @@
     "inputMethod": "Manier om inhoud in te voeren",
     "proPlan": "Pro-abonnement",
     "submit": "Geloofwaardigheid analyseren",
+    "submitShort": "Analyseren",
     "textLabel": "Plak de tekst of bewering die je wilt controleren",
     "textPlaceholder": "Bijv.: “Citroenwater op een lege maag verwijdert gifstoffen en voorkomt kanker.”",
     "textTooLong": "De tekst is langer dan het maximum van {max} tekens.",

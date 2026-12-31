@@ -555,6 +555,7 @@
     "inputMethod": "How to enter the content",
     "proPlan": "Pro plan",
     "submit": "Analyse credibility",
+    "submitShort": "Analyse",
     "textLabel": "Paste the text or claim to check",
     "textPlaceholder": "E.g. “Drinking lemon water on an empty stomach removes toxins and prevents cancer.”",
     "textTooLong": "The text is longer than the maximum of {max} characters.",

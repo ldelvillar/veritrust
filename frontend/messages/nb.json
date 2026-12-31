@@ -555,6 +555,7 @@
     "inputMethod": "Hvordan du legger inn innholdet",
     "proPlan": "Pro-plan",
     "submit": "Analyser troverdigheten",
+    "submitShort": "Analyser",
     "textLabel": "Lim inn teksten eller påstanden som skal sjekkes",
     "textPlaceholder": "F.eks.: «Å drikke sitronvann på tom mage fjerner giftstoffer og forebygger kreft.»",
     "textTooLong": "Teksten er lengre enn grensen på {max} tegn.",
