@@ -13,6 +13,7 @@ import type {
   StatusFilter,
 } from '@/lib/historyQuery';
 import FilterSelect from './FilterSelect';
+import FiltersPanel from './FiltersPanel';
 
 const SOURCE_TYPES: SourceTypeFilter[] = ['all', 'text', 'url', 'file'];
 const STATUSES: StatusFilter[] = ['all', 'done', 'pending', 'failed'];
@@ -87,10 +88,17 @@ export default function HistoryToolbar({
     label: t(`sortBy.${value}`),
   }));
 
+  const activeCount = [
+    sourceTypeFilter,
+    statusFilter,
+    dateRangeFilter,
+    pinnedFilter,
+  ].filter(value => value !== 'all').length;
+
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2.5 md:gap-3">
+    <div className="relative mb-4 flex flex-wrap items-center gap-2.5">
       <label
-        className={`relative flex h-11.5 min-w-0 flex-[1_1_100%] items-center gap-2.75 rounded-xl border border-line-strong bg-card px-3.5 text-faint transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary md:min-w-55 md:flex-1 ${disabled ? 'opacity-50' : ''}`}
+        className={`relative flex h-11.5 min-w-0 flex-[1_1_100%] items-center gap-2.75 rounded-xl border border-line-strong bg-card px-3.5 text-faint transition focus-within:border-primary focus-within:ring-1 focus-within:ring-primary lg:flex-1 ${disabled ? 'opacity-50' : ''}`}
       >
         <Magnifier className="size-4.5 shrink-0 text-faint" aria-hidden />
         <input
@@ -114,45 +122,43 @@ export default function HistoryToolbar({
         ) : null}
       </label>
 
-      <FilterSelect
-        value={sourceTypeFilter}
-        onChange={onSourceTypeChange}
-        options={sourceTypeOptions}
-        icon={<FunnelIcon className="size-4" aria-hidden />}
-        ariaLabel={t('filterType')}
-        className="flex-[1_1_100%] sm:flex-none"
-        disabled={disabled}
-      />
+      <FiltersPanel activeCount={activeCount}>
+        <FilterSelect
+          value={sourceTypeFilter}
+          onChange={onSourceTypeChange}
+          options={sourceTypeOptions}
+          icon={<FunnelIcon className="size-4" aria-hidden />}
+          ariaLabel={t('filterType')}
+          disabled={disabled}
+        />
 
-      <FilterSelect
-        value={statusFilter}
-        onChange={onStatusChange}
-        options={statusOptions}
-        icon={<FunnelIcon className="size-4" aria-hidden />}
-        ariaLabel={t('filterStatus')}
-        className="flex-[1_1_100%] sm:flex-none"
-        disabled={disabled}
-      />
+        <FilterSelect
+          value={statusFilter}
+          onChange={onStatusChange}
+          options={statusOptions}
+          icon={<FunnelIcon className="size-4" aria-hidden />}
+          ariaLabel={t('filterStatus')}
+          disabled={disabled}
+        />
 
-      <FilterSelect
-        value={dateRangeFilter}
-        onChange={onDateRangeChange}
-        options={dateRangeOptions}
-        icon={<CalendarIcon className="size-4" aria-hidden />}
-        ariaLabel={t('filterDate')}
-        className="flex-[1_1_100%] sm:flex-none"
-        disabled={disabled}
-      />
+        <FilterSelect
+          value={dateRangeFilter}
+          onChange={onDateRangeChange}
+          options={dateRangeOptions}
+          icon={<CalendarIcon className="size-4" aria-hidden />}
+          ariaLabel={t('filterDate')}
+          disabled={disabled}
+        />
 
-      {/* Pinning is in every Plan, so its filter stays open when the other tools are locked. */}
-      <FilterSelect
-        value={pinnedFilter}
-        onChange={onPinnedChange}
-        options={pinnedOptions}
-        icon={<ThumbtackIcon className="size-4" aria-hidden />}
-        ariaLabel={t('filterPinned')}
-        className="flex-[1_1_100%] sm:flex-none"
-      />
+        {/* Pinning is in every Plan, so its filter stays open when the other tools are locked. */}
+        <FilterSelect
+          value={pinnedFilter}
+          onChange={onPinnedChange}
+          options={pinnedOptions}
+          icon={<ThumbtackIcon className="size-4" aria-hidden />}
+          ariaLabel={t('filterPinned')}
+        />
+      </FiltersPanel>
 
       <FilterSelect
         value={sortOrder}
@@ -160,7 +166,7 @@ export default function HistoryToolbar({
         options={sortOptions}
         icon={<SortIcon className="size-4" aria-hidden />}
         ariaLabel={t('sort')}
-        className="flex-[1_1_100%] sm:flex-none"
+        className="min-w-0 flex-1 lg:flex-none"
         disabled={disabled}
       />
     </div>

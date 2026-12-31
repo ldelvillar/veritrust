@@ -1,11 +1,12 @@
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import Spinner from '@/assets/Spinner';
 import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
-import ArrowRightIcon from '@/assets/ArrowRight';
+import ChevronDownIcon from '@/assets/ChevronDown';
+import DotsIcon from '@/assets/Dots';
 import Warning from '@/assets/Warning';
 import ThumbtackIcon from '@/assets/Thumbtack';
-import ThumbtackOffIcon from '@/assets/ThumbtackOff';
 import Trash from '@/assets/Trash';
 import Magnifier from '@/assets/Magnifier';
 import FunnelIcon from '@/assets/Funnel';
@@ -13,12 +14,13 @@ import TypeIcon from '@/assets/Type';
 import DocumentIcon from '@/assets/Document';
 import GlobeIcon from '@/assets/Globe';
 import RefreshIcon from '@/assets/Refresh';
-import BookIcon from '@/assets/Book';
+import AnalysisMenu, { useAnalysisMenu } from '@/components/AnalysisMenu';
 import Button from '@/components/Button';
 import {
   formatCoverage,
   getAnalysisTitle,
   getStatusKey,
+  VERDICT_META,
   type AnalysisStatusKey,
 } from '@/components/analysis-result/format';
 import HistoryStatePanel from './HistoryStatePanel';
@@ -43,80 +45,17 @@ interface HistoryResultsTableProps {
   onClearFilters: () => void;
 }
 
-type Tone = 'ok' | 'warn' | 'partial' | 'bad';
-
-const TONE_CONFIG = {
-  ok: {
-    rail: 'linear-gradient(180deg,var(--color-verdict-real-g1),var(--color-verdict-real-g2))',
-    ring: 'var(--color-verdict-real)',
-    textColor: 'var(--color-verdict-real-ink)',
-    bgColor: 'var(--color-verdict-real-soft)',
-  },
-  warn: {
-    rail: 'linear-gradient(180deg,var(--color-verdict-uncertain-g1),var(--color-verdict-uncertain-g2))',
-    ring: 'var(--color-verdict-uncertain)',
-    textColor: 'var(--color-verdict-uncertain-ink)',
-    bgColor: 'var(--color-verdict-uncertain-soft)',
-  },
-  partial: {
-    rail: 'linear-gradient(180deg,var(--color-verdict-mixed-g1),var(--color-verdict-mixed-g2))',
-    ring: 'var(--color-verdict-mixed)',
-    textColor: 'var(--color-verdict-mixed-ink)',
-    bgColor: 'var(--color-verdict-mixed-soft)',
-  },
-  bad: {
-    rail: 'linear-gradient(180deg,var(--color-verdict-fake-g1),var(--color-verdict-fake-g2))',
-    ring: 'var(--color-verdict-fake)',
-    textColor: 'var(--color-verdict-fake-ink)',
-    bgColor: 'var(--color-verdict-fake-soft)',
-  },
-} satisfies Record<Tone, object>;
-
-const TYPE_META = {
-  text: {
-    tint: 'var(--color-primary-soft)',
-    color: 'var(--color-primary)',
-    Icon: TypeIcon,
-  },
-  url: {
-    tint: 'var(--color-primary-soft)',
-    color: 'var(--color-accent)',
-    Icon: GlobeIcon,
-  },
-  file: {
-    tint: 'var(--color-primary-soft)',
-    color: 'var(--color-primary-strong)',
-    Icon: DocumentIcon,
-  },
+const TYPE_ICON = {
+  text: TypeIcon,
+  url: GlobeIcon,
+  file: DocumentIcon,
 } as const;
 
-const STATUS_BADGES = {
-  pending: {
-    textColor: 'var(--color-primary)',
-    bgColor: 'var(--color-primary-soft)',
-  },
-  failed_no_claims: {
-    textColor: 'var(--color-muted)',
-    bgColor: 'var(--color-surface)',
-  },
-  failed: {
-    textColor: 'var(--color-danger-ink)',
-    bgColor: 'var(--color-danger-soft)',
-  },
-} as const satisfies Record<AnalysisStatusKey, object>;
-
-// The Verdict decides the tone, and Credibility is only shown as a number.
-const TONE_BY_VERDICT = {
-  real: 'ok',
-  uncertain: 'warn',
-  mixed: 'partial',
-  fake: 'bad',
-} as const satisfies Record<HistoryItem['verdict'], Tone>;
-
-function toneFromItem(item: HistoryItem): Tone | null {
-  if (item.status !== 'done') return null;
-  return TONE_BY_VERDICT[item.verdict];
-}
+const STATUS_PILL = {
+  pending: 'bg-primary-soft text-primary',
+  failed_no_claims: 'bg-surface text-muted',
+  failed: 'bg-danger-soft text-danger-ink',
+} as const satisfies Record<AnalysisStatusKey, string>;
 
 function getSource(
   item: HistoryItem,
@@ -134,103 +73,253 @@ function getSource(
   }
 }
 
-function CredibilityGauge({ score, tone }: { score: number; tone: Tone }) {
+// Credibility as a ring coloured by the Verdict, or the state of an Analysis without one.
+function RowFigure({ item }: { item: HistoryItem }) {
   const t = useTranslations('history');
-  const r = 19;
-  const circumference = 2 * Math.PI * r;
-  const offset = circumference * (1 - score / 100);
-  const cfg = TONE_CONFIG[tone];
+  const statusKey = getStatusKey(item);
+
+  if (statusKey) {
+    return (
+      <div
+        className={`grid size-10 shrink-0 place-items-center rounded-full ${STATUS_PILL[statusKey]}`}
+      >
+        {statusKey === 'pending' ? (
+          <Spinner className="size-4 animate-spin" />
+        ) : (
+          <Warning className="size-4.5" aria-hidden />
+        )}
+      </div>
+    );
+  }
+
+  const score = item.credibility ?? null;
+  const circumference = 2 * Math.PI * 20;
   return (
     <div
-      className="relative size-12.5 shrink-0"
-      aria-label={t('credibility', { score })}
+      className="relative grid size-10 shrink-0 place-items-center"
+      {...(score === null
+        ? { 'aria-hidden': true }
+        : { role: 'img', 'aria-label': t('credibility', { score }) })}
     >
-      <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
-        <circle
-          cx="24"
-          cy="24"
-          r={r}
-          fill="none"
-          stroke="var(--color-line)"
-          strokeWidth="4.5"
-        />
-        <circle
-          cx="24"
-          cy="24"
-          r={r}
-          fill="none"
-          stroke={cfg.ring}
-          strokeWidth="4.5"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          transform="rotate(-90 24 24)"
-        />
+      <svg
+        viewBox="0 0 48 48"
+        className="absolute inset-0 size-full"
+        fill="none"
+        strokeWidth="4"
+        aria-hidden
+      >
+        <circle cx="24" cy="24" r="20" className="stroke-line" />
+        {score !== null && (
+          <circle
+            cx="24"
+            cy="24"
+            r="20"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - score / 100)}
+            transform="rotate(-90 24 24)"
+            className={VERDICT_META[item.verdict].stroke}
+          />
+        )}
       </svg>
       <span
-        className="absolute inset-0 flex items-center justify-center text-sm font-bold tabular-nums"
-        style={{ color: cfg.textColor }}
+        className={`text-xs font-bold tabular-nums ${VERDICT_META[item.verdict].ink}`}
       >
-        {score}
+        {score ?? '—'}
       </span>
     </div>
   );
 }
 
-function GaugePlaceholder({
-  status,
-  tone,
-}: {
-  status: HistoryItem['status'];
-  tone: Tone | null;
-}) {
-  const cfg = tone ? TONE_CONFIG[tone] : null;
+function MetaDot() {
   return (
-    <div className="relative size-12.5 shrink-0">
-      <svg viewBox="0 0 48 48" className="size-full" aria-hidden>
-        <circle
-          cx="24"
-          cy="24"
-          r={19}
-          fill="none"
-          stroke={cfg?.ring ?? 'var(--color-line)'}
-          strokeWidth="4.5"
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center">
-        {status === 'pending' ? (
-          <Spinner className="size-4 animate-spin text-primary" />
-        ) : (
-          <span
-            className={
-              cfg ? 'text-xs font-bold' : 'text-xs font-bold text-faint'
-            }
-            style={cfg ? { color: cfg.textColor } : undefined}
-          >
-            —
+    <span className="size-0.75 shrink-0 rounded-full bg-faint" aria-hidden />
+  );
+}
+
+function MetaTag({ children }: { children: ReactNode }) {
+  return (
+    <span className="shrink-0 rounded-full bg-primary-soft px-2 font-semibold text-primary">
+      {children}
+    </span>
+  );
+}
+
+interface HistoryRowProps {
+  item: HistoryItem;
+  isDeleting: boolean;
+  isPinning: boolean;
+  onDelete: (item: HistoryItem) => void;
+  onTogglePin: (item: HistoryItem) => void;
+}
+
+function HistoryRow({
+  item,
+  isDeleting,
+  isPinning,
+  onDelete,
+  onTogglePin,
+}: HistoryRowProps) {
+  const t = useTranslations('history');
+  const tType = useTranslations('analysis.type');
+  const tStatus = useTranslations('status');
+  const tVerdict = useTranslations('verdict');
+  const tReport = useTranslations('report');
+  const tSidebar = useTranslations('sidebar');
+  const format = useFormatter();
+  const timeZone = useViewerTimeZone();
+  const now = useNow();
+  const menu = useAnalysisMenu();
+
+  const togglePin = () => {
+    if (!isPinning) onTogglePin(item);
+  };
+
+  const title = getAnalysisTitle(item, tReport('untitled'));
+  const statusKey = getStatusKey(item);
+  const SourceIcon = TYPE_ICON[item.source_type];
+  const yearOf = (day: Date) =>
+    format.dateTime(day, { year: 'numeric', timeZone });
+  const createdAt = new Date(item.created_at);
+  const date = format.dateTime(createdAt, {
+    day: 'numeric',
+    month: 'short',
+    year: yearOf(createdAt) === yearOf(now) ? undefined : 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone,
+  });
+
+  return (
+    <li className="relative flex items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-surface-subtle lg:py-2.5 lg:pr-3 lg:pl-5">
+      <RowFigure item={item} />
+
+      <div className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1.5 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-4 lg:gap-y-0.5">
+        {/* The link's box covers the whole row, and the row's buttons sit above it. */}
+        <Link
+          href={`/app/analisis/${item.analysis_id}`}
+          title={title}
+          className="col-span-2 line-clamp-2 text-base leading-snug font-semibold text-ink after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:col-span-1 lg:block lg:truncate lg:leading-normal"
+        >
+          {title}
+        </Link>
+
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap lg:col-start-2 lg:row-span-2 lg:row-start-1 ${
+            statusKey ? STATUS_PILL[statusKey] : VERDICT_META[item.verdict].pill
+          }`}
+        >
+          <span className="size-1.75 rounded-full bg-current" aria-hidden />
+          {statusKey ? tStatus(statusKey) : tVerdict(item.verdict)}
+        </span>
+
+        <div className="flex min-w-0 items-center gap-2 text-xs font-medium whitespace-nowrap text-muted lg:col-start-1 lg:row-start-2">
+          <span className="hidden lg:contents">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <SourceIcon
+                className="size-3.5 shrink-0 text-faint"
+                aria-hidden
+              />
+              <span className="truncate">
+                {getSource(item, t, tType('url'))}
+              </span>
+            </span>
+            <MetaDot />
           </span>
+          <span className="truncate lg:shrink-0">{date}</span>
+          <span className="hidden lg:contents">
+            {statusKey === 'pending' && item.stage && (
+              <>
+                <MetaDot />
+                <span className="shrink-0 font-semibold text-primary">
+                  {t(`stage.${item.stage}`)}
+                </span>
+              </>
+            )}
+            {!statusKey && item.evidence_coverage != null && (
+              <>
+                <MetaDot />
+                <span className="shrink-0">
+                  {t('coverage', {
+                    percent: formatCoverage(item.evidence_coverage),
+                  })}
+                </span>
+              </>
+            )}
+            {item.origin === 'mcp' && <MetaTag>MCP</MetaTag>}
+            {item.share_token && <MetaTag>{t('shared')}</MetaTag>}
+          </span>
+          {item.pinned && (
+            <ThumbtackIcon
+              className="size-3.5 shrink-0 text-primary lg:hidden"
+              aria-hidden
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="relative hidden shrink-0 items-center lg:flex">
+        <button
+          type="button"
+          onClick={togglePin}
+          disabled={isDeleting}
+          aria-disabled={isPinning || undefined}
+          aria-label={item.pinned ? t('unpinAnalysis') : t('pinAnalysis')}
+          title={item.pinned ? tSidebar('unpin') : tSidebar('pin')}
+          className={`grid size-9 place-items-center rounded-lg border transition-colors duration-150 hover:bg-primary-soft hover:text-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50 ${
+            item.pinned
+              ? 'border-primary bg-primary-soft text-primary-strong'
+              : 'border-transparent text-muted'
+          }`}
+        >
+          <ThumbtackIcon className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete(item)}
+          disabled={isDeleting}
+          aria-label={t('deleteAnalysis')}
+          title={tReport('delete')}
+          className="grid size-9 place-items-center rounded-lg text-muted transition-colors duration-150 hover:bg-danger-soft hover:text-danger-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-ink disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isDeleting ? (
+            <Spinner className="size-4 animate-spin text-danger" />
+          ) : (
+            <Trash className="size-4" />
+          )}
+        </button>
+      </div>
+
+      <button
+        type="button"
+        aria-label={tSidebar('moreActions', { title })}
+        aria-haspopup="menu"
+        aria-expanded={menu.anchor !== null}
+        disabled={isDeleting}
+        onClick={menu.toggle}
+        className="relative -mr-2 grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors duration-150 hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 lg:hidden"
+      >
+        {isDeleting ? (
+          <Spinner className="size-4 animate-spin text-danger" />
+        ) : (
+          <DotsIcon className="size-4" />
         )}
-      </span>
-    </div>
+      </button>
+      {menu.anchor && (
+        <AnalysisMenu
+          item={item}
+          title={title}
+          anchor={menu.anchor}
+          actions={{ onPin: togglePin, onDelete }}
+          onClose={menu.close}
+        />
+      )}
+    </li>
   );
 }
 
-function FailedFigure({
-  color,
-  background,
-}: {
-  color: string;
-  background: string;
-}) {
-  return (
-    <div
-      className="grid size-12.5 shrink-0 place-items-center rounded-full"
-      style={{ color, background }}
-    >
-      <Warning className="size-5.5" aria-hidden />
-    </div>
-  );
-}
+const PAGE_BUTTON =
+  'inline-grid h-9 min-w-9 place-items-center rounded-lg px-2 text-sm font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-4';
 
 function getVisiblePages(current: number, total: number, max = 5): number[] {
   if (total <= max) return Array.from({ length: total }, (_, i) => i + 1);
@@ -259,14 +348,7 @@ export default function HistoryResultsTable({
 }: HistoryResultsTableProps) {
   const t = useTranslations('history');
   const tCommon = useTranslations('common');
-  const tType = useTranslations('analysis.type');
-  const tStatus = useTranslations('status');
-  const tVerdict = useTranslations('verdict');
-  const tReport = useTranslations('report');
-  const tSidebar = useTranslations('sidebar');
   const tNotFound = useTranslations('appNotFound');
-  const format = useFormatter();
-  const timeZone = useViewerTimeZone();
 
   // Matches on other pages, so this page was emptied by a delete, an unpin or a stale link.
   if (!isLoading && !errorMessage && history.length === 0 && totalCount > 0) {
@@ -328,8 +410,6 @@ export default function HistoryResultsTable({
   const endRecord =
     totalCount === 0 ? 0 : Math.min(safePage * pageSize, totalCount);
   const visiblePages = getVisiblePages(safePage, totalPages);
-  const paginationDisabled =
-    isLoading || Boolean(errorMessage) || totalCount === 0;
 
   return (
     <div className="flex flex-col gap-3">
@@ -372,216 +452,23 @@ export default function HistoryResultsTable({
           }
         />
       ) : (
-        <ul className="flex flex-col gap-3">
-          {history.map(item => {
-            const tone = toneFromItem(item);
-            const toneCfg = tone ? TONE_CONFIG[tone] : null;
-            const typeMeta = TYPE_META[item.source_type];
-            const { Icon: SourceIcon } = typeMeta;
-            const credibility = item.credibility ?? null;
-            const isDeleting = deletingId === item.analysis_id;
-            const statusKey = getStatusKey(item);
-            const stageLabel =
-              statusKey === 'pending' && item.stage
-                ? t(`stage.${item.stage}`)
-                : null;
-
-            const railStyle = toneCfg
-              ? toneCfg.rail
-              : statusKey === 'pending'
-                ? 'var(--color-primary)'
-                : 'var(--color-line-strong)';
-
-            const statusBadgeCfg = statusKey ? STATUS_BADGES[statusKey] : null;
-            const detailLabel =
-              statusKey === 'pending'
-                ? t('seeStatus')
-                : statusKey
-                  ? t('seeDetail')
-                  : t('seeReport');
-
-            const badgeText = statusKey
-              ? tStatus(statusKey)
-              : tVerdict(item.verdict);
-            const badgeTextColor = statusBadgeCfg
-              ? statusBadgeCfg.textColor
-              : (toneCfg?.textColor ?? 'var(--color-muted)');
-            const badgeBgColor = statusBadgeCfg
-              ? statusBadgeCfg.bgColor
-              : (toneCfg?.bgColor ?? 'var(--color-surface)');
-
-            const formattedDate = format.dateTime(new Date(item.created_at), {
-              day: 'numeric',
-              month: 'short',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              timeZone,
-            });
-
-            return (
-              <li
-                key={item.analysis_id}
-                className="group relative flex flex-wrap items-center gap-3.5 overflow-hidden rounded-2xl border border-line bg-card py-4 pr-4 pl-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-md sm:flex-nowrap sm:gap-4.5 sm:py-4.5 sm:pr-5.5 sm:pl-6"
-              >
-                <div
-                  className="absolute inset-y-0 left-0 w-1"
-                  style={{ background: railStyle }}
-                  aria-hidden
-                />
-
-                {tone !== null && credibility !== null ? (
-                  <CredibilityGauge score={credibility} tone={tone} />
-                ) : statusKey !== 'pending' && statusBadgeCfg ? (
-                  <FailedFigure
-                    color={statusBadgeCfg.textColor}
-                    background={statusBadgeCfg.bgColor}
-                  />
-                ) : (
-                  <GaugePlaceholder status={item.status} tone={tone} />
-                )}
-
-                <div className="min-w-35 flex-1">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                    <span
-                      className="flex size-5.5 shrink-0 items-center justify-center rounded-lg"
-                      style={{
-                        background: typeMeta.tint,
-                        color: typeMeta.color,
-                      }}
-                    >
-                      <SourceIcon width={13} height={13} />
-                    </span>
-                    <span className="text-xs font-bold text-body">
-                      {tType(item.source_type)}
-                    </span>
-                    {item.origin === 'mcp' && (
-                      <span
-                        className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs font-bold tracking-[.03em] text-muted uppercase"
-                        title={t('mcpTitle')}
-                      >
-                        MCP
-                      </span>
-                    )}
-                    <span
-                      className="size-0.75 rounded-full bg-faint"
-                      aria-hidden
-                    />
-                    <span className="text-xs font-semibold whitespace-nowrap text-faint">
-                      {formattedDate}
-                    </span>
-                    {item.status === 'done' &&
-                      item.evidence_coverage != null && (
-                        <>
-                          <span
-                            className="size-0.75 rounded-full bg-faint"
-                            aria-hidden
-                          />
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap text-muted">
-                            <BookIcon className="size-3.25" />
-                            {t('coverage', {
-                              percent: formatCoverage(item.evidence_coverage),
-                            })}
-                          </span>
-                        </>
-                      )}
-                    {item.share_token && (
-                      <span
-                        className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-bold tracking-[.03em] text-primary uppercase"
-                        title={t('sharedTitle')}
-                      >
-                        <GlobeIcon className="size-3" />
-                        {t('shared')}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-base font-semibold text-pretty text-ink transition-colors group-hover:text-primary sm:truncate sm:text-left">
-                    {getAnalysisTitle(item, tReport('untitled'))}
-                  </p>
-                  <p className="mt-1 text-xs font-semibold text-muted sm:truncate">
-                    {t.rich('sourceLine', {
-                      source: getSource(item, t, tType('url')),
-                      b: chunks => (
-                        <b className="font-bold text-body">{chunks}</b>
-                      ),
-                    })}
-                  </p>
-                  {stageLabel && (
-                    <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
-                      <Spinner className="size-3 shrink-0 animate-spin" />
-                      {stageLabel}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex flex-[1_1_100%] items-center justify-between gap-2.5 border-t border-line pt-3.5 sm:flex-none sm:gap-4.5 sm:border-0 sm:pt-0">
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold tracking-[.04em] whitespace-nowrap uppercase"
-                    style={{ color: badgeTextColor, background: badgeBgColor }}
-                  >
-                    <span
-                      className="size-1.75 rounded-full bg-current"
-                      aria-hidden
-                    />
-                    {badgeText}
-                  </span>
-
-                  <div className="flex items-center gap-1">
-                    <Link
-                      href={`/app/analisis/${item.analysis_id}`}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary/8 px-3 py-2 text-sm font-semibold whitespace-nowrap text-primary transition hover:bg-primary/15 sm:bg-transparent sm:hover:bg-primary/8"
-                    >
-                      {detailLabel}
-                      <ArrowRightIcon className="size-3.75 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!pinningIds?.has(item.analysis_id))
-                          onTogglePin(item);
-                      }}
-                      disabled={isDeleting}
-                      aria-disabled={
-                        pinningIds?.has(item.analysis_id) || undefined
-                      }
-                      aria-label={
-                        item.pinned ? t('unpinAnalysis') : t('pinAnalysis')
-                      }
-                      title={item.pinned ? tSidebar('unpin') : tSidebar('pin')}
-                      className={`flex size-8.5 items-center justify-center rounded-lg transition hover:bg-primary/8 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50 ${
-                        item.pinned ? 'text-primary' : 'text-faint'
-                      }`}
-                    >
-                      {item.pinned ? (
-                        <ThumbtackOffIcon className="size-4" />
-                      ) : (
-                        <ThumbtackIcon className="size-4" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(item)}
-                      disabled={isDeleting}
-                      aria-label={t('deleteAnalysis')}
-                      className="flex size-8.5 items-center justify-center rounded-lg text-faint transition hover:bg-danger-soft hover:text-danger-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger-ink disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isDeleting ? (
-                        <Spinner className="size-4 animate-spin text-danger" />
-                      ) : (
-                        <Trash className="size-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
+          {history.map(item => (
+            <HistoryRow
+              key={item.analysis_id}
+              item={item}
+              isDeleting={deletingId === item.analysis_id}
+              isPinning={pinningIds?.has(item.analysis_id) ?? false}
+              onDelete={onDelete}
+              onTogglePin={onTogglePin}
+            />
+          ))}
         </ul>
       )}
 
       {!isLoading && !errorMessage && (
-        <div className="mt-1 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm font-semibold text-muted">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-medium text-muted">
             {t('showing', {
               from: startRecord,
               to: endRecord,
@@ -589,15 +476,15 @@ export default function HistoryResultsTable({
             })}
           </p>
 
-          <div className="flex items-center gap-1.5">
+          <nav aria-label={t('pagination')} className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => onPageChange(safePage - 1)}
-              disabled={paginationDisabled || safePage === 1}
+              disabled={safePage === 1}
               aria-label={t('previousPage')}
-              className="flex size-9.5 items-center justify-center rounded-lg border border-line-strong bg-card text-sm font-bold text-muted transition hover:enabled:border-primary hover:enabled:text-primary disabled:cursor-not-allowed disabled:opacity-45"
+              className={`${PAGE_BUTTON} text-muted enabled:hover:bg-surface enabled:hover:text-ink`}
             >
-              ‹
+              <ChevronDownIcon className="rotate-90" aria-hidden />
             </button>
 
             {visiblePages.map(page => {
@@ -607,12 +494,11 @@ export default function HistoryResultsTable({
                   key={page}
                   type="button"
                   onClick={() => onPageChange(page)}
-                  disabled={paginationDisabled}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex size-9.5 items-center justify-center rounded-lg text-sm font-bold transition ${
+                  className={`${PAGE_BUTTON} ${
                     isActive
-                      ? 'bg-primary-fill text-white shadow-[0_6px_16px_rgba(12,79,82,.3)]'
-                      : 'border border-line-strong bg-card text-muted hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-45'
+                      ? 'bg-primary-fill text-white'
+                      : 'text-body hover:bg-surface hover:text-ink'
                   }`}
                 >
                   {page}
@@ -623,13 +509,13 @@ export default function HistoryResultsTable({
             <button
               type="button"
               onClick={() => onPageChange(safePage + 1)}
-              disabled={paginationDisabled || safePage === totalPages}
+              disabled={safePage === totalPages}
               aria-label={t('nextPage')}
-              className="flex size-9.5 items-center justify-center rounded-lg border border-line-strong bg-card text-sm font-bold text-muted transition hover:enabled:border-primary hover:enabled:text-primary disabled:cursor-not-allowed disabled:opacity-45"
+              className={`${PAGE_BUTTON} text-muted enabled:hover:bg-surface enabled:hover:text-ink`}
             >
-              ›
+              <ChevronDownIcon className="-rotate-90" aria-hidden />
             </button>
-          </div>
+          </nav>
         </div>
       )}
     </div>

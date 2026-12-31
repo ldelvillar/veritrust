@@ -112,6 +112,7 @@ test.describe('on the Free plan', () => {
         .getByRole('link', { name: `Falso: ${DONE_TITLE}` })
     ).toBeVisible();
 
+    await page.getByRole('button', { name: 'Filtros' }).click();
     await page.getByRole('button', { name: 'Filtrar por fijados' }).click();
     await page.getByRole('option', { name: 'Fijados', exact: true }).click();
 

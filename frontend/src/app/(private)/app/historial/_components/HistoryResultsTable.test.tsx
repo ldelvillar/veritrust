@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithIntl } from '@/test/intl';
 import HistoryResultsTable from './HistoryResultsTable';
 
@@ -34,7 +34,8 @@ function doneItem(overrides: Partial<HistoryItem>): HistoryItem {
 function renderRow(
   item: HistoryItem,
   onTogglePin = () => {},
-  pinningIds: ReadonlySet<string> = new Set()
+  pinningIds: ReadonlySet<string> = new Set(),
+  onDelete = () => {}
 ) {
   renderWithIntl(
     <HistoryResultsTable
@@ -44,7 +45,7 @@ function renderRow(
       pageSize={10}
       isLoading={false}
       onPageChange={() => {}}
-      onDelete={() => {}}
+      onDelete={onDelete}
       onTogglePin={onTogglePin}
       pinningIds={pinningIds}
       hasActiveFilters={false}
@@ -54,11 +55,44 @@ function renderRow(
 }
 
 describe('HistoryResultsTable', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ['Date'],
+      now: new Date('2026-12-01T12:00:00Z'),
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   // The test zone is America/Mexico_City (UTC-6), set in vitest.config.ts.
   it("dates each analysis in the viewer's own zone", () => {
     renderRow(doneItem({ created_at: '2026-09-02T02:30:00Z' }));
 
-    expect(screen.getByText(/1 sept 2026, 20:30/)).toBeInTheDocument();
+    expect(screen.getByText('1 sept, 20:30')).toBeInTheDocument();
+  });
+
+  it('gives the year of an analysis from another year', () => {
+    renderRow(doneItem({ created_at: '2025-09-02T02:30:00Z' }));
+
+    expect(screen.getByText('1 sept 2025, 20:30')).toBeInTheDocument();
+  });
+
+  it('pins and deletes from the menu of a row too narrow for its buttons', async () => {
+    const onTogglePin = vi.fn();
+    const onDelete = vi.fn();
+    const item = doneItem({});
+    renderRow(item, onTogglePin, new Set(), onDelete);
+
+    const more = screen.getByRole('button', { name: /^Más acciones:/ });
+    await userEvent.click(more);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Fijar' }));
+    expect(onTogglePin).toHaveBeenCalledWith(item);
+    expect(more).toHaveFocus();
+
+    await userEvent.click(more);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Eliminar' }));
+    expect(onDelete).toHaveBeenCalledWith(item);
   });
 
   it.each([

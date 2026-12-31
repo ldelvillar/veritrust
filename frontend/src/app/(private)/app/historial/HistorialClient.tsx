@@ -9,9 +9,9 @@ import DocumentIcon from '@/assets/Document';
 import PlusBoxIcon from '@/assets/PlusBox';
 import HistoryIcon from '@/assets/History';
 import HistoryResultsTable from './_components/HistoryResultsTable';
-import HistoryStatCards from './_components/HistoryStatCards';
 import HistoryStatePanel from './_components/HistoryStatePanel';
 import HistoryToolbar from './_components/HistoryToolbar';
+import VerdictFilterBar from './_components/VerdictFilterBar';
 import Button from '@/components/Button';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import PageHeader from '@/components/PageHeader';
@@ -271,10 +271,11 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
 
       {windowNote}
 
-      <HistoryStatCards
-        verdictFilter={verdictFilter}
-        verdictCounts={verdictFacets}
-        onSelect={toolsLocked ? undefined : setVerdict}
+      <VerdictFilterBar
+        value={verdictFilter}
+        counts={verdictFacets}
+        onChange={setVerdict}
+        disabled={toolsLocked}
       />
 
       <HistoryToolbar
@@ -293,28 +294,28 @@ export default function HistorialClient({ initialData }: HistorialClientProps) {
         disabled={toolsLocked}
       />
 
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3.5">
-        <div className="text-sm font-semibold text-muted">
-          {fetchError ? null : totalCount > 0 ? (
-            t.rich(hasActiveFilters ? 'countMatching' : 'count', {
-              count: totalCount,
-              b: chunks => <b className="font-bold text-ink">{chunks}</b>,
-            })
-          ) : isLoading ? null : (
-            <span>{t('noneMatch')}</span>
-          )}
-        </div>
-        {hasActiveFilters ? (
+      {hasActiveFilters && (
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3.5">
+          <p className="text-sm font-semibold text-muted">
+            {fetchError || isLoading
+              ? null
+              : totalCount > 0
+                ? t.rich('countMatching', {
+                    count: totalCount,
+                    b: chunks => <b className="font-bold text-ink">{chunks}</b>,
+                  })
+                : t('noneMatch')}
+          </p>
           <button
             type="button"
             onClick={clearFilters}
-            className="inline-flex items-center gap-1.75 rounded-lg bg-primary/8 px-3 py-1.5 text-sm font-semibold text-primary transition hover:bg-primary/15"
+            className="inline-flex items-center gap-1.75 rounded-lg bg-primary/8 px-3 py-1.5 text-sm font-semibold text-primary transition-colors duration-150 hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <CrossIcon className="size-3.5" aria-hidden />
             {t('clearFilters')}
           </button>
-        ) : null}
-      </div>
+        </div>
+      )}
 
       {pinError && (
         <p role="alert" className="mb-3 text-sm font-semibold text-danger-ink">
