@@ -62,6 +62,29 @@ describe('DashboardClient', () => {
     expect(refetch).toHaveBeenCalledOnce();
   });
 
+  it('keeps figures newer than the page load when a range fails', async () => {
+    const newer = {
+      ...PAYLOAD,
+      kpis: { ...PAYLOAD.kpis, total_analyses: 50 },
+    };
+    vi.mocked(useApiQuery).mockImplementation((_path, options) => ({
+      data: options?.fallbackData ? newer : null,
+      error: options?.fallbackData ? null : new Error('500'),
+      isLoading: false,
+      refetch,
+    }));
+    const empty = {
+      ...PAYLOAD,
+      kpis: { ...PAYLOAD.kpis, total_analyses: 0 },
+    };
+    renderWithIntl(<DashboardClient initialData={empty} />);
+
+    await userEvent.click(screen.getByRole('radio', { name: '30d' }));
+
+    expect(screen.getByText('50')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
   it('never shows the previous trend under the title of a loading range', async () => {
     mockRanges(null);
     renderWithIntl(<DashboardClient initialData={PAYLOAD} />);

@@ -5,7 +5,6 @@ import type { DashboardPayload } from './types';
 type TrendPoint = DashboardPayload['trend'][number];
 
 const MAX_INTERVALS = 4;
-const DATE_LABELS = 3;
 
 // Round count ticks from 0 that reach the busiest day in at most four steps.
 function countTicks(max: number): number[] {
@@ -48,8 +47,9 @@ function Plot({
 }) {
   const dayLabel = useDayLabel();
   const max = ticks[ticks.length - 1];
-  const step = Math.max(1, Math.ceil(data.length / DATE_LABELS));
   const last = data.length - 1;
+  // Labels sit at the start, the middle and the end, so they never meet on a narrow plot.
+  const step = Math.max(1, Math.floor(last / 2));
 
   return (
     <div className="min-w-0">
@@ -100,7 +100,7 @@ function Plot({
               const edge =
                 i === last
                   ? 'right-0'
-                  : i === 0
+                  : i < step
                     ? 'left-0'
                     : '-translate-x-1/2';
               return (
@@ -108,7 +108,7 @@ function Plot({
                   key={point.date}
                   className={`absolute ${edge}`}
                   style={
-                    i === last || i === 0
+                    i === last || i < step
                       ? undefined
                       : { left: `${((i + 0.5) / data.length) * 100}%` }
                   }

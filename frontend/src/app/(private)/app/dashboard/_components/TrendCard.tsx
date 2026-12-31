@@ -34,7 +34,7 @@ export default function TrendCard({
       title={t('trend', { days: RANGE_DAYS[range] })}
       actions={<RangeSelector value={range} onChange={onRangeChange} />}
     >
-      <div className="flex-1 px-5 pt-1 pb-5">
+      <div className="@container flex-1 px-5 pt-1 pb-5">
         {trend === null && failed ? (
           <div role="alert" className={`${message} text-center`}>
             <div>
@@ -49,7 +49,7 @@ export default function TrendCard({
             </Button>
           </div>
         ) : trend === null ? (
-          <div role="status" className="grid gap-6 sm:grid-cols-2">
+          <div role="status" className="grid gap-6 @lg:grid-cols-2">
             <span className="sr-only">{t('loading')}</span>
             <span className="skeleton block h-56 rounded-xl" />
             <span className="skeleton block h-56 rounded-xl" />
@@ -59,7 +59,7 @@ export default function TrendCard({
             <p className="text-sm font-medium text-muted">{t('trendEmpty')}</p>
           </div>
         ) : (
-          <div className="grid gap-8 sm:grid-cols-2 sm:gap-6">
+          <div className="grid gap-8 @lg:grid-cols-2 @lg:gap-6">
             <VolumeChart data={trend} />
             <CredibilityChart data={trend} />
           </div>

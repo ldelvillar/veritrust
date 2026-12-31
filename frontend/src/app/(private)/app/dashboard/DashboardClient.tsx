@@ -32,8 +32,10 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
     { fallbackData: range === DEFAULT_RANGE ? initialData : undefined }
   );
 
-  // Only the trend depends on the range, so the rest keeps its figures while a range loads or fails.
-  const dashboard = data ?? initialData;
+  // Only the trend depends on the range, so the rest keeps the last figures while a range loads or fails.
+  const [dashboard, setDashboard] = useState(initialData);
+  if (data !== null && data !== initialData && data !== dashboard)
+    setDashboard(data);
 
   if (dashboard.kpis.total_analyses === 0) return <EmptyState />;
 

@@ -69,9 +69,9 @@ export default function Loading() {
       </div>
 
       <div className={ROW}>
-        <div className={`${CARD} p-5`}>
+        <div className={`${CARD} @container p-5`}>
           <Sk className="mb-6 h-5 w-40" />
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-6 @lg:grid-cols-2">
             <Sk className="h-56" />
             <Sk className="h-56" />
           </div>
