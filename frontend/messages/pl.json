@@ -704,8 +704,6 @@
     "subtitle": "Aktywność, wiarygodność i wykryte zagrożenia we wszystkich Twoich analizach.",
     "lockedTitle": "Panel jest częścią planu Pro",
     "lockedText": "Śledź liczbę analiz, odsetek wiarygodnych treści, najczęstsze źródła i domeny oraz alerty o niskiej wiarygodności.",
-    "rangeFailed": "Nie udało się wczytać danych z tego okresu",
-    "rangeFailedText": "Wystąpił chwilowy problem z obliczeniami. Wybierz inny okres lub spróbuj ponownie.",
     "total": "Wszystkie analizy",
     "totalHint": "Łączna liczba zakończonych analiz.",
     "alerts": "Wykryte alerty",

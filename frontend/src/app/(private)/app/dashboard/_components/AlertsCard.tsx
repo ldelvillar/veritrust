@@ -2,7 +2,6 @@ import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import ArrowRightIcon from '@/assets/ArrowRight';
 import { VERDICT_META } from '@/components/analysis-result/format';
-import type { Verdict } from '@/components/analysis-result/types';
 import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import { historyPagePath } from '@/lib/historyQuery';
 import DashboardCard from './DashboardCard';
@@ -10,13 +9,6 @@ import type { DashboardAlertItem } from './types';
 
 const RING_RADIUS = 20;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
-
-const RING_STROKE: Record<Verdict, string> = {
-  real: 'stroke-verdict-real',
-  uncertain: 'stroke-verdict-uncertain',
-  mixed: 'stroke-verdict-mixed',
-  fake: 'stroke-verdict-fake',
-};
 
 function CredibilityRing({
   verdict,
@@ -41,7 +33,7 @@ function CredibilityRing({
             strokeDasharray={RING_LENGTH}
             strokeDashoffset={RING_LENGTH * (1 - credibility / 100)}
             transform="rotate(-90 24 24)"
-            className={RING_STROKE[verdict]}
+            className={VERDICT_META[verdict].stroke}
           />
         )}
       </svg>

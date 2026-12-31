@@ -704,8 +704,6 @@
     "subtitle": "Aktivitet, trovärdighet och risker i alla dina analyser.",
     "lockedTitle": "Översikten ingår i Pro-planen",
     "lockedText": "Följ antalet analyser, andelen tillförlitligt innehåll, de vanligaste källorna och domänerna och varningar om låg trovärdighet.",
-    "rangeFailed": "Siffrorna för perioden kunde inte hämtas",
-    "rangeFailedText": "Det uppstod ett tillfälligt problem vid beräkningen. Välj en annan period eller försök igen.",
     "total": "Analyser totalt",
     "totalHint": "Totalt antal slutförda analyser.",
     "alerts": "Varningar",

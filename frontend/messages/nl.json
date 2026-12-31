@@ -704,8 +704,6 @@
     "subtitle": "Activiteit, geloofwaardigheid en gevonden risico’s in al je analyses.",
     "lockedTitle": "Het dashboard hoort bij het Pro-abonnement",
     "lockedText": "Volg het aantal analyses, het aandeel betrouwbare inhoud, de meest voorkomende bronnen en domeinen en meldingen van lage geloofwaardigheid.",
-    "rangeFailed": "De cijfers voor deze periode konden niet worden geladen",
-    "rangeFailedText": "Er was een tijdelijk probleem bij het berekenen. Kies een andere periode of probeer het opnieuw.",
     "total": "Totaal aantal analyses",
     "totalHint": "Totaal aantal voltooide analyses.",
     "alerts": "Gevonden meldingen",

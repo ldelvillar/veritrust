@@ -704,8 +704,6 @@
     "subtitle": "Attività, credibilità e rischi rilevati nell’insieme delle tue analisi.",
     "lockedTitle": "La dashboard fa parte del piano Pro",
     "lockedText": "Segui il volume delle analisi, la quota di contenuti affidabili, le fonti e i domini più frequenti e gli avvisi di bassa credibilità.",
-    "rangeFailed": "Non è stato possibile caricare le metriche di questo periodo",
-    "rangeFailedText": "C’è stato un problema temporaneo nel calcolo delle metriche. Scegli un altro periodo o riprova.",
     "total": "Analisi totali",
     "totalHint": "Numero totale di analisi completate.",
     "alerts": "Avvisi rilevati",

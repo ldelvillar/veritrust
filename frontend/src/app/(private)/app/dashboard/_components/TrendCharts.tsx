@@ -8,12 +8,9 @@ const MAX_INTERVALS = 4;
 
 // Round count ticks from 0 that reach the busiest day in at most four steps.
 function countTicks(max: number): number[] {
-  let step = 1;
-  for (let power = 1; step * MAX_INTERVALS < max; power *= 10) {
-    step =
-      [1, 2, 5, 10].map(n => n * power).find(s => s * MAX_INTERVALS >= max) ??
-      10 * power;
-  }
+  const raw = Math.max(1, max / MAX_INTERVALS);
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5].map(n => n * power).find(s => s >= raw) ?? 10 * power;
   const count = Math.max(1, Math.ceil(max / step));
   return Array.from({ length: count + 1 }, (_, i) => i * step);
 }
@@ -48,8 +45,17 @@ function Plot({
   const dayLabel = useDayLabel();
   const max = ticks[ticks.length - 1];
   const last = data.length - 1;
+  const half = Math.floor(last / 2);
   // Labels sit at the start, the middle and the end, so they never meet on a narrow plot.
-  const step = Math.max(1, Math.floor(last / 2));
+  const labels = [
+    { i: last - 2 * half, className: 'left-0' },
+    {
+      i: last - half,
+      className: '-translate-x-1/2',
+      left: `${((last - half + 0.5) / data.length) * 100}%`,
+    },
+    { i: last, className: 'right-0' },
+  ].slice(half === 0 ? 2 : 0);
 
   return (
     <div className="min-w-0">
@@ -95,28 +101,15 @@ function Plot({
             </div>
           </div>
           <div className="relative mt-2 h-4 whitespace-nowrap">
-            {data.map((point, i) => {
-              if ((last - i) % step !== 0) return null;
-              const edge =
-                i === last
-                  ? 'right-0'
-                  : i < step
-                    ? 'left-0'
-                    : '-translate-x-1/2';
-              return (
-                <span
-                  key={point.date}
-                  className={`absolute ${edge}`}
-                  style={
-                    i === last || i < step
-                      ? undefined
-                      : { left: `${((i + 0.5) / data.length) * 100}%` }
-                  }
-                >
-                  {dayLabel(point.date)}
-                </span>
-              );
-            })}
+            {labels.map(({ i, className, left }) => (
+              <span
+                key={i}
+                className={`absolute ${className}`}
+                style={{ left }}
+              >
+                {dayLabel(data[i].date)}
+              </span>
+            ))}
           </div>
         </div>
       </div>

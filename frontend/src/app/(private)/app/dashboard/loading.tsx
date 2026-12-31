@@ -1,12 +1,10 @@
 import { useTranslations } from 'next-intl';
 import PageHeader from '@/components/PageHeader';
+import { CARD, ROW } from './_components/layout';
 
 function Sk({ className }: { className: string }) {
   return <span className={`skeleton block rounded-lg ${className}`} />;
 }
-
-const CARD = 'rounded-2xl border border-line bg-card shadow-sm';
-const ROW = 'grid gap-5 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]';
 
 function SkCard({ rows }: { rows: number }) {
   return (

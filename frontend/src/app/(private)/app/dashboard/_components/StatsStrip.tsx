@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import ChevronDownIcon from '@/assets/ChevronDown';
 import ChevronUpIcon from '@/assets/ChevronUp';
 import InfoHint from './InfoHint';
+import { CARD } from './layout';
 import type { DashboardPayload } from './types';
 
 export default function StatsStrip({
@@ -46,7 +47,7 @@ export default function StatsStrip({
   ];
 
   return (
-    <dl className="grid grid-cols-2 rounded-2xl border border-line bg-card shadow-sm xl:grid-cols-4">
+    <dl className={`${CARD} grid grid-cols-2 xl:grid-cols-4`}>
       {stats.map(({ label, value, hint, note }) => (
         <div
           key={label}

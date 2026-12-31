@@ -704,8 +704,6 @@
     "subtitle": "Aktivitet, troverdighet og risikoer i alle analysene dine.",
     "lockedTitle": "Oversikten er en del av Pro-planen",
     "lockedText": "Følg antall analyser, andelen pålitelig innhold, de vanligste kildene og domenene og varsler om lav troverdighet.",
-    "rangeFailed": "Tallene for perioden kunne ikke hentes",
-    "rangeFailedText": "Det var et midlertidig problem med beregningen. Velg en annen periode eller prøv igjen.",
     "total": "Analyser totalt",
     "totalHint": "Totalt antall fullførte analyser.",
     "alerts": "Varsler funnet",

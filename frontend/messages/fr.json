@@ -704,8 +704,6 @@
     "subtitle": "Activité, crédibilité et risques détectés dans l’ensemble de vos analyses.",
     "lockedTitle": "Le tableau de bord fait partie de l’offre Pro",
     "lockedText": "Suivez votre volume d’analyses, la part de contenu fiable, les sources et domaines les plus fréquents et les alertes de faible crédibilité.",
-    "rangeFailed": "Les statistiques de cette période n’ont pas pu être chargées",
-    "rangeFailedText": "Un problème temporaire est survenu lors du calcul. Choisissez une autre période ou réessayez.",
     "total": "Total des analyses",
     "totalHint": "Nombre total d’analyses terminées.",
     "alerts": "Alertes détectées",

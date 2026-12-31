@@ -704,8 +704,6 @@
     "subtitle": "Activity, credibility and risks found across all your analyses.",
     "lockedTitle": "The dashboard is part of the Pro plan",
     "lockedText": "Follow your volume of analyses, the rate of reliable content, the most frequent sources and domains, and low credibility alerts.",
-    "rangeFailed": "The metrics for this period could not be loaded",
-    "rangeFailedText": "There was a temporary problem calculating your metrics. Choose another period or try again.",
     "total": "Total analyses",
     "totalHint": "Total number of analyses you have completed.",
     "alerts": "Alerts found",

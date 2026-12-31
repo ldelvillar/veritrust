@@ -704,8 +704,6 @@
     "subtitle": "Aktivität, Glaubwürdigkeit und erkannte Risiken in all Ihren Analysen.",
     "lockedTitle": "Das Dashboard gehört zum Pro-Tarif",
     "lockedText": "Verfolgen Sie die Zahl Ihrer Analysen, den Anteil verlässlicher Inhalte, die häufigsten Quellen und Domains sowie Warnungen zu geringer Glaubwürdigkeit.",
-    "rangeFailed": "Die Kennzahlen für diesen Zeitraum konnten nicht geladen werden",
-    "rangeFailedText": "Bei der Berechnung gab es ein vorübergehendes Problem. Wählen Sie einen anderen Zeitraum oder versuchen Sie es erneut.",
     "total": "Analysen gesamt",
     "totalHint": "Gesamtzahl Ihrer abgeschlossenen Analysen.",
     "alerts": "Erkannte Warnungen",
