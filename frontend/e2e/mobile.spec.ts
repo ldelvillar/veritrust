@@ -37,3 +37,21 @@ test('the mobile logo and the app index open a new analysis', async ({
   await page.goto('/app');
   await expect(page).toHaveURL(/\/app\/analisis$/);
 });
+
+test.describe('on the narrowest phone with the locked file option', () => {
+  test.use({
+    viewport: { width: 320, height: 640 },
+    mockPlan: { plan: 'free', used: 0 },
+  });
+
+  test('the analyse button leaves the file option free', async ({ page }) => {
+    await page.goto('/app/analisis');
+    const file = page.getByRole('tab', { name: /Archivo/ });
+    const run = page.getByRole('button', { name: 'Analizar credibilidad' });
+    await expect(run).toBeInViewport({ ratio: 1 });
+
+    const fileBox = (await file.boundingBox())!;
+    const runBox = (await run.boundingBox())!;
+    expect(fileBox.x + fileBox.width).toBeLessThanOrEqual(runBox.x);
+  });
+});

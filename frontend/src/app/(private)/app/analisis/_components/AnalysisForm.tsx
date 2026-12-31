@@ -11,6 +11,7 @@ import TypeIcon from '@/assets/Type';
 import UploadIcon from '@/assets/Upload';
 import WarningIcon from '@/assets/Warning';
 import LockIcon from '@/assets/Lock';
+import Button from '@/components/Button';
 import PdfViewer from '@/components/PdfViewer';
 import UpgradePrompt from '@/components/UpgradePrompt';
 import { useAnalysisSubmission } from '@/hooks/useAnalysisSubmission';
@@ -228,11 +229,11 @@ export default function AnalysisForm({
   };
 
   const controls = (
-    <>
+    <div className="flex items-center justify-between gap-2 px-3.5 pt-2 pb-3.5">
       <div
         role="tablist"
         aria-label={t('inputMethod')}
-        className="absolute bottom-3.5 left-3.5 inline-flex gap-0.75 rounded-xl border border-line bg-card p-1 shadow-[0_2px_8px_rgba(12,79,82,.12)]"
+        className="flex gap-1 rounded-xl border border-line bg-surface p-1 max-sm:flex-1"
       >
         {tabs.map(({ id, label, Icon }) => (
           <button
@@ -246,13 +247,13 @@ export default function AnalysisForm({
             disabled={isLoading}
             onClick={() => selectMethod(id)}
             onKeyDown={handleTabKeyDown}
-            className={`flex items-center gap-1.75 rounded-lg px-3 py-1.75 text-sm font-bold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 max-sm:flex-auto max-sm:px-1 ${
               inputMethod === id
-                ? 'bg-primary-soft text-primary-strong'
-                : 'text-muted hover:text-body'
+                ? 'bg-card text-ink shadow-sm ring-1 ring-line-strong'
+                : 'text-muted hover:text-ink'
             }`}
           >
-            <Icon className="size-3.75" />
+            <Icon className="size-4 max-sm:hidden" />
             <span>{label}</span>
             {id === 'file' && filesLocked && (
               <LockIcon
@@ -263,18 +264,20 @@ export default function AnalysisForm({
           </button>
         ))}
       </div>
-      <button
+      <Button
         type="submit"
         disabled={isLoading || !canRun}
-        className="absolute right-3.5 bottom-3.5 flex size-10 items-center justify-center rounded-lg bg-primary-fill text-white transition-colors hover:bg-primary-fill-strong disabled:cursor-not-allowed disabled:opacity-50"
+        aria-label={t('submit')}
+        className="max-sm:size-10 max-sm:shrink-0 max-sm:p-0"
       >
         {isLoading ? (
-          <Spinner className="size-4.5 animate-spin" />
+          <Spinner className="animate-spin" />
         ) : (
-          <ArrowIcon className="size-4.5 rotate-180" aria-label={t('submit')} />
+          <ArrowIcon className="rotate-180 sm:hidden" />
         )}
-      </button>
-    </>
+        <span className="max-sm:hidden">{t('submitShort')}</span>
+      </Button>
+    </div>
   );
 
   return (
@@ -289,7 +292,7 @@ export default function AnalysisForm({
             <label htmlFor="analysis-text" className="sr-only">
               {t('textLabel')}
             </label>
-            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:ring-1 focus-within:ring-primary">
+            <div className="rounded-xl border border-line-strong bg-surface-subtle transition-all focus-within:border-primary focus-within:bg-card focus-within:ring-1 focus-within:ring-primary">
               <textarea
                 id="analysis-text"
                 name="text"
@@ -317,7 +320,7 @@ export default function AnalysisForm({
             <label htmlFor="analysis-url" className="sr-only">
               {t('urlLabel')}
             </label>
-            <div className="relative rounded-xl border border-line-strong bg-surface-subtle pb-17 transition-all focus-within:border-primary focus-within:bg-card focus-within:ring-1 focus-within:ring-primary">
+            <div className="rounded-xl border border-line-strong bg-surface-subtle transition-all focus-within:border-primary focus-within:bg-card focus-within:ring-1 focus-within:ring-primary">
               <div className="flex items-center py-5">
                 <span className="pr-1 pl-4 text-sm font-bold text-muted">
                   https://
@@ -357,79 +360,77 @@ export default function AnalysisForm({
 
         {inputMethod === 'file' && (
           <div role="tabpanel" id={panelId} aria-labelledby={tabId('file')}>
-            <div className="relative pb-17">
-              {filesLocked ? (
-                <UpgradePrompt
-                  title={t('filesLockedTitle')}
-                  className="min-h-45 justify-center"
-                >
-                  {t('filesLockedText')}
-                </UpgradePrompt>
-              ) : (
-                <label
-                  htmlFor="file-upload"
-                  className={`flex min-h-45 w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed py-6 text-center transition-all ${
-                    isDragging
-                      ? 'border-primary bg-surface'
-                      : 'border-line-strong bg-surface-subtle hover:border-primary hover:bg-surface'
-                  } ${isLoading ? 'pointer-events-none opacity-60' : ''}`}
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                >
-                  <div className="mb-3 grid size-13 place-items-center rounded-2xl bg-primary-soft text-primary">
-                    <UploadIcon className="size-5.5" />
-                  </div>
-                  {selectedFile ? (
-                    <p className="text-base font-semibold text-ink">
-                      {t.rich('fileReady', {
-                        file: selectedFile.name,
-                        name: chunks => (
-                          <span className="text-primary">{chunks}</span>
-                        ),
-                      })}
-                    </p>
-                  ) : (
-                    <p className="text-base font-semibold text-ink">
-                      {t.rich('dropFile', {
-                        b: chunks => (
-                          <span className="text-primary">{chunks}</span>
-                        ),
-                      })}
-                    </p>
-                  )}
-                  <p className="mt-1.5 text-sm text-muted">{t('fileTypes')}</p>
-                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                    {(limits?.allowed_file_suffixes ?? [])
-                      .map(suffixLabel)
-                      .map(t => (
-                        <span
-                          key={t}
-                          className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-bold tracking-wide text-muted"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    {limits && (
-                      <span className="text-xs font-bold text-faint">
-                        {t('fileMax', {
-                          size: megabytes(limits.max_file_bytes),
-                        })}
+            {filesLocked ? (
+              <UpgradePrompt
+                title={t('filesLockedTitle')}
+                className="min-h-45 justify-center"
+              >
+                {t('filesLockedText')}
+              </UpgradePrompt>
+            ) : (
+              <label
+                htmlFor="file-upload"
+                className={`flex min-h-45 w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed py-6 text-center transition-all ${
+                  isDragging
+                    ? 'border-primary bg-surface'
+                    : 'border-line-strong bg-surface-subtle hover:border-primary hover:bg-surface'
+                } ${isLoading ? 'pointer-events-none opacity-60' : ''}`}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                <div className="mb-3 grid size-13 place-items-center rounded-2xl bg-primary-soft text-primary">
+                  <UploadIcon className="size-5.5" />
+                </div>
+                {selectedFile ? (
+                  <p className="text-base font-semibold text-ink">
+                    {t.rich('fileReady', {
+                      file: selectedFile.name,
+                      name: chunks => (
+                        <span className="text-primary">{chunks}</span>
+                      ),
+                    })}
+                  </p>
+                ) : (
+                  <p className="text-base font-semibold text-ink">
+                    {t.rich('dropFile', {
+                      b: chunks => (
+                        <span className="text-primary">{chunks}</span>
+                      ),
+                    })}
+                  </p>
+                )}
+                <p className="mt-1.5 text-sm text-muted">{t('fileTypes')}</p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  {(limits?.allowed_file_suffixes ?? [])
+                    .map(suffixLabel)
+                    .map(t => (
+                      <span
+                        key={t}
+                        className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-bold tracking-wide text-muted"
+                      >
+                        {t}
                       </span>
-                    )}
-                  </div>
-                  <input
-                    id="file-upload"
-                    type="file"
-                    className="hidden"
-                    accept={limits?.allowed_file_suffixes.join(',')}
-                    disabled={isLoading}
-                    onChange={handleFileChange}
-                  />
-                </label>
-              )}
-              {controls}
-            </div>
+                    ))}
+                  {limits && (
+                    <span className="text-xs font-bold text-faint">
+                      {t('fileMax', {
+                        size: megabytes(limits.max_file_bytes),
+                      })}
+                    </span>
+                  )}
+                </div>
+                <input
+                  id="file-upload"
+                  type="file"
+                  className="hidden"
+                  accept={limits?.allowed_file_suffixes.join(',')}
+                  disabled={isLoading}
+                  onChange={handleFileChange}
+                />
+              </label>
+            )}
+            {controls}
 
             {selectedFile && isPdfFile(selectedFile) && (
               <div className="mt-4">

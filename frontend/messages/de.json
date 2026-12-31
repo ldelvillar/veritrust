@@ -555,6 +555,7 @@
     "inputMethod": "Art der Eingabe",
     "proPlan": "Pro-Tarif",
     "submit": "Glaubwürdigkeit analysieren",
+    "submitShort": "Analysieren",
     "textLabel": "Fügen Sie den Text oder die Behauptung ein",
     "textPlaceholder": "Z. B.: „Zitronenwasser auf nüchternen Magen entfernt Giftstoffe und beugt Krebs vor.“",
     "textTooLong": "Der Text überschreitet das Maximum von {max} Zeichen.",
