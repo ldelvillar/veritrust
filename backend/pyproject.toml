@@ -63,7 +63,7 @@ dev = [
     "coverage>=7.18.0",
     "ruff>=0.17.7",
     "mypy>=2.4.1",
-    "fakeredis[lua]>=2.41.0",
+    "fakeredis[lua]>=2.42.0",
     "hypothesis>=6.171.0",
     "pytest-xdist>=3.9.0",
 ]
