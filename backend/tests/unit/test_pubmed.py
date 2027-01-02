@@ -214,6 +214,22 @@ def _gaps_between_requests(monkeypatch, clock, api_key):
     return [later - earlier for earlier, later in zip(starts, starts[1:])]
 
 
+def test_a_search_fetches_its_articles_before_the_next_search_starts(monkeypatch):
+    waits = []
+    monkeypatch.setattr(
+        pubmed._pacer, "wait", lambda rate, *, urgent=False: waits.append(urgent)
+    )
+    _patch_get(
+        monkeypatch,
+        esearch=_esearch(["123"]),
+        efetch=_FakeResponse(content=_EFETCH_XML),
+    )
+
+    search_evidence("query", max_results=3)
+
+    assert waits == [False, True]
+
+
 def test_requests_without_a_key_start_below_ncbi_keyless_limit(monkeypatch, clock):
     # NCBI allows 3 requests per second per IP without an api_key.
     gaps = _gaps_between_requests(monkeypatch, clock, None)

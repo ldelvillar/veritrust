@@ -27,10 +27,11 @@ _REQUESTS_PER_SECOND_WITHOUT_KEY = 2.5
 _pacer = RequestPacer()
 
 
-def _wait_for_slot(api_key: str | None) -> None:
-    """Wait until NCBI's per-second limit lets the next request start."""
+def _wait_for_slot(api_key: str | None, *, urgent: bool = False) -> None:
+    """Wait until NCBI's per-second limit lets the next request start, ahead of the waiting ones if ``urgent``."""
     _pacer.wait(
-        _REQUESTS_PER_SECOND_WITH_KEY if api_key else _REQUESTS_PER_SECOND_WITHOUT_KEY
+        _REQUESTS_PER_SECOND_WITH_KEY if api_key else _REQUESTS_PER_SECOND_WITHOUT_KEY,
+        urgent=urgent,
     )
 
 
@@ -153,7 +154,8 @@ def search_evidence(query: str, *, max_results: int) -> list[dict]:
         fetch_params = {"db": "pubmed", "retmode": "xml", "id": ",".join(pmids)}
         if api_key:
             fetch_params["api_key"] = api_key
-        _wait_for_slot(api_key)
+        # Ends this search before another starts, so its claim can be judged meanwhile.
+        _wait_for_slot(api_key, urgent=True)
         fetch_response = requests.get(
             f"{base}{_EFETCH_PATH}",
             params=fetch_params,

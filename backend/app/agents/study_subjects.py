@@ -18,6 +18,7 @@ from app.core.claim import (
     Claim,
     Evidence,
     StudySubjects,
+    keep_shown_sources,
     with_subjects,
 )
 from app.prompts.agents import StudySubjectsPrompt
@@ -131,13 +132,27 @@ def _ask_or_split(
     return any(about) or not about, tuple(subjects) or (None,) * len(papers)
 
 
-def check_subjects(prompt: StudySubjectsPrompt, claims: Sequence[Claim]) -> list[Claim]:
-    """Ask what the papers of every judged claim studied, one call per claim, and apply the answers."""
+def check_subjects(
+    prompt: StudySubjectsPrompt,
+    claims: Sequence[Claim],
+    max_sources: int | None = None,
+) -> list[Claim]:
+    """Ask what the papers of every judged claim studied, one call per claim, and apply the answers, only to the claims with one of the first ``max_sources`` Sources if given."""
+    shown = claims if max_sources is None else keep_shown_sources(claims, max_sources)
+    hidden = {position for position, claim in enumerate(shown) if not claim.evidence}
+    # All the papers of the other claims, since a hidden claim's answer on one they share counts for them too.
+    read = {
+        item.url
+        for position, claim in enumerate(claims)
+        if position not in hidden
+        for item in claim.evidence
+    }
     papers = {
         position: found
         for position, claim in enumerate(claims)
         if claim.outcome == "judged"
         and (found := [item for item in claim.evidence if item.database in _PAPERS])
+        and any(item.url in read for item in found)
     }
     if not papers:
         return list(claims)
@@ -161,6 +176,10 @@ def check_subjects(prompt: StudySubjectsPrompt, claims: Sequence[Claim]) -> list
                 subject, studied.get(paper.url), key=_CAUTION.index
             )
     return [
-        with_subjects(claim, studied, about_people=answers.get(position, (True, ()))[0])
+        claim
+        if position in hidden
+        else with_subjects(
+            claim, studied, about_people=answers.get(position, (True, ()))[0]
+        )
         for position, claim in enumerate(claims)
     ]

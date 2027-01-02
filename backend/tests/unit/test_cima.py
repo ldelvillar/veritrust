@@ -1,5 +1,7 @@
 """Tests of the AEMPS CIMA client (summaries of product characteristics) with the network mocked."""
 
+import threading
+
 import requests
 
 from app.utils import cima
@@ -75,6 +77,27 @@ def test_search_evidence_maps_med_and_fetches_ficha_tecnica(monkeypatch):
     # The script is removed and the summary text is kept for the judge.
     assert "Indicaciones: dolor leve." in source["abstract"]
     assert "tracker" not in source["abstract"]
+
+
+def test_search_evidence_downloads_the_fichas_at_once_in_order(monkeypatch):
+    # The barrier only releases if the 3 downloads overlap, so a sequential run would time out.
+    barrier = threading.Barrier(3, timeout=5)
+    meds = [{**_MED, "nombre": name} for name in ("A", "B", "C")]
+    search = _FakeResponse(payload={"resultados": meds})
+    _patch_get(monkeypatch, search=search)
+
+    def fake_get(url, **kwargs):
+        if "/medicamentos" in url:
+            return search
+        barrier.wait()
+        return _FakeResponse(content=_FT_HTML)
+
+    monkeypatch.setattr(cima.requests, "get", fake_get)
+
+    results = search_evidence("ibuprofeno", max_results=3)
+
+    assert [source["title"] for source in results] == ["A", "B", "C"]
+    assert all(source["abstract"] for source in results)
 
 
 def test_search_evidence_sends_each_key_section_of_a_numbered_ficha(monkeypatch):
