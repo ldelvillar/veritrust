@@ -10,6 +10,8 @@ A judge answer that does not give one Stance per Source still leaves its Claim u
 
 The one exception is quoting the shown Sources (2026-12-03), which runs after the Stances are settled and only adds text to the report: a provider (Mistral, Groq or Ollama) that is unreachable, slow or overloaded there leaves those Sources without a quote, and the Run goes on; a request the provider rejects is our bug and still fails it. Failing it would charge a Retry for words the Verdict never reads.
 
+Since 2027-01-02 the full pipeline does not act on an unusable answer about whom a study was done on when its Claim has no Source among the 12 the report shows. Such a Claim is uncertain either way, so the question is only asked where it bears on a shown Claim, and the judge's answer alone decides whether a hidden one counts toward Evidence coverage. In that rare case the Confidence reads slightly higher than before. The MCP Evidence search, which returns every Source, still checks them all.
+
 ## Considered Options
 
 - **Keep the Verdict and record the failures on the row**: rejected. The user still gets a Dudoso and is charged for it, and the Dudoso share still mixes outages with thin literature.
