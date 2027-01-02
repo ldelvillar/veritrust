@@ -122,6 +122,65 @@ def test_a_paper_two_claims_cite_gets_the_most_cautious_answer(
     assert [_outcomes(claim) for claim in claims] == [[("animal", "inconclusive")]] * 2
 
 
+def test_a_claim_without_any_shown_paper_is_not_asked_about(monkeypatch):
+    calls = _answering(
+        monkeypatch, {"Shown": {"source_1": "animals", "source_2": "people"}}
+    )
+    claims = [
+        _claim(0, _paper("a"), _paper("b"), text_en="Shown"),
+        _claim(1, _paper("c"), text_en="Hidden"),
+    ]
+
+    checked = check_subjects(PROMPT, claims, max_sources=1)
+
+    # A claim with one shown paper is asked about all of its own, as when nothing is trimmed.
+    assert [call["sources"] for call in calls] == ["1. a\n2. b"]
+    assert _outcomes(checked[0]) == [("animal", "inconclusive"), (None, "supports")]
+    assert checked[1] == claims[1]
+
+
+@pytest.mark.parametrize("max_sources", [None, 1])
+def test_a_hidden_claim_still_answers_for_a_paper_a_shown_claim_cites(
+    monkeypatch, max_sources
+):
+    # The shown claim's own call leaves x unknown, which would unjudge it without the hidden one's answer.
+    answers = {"Shown": ("people", None), "Hidden": ("people",)}
+    monkeypatch.setattr(
+        study_subjects,
+        "_ask_or_split",
+        lambda prompt, claim, papers: (True, answers[claim]),
+    )
+    claims = [
+        _claim(0, _paper("a"), _paper("x"), text_en="Shown"),
+        _claim(1, _paper("x"), text_en="Hidden"),
+    ]
+
+    checked = check_subjects(PROMPT, claims, max_sources=max_sources)
+
+    assert [claim.outcome for claim in checked] == ["judged", "judged"]
+
+
+def test_a_skipped_claim_is_left_as_the_judge_settled_it(monkeypatch):
+    calls = _answering(
+        monkeypatch,
+        {
+            "Shown": {"source_1": "people", "source_2": "people"},
+            "Hidden": {"source_1": "people", "source_2": "animals"},
+        },
+    )
+    claims = [
+        _claim(0, _paper("a"), _paper("x"), text_en="Shown"),
+        _claim(1, _paper("x"), _paper("y"), text_en="Hidden"),
+        _claim(2, _paper("y"), text_en="Mice"),
+    ]
+
+    checked = check_subjects(PROMPT, claims, max_sources=1)
+
+    # Nobody asked whether the last claim is about people, so its Stance cannot be taken from it.
+    assert {call["claim"] for call in calls} == {"Shown", "Hidden"}
+    assert checked[2] == claims[2]
+
+
 def test_only_papers_of_judged_claims_are_asked_about(monkeypatch):
     calls = _answering(monkeypatch, {"Garlic": {"source_1": "animals"}})
     label = _paper("label", database="openfda", study_type="drug_label")

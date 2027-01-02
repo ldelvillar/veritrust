@@ -18,6 +18,7 @@ from app.core.claim import (
     Claim,
     Evidence,
     StudySubjects,
+    keep_shown_sources,
     with_subjects,
 )
 from app.prompts.agents import StudySubjectsPrompt
@@ -131,14 +132,32 @@ def _ask_or_split(
     return any(about) or not about, tuple(subjects) or (None,) * len(papers)
 
 
-def check_subjects(prompt: StudySubjectsPrompt, claims: Sequence[Claim]) -> list[Claim]:
-    """Ask what the papers of every judged claim studied, one call per claim, and apply the answers."""
+def check_subjects(
+    prompt: StudySubjectsPrompt,
+    claims: Sequence[Claim],
+    max_sources: int | None = None,
+) -> list[Claim]:
+    """Ask what the papers of every judged claim studied, one call per claim, and apply the answers, skipping those that bear on no claim with one of the first ``max_sources`` Sources if given."""
+    shown = claims if max_sources is None else keep_shown_sources(claims, max_sources)
+    # All the papers of a shown claim, since another claim's answer on one it shares can settle or unsettle it.
+    read = {
+        item.url
+        for claim, trimmed in zip(claims, shown, strict=True)
+        if trimmed.evidence
+        for item in claim.evidence
+    }
     papers = {
         position: found
         for position, claim in enumerate(claims)
         if claim.outcome == "judged"
         and (found := [item for item in claim.evidence if item.database in _PAPERS])
     }
+    skipped = {
+        position
+        for position, found in papers.items()
+        if not any(item.url in read for item in found)
+    }
+    papers = {p: found for p, found in papers.items() if p not in skipped}
     if not papers:
         return list(claims)
     with ContextThreadPoolExecutor(max_workers=len(papers)) as pool:
@@ -161,6 +180,10 @@ def check_subjects(prompt: StudySubjectsPrompt, claims: Sequence[Claim]) -> list
                 subject, studied.get(paper.url), key=_CAUTION.index
             )
     return [
-        with_subjects(claim, studied, about_people=answers.get(position, (True, ()))[0])
+        claim
+        if position in skipped
+        else with_subjects(
+            claim, studied, about_people=answers.get(position, (True, ()))[0]
+        )
         for position, claim in enumerate(claims)
     ]

@@ -786,7 +786,8 @@ _CLAIM_QUERIES = [
     '"q9"',
     '"q10"',
 ]
-_CLAIM_TRANSLATIONS = [f"Claim {i} EN" if i != 1 else "" for i in range(11)]
+# The last claim is never searched, so its translation is not asked for.
+_CLAIM_TRANSLATIONS = [f"Claim {i} EN" if i != 1 else "" for i in range(10)]
 _HITS_BY_SOURCE = {
     "europepmc": {
         '"q0"': ["A0", "A1"],

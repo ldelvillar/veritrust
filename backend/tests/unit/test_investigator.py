@@ -29,7 +29,9 @@ _NOTHING_SEARCHED = EvidenceSearch(total=0, covered=0)
 def _every_study_is_on_people(monkeypatch):
     """No test here asks the provider whom a study was done on, which test_study_subjects covers."""
     monkeypatch.setattr(
-        investigator_module, "check_subjects", lambda prompt, claims: list(claims)
+        investigator_module,
+        "check_subjects",
+        lambda prompt, claims, max_sources=None: list(claims),
     )
 
 
@@ -353,6 +355,46 @@ def test_a_claim_without_a_drug_is_unavailable_when_both_literature_indexes_fail
 
     # openFDA was never asked, so its silence cannot pass for an answer.
     assert [claim.outcome for claim in claims] == ["unavailable"]
+
+
+def test_claims_about_the_same_drug_share_its_label_search():
+    calls: list[tuple[str, str]] = []
+    found = {"database": "cima", "title": "label", "url": "https://cima/1"}
+
+    def fake_cima(query, *, max_results):
+        calls.append(("cima", query))
+        return [found]
+
+    literature = replace(_recording_sources(calls), cima=fake_cima)
+
+    claims = gather_evidence(
+        _claims(["cures A", "cures B"], drug_terms=["ibuprofeno"] * 2), literature
+    )
+
+    assert calls.count(("cima", "ibuprofeno")) == 1
+    assert [[item.url for item in claim.evidence] for claim in claims] == [
+        ["https://cima/1"]
+    ] * 2
+
+
+def test_a_claim_is_judged_while_another_is_still_searched(monkeypatch):
+    first_judged = threading.Event()
+
+    def fake_search(query, *, max_results):
+        if query == "slow":
+            # Waiting for every search before judging would leave this one without its signal.
+            assert first_judged.wait(timeout=5)
+        return [{"database": "pubmed", "title": query, "url": f"https://x/{query}"}]
+
+    def fake_judge(prompt, claim, evidence):
+        first_judged.set()
+        return (Judgment(stance="supports"),) * len(evidence)
+
+    _patch_judge(monkeypatch, fake_judge)
+
+    claims = gather_evidence(_claims(["slow", "fast"]), _sources(fake_search), _PROMPTS)
+
+    assert [claim.outcome for claim in claims] == ["judged", "judged"]
 
 
 def test_judge_receives_the_english_claim_or_its_query(monkeypatch):

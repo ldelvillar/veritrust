@@ -74,7 +74,7 @@ class RecordedEvidence(TypedDict):
 
 
 class RecordedClaim(TypedDict):
-    """Outcome of a claim's search and all its Evidence, before the report's trim."""
+    """Outcome of a claim's search and all its Evidence, before the report's trim, where a claim without shown Sources keeps the Stances of animal and lab studies."""
 
     outcome: str
     evidence: list[RecordedEvidence]

@@ -2,7 +2,8 @@
 
 import logging
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from concurrent.futures import Future
 
 from langchain_core.runnables.config import ContextThreadPoolExecutor
 
@@ -32,98 +33,87 @@ EVIDENCE_RESULTS_PER_STATEMENT = 3
 EVIDENCE_MAX_SOURCES = 12
 
 
-def _search_source(
-    index: int, query: str, database: Database, search: Search
-) -> tuple[int, Database, list[dict] | None]:
-    """Query one Literature source for a claim, with ``None`` in its hits if it fails."""
+# A query to one Literature source, which several claims may share.
+_Lookup = tuple[Database, str]
+
+
+def _search_source(lookup: _Lookup, search: Search) -> list[dict] | None:
+    """Query one Literature source, with ``None`` as its hits if it fails."""
+    _, query = lookup
     try:
-        return (
-            index,
-            database,
-            search(query, max_results=EVIDENCE_RESULTS_PER_STATEMENT),
-        )
+        return search(query, max_results=EVIDENCE_RESULTS_PER_STATEMENT)
     except EvidenceRetrievalError as exc:
         logger.warning(
             "[Investigador] Fallo recuperando evidencia; se continúa: %s", exc
         )
-        return index, database, None
+        return None
 
 
-def _search_all(claims: Sequence[Claim], literature: LiteratureSources) -> list[Claim]:
-    """Search every claim in all its Literature sources at once and record what they returned."""
-    # Each claim and source pair is independent network I/O, so they all run in parallel.
-    tasks: list[tuple[int, str, Database, Search]] = []
-    per_claim_attempts = [0] * len(claims)
-    for position, claim in enumerate(claims):
-        searches: list[tuple[str, Database, Search]] = [
-            (claim.search_query, "europepmc", literature.europepmc),
-            (claim.search_query, "pubmed", literature.pubmed),
-        ]
-        # openFDA and CIMA only hold drug labels, noise for a claim that names no drug, and CIMA takes the Spanish drug_term.
-        if claim.drug_term:
-            searches += [
-                (claim.search_query, "openfda", literature.openfda),
-                (claim.drug_term, "cima", literature.cima),
-            ]
-        tasks.extend((position, *search) for search in searches)
-        per_claim_attempts[position] = len(searches)
-
-    with ContextThreadPoolExecutor(max_workers=len(tasks)) as pool:
-        outcomes = list(pool.map(lambda task: _search_source(*task), tasks))
-
-    # Regroup by claim, where a claim only fails when ALL its queried Literature sources fail.
-    per_claim_hits: list[list[dict]] = [[] for _ in claims]
-    per_claim_searched: list[list[Database]] = [[] for _ in claims]
-    per_claim_failures = [0] * len(claims)
-    for position, database, hits in outcomes:
-        if hits is None:
-            per_claim_failures[position] += 1
-        else:
-            per_claim_hits[position].extend(hits)
-            per_claim_searched[position].append(database)
-
-    return [
-        with_hits(
-            claim,
-            (
-                None
-                if per_claim_failures[position] == per_claim_attempts[position]
-                else per_claim_hits[position]
-            ),
-            per_claim_searched[position],
-        )
-        for position, claim in enumerate(claims)
+def _lookups(claim: Claim) -> list[_Lookup]:
+    """The searches a claim needs, in the order its Evidence is listed."""
+    lookups: list[_Lookup] = [
+        ("europepmc", claim.search_query),
+        ("pubmed", claim.search_query),
     ]
+    # openFDA and CIMA only hold drug labels, noise for a claim that names no drug, and CIMA takes the Spanish drug_term.
+    if claim.drug_term:
+        lookups += [("openfda", claim.search_query), ("cima", claim.drug_term)]
+    return lookups
 
 
-def _judge_all(claims: Sequence[Claim], judge_prompt: str) -> list[Claim]:
-    """Judge every claim's Evidence at once, where one unusable answer does not block the others."""
-    judged = list(claims)
-    pending = [p for p, claim in enumerate(claims) if claim.outcome == "unjudged"]
-    if not pending:
-        return judged
-    with ContextThreadPoolExecutor(max_workers=len(pending)) as pool:
-        answers = list(
-            pool.map(
-                lambda p: judge_evidence(
-                    judge_prompt,
-                    claims[p].text_en or claims[p].search_query,
-                    claims[p].evidence,
-                ),
-                pending,
+def _with_found(claim: Claim, found: Mapping[Database, list[dict] | None]) -> Claim:
+    """Record what each of the claim's Literature sources returned, failing it only when they ALL failed."""
+    answered = {name: hits for name, hits in found.items() if hits is not None}
+    hits = [hit for hits in answered.values() for hit in hits] if answered else None
+    return with_hits(claim, hits, answered)
+
+
+def _judge(claim: Claim, judge_prompt: str) -> Claim:
+    """Judge a claim's Evidence, leaving it unjudged if the answer is unusable."""
+    if claim.outcome != "unjudged":
+        return claim
+    answer = judge_evidence(
+        judge_prompt, claim.text_en or claim.search_query, claim.evidence
+    )
+    return with_judgments(claim, answer)
+
+
+def _search_and_judge(
+    claims: Sequence[Claim], literature: LiteratureSources, judge_prompt: str | None
+) -> tuple[list[Claim], list[Claim]]:
+    """Search every claim at once and judge each as soon as its own searches end, returning them as found and as judged."""
+    # Claims about the same drug ask CIMA the same thing, so each distinct search runs once.
+    distinct = dict.fromkeys(lookup for claim in claims for lookup in _lookups(claim))
+
+    with (
+        ContextThreadPoolExecutor(max_workers=len(distinct)) as searchers,
+        ContextThreadPoolExecutor(max_workers=len(claims)) as judges,
+    ):
+        searches: dict[_Lookup, Future[list[dict] | None]] = {
+            lookup: searchers.submit(
+                _search_source, lookup, getattr(literature, lookup[0])
             )
-        )
-    for position, answer in zip(pending, answers):
-        judged[position] = with_judgments(judged[position], answer)
-    return judged
+            for lookup in distinct
+        }
+
+        def investigate(claim: Claim) -> tuple[Claim, Claim]:
+            found = _with_found(
+                claim,
+                {lookup[0]: searches[lookup].result() for lookup in _lookups(claim)},
+            )
+            return found, found if judge_prompt is None else _judge(found, judge_prompt)
+
+        investigated = list(judges.map(investigate, claims))
+    return [found for found, _ in investigated], [judged for _, judged in investigated]
 
 
 def gather_evidence(
     claims: Sequence[Claim],
     literature: LiteratureSources,
     prompts: Prompts | None = None,
+    max_sources: int | None = None,
 ) -> list[Claim]:
-    """Search and judge the claims' Evidence and return them all with their search outcome."""
+    """Search and judge the claims' Evidence and return them all with their search outcome, checking whom studies were done on only where it bears on the first ``max_sources`` Sources if given."""
     # An unusable query would silently degrade the search, so it is logged.
     degenerate = sum(
         1 for claim in claims if claim.query and claim.search_query != claim.query
@@ -145,11 +135,13 @@ def gather_evidence(
     if not positions:
         return list(claims)
 
-    found = _search_all([claims[p] for p in positions], literature)
-    investigated = found
+    found, investigated = _search_and_judge(
+        [claims[p] for p in positions],
+        literature,
+        prompts.judge.text if prompts else None,
+    )
     if prompts:
-        judged = _judge_all(found, prompts.judge.text)
-        investigated = check_subjects(prompts.study_subjects, judged)
+        investigated = check_subjects(prompts.study_subjects, investigated, max_sources)
 
     for before, after in zip(found, investigated):
         # Raw to relevant per claim, keeping a search failure apart from the judge's filtering.
@@ -176,7 +168,10 @@ def investigator(
         "[Investigador] Buscando evidencia en Europe PMC, PubMed, openFDA y CIMA"
     )
 
-    claims = gather_evidence(state.get("claims", []), literature, prompts)
+    # A claim without any shown Source is uncertain whoever they studied, and the judge's answer alone says it is covered.
+    claims = gather_evidence(
+        state.get("claims", []), literature, prompts, EVIDENCE_MAX_SOURCES
+    )
     search = evidence_search(claims)
 
     unreached = sum(1 for claim in claims if claim.outcome == "unavailable")

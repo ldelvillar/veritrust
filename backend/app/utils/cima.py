@@ -1,6 +1,7 @@
 """AEMPS CIMA REST API client that retrieves medicines' summaries of product characteristics."""
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from urllib.parse import urlparse
 
@@ -160,6 +161,12 @@ def search_evidence(query: str, *, max_results: int) -> list[dict]:
     except (requests.exceptions.RequestException, ValueError) as e:
         raise_retrieval_error("CIMA", e)
 
-    results = payload.get("resultados") or []
-    mapped = [_map_result(item, timeout=timeout) for item in results[:max_results]]
+    results = (payload.get("resultados") or [])[:max_results]
+    if not results:
+        return []
+    # Each medicine downloads its own summary, so they all go at once.
+    with ThreadPoolExecutor(max_workers=len(results)) as pool:
+        mapped = list(
+            pool.map(lambda item: _map_result(item, timeout=timeout), results)
+        )
     return [item for item in mapped if item is not None]
