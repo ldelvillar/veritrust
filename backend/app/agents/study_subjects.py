@@ -137,13 +137,14 @@ def check_subjects(
     claims: Sequence[Claim],
     max_sources: int | None = None,
 ) -> list[Claim]:
-    """Ask what the papers of every judged claim studied, one call per claim, and apply the answers, skipping those that bear on no claim with one of the first ``max_sources`` Sources if given."""
+    """Ask what the papers of every judged claim studied, one call per claim, and apply the answers, only to the claims with one of the first ``max_sources`` Sources if given."""
     shown = claims if max_sources is None else keep_shown_sources(claims, max_sources)
-    # All the papers of a shown claim, since another claim's answer on one it shares can settle or unsettle it.
+    hidden = {position for position, claim in enumerate(shown) if not claim.evidence}
+    # All the papers of the other claims, since a hidden claim's answer on one they share counts for them too.
     read = {
         item.url
-        for claim, trimmed in zip(claims, shown, strict=True)
-        if trimmed.evidence
+        for position, claim in enumerate(claims)
+        if position not in hidden
         for item in claim.evidence
     }
     papers = {
@@ -151,13 +152,8 @@ def check_subjects(
         for position, claim in enumerate(claims)
         if claim.outcome == "judged"
         and (found := [item for item in claim.evidence if item.database in _PAPERS])
+        and any(item.url in read for item in found)
     }
-    skipped = {
-        position
-        for position, found in papers.items()
-        if not any(item.url in read for item in found)
-    }
-    papers = {p: found for p, found in papers.items() if p not in skipped}
     if not papers:
         return list(claims)
     with ContextThreadPoolExecutor(max_workers=len(papers)) as pool:
@@ -181,7 +177,7 @@ def check_subjects(
             )
     return [
         claim
-        if position in skipped
+        if position in hidden
         else with_subjects(
             claim, studied, about_people=answers.get(position, (True, ()))[0]
         )

@@ -160,7 +160,7 @@ def test_a_hidden_claim_still_answers_for_a_paper_a_shown_claim_cites(
     assert [claim.outcome for claim in checked] == ["judged", "judged"]
 
 
-def test_a_skipped_claim_is_left_as_the_judge_settled_it(monkeypatch):
+def test_a_hidden_claim_is_left_as_the_judge_settled_it(monkeypatch):
     calls = _answering(
         monkeypatch,
         {
@@ -176,9 +176,9 @@ def test_a_skipped_claim_is_left_as_the_judge_settled_it(monkeypatch):
 
     checked = check_subjects(PROMPT, claims, max_sources=1)
 
-    # Nobody asked whether the last claim is about people, so its Stance cannot be taken from it.
+    # The first hidden claim is only asked for its answer on x, and the other, which shares nothing shown, is not asked.
     assert {call["claim"] for call in calls} == {"Shown", "Hidden"}
-    assert checked[2] == claims[2]
+    assert checked[1:] == claims[1:]
 
 
 def test_only_papers_of_judged_claims_are_asked_about(monkeypatch):
