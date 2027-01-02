@@ -26,7 +26,7 @@ function alert(overrides: Partial<DashboardAlertItem>): DashboardAlertItem {
 
 describe('AlertsCard', () => {
   it('shows a false alert with its Credibility', () => {
-    renderWithIntl(<AlertsCard items={[alert({})]} total={1} />);
+    renderWithIntl(<AlertsCard items={[alert({})]} />);
 
     expect(screen.getByText('Lejía diluida y COVID')).toBeInTheDocument();
     expect(screen.getByText('Falso')).toBeInTheDocument();
@@ -43,12 +43,18 @@ describe('AlertsCard', () => {
             credibility: null,
           }),
         ]}
-        total={1}
       />
     );
 
     expect(screen.getByText('Parcialmente falso')).toBeInTheDocument();
     expect(screen.getByText('—')).toBeInTheDocument();
     expect(screen.queryByText('0')).not.toBeInTheDocument();
+  });
+
+  it('says there are no alerts instead of an empty list', () => {
+    renderWithIntl(<AlertsCard items={[]} />);
+
+    expect(screen.getByText('No hay alertas por ahora.')).toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 });

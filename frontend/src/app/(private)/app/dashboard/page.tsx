@@ -7,6 +7,7 @@ import { fetchJsonServer, fetchPlanServer } from '@/lib/serverApi';
 import type { paths } from '@/types/api';
 
 import DashboardClient from './DashboardClient';
+import { SUMMARY_PATH } from './_components/summaryPath';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('dashboard');
@@ -23,7 +24,7 @@ export default async function DashboardPage() {
   const plan = await fetchPlanServer();
   // Without a dashboard in the Plan the API is not called, so the user sees the invitation, not a 403.
   const initialData = plan.limits.dashboard
-    ? await fetchJsonServer<DashboardPayload>('/dashboard/summary')
+    ? await fetchJsonServer<DashboardPayload>(SUMMARY_PATH)
     : null;
 
   return (
